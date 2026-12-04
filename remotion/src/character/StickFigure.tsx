@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 import { shade, tint } from "../brand/color";
-import { EXPRESSIONS, ExpressionName, Face } from "./expressions";
+import { EXPRESSIONS, ExpressionName, EyeType, Face } from "./expressions";
 import { Hair, LOOKS, Look, LookName, Outfit } from "./looks";
 import { Pose, PROPORTIONS, solve } from "./rig";
 
@@ -29,6 +29,8 @@ export type StickFigureProps = {
   arms?: { elbowF?: Pt; handF?: Pt; elbowB?: Pt; handB?: Pt };
   /** which hands are closed around something (drawn as a fist) */
   fists?: { F?: boolean; B?: boolean };
+  /** face life from the motion brain: blink (0 open … 1 shut), gaze darts, expression cross-fade, head pop */
+  life?: { blink?: number; look?: [number, number]; prevExpression?: ExpressionName; exprBlend?: number; pop?: number };
 };
 
 const L = PROPORTIONS;
@@ -44,10 +46,38 @@ const SCARF_BASE: Record<ScarfMode, { angle: number; amp: number; freq: number }
 const f2 = (n: number) => n.toFixed(2);
 const P = (pts: Pt[]) => pts.map((p, i) => `${i ? "L" : "M"} ${f2(p.x)} ${f2(p.y)}`).join(" ");
 const lerpPt = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-const towards = (a: Pt, b: Pt, back: number): Pt => {
-  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  return lerpPt(a, b, Math.max(0, (d - back) / d));
+
+/**
+ * Limbs bend in a soft curve instead of a hard corner: a quadratic Bézier whose control point is
+ * chosen so the curve passes exactly through the joint (B(0.5) = joint), sampled as a polyline.
+ */
+const limbPts = (a: Pt, b: Pt, c: Pt, n = 12): Pt[] => {
+  const ctrl = { x: 2 * b.x - (a.x + c.x) / 2, y: 2 * b.y - (a.y + c.y) / 2 };
+  const out: Pt[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const u = 1 - t;
+    out.push({ x: u * u * a.x + 2 * u * t * ctrl.x + t * t * c.x, y: u * u * a.y + 2 * u * t * ctrl.y + t * t * c.y });
+  }
+  return out;
 };
+/** the first `len` pixels of a polyline */
+const cutPts = (pts: Pt[], len: number): Pt[] => {
+  const out: Pt[] = [pts[0]];
+  let left = len;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    if (d >= left) {
+      out.push(lerpPt(pts[i - 1], pts[i], left / (d || 1)));
+      return out;
+    }
+    left -= d;
+    out.push(pts[i]);
+  }
+  return out;
+};
+const ptsLen = (pts: Pt[]) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
+const limb = (a: Pt, b: Pt, c: Pt) => P(limbPts(a, b, c));
 
 /** A stroked path with an optional rim-light crescent on the lit side. */
 const Stroke: React.FC<{ d: string; color: string; width: number; rim?: { dx: number; dy: number; color: string; op: number } | null }> = ({ d, color, width, rim }) => (
@@ -74,6 +104,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   blink,
   arms,
   fists,
+  life,
 }) => {
   const uid = useId().replace(/:/g, "");
   const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
@@ -137,10 +168,14 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   const o = outfit;
   const sleeveW = 19;
   const legW = 19;
-  const sleevePath = (sh: Pt, el: Pt, ha: Pt) => (o?.longSleeves ? P([sh, el, towards(el, ha, 9)]) : P([sh, lerpPt(sh, el, 0.55)]));
+  const sleevePath = (sh: Pt, el: Pt, ha: Pt) => {
+    const pts = limbPts(sh, el, ha);
+    return P(cutPts(pts, o?.longSleeves ? ptsLen(pts) - 9 : Math.hypot(el.x - sh.x, el.y - sh.y) * 0.55));
+  };
   const pantsPath = (hip: Pt, kn: Pt, ft: Pt) => {
     if (!o || o.bottom === "none" || o.bottom === "skirt") return null;
-    return o.bottom === "shorts" ? P([hip, lerpPt(hip, kn, 0.8)]) : P([hip, kn, towards(kn, ft, 9)]);
+    const pts = limbPts(hip, kn, ft);
+    return P(cutPts(pts, o.bottom === "shorts" ? Math.hypot(kn.x - hip.x, kn.y - hip.y) * 0.8 : ptsLen(pts) - 9));
   };
   const shoe = (kn: Pt, ft: Pt, color: string, key: string) => {
     const dx = ft.x - kn.x;
@@ -241,28 +276,28 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   const backLeg = (
     <g>
-      <Stroke d={P([sk.hip, sk.kneeB, sk.footB])} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
+      <Stroke d={limb(sk.hip, sk.kneeB, sk.footB)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
       {o && pantsPath(sk.hip, sk.kneeB, sk.footB) ? <Stroke d={pantsPath(sk.hip, sk.kneeB, sk.footB)!} color={shade(o.bottomColor, 0.2)} width={legW} rim={rimBack} /> : null}
       {o ? shoe(sk.kneeB, sk.footB, shade(o.shoes, 0.2), "sb") : null}
     </g>
   );
   const frontLeg = (
     <g>
-      <Stroke d={P([sk.hip, sk.kneeF, sk.footF])} color={look.limb} width={L.limbWidth} rim={rim} />
+      <Stroke d={limb(sk.hip, sk.kneeF, sk.footF)} color={look.limb} width={L.limbWidth} rim={rim} />
       {o && pantsPath(sk.hip, sk.kneeF, sk.footF) ? <Stroke d={pantsPath(sk.hip, sk.kneeF, sk.footF)!} color={o.bottomColor} width={legW} rim={rim} /> : null}
       {o ? shoe(sk.kneeF, sk.footF, o.shoes, "sf") : null}
     </g>
   );
   const backArm = (
     <g>
-      <Stroke d={P([sk.shoulder, sk.elbowB, sk.handB])} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
+      <Stroke d={limb(sk.shoulder, sk.elbowB, sk.handB)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
       {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowB, sk.handB)} color={shade(o.topColor, 0.25)} width={sleeveW} rim={rimBack} /> : null}
       <circle cx={sk.handB.x} cy={sk.handB.y} r={fists?.B ? 10.5 : 8.5} fill={look.limbBack} />
     </g>
   );
   const frontArm = (
     <g>
-      <Stroke d={P([sk.shoulder, sk.elbowF, sk.handF])} color={look.limb} width={L.limbWidth} rim={rim} />
+      <Stroke d={limb(sk.shoulder, sk.elbowF, sk.handF)} color={look.limb} width={L.limbWidth} rim={rim} />
       {o ? <path d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} stroke="#12112A" strokeOpacity={0.28} strokeWidth={sleeveW + 5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
       {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} color={sleeveCol} width={sleeveW} rim={rim} /> : null}
       {rim ? <circle cx={sk.handF.x + rim.dx} cy={sk.handF.y + rim.dy} r={8.5} fill={rim.color} fillOpacity={rim.op} /> : null}
@@ -278,8 +313,10 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     [fx - 14, eyeY],
     [fx + 13, eyeY],
   ];
-  const eyeType = isBlink && face.eyes !== "closed" ? "closed" : face.eyes;
-  const [lx, ly] = face.look;
+  const bl = life?.blink ?? (isBlink ? 1 : 0);
+  const eyeType: EyeType = face.eyes === "closed" ? "closed" : bl > 0.7 ? "closed" : bl > 0.25 && face.eyes !== "happy" ? "half" : face.eyes;
+  const dart = life?.look ?? [0, 0];
+  const [lx, ly] = [face.look[0] + dart[0], face.look[1] + dart[1]];
   const shine = "#FFF4E0";
 
   const renderEye = ([ex, ey]: [number, number], i: number) => {
@@ -313,9 +350,15 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     }
   };
 
+  const prevFace: Face | null = life?.prevExpression ? EXPRESSIONS[life.prevExpression] ?? null : null;
+  const browK = life?.exprBlend ?? 1;
+  const brows: [number, number] | null =
+    face.brows && prevFace?.brows && browK < 1
+      ? [prevFace.brows[0] + (face.brows[0] - prevFace.brows[0]) * browK, prevFace.brows[1] + (face.brows[1] - prevFace.brows[1]) * browK]
+      : face.brows;
   const renderBrow = ([ex, ey]: [number, number], i: number) => {
-    if (!face.brows) return null;
-    const [tilt, lift] = face.brows;
+    if (!brows) return null;
+    const [tilt, lift] = brows;
     const by = ey - 19 + lift - (eyeType === "big" ? 5 : 0);
     const rot = i === 0 ? tilt : -tilt;
     return <line key={`b${i}`} x1={ex - 8} y1={by} x2={ex + 8} y2={by} stroke={look.face} strokeWidth={4.5} strokeLinecap="round" transform={`rotate(${rot} ${ex} ${by})`} />;
@@ -458,10 +501,15 @@ export const StickFigure: React.FC<StickFigureProps> = ({
       : `M ${-R * 0.15} ${-R * 0.99} A ${R} ${R} 0 0 0 ${-R * 0.6} ${R * 0.8}`
     : null;
 
+  // a front hand that comes up over the face would hide it: tuck that arm behind the head instead
+  const nearHead = (q: Pt) => Math.hypot(q.x - headC.x, q.y - headC.y) < R * 1.15;
+  const armBehindHead = nearHead(sk.handF) || nearHead(lerpPt(sk.elbowF, sk.handF, 0.5));
+
   return (
     <g>
       {backLeg}
       {backArm}
+      {armBehindHead ? frontArm : null}
       {torsoGarment?.hood ?? null}
       {look.scarf ? <path d={scarfTail} fill={shade(look.scarf, 0.12)} stroke={shade(look.scarf, 0.12)} strokeWidth={3} strokeLinejoin="round" /> : null}
       {longTop ? frontLeg : null}
@@ -469,7 +517,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
       {longTop ? null : frontLeg}
       {look.scarf ? <path d={scarfBand} stroke={look.scarf} strokeWidth={17} strokeLinecap="round" /> : null}
       {/* head */}
-      <g transform={`translate(${f2(headC.x)} ${f2(headC.y)}) rotate(${f2(headAngle)})`}>
+      <g transform={`translate(${f2(headC.x)} ${f2(headC.y)}) rotate(${f2(headAngle)}) scale(${f2(1 + (life?.pop ?? 0) * 0.07)} ${f2(1 + (life?.pop ?? 0) * 0.04)})`}>
         <defs>
           <radialGradient id={gid} cx="36%" cy="30%" r="78%">
             <stop offset="0%" stopColor={look.headLight} />
@@ -494,7 +542,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
         {face.sweat ? <path d="M 40 -22 q 6 10 0 14 q -6 -4 0 -14 Z" fill="#BDEFFF" opacity={0.9} /> : null}
         {accessory}
       </g>
-      {frontArm}
+      {armBehindHead ? null : frontArm}
     </g>
   );
 };

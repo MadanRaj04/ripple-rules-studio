@@ -69,7 +69,7 @@ Eases: `smooth` (default), `linear`, `snap`, `out`, `in`, `spring`. A key's `eas
 ```
 
 Numeric fields (`x y scale rot opacity`) interpolate between the keys that set them. Discrete fields
-(`pose expr motion facing scarf`) switch at their key; poses blend over 0.35 s.
+(`pose expr motion facing scarf`) switch at their key; poses spring into place (≈0.35–0.5 s, with overlap and a little overshoot).
 For a value to hold and then move, repeat it: `{ at: "L1", x: 960 }, { at: "L2", x: 1300 }`.
 
 Grounded actors: `y` = feet. At scale 1 the head top is ~300 px above `y`.

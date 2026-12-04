@@ -85,6 +85,20 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - Default ease: smooth in-out. Overlays enter with ease-out (fast in, gentle settle), 0.3–0.6 s.
 - Camera: slow pushes (zoom 1 → 1.3 over a line), snap pans only for a comic beat, `follow` for travelling shots. A tiny handheld drift is always on.
 - Poses blend over 0.35 s. Characters are never fully still: `idle` breathing or `float` drift.
+- **Motion brain** (`remotion/src/character/motion.ts`) runs on every actor automatically; episodes don't
+  key any of it:
+  - Pose changes are damped springs with overlapping action: torso leads, arms follow, forearms trail,
+    a small overshoot, then settle. Big torso/arm moves get a short anticipation dip first.
+  - Grounded actors lean into travel and pitch on starts/stops. Floating actors' limbs drag behind
+    the direction of travel.
+  - Hard stops (landings, slams) squash the body and rebound. Very fast movers get faint speed ghosts.
+  - Breathing, head drift, soft blinks (sometimes double), eye darts. An expression change blinks,
+    cross-fades the brows and gives the head a small pop.
+  - Limbs are drawn as smooth curves through the elbow/knee. An arm that crosses the face is drawn
+    behind the head.
+- Tune feel in `JOINT_DYN` (per-joint delay / damping / frequency), not per episode.
+- Check motion with a filmstrip, not a full render:
+  `node scripts/filmstrip.mjs <Comp> --scene=<id> --at=L1 --n=12 --step=3 [--crop=x,y,w,h]`.
 - Pip's scarf tells you the physics: hangs (still), flutters (walk), trails (run), floats up (zero-g / falling).
 - Transitions: `cut` by default; `ripple` when the rule or the "chapter" changes; `fade` for time/tone shifts; `whip` for energetic jumps.
 

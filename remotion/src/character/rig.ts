@@ -118,15 +118,17 @@ export const motionLayer = (
       const c = Math.cos(ph / 0.95 + s);
       return {
         d: {
-          lean: 4,
+          lean: 4 + Math.abs(c) * 1.5,
+          head: -Math.abs(c) * 2.5,
           hF: w * 26,
           hB: -w * 26,
           kF: -Math.max(0, -c) * 38 - 4,
           kB: -Math.max(0, c) * 38 - 4,
           sF: -w * 22,
           sB: w * 22,
-          eF: 14,
-          eB: 14,
+          // the forearm swings a beat behind the upper arm
+          eF: 14 + Math.max(0, -w) * 18,
+          eB: 14 + Math.max(0, w) * 18,
         },
         bob: Math.abs(c) * -4,
         spin: 0,

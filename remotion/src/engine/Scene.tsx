@@ -92,10 +92,11 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
   // camera (+ a whisper of handheld drift so frames never feel frozen)
   const ck = spec.camera ?? [];
   const cam: Cam = {
-    x: sampleNumber(ck, "x", t, timing, set.w / 2) + Math.sin(t * 0.45) * 5,
-    y: sampleNumber(ck, "y", t, timing, set.h / 2) + Math.cos(t * 0.33) * 4,
-    zoom: sampleNumber(ck, "zoom", t, timing, 1),
-    roll: sampleNumber(ck, "roll", t, timing, 0),
+    // layered, non-repeating handheld drift (an operator breathing, not a sine wave)
+    x: sampleNumber(ck, "x", t, timing, set.w / 2) + Math.sin(t * 0.45) * 4 + Math.sin(t * 1.13 + 1.7) * 1.8 + Math.sin(t * 2.71 + 0.4) * 0.6,
+    y: sampleNumber(ck, "y", t, timing, set.h / 2) + Math.cos(t * 0.33) * 3.5 + Math.sin(t * 0.97 + 2.3) * 1.6 + Math.sin(t * 2.31 + 1.1) * 0.5,
+    zoom: sampleNumber(ck, "zoom", t, timing, 1) * (1 + Math.sin(t * 0.21 + 0.5) * 0.004),
+    roll: sampleNumber(ck, "roll", t, timing, 0) + Math.sin(t * 0.29 + 0.9) * 0.22,
   };
 
   // camera follow: blend toward an actor while a follow window is active

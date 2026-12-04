@@ -19,7 +19,7 @@ ripple-rules-studio/
 │   └── writing-guide.md      ← narration voice, episode structure, Ripple Report honesty, titles
 └── remotion/                 ← the engine (Remotion 4, React, TypeScript)
     ├── src/brand/            tokens.ts (single source of truth), fonts, Logo
-    ├── src/character/        rig (poses + motion cycles), expressions, looks, StickFigure
+    ├── src/character/        rig (poses + motion cycles, arm IK), motion.ts (springs, secondary motion, blinks), expressions, looks, StickFigure
     ├── src/world/            sets (backgrounds), props, fx (ripples, rain, dust, grain)
     ├── src/overlays/         HUD, title, name tag, stat meter, rule card, big word, diagram, report, end card, captions
     ├── src/engine/           types (episode schema), timing, Scene, Episode, transitions
@@ -38,7 +38,7 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 3. **Author the episode** as `src/episodes/<id>.ts` (copy `gravity-off.ts` as the template), then register it in `src/episodes/index.ts` and add a `<Composition>` block in `src/Root.tsx` (copy EP01; set `id` and `episodeId`). Use only poses, expressions, looks, sets, props and overlays that exist (see `references/episode-format.md`); anchor every visual to narration with `"L<n>"` anchors, never raw seconds, so VO edits don't break sync.
 4. **Type-check:** `npx tsc --noEmit`. Fix every error.
 5. **Voice:** `node scripts/voice.mjs <id>` → writes `public/episodes/<id>/vo/*.wav` + `manifest.json`. Lines are cached by text hash; editing one line re-voices only that line. Provider is set in the episode (`sapi` offline placeholder, `elevenlabs` with `ELEVENLABS_API_KEY`).
-6. **Storyboard check:** `node scripts/storyboard.mjs <CompositionId>` → `out/storyboard/<comp>/sheet.jpg`. Look at it. Check that Pip is on screen and readable in every shot, that overlays don't collide with each other or with captions (bottom 200 px), that nothing important falls off-frame during camera moves, and that each scene shows what its narration says. For a single scene, add `--scene=<sceneId> --per=8 --scale=0.6`. Fix and repeat.
+6. **Storyboard check:** `node scripts/storyboard.mjs <CompositionId>` → `out/storyboard/<comp>/sheet.jpg`. Look at it. Check that Pip is on screen and readable in every shot, that overlays don't collide with each other or with captions (bottom 200 px), that nothing important falls off-frame during camera moves, and that each scene shows what its narration says. For a single scene, add `--scene=<sceneId> --per=8 --scale=0.6`. To check motion (a grab, a landing, a pose change), use `node scripts/filmstrip.mjs <CompositionId> --scene=<id> --at=L1 --n=12` instead of rendering video. Fix and repeat.
 7. **Render** only when the user asks: `npx remotion render <CompositionId> out/<id>.mp4`. Or let them use Studio (`npm run dev`).
    On a machine that can't download Remotion's Chrome (cloud/offline), pass an installed one: `--browser-executable=<path>` for `remotion render`/`still`, and `REMOTION_BROWSER=<path>` for `scripts/storyboard.mjs`.
 8. **Thumbnail:** add a `<Still>` using `Thumbnail` (max 4 words, one word highlighted, Pip on the right with a strong expression), then `npx remotion still Thumb-<Name> out/thumb-<id>.png`.

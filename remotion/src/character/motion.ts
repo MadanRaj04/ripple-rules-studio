@@ -1,0 +1,182 @@
+/**
+ * MOTION BRAIN — the animation principles, applied automatically to every actor.
+ *
+ *  1. Spring pose changes with overlapping action: each joint has its own delay and damping,
+ *     so the torso leads, arms follow, forearms trail and everything overshoots a touch and settles.
+ *  2. Anticipation: big arm/torso changes wind up in the opposite direction for a moment first.
+ *  3. Secondary motion from movement: actors lean into travel, floating limbs drag behind the
+ *     body like they're moving through air, and hard stops squash the body.
+ *  4. Life: breathing, head drift, eye darts and natural blinks, so nothing ever freezes.
+ *
+ * Everything is a pure function of time (no state), so any frame renders identically on its own.
+ */
+import { random } from "remotion";
+import type { ExpressionName } from "./expressions";
+import { POSES, Pose, PoseName } from "./rig";
+
+type Joint = keyof Pose;
+const JOINTS: Joint[] = ["lean", "head", "sB", "eB", "sF", "eF", "hB", "kB", "hF", "kF"];
+
+/** per-joint timing: delay (s) after the key, damping ratio (lower = more overshoot), frequency (Hz) */
+const JOINT_DYN: Record<Joint, { delay: number; zeta: number; hz: number }> = {
+  lean: { delay: 0, zeta: 0.72, hz: 1.9 },
+  head: { delay: 0.05, zeta: 0.55, hz: 2.0 },
+  sB: { delay: 0.03, zeta: 0.56, hz: 2.1 },
+  sF: { delay: 0.02, zeta: 0.56, hz: 2.1 },
+  eB: { delay: 0.08, zeta: 0.5, hz: 2.3 },
+  eF: { delay: 0.07, zeta: 0.5, hz: 2.3 },
+  hB: { delay: 0.02, zeta: 0.75, hz: 2.0 },
+  hF: { delay: 0.01, zeta: 0.75, hz: 2.0 },
+  kB: { delay: 0.05, zeta: 0.7, hz: 2.2 },
+  kF: { delay: 0.04, zeta: 0.7, hz: 2.2 },
+};
+
+/** step response of a damped spring: 0 → 1 with a little overshoot (closed form, deterministic) */
+export const springStep = (tau: number, zeta: number, hz: number) => {
+  if (tau <= 0) return 0;
+  const w = 2 * Math.PI * hz;
+  if (zeta >= 1) return 1 - Math.exp(-w * tau) * (1 + w * tau);
+  const wd = w * Math.sqrt(1 - zeta * zeta);
+  return 1 - Math.exp(-zeta * w * tau) * (Math.cos(wd * tau) + ((zeta * w) / wd) * Math.sin(wd * tau));
+};
+
+/** anticipation: a quick dip the opposite way before a big move (fraction of the change) */
+const ANTIC_DUR = 0.14;
+const anticipation = (tau: number) => (tau > 0 && tau < ANTIC_DUR ? -0.12 * Math.sin((Math.PI * tau) / ANTIC_DUR) : 0);
+
+export type PoseKey = { t: number; pose: PoseName };
+
+/**
+ * The animated pose at time t. Each key starts from wherever the previous motion actually was
+ * at that moment (so fast key sequences chain smoothly instead of popping).
+ */
+export const evalPose = (keys: PoseKey[], t: number, fallback: PoseName): { pose: Pose; since: number; settle: number } => {
+  if (!keys.length) return { pose: { ...POSES[fallback] }, since: -1e9, settle: 1 };
+  const at = (k: number, time: number): Pose => {
+    // pose of the chain that ends with key k, evaluated at `time`
+    const target = POSES[keys[k].pose] ?? POSES[fallback];
+    if (k === 0) return { ...target };
+    const from = at(k - 1, keys[k].t);
+    const tau = time - keys[k].t;
+    const out = {} as Pose;
+    for (const j of JOINTS) {
+      const d = JOINT_DYN[j];
+      const delta = target[j] - from[j];
+      const big = Math.abs(delta) > 30 && (j === "lean" || j === "sB" || j === "sF");
+      const lag = d.delay + (big ? ANTIC_DUR * 0.5 : 0);
+      out[j] = from[j] + delta * (springStep(tau - lag, d.zeta, d.hz) + (big ? anticipation(tau) : 0));
+    }
+    return out;
+  };
+  let k = -1;
+  for (let i = 0; i < keys.length; i++) if (keys[i].t <= t) k = i;
+  if (k < 0) return { pose: { ...(POSES[keys[0].pose] ?? POSES[fallback]) }, since: -1e9, settle: 1 };
+  const since = keys[k].t;
+  return { pose: at(k, t), since, settle: Math.min(1, (t - since) / 0.6) };
+};
+
+/* ---------------------------------------------------------------- secondary motion */
+
+export type Kinematics = { vx: number; vy: number; ax: number; ay: number; speed: number };
+
+/** rotate a world vector into the actor's body frame (x = forward, y = down), per unit of scale */
+export const toBody = (vx: number, vy: number, rotDeg: number, facing: 1 | -1, scale: number) => {
+  const r = (-rotDeg * Math.PI) / 180;
+  const x = (vx * Math.cos(r) - vy * Math.sin(r)) / scale;
+  const y = (vx * Math.sin(r) + vy * Math.cos(r)) / scale;
+  return { x: x * facing, y };
+};
+
+const clampN = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+
+/**
+ * Pose offsets from how the body is moving.
+ * v, a: body-frame velocity (px/s) and acceleration (px/s²).
+ */
+export const secondaryMotion = (pose: Pose, v: { x: number; y: number }, a: { x: number; y: number }, grounded: boolean): Partial<Pose> => {
+  if (grounded) {
+    // lean into travel; inertia pitches the torso on starts and stops
+    const lean = clampN(v.x * 0.011, 10) + clampN(-a.x * 0.0016, 7);
+    return { lean, head: -lean * 0.4, sB: clampN(-v.x * 0.01, 8), sF: clampN(-v.x * 0.01, 8) };
+  }
+  // floating: air drag pulls every limb toward the trailing side
+  const fx = clampN(-v.x * 0.03, 26);
+  const fy = clampN(-v.y * 0.03, 26);
+  const drag = (absDeg: number, k: number) => {
+    const r = (absDeg * Math.PI) / 180;
+    return k * (fx * Math.cos(r) - fy * Math.sin(r));
+  };
+  return {
+    sB: drag(pose.lean + pose.sB, 1),
+    sF: drag(pose.lean + pose.sF, 1),
+    eB: drag(pose.lean + pose.sB + pose.eB, 0.5),
+    eF: drag(pose.lean + pose.sF + pose.eF, 0.5),
+    hB: drag(pose.hB, 0.8),
+    hF: drag(pose.hF, 0.8),
+    kB: drag(pose.hB + pose.kB, 0.4),
+    kF: drag(pose.hF + pose.kF, 0.4),
+    head: clampN(-v.x * 0.012, 10),
+  };
+};
+
+/**
+ * Squash & stretch after a hard stop. `speeds` are the actor's speeds (px/s) at t, t-dt, t-2dt ...
+ * Finds the most recent sudden drop in speed (a landing, a slam) and plays a damped response:
+ * squash first, a smaller stretch on the rebound, then settle. Returns + = squash, - = stretch.
+ */
+export const impactSquash = (speeds: number[], dt: number) => {
+  for (let i = 0; i < speeds.length - 1; i++) {
+    const drop = speeds[i + 1] - speeds[i];
+    if (drop > 450) {
+      const tau = i * dt;
+      const m = Math.min(0.2, drop / 4500);
+      return m * Math.exp(-tau * 7) * Math.cos(tau * Math.PI * 2 * 2.8);
+    }
+  }
+  return 0;
+};
+
+/* ---------------------------------------------------------------- life */
+
+/** breathing + tiny head drift (scaled down while walking/running) */
+export const breathing = (t: number, seed: number, amount: number): Partial<Pose> => {
+  const b = Math.sin((t / 3.6) * Math.PI * 2 + seed);
+  const n = Math.sin(t * 0.73 + seed * 1.3) * 1.4 + Math.sin(t * 1.91 + seed * 2.1) * 0.7;
+  return { lean: b * 0.7 * amount, sB: b * 2 * amount, sF: -b * 1.6 * amount, head: (b * 1 + n) * amount };
+};
+
+/** how closed the eyes are (0 open … 1 shut): soft blinks, sometimes a double blink */
+export const blinkAmount = (t: number, seed: number) => {
+  const period = 3.1 + (seed % 5) * 0.41;
+  const ph = (t + seed * 0.93) % period;
+  const n = Math.floor((t + seed * 0.93) / period);
+  const one = (x: number) => (x < 0 || x > 0.16 ? 0 : x < 0.05 ? x / 0.05 : x < 0.08 ? 1 : 1 - (x - 0.08) / 0.08);
+  const dbl = random(`dbl${seed}-${n}`) < 0.25 ? one(ph - 0.24) : 0;
+  return Math.max(one(ph), dbl);
+};
+
+/** eye darts: the gaze hops to a nearby point every 1.5–3 s */
+export const saccade = (t: number, seed: number): [number, number] => {
+  const seg = 1.5 + (seed % 3) * 0.5;
+  const n = Math.floor((t + seed) / seg);
+  const into = (t + seed) % seg;
+  const p = (i: number): [number, number] => [(random(`sx${seed}-${i}`) - 0.5) * 4.5, (random(`sy${seed}-${i}`) - 0.5) * 3];
+  const a = p(n - 1);
+  const b = p(n);
+  const k = Math.min(1, into / 0.07);
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+};
+
+export type ExprKey = { t: number; expr: ExpressionName };
+
+/** expression change: blend factor for brows, a forced blink, and a little head pop */
+export const exprChange = (keys: ExprKey[], t: number) => {
+  let k = -1;
+  for (let i = 0; i < keys.length; i++) if (keys[i].t <= t) k = i;
+  if (k <= 0) return { prev: keys[0]?.expr ?? null, cur: keys[0]?.expr ?? null, blend: 1, blink: 0, pop: 0 };
+  const dt = t - keys[k].t;
+  const blend = Math.min(1, Math.max(0, dt / 0.18));
+  const blink = dt >= 0 && dt < 0.14 ? Math.sin((Math.PI * dt) / 0.14) : 0;
+  const pop = dt >= 0 && dt < 0.4 ? Math.sin((Math.PI * dt) / 0.4) * Math.exp(-dt * 4) : 0;
+  return { prev: keys[k - 1].expr, cur: keys[k].expr, blend, blink, pop };
+};

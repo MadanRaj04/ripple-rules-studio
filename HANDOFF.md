@@ -15,7 +15,16 @@
 - **Docs:** `SKILL.md`, `references/style-guide.md`, `character-bible.md`, `episode-format.md` updated with
   the colour rules, cast skin rules, new sets, props, overlays and hooks.
 
+- **Grips:** actors hold props, points and each other's hands (`grip` key, arm IK). Hanging actors
+  hang from the gripping hand.
+- **Animation overhaul** (`src/character/motion.ts`): spring pose transitions with overlapping action and
+  anticipation, lean into travel, air drag on floating limbs, landing squash, speed ghosts, breathing,
+  graded/double blinks, eye darts, expression cross-fade + head pop, curved limbs, livelier walk cycle,
+  layered camera drift. Captions: more space between words, gentler pop.
+- **Filmstrip tool:** `scripts/filmstrip.mjs` renders a run of frames from one moment for motion checks.
+
 ## Next steps
+0. **Environment pass** (next with the user).
 1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.
    - On Windows: `npm run voice -- gravity-off-24h` (uses the built-in voice).
    - Anywhere else: set the provider to `"elevenlabs"` with a voice id and `ELEVENLABS_API_KEY`, then run

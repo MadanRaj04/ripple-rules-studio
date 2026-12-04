@@ -1,7 +1,8 @@
 import React from "react";
-import { motion as M, palette } from "../brand/tokens";
+import { palette } from "../brand/tokens";
 import { StickFigure, ScarfMode } from "../character/StickFigure";
-import { POSES, Pose, PoseName, Motion, addPose, lerpPose, motionLayer, reachArm, solve } from "../character/rig";
+import { Pose, PoseName, Motion, addPose, motionLayer, reachArm, solve } from "../character/rig";
+import { ExprKey, Kinematics, PoseKey, blinkAmount, breathing, evalPose, exprChange, impactSquash, saccade, secondaryMotion, toBody } from "../character/motion";
 import { ExpressionName } from "../character/expressions";
 import { LOOKS, SKIN, crowdHair, crowdOutfit, crowdSkin } from "../character/looks";
 import { SETS } from "../world/sets";
@@ -89,6 +90,10 @@ export type ActorRig = {
   fists: { F?: boolean; B?: boolean };
   /** world positions of both hands after grips */
   hands: { F: Pt; B: Pt };
+  kin: Kinematics;
+  squash: number;
+  face: ReturnType<typeof exprChange>;
+  seed: number;
 };
 
 /**
@@ -102,14 +107,35 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   const facing = sampleStep(a.keys, "facing", t, scene, 1 as 1 | -1).value;
   const mo = sampleStep<typeof a.keys[number], Motion>(a.keys, "motion", t, scene, grounded ? "idle" : "float").value;
   const expr = sampleStep<typeof a.keys[number], ExpressionName>(a.keys, "expr", t, scene, "neutral").value;
-  const ps = sampleStep<typeof a.keys[number], PoseName>(a.keys, "pose", t, scene, grounded ? "stand" : "float");
   const scarfKey = sampleStep<typeof a.keys[number], ScarfMode | undefined>(a.keys, "scarf", t, scene, undefined).value;
-
-  const blendT = Math.min(1, Math.max(0, (t - ps.since) / M.poseBlend));
-  const base = lerpPose(POSES[ps.prev] ?? POSES.stand, POSES[ps.value] ?? POSES.stand, easeFn("smooth")(blendT));
-  const layer = motionLayer(mo, t, seed);
-  const pose = addPose(base, layer.d);
   const s = st.scale * LOOKS[a.look].size;
+
+  // 1. keyed poses through springs (overlap, overshoot, anticipation)
+  const poseKeys: PoseKey[] = a.keys
+    .filter((k) => k.pose !== undefined)
+    .map((k) => ({ t: resolveAt(k.at, scene), pose: k.pose as PoseName }))
+    .sort((x, y) => x.t - y.t);
+  const ev = evalPose(poseKeys, t, grounded ? "stand" : "float");
+  // 2. procedural cycle (walk, float, flail ...)
+  const layer = motionLayer(mo, t, seed);
+  // 3. secondary motion from how the body travels
+  const kin = kinematics(a, t, scene);
+  const vb = toBody(kin.vx, kin.vy, st.rot, facing, s);
+  const ab = toBody(kin.ax, kin.ay, st.rot, facing, s);
+  const withCycle = addPose(ev.pose, layer.d);
+  const sec = secondaryMotion(withCycle, vb, ab, grounded);
+  // 4. breathing / head drift
+  const br = breathing(t, seed, mo === "walk" || mo === "run" || mo === "flail" ? 0.25 : 1);
+  const pose = addPose(addPose(withCycle, sec), br);
+  const squash = impactSquash(
+    Array.from({ length: 14 }, (_, i) => kinematics(a, t - i * KIN_DT, scene).speed),
+    KIN_DT,
+  );
+  const exprKeys: ExprKey[] = a.keys
+    .filter((k) => k.expr !== undefined)
+    .map((k) => ({ t: resolveAt(k.at, scene), expr: k.expr as ExpressionName }))
+    .sort((x, y) => x.t - y.t);
+  const face = exprChange(exprKeys, t);
   const frame: Frame = opts.frame ? { ...opts.frame } : { x: st.x, y: st.y + layer.bob * s, rot: st.rot + layer.spin, sx: s * facing, sy: s };
   const sk = solve(pose, grounded);
 
@@ -174,7 +200,20 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     F: toWorld(frame, arms.handF ?? sk.handF),
     B: toWorld(frame, arms.handB ?? sk.handB),
   };
-  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands };
+  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed };
+};
+
+/** world velocity and acceleration of an actor's keyed position (finite differences) */
+const KIN_DT = 1 / 30;
+export const kinematics = (a: ActorSpec, t: number, scene: TimedScene): Kinematics => {
+  const p0 = actorState(a, t, scene);
+  const p1 = actorState(a, t - KIN_DT, scene);
+  const p2 = actorState(a, t - 2 * KIN_DT, scene);
+  const vx = (p0.x - p1.x) / KIN_DT;
+  const vy = (p0.y - p1.y) / KIN_DT;
+  const ax = (p0.x - 2 * p1.x + p2.x) / (KIN_DT * KIN_DT);
+  const ay = (p0.y - 2 * p1.y + p2.y) / (KIN_DT * KIN_DT);
+  return { vx, vy, ax, ay, speed: Math.hypot(vx, vy) };
 };
 
 const gripWorld = (g: GripTarget, spec: SceneSpec, t: number, scene: TimedScene, depth: number): Pt | null => {
@@ -193,7 +232,7 @@ const gripWorld = (g: GripTarget, spec: SceneSpec, t: number, scene: TimedScene,
 export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => {
   const { t, scene, spec } = useScene();
   const rig = solveActor(a, spec, t, scene);
-  const { grounded, facing, layer, mo, expr, scarfKey, pose, frame } = rig;
+  const { grounded, layer, mo, scarfKey, frame } = rig;
   const st = { ...rig.st, x: frame.x, y: frame.y - layer.bob * frame.sy };
 
   const scarf: ScarfMode = scarfKey ?? (mo === "run" ? "trail" : !grounded || mo === "float" || mo === "flail" ? "up" : mo === "walk" ? "flutter" : "hang");
@@ -216,26 +255,49 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
     return <RippleRing key={i} x={st.x} y={grounded ? st.y : st.y - 20 * s} t={rt} scale={s} flat={grounded} />;
   });
 
-  return (
-    <g opacity={st.opacity}>
-      {shadow}
-      {ripples}
-      <g transform={`translate(${frame.x} ${frame.y}) rotate(${frame.rot}) scale(${frame.sx} ${frame.sy})`}>
+  const lookFor = typeof a.outfit === "number" && a.look !== "pip" ? { ...LOOKS[a.look], ...SKIN[crowdSkin(a.outfit)] } : a.look;
+  const figure = (r: ActorRig, key: string, opacity = 1) => {
+    const f = r.frame;
+    // squash on hard stops: wider + shorter in the body frame, from the feet (grounded) or hip
+    const sq = r.squash;
+    const blink = Math.max(blinkAmount(t, r.seed), r.face.blink);
+    return (
+      <g key={key} opacity={opacity} transform={`translate(${f.x} ${f.y}) rotate(${f.rot}) scale(${f.sx * (1 + sq * 0.7)} ${f.sy * (1 - sq)})`}>
         <StickFigure
-          pose={pose}
-          expression={expr}
-          look={typeof a.outfit === "number" && a.look !== "pip" ? { ...LOOKS[a.look], ...SKIN[crowdSkin(a.outfit)] } : a.look}
+          pose={r.pose}
+          expression={r.face.cur ?? r.expr}
+          look={lookFor}
           outfit={typeof a.outfit === "number" ? crowdOutfit(a.outfit) : a.outfit}
           hair={a.hair ?? (typeof a.outfit === "number" ? crowdHair(a.outfit) : undefined)}
           t={t}
           seed={seed}
-          grounded={grounded}
+          grounded={r.grounded}
           scarf={scarf}
-          light={light && a.lit !== false ? { side: (light.side * facing) as 1 | -1, color: light.color, strength: light.strength } : null}
-          arms={rig.arms}
-          fists={rig.fists}
+          light={light && a.lit !== false ? { side: (light.side * r.facing) as 1 | -1, color: light.color, strength: light.strength } : null}
+          arms={r.arms}
+          fists={r.fists}
+          life={{ blink, look: saccade(t, r.seed), prevExpression: r.face.prev ?? undefined, exprBlend: r.face.blend, pop: r.face.pop }}
         />
       </g>
+    );
+  };
+
+  // speed trails: faint copies a moment behind very fast movers
+  const ghosts: React.ReactNode[] = [];
+  if (rig.kin.speed > 1100) {
+    const k = Math.min(1, (rig.kin.speed - 1100) / 900);
+    [
+      [1 / 30, 0.22],
+      [2 / 30, 0.1],
+    ].forEach(([dt, op], i) => ghosts.push(figure(solveActor(a, spec, t - dt, scene), `g${i}`, op * k)));
+  }
+
+  return (
+    <g opacity={st.opacity}>
+      {shadow}
+      {ripples}
+      {ghosts}
+      {figure(rig, "main")}
     </g>
   );
 };
