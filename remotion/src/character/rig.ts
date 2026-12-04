@@ -71,6 +71,10 @@ export const POSES = {
   curl: P({ lean: 30, head: 25, sB: 60, eB: 110, sF: 70, eF: 110, hB: 95, kB: -120, hF: 90, kF: -115 }),
   anchor: P({ lean: -6, head: -16, sF: 150, eF: 8, sB: -40, eB: 10, hB: 12, kB: -4, hF: -14, kF: 0 }),
   hug: P({ lean: 4, sB: 80, eB: 60, sF: 85, eF: 55, head: 6 }),
+  /** human chain: front arm reaches ahead (to the person in front), back arm trails for the next one */
+  chainLink: P({ lean: 0, head: -6, sF: 124, eF: 6, sB: -30, eB: -6, hB: 16, kB: -18, hF: -10, kF: -12 }),
+  /** both hands closed around something in front of the face (pole, railing, car door). Hands stay clear of the head. */
+  grab: P({ lean: 4, head: -10, sF: 118, eF: 10, sB: 138, eB: 6, hB: 18, kB: -22, hF: -12, kF: -16 }),
 } satisfies Record<string, Pose>;
 
 export type PoseName = keyof typeof POSES;
@@ -193,6 +197,29 @@ const dir = (deg: number): Pt => {
   return { x: Math.sin(r), y: Math.cos(r) };
 };
 const add = (a: Pt, d: Pt, len: number): Pt => ({ x: a.x + d.x * len, y: a.y + d.y * len });
+
+/**
+ * Two-bone IK for an arm, in figure space. Returns the elbow and hand that reach `target` from
+ * `shoulder` (the hand stops at full reach). `bend` = +1/-1 picks which side the elbow goes.
+ */
+export const reachArm = (shoulder: Pt, target: Pt, bend: 1 | -1 = 1) => {
+  const L = PROPORTIONS;
+  const a = L.upperArm;
+  const b = L.foreArm;
+  const dx = target.x - shoulder.x;
+  const dy = target.y - shoulder.y;
+  const raw = Math.hypot(dx, dy) || 0.001;
+  const d = Math.min(a + b - 0.5, Math.max(Math.abs(a - b) + 4, raw));
+  const ux = dx / raw;
+  const uy = dy / raw;
+  const cosA = (a * a + d * d - b * b) / (2 * a * d);
+  const A = Math.acos(Math.max(-1, Math.min(1, cosA))) * bend;
+  const ex = ux * Math.cos(A) - uy * Math.sin(A);
+  const ey = ux * Math.sin(A) + uy * Math.cos(A);
+  const elbow = { x: shoulder.x + ex * a, y: shoulder.y + ey * a };
+  const hand = { x: shoulder.x + ux * d, y: shoulder.y + uy * d };
+  return { elbow, hand, short: raw - d };
+};
 
 export type Skeleton = {
   hip: Pt;

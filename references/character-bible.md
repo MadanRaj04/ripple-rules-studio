@@ -39,7 +39,9 @@ Add a recurring character by adding a look with a `SKIN` tone and an outfit; giv
 
 ## Poses (`POSES` in `rig.ts`)
 
-`stand relaxed wave shock think point reachUp reachDown reachForward celebrate sad shrug sit lie float starfish holdOn curl anchor hug`
+`stand relaxed wave shock think point reachUp reachDown reachForward celebrate sad shrug sit lie float starfish holdOn curl anchor hug chainLink grab`
+
+For holding objects or people, see "Holding things (grips)" in `episode-format.md`.
 
 Angles are in degrees: 0 = limb down, +90 = forward, 180 = up; negative = backward.
 Arms raised straight up hide behind the big head, so raised poses spread arms forward/back (±100–150°).

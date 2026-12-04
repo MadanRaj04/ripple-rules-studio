@@ -439,7 +439,8 @@ export const Caption: React.FC<{ text: string; lt: number; dur: number }> = ({ t
           fontFamily: fonts.body,
           fontWeight: 800,
           fontSize: 46,
-          lineHeight: 1.32,
+          lineHeight: 1.38,
+          wordSpacing: 0,
           color: c.cream,
           textShadow: "0 0 3px #12112A, 0 0 3px #12112A, 0 4px 0 #12112A, 0 0 22px rgba(18,17,42,.8)",
         }}
@@ -457,10 +458,16 @@ export const Caption: React.FC<{ text: string; lt: number; dur: number }> = ({ t
                 display: "inline-block",
                 color: emph && spoken ? c.mint : c.cream,
                 opacity: spoken ? 1 : 0.5,
-                scale: String(1 + pop * 0.1 + (emph ? 0.06 : 0)),
+                // emphasis is a real size change (takes up layout space), so it never overlaps its
+                // neighbours; the pop is a small scale from the word's own centre, and the gap
+                // between words is wide enough to absorb it
+                fontSize: emph ? "1.12em" : "1em",
+                scale: String(1 + pop * 0.07),
+                transformOrigin: "50% 70%",
                 translate: `0 ${-pop * 4}px`,
-                marginRight: i < words.length - 1 ? "0.28em" : 0,
+                marginRight: i < words.length - 1 ? "0.36em" : 0,
                 textTransform: emph ? "uppercase" : "none",
+                letterSpacing: emph ? "0.02em" : 0,
               }}
             >
               {w}

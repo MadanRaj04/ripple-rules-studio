@@ -25,6 +25,10 @@ export type StickFigureProps = {
   light?: FigureLight | null;
   /** force eyes closed (blink override) */
   blink?: boolean;
+  /** IK-solved arm joints (figure space) that replace the posed ones; set by grips */
+  arms?: { elbowF?: Pt; handF?: Pt; elbowB?: Pt; handB?: Pt };
+  /** which hands are closed around something (drawn as a fist) */
+  fists?: { F?: boolean; B?: boolean };
 };
 
 const L = PROPORTIONS;
@@ -68,13 +72,15 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   scarf = "hang",
   light = null,
   blink,
+  arms,
+  fists,
 }) => {
   const uid = useId().replace(/:/g, "");
   const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
   const outfit = outfitIn === undefined ? look.outfit : outfitIn;
   const hair = hairIn ?? look.hair;
   const face: Face = EXPRESSIONS[expression] ?? EXPRESSIONS.neutral;
-  const sk = solve(pose, grounded);
+  const sk = { ...solve(pose, grounded), ...(arms ?? {}) };
 
   const rim = light ? { dx: light.side * 3.4, dy: -1.6, color: light.color, op: light.strength ?? 0.9 } : null;
   const rimBack = rim ? { ...rim, op: rim.op * 0.45 } : null;
@@ -251,7 +257,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     <g>
       <Stroke d={P([sk.shoulder, sk.elbowB, sk.handB])} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
       {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowB, sk.handB)} color={shade(o.topColor, 0.25)} width={sleeveW} rim={rimBack} /> : null}
-      <circle cx={sk.handB.x} cy={sk.handB.y} r={8.5} fill={look.limbBack} />
+      <circle cx={sk.handB.x} cy={sk.handB.y} r={fists?.B ? 10.5 : 8.5} fill={look.limbBack} />
     </g>
   );
   const frontArm = (
@@ -260,7 +266,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
       {o ? <path d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} stroke="#12112A" strokeOpacity={0.28} strokeWidth={sleeveW + 5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
       {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} color={sleeveCol} width={sleeveW} rim={rim} /> : null}
       {rim ? <circle cx={sk.handF.x + rim.dx} cy={sk.handF.y + rim.dy} r={8.5} fill={rim.color} fillOpacity={rim.op} /> : null}
-      <circle cx={sk.handF.x} cy={sk.handF.y} r={8.5} fill={look.limb} />
+      <circle cx={sk.handF.x} cy={sk.handF.y} r={fists?.F ? 10.5 : 8.5} fill={look.limb} />
     </g>
   );
   const torso = o ? torsoGarment?.node : <Stroke d={`M ${f2(sk.hip.x)} ${f2(sk.hip.y)} L ${f2(sk.neck.x)} ${f2(sk.neck.y)}`} color={look.limb} width={L.torsoWidth} rim={rim} />;

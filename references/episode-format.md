@@ -74,6 +74,27 @@ For a value to hold and then move, repeat it: `{ at: "L1", x: 960 }, { at: "L2",
 
 Grounded actors: `y` = feet. At scale 1 the head top is ~300 px above `y`.
 
+### Holding things (grips)
+
+A key can set what each hand holds; the arm bends to reach it (IK) and a floating actor **hangs**
+from it: the body is placed so the posed hand sits on the target, so the pose decides how they hang.
+
+```ts
+grip: { F: { prop: "lamp", dy: -300 }, B: { prop: "lamp", dy: -250 } }   // both hands on a prop (prop-local offset)
+grip: { F: { actor: "n1" } }                                           // hold another actor's hand (default their back hand)
+grip: { B: { x: 690, y: 762 } }                                        // a fixed world point (railing)
+grip: null                                                             // let go (arms swing back to the pose)
+```
+
+- Give the prop an `id` to grip it. Grips follow moving/drifting props.
+- Grips blend in over 0.3 s; gripping hands are drawn as fists.
+- `hang` (actor option) defaults to true when floating, false when grounded (grounded actors only reach).
+- Use poses that keep hands **clear of the head**: `grab` (pole, railing, car door), `chainLink`
+  (human chains: front hand forward, back hand trailing for the next person), `anchor`, `reachDown`.
+  `holdOn` puts both hands overhead, where the big head hides them, so avoid it with grips.
+- Typical angles: flag on a pole to its left: `pose: "grab", facing: -1, rot: -56`; chain going left:
+  `pose: "chainLink", facing: -1, rot: -45`; floating up above something you hold: `rot` ≈ 110–150.
+
 ## Overlays
 
 | type | fields | default life |

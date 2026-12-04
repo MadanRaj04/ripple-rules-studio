@@ -37,8 +37,21 @@ export type CameraKey = {
   ease?: Ease;
 };
 
+/**
+ * GRIPS — what a hand is holding. The arm bends (2-bone IK) to reach the target, and a floating
+ * actor is pulled so the hand stays on it (they hang from the object instead of hovering near it).
+ *   { x, y }                      a fixed world point
+ *   { prop: "id", dx?, dy? }      a point on a prop (prop-local offset; follows the prop as it moves)
+ *   { actor: "id", hand?: "F"|"B" } another actor's hand (hand-holding chains; default their back hand)
+ */
+export type GripTarget = { x: number; y: number } | { prop: string; dx?: number; dy?: number } | { actor: string; hand?: "F" | "B" };
+/** per-hand grips; null releases. F = front hand, B = back hand */
+export type GripSpec = { F?: GripTarget | null; B?: GripTarget | null };
+
 export type ActorKey = {
   at: At;
+  /** start / change / release (null) what the hands hold. Step value, like pose. */
+  grip?: GripSpec | null;
   x?: number;
   y?: number;
   scale?: number;
@@ -69,6 +82,8 @@ export type ActorSpec = {
   keys: ActorKey[];
   /** trademark mint ripple rings around the actor at these moments */
   ripples?: At[];
+  /** gripping pulls the body so the hand stays on the target. default: true when floating, false when grounded */
+  hang?: boolean;
 };
 
 export type PropKind =
@@ -116,6 +131,8 @@ export type PropKey = { at: At; x?: number; y?: number; rot?: number; scale?: nu
 export type RopeEnd = { actor: string; hand?: boolean } | { x: number; y: number };
 
 export type PropSpec = {
+  /** name it to let actors grip it ({ prop: "id" }) */
+  id?: string;
   kind: PropKind;
   keys: PropKey[];
   /** adds a lazy zero-g bob + spin on top of the keys. true = from scene start, or an At anchor = from then */

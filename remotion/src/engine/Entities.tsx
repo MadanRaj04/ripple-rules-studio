@@ -1,7 +1,7 @@
 import React from "react";
 import { motion as M, palette } from "../brand/tokens";
 import { StickFigure, ScarfMode } from "../character/StickFigure";
-import { POSES, PoseName, Motion, addPose, lerpPose, motionLayer } from "../character/rig";
+import { POSES, Pose, PoseName, Motion, addPose, lerpPose, motionLayer, reachArm, solve } from "../character/rig";
 import { ExpressionName } from "../character/expressions";
 import { LOOKS, SKIN, crowdHair, crowdOutfit, crowdSkin } from "../character/looks";
 import { SETS } from "../world/sets";
@@ -9,7 +9,7 @@ import { PropShape } from "../world/props";
 import { RippleRing } from "../world/fx";
 import { easeFn, resolveAt, sampleNumber, sampleStep } from "./timing";
 import { useScene } from "./SceneContext";
-import type { ActorSpec, PropSpec, RopeEnd, SceneSpec, TimedScene } from "./types";
+import type { ActorSpec, GripSpec, GripTarget, PropSpec, RopeEnd, SceneSpec, TimedScene } from "./types";
 
 /** Resolve the scene key light (scene override > set default). */
 export const sceneLight = (spec: SceneSpec) => {
@@ -32,8 +32,71 @@ export const actorState = (a: ActorSpec, t: number, scene: TimedScene) => {
   };
 };
 
-export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => {
-  const { t, scene, spec } = useScene();
+type Pt = { x: number; y: number };
+/** an actor's or prop's placement: world = (x,y) + rotate(rot) · (sx·lx, sy·ly) */
+type Frame = { x: number; y: number; rot: number; sx: number; sy: number };
+const rad = (d: number) => (d * Math.PI) / 180;
+const vecToWorld = (f: Frame, v: Pt): Pt => {
+  const lx = v.x * f.sx;
+  const ly = v.y * f.sy;
+  const c = Math.cos(rad(f.rot));
+  const s = Math.sin(rad(f.rot));
+  return { x: lx * c - ly * s, y: lx * s + ly * c };
+};
+const toWorld = (f: Frame, p: Pt): Pt => {
+  const v = vecToWorld(f, p);
+  return { x: f.x + v.x, y: f.y + v.y };
+};
+const toLocal = (f: Frame, p: Pt): Pt => {
+  const dx = p.x - f.x;
+  const dy = p.y - f.y;
+  const c = Math.cos(rad(-f.rot));
+  const s = Math.sin(rad(-f.rot));
+  return { x: (dx * c - dy * s) / f.sx, y: (dx * s + dy * c) / f.sy };
+};
+const lerpPt = (a: Pt, b: Pt, k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+
+/** where a prop is drawn (shared by Prop and grips, so hands land exactly on it) */
+const propFrame = (p: PropSpec, seed: number, t: number, scene: TimedScene): Frame => {
+  const k = p.keys;
+  const x = sampleNumber(k, "x", t, scene, 0);
+  const y = sampleNumber(k, "y", t, scene, 0);
+  const rot = sampleNumber(k, "rot", t, scene, 0);
+  const scale = sampleNumber(k, "scale", t, scene, 1);
+  const sd = p.seed ?? seed;
+  const driftStart = p.drift === undefined || p.drift === false ? null : p.drift === true ? 0 : resolveAt(p.drift, scene);
+  const dt = driftStart === null ? 0 : Math.max(0, t - driftStart);
+  const ramp = Math.min(1, dt / 1.5);
+  const bob = driftStart === null ? 0 : Math.sin(dt * 0.9 + sd) * 10 * ramp;
+  const spin = driftStart === null ? 0 : dt * (p.spin ?? 8 + (sd % 5) * 4) * (sd % 2 ? 1 : -1) * ramp;
+  return { x, y: y + bob, rot: rot + spin, sx: scale * (p.flip ? -1 : 1), sy: scale };
+};
+
+/** seconds for a grip to close / an arm to swing onto its target */
+const GRIP_BLEND = 0.3;
+
+export type ActorRig = {
+  frame: Frame;
+  pose: Pose;
+  grounded: boolean;
+  facing: 1 | -1;
+  layer: { bob: number; spin: number };
+  st: ReturnType<typeof actorState>;
+  mo: Motion;
+  expr: ExpressionName;
+  scarfKey: ScarfMode | undefined;
+  arms: { elbowF?: Pt; handF?: Pt; elbowB?: Pt; handB?: Pt };
+  fists: { F?: boolean; B?: boolean };
+  /** world positions of both hands after grips */
+  hands: { F: Pt; B: Pt };
+};
+
+/**
+ * Solve one actor for time t: pose + motion, then grips (arm IK), then the hang pull that keeps a
+ * gripping hand on its target. Grips on other actors' hands resolve recursively (depth-limited).
+ */
+export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: TimedScene, depth = 0, opts: { frame?: Frame; noPull?: boolean } = {}): ActorRig => {
+  const seed = (spec.actors ?? []).indexOf(a) + 1;
   const grounded = a.grounded ?? true;
   const st = actorState(a, t, scene);
   const facing = sampleStep(a.keys, "facing", t, scene, 1 as 1 | -1).value;
@@ -46,12 +109,97 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
   const base = lerpPose(POSES[ps.prev] ?? POSES.stand, POSES[ps.value] ?? POSES.stand, easeFn("smooth")(blendT));
   const layer = motionLayer(mo, t, seed);
   const pose = addPose(base, layer.d);
+  const s = st.scale * LOOKS[a.look].size;
+  const frame: Frame = opts.frame ? { ...opts.frame } : { x: st.x, y: st.y + layer.bob * s, rot: st.rot + layer.spin, sx: s * facing, sy: s };
+  const sk = solve(pose, grounded);
+
+  const gs = sampleStep<typeof a.keys[number], GripSpec | null>(a.keys, "grip", t, scene, null);
+  const arms: ActorRig["arms"] = {};
+  const fists: ActorRig["fists"] = {};
+  let pull: Pt = { x: 0, y: 0 };
+  let pulls = 0;
+
+  (["F", "B"] as const).forEach((h) => {
+    const cur = gs.value?.[h] ?? null;
+    const prev = gs.prev?.[h] ?? null;
+    const changed = JSON.stringify(cur) !== JSON.stringify(prev);
+    const k = changed ? easeFn("smooth")(Math.min(1, Math.max(0, (t - gs.since) / GRIP_BLEND))) : 1;
+    // the target we're moving toward, and the one we're leaving (for a smooth hand-over)
+    const tgt = cur ? gripWorld(cur, spec, t, scene, depth) : null;
+    const from = changed && prev ? gripWorld(prev, spec, t, scene, depth) : null;
+    const fkElbow = h === "F" ? sk.elbowF : sk.elbowB;
+    const fkHand = h === "F" ? sk.handF : sk.handB;
+    const solveTo = (w: Pt) => reachArm(sk.shoulder, toLocal(frame, w), h === "F" ? -1 : 1);
+    let elbow = fkElbow;
+    let hand = fkHand;
+    if (from) {
+      const r = solveTo(from);
+      elbow = r.elbow;
+      hand = r.hand;
+    }
+    if (tgt) {
+      const r = solveTo(tgt);
+      elbow = lerpPt(elbow, r.elbow, k);
+      hand = lerpPt(hand, r.hand, k);
+      fists[h] = k > 0.6;
+      // hanging: move the body so the POSED hand sits on the target (the pose decides how they
+      // hang); the IK above then only makes the small final correction
+      const fkWorld = toWorld(frame, fkHand);
+      pull = { x: pull.x + (tgt.x - fkWorld.x) * k, y: pull.y + (tgt.y - fkWorld.y) * k };
+      pulls++;
+    } else if (from) {
+      elbow = lerpPt(elbow, fkElbow, k);
+      hand = lerpPt(hand, fkHand, k);
+    }
+    if (tgt || from) {
+      if (h === "F") {
+        arms.elbowF = elbow;
+        arms.handF = hand;
+      } else {
+        arms.elbowB = elbow;
+        arms.handB = hand;
+      }
+    }
+  });
+
+  const hang = a.hang ?? !grounded;
+  if (hang && pulls && !opts.noPull) {
+    frame.x += pull.x / pulls;
+    frame.y += pull.y / pulls;
+    // re-solve the arms from the new body position
+    const again = solveActor(a, spec, t, scene, depth, { frame, noPull: true });
+    return again;
+  }
+  const hands = {
+    F: toWorld(frame, arms.handF ?? sk.handF),
+    B: toWorld(frame, arms.handB ?? sk.handB),
+  };
+  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands };
+};
+
+const gripWorld = (g: GripTarget, spec: SceneSpec, t: number, scene: TimedScene, depth: number): Pt | null => {
+  if ("x" in g) return { x: g.x, y: g.y };
+  if ("prop" in g) {
+    const props = spec.props ?? [];
+    const p = props.find((q) => q.id === g.prop);
+    if (!p) return null;
+    return toWorld(propFrame(p, props.indexOf(p) + 1, t, scene), { x: g.dx ?? 0, y: g.dy ?? 0 });
+  }
+  const other = (spec.actors ?? []).find((q) => q.id === g.actor);
+  if (!other || depth > 12) return null;
+  return solveActor(other, spec, t, scene, depth + 1).hands[g.hand ?? "B"];
+};
+
+export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => {
+  const { t, scene, spec } = useScene();
+  const rig = solveActor(a, spec, t, scene);
+  const { grounded, facing, layer, mo, expr, scarfKey, pose, frame } = rig;
+  const st = { ...rig.st, x: frame.x, y: frame.y - layer.bob * frame.sy };
 
   const scarf: ScarfMode = scarfKey ?? (mo === "run" ? "trail" : !grounded || mo === "float" || mo === "flail" ? "up" : mo === "walk" ? "flutter" : "hang");
   const look = LOOKS[a.look];
   const light = sceneLight(spec);
   const s = st.scale * look.size;
-
   // contact shadow
   let shadow: React.ReactNode = null;
   if (a.shadowY !== null) {
@@ -72,7 +220,7 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
     <g opacity={st.opacity}>
       {shadow}
       {ripples}
-      <g transform={`translate(${st.x} ${st.y + layer.bob * s}) rotate(${st.rot + layer.spin}) scale(${s * facing} ${s})`}>
+      <g transform={`translate(${frame.x} ${frame.y}) rotate(${frame.rot}) scale(${frame.sx} ${frame.sy})`}>
         <StickFigure
           pose={pose}
           expression={expr}
@@ -84,6 +232,8 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
           grounded={grounded}
           scarf={scarf}
           light={light && a.lit !== false ? { side: (light.side * facing) as 1 | -1, color: light.color, strength: light.strength } : null}
+          arms={rig.arms}
+          fists={rig.fists}
         />
       </g>
     </g>
@@ -95,10 +245,8 @@ const ropePoint = (e: RopeEnd, spec: SceneSpec, t: number, scene: TimedScene) =>
   if ("x" in e) return { x: e.x, y: e.y };
   const a = (spec.actors ?? []).find((x) => x.id === e.actor);
   if (!a) return { x: 0, y: 0 };
-  const st = actorState(a, t, scene);
-  const s = st.scale * LOOKS[a.look].size;
-  const grounded = a.grounded ?? true;
-  return { x: st.x, y: grounded ? st.y - 150 * s : st.y - 40 * s };
+  // a rope ends in the actor's front hand
+  return solveActor(a, spec, t, scene).hands.F;
 };
 
 const Rope: React.FC<{ p: PropSpec }> = ({ p }) => {
@@ -123,21 +271,11 @@ const Rope: React.FC<{ p: PropSpec }> = ({ p }) => {
 export const Prop: React.FC<{ p: PropSpec; seed: number }> = ({ p, seed }) => {
   const { t, scene } = useScene();
   if (p.kind === "rope") return <Rope p={p} />;
-  const k = p.keys;
-  const x = sampleNumber(k, "x", t, scene, 0);
-  const y = sampleNumber(k, "y", t, scene, 0);
-  const rot = sampleNumber(k, "rot", t, scene, 0);
-  const scale = sampleNumber(k, "scale", t, scene, 1);
-  const opacity = sampleNumber(k, "opacity", t, scene, 1);
-  const sd = p.seed ?? seed;
-  const driftStart = p.drift === undefined || p.drift === false ? null : p.drift === true ? 0 : resolveAt(p.drift, scene);
-  const dt = driftStart === null ? 0 : Math.max(0, t - driftStart);
-  const ramp = Math.min(1, dt / 1.5);
-  const bob = driftStart === null ? 0 : Math.sin(dt * 0.9 + sd) * 10 * ramp;
-  const spin = driftStart === null ? 0 : dt * (p.spin ?? 8 + (sd % 5) * 4) * (sd % 2 ? 1 : -1) * ramp;
+  const f = propFrame(p, seed, t, scene);
+  const opacity = sampleNumber(p.keys, "opacity", t, scene, 1);
   return (
-    <g transform={`translate(${x} ${y + bob}) rotate(${rot + spin}) scale(${scale * (p.flip ? -1 : 1)} ${scale})`} opacity={opacity}>
-      <PropShape kind={p.kind} t={t} seed={sd} color={p.color} />
+    <g transform={`translate(${f.x} ${f.y}) rotate(${f.rot}) scale(${f.sx} ${f.sy})`} opacity={opacity}>
+      <PropShape kind={p.kind} t={t} seed={p.seed ?? seed} color={p.color} />
     </g>
   );
 };
