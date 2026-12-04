@@ -51,7 +51,7 @@ const extraBase = {
   face: "#2A1E1A",
   scarf: null,
   accessory: "none" as Accessory,
-  accessoryColor: palette.indigo600,
+  accessoryColor: w.denim,
   hair: "none" as Hair,
   hairColor: w.ink,
   blush: false,
@@ -189,6 +189,13 @@ export const crowdOutfit = (seed: number): Outfit => {
     accent: w.bone,
     longSleeves: r(6) < 0.6,
   };
+};
+
+/** Deterministic skin tone for crowds: same seed → same person, varied across the crowd. */
+export const crowdSkin = (seed: number): SkinTone => {
+  const tones: SkinTone[] = ["light", "fair", "tan", "brown", "deep"];
+  const x = Math.sin(seed * 41.17 + 9.3) * 43758.5453;
+  return tones[Math.floor((x - Math.floor(x)) * tones.length)];
 };
 
 export const crowdHair = (seed: number): Hair => (["short", "long", "bun", "curly", "bob", "spiky", "none"] as Hair[])[Math.floor(Math.abs(Math.sin(seed * 3.7)) * 7)];

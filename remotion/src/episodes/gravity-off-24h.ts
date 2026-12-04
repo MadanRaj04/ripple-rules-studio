@@ -343,7 +343,7 @@ export const gravityOff24h: EpisodeSpec = {
       props: [
         P("lampPost", [{ at: 0, x: 1500, y: 850 }], { layer: "back" }),
         P("lampPost", [{ at: 0, x: 3100, y: 850 }], { layer: "back" }),
-        P("car", [{ at: 0, x: 2200, y: 968 }, { at: "end", x: 2220, y: 930, rot: -3 }], { drift: "L2", spin: 0.8, color: "#4A5578" }),
+        P("car", [{ at: 0, x: 2200, y: 968 }, { at: "end", x: 2220, y: 930, rot: -3 }], { drift: "L2", spin: 0.8, color: "#3E6FA8" }),
         P("dog", [{ at: 0, x: 1880, y: 760, rot: -10 }, { at: "end", x: 1960, y: 640, rot: 20 }], { drift: true }),
         ...swarm("leaf", 8, 21, [1200, 200, 1800, 500], [120, -140]),
       ],
@@ -378,7 +378,7 @@ export const gravityOff24h: EpisodeSpec = {
         { at: "end", x: 2500, y: 640, zoom: 0.95 },
       ],
       props: [
-        P("car", [{ at: 0, x: 700, y: 968 }, { at: "L1", x: 1000, y: 968 }, { at: "L2.end", x: 2100, y: 940, rot: -2, ease: "linear" }, { at: "end", x: 3000, y: 910, rot: -4, ease: "linear" }], { color: "#7A5A8C" }),
+        P("car", [{ at: 0, x: 700, y: 968 }, { at: "L1", x: 1000, y: 968 }, { at: "L2.end", x: 2100, y: 940, rot: -2, ease: "linear" }, { at: "end", x: 3000, y: 910, rot: -4, ease: "linear" }], { color: "#B8BEC6" }),
         P("bus", [{ at: 0, x: -600, y: 990, scale: 0.9 }, { at: "L3", x: -200, y: 990, scale: 0.9 }, { at: "end", x: 3100, y: 970, rot: -1, ease: "linear" }]),
         P("lampPost", [{ at: 0, x: 1400, y: 850 }], { layer: "back" }),
       ],
@@ -694,7 +694,7 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       camera: [{ at: 0, x: 960, y: 540, zoom: 1 }, { at: "end", x: 960, y: 560, zoom: 1.15 }],
       props: [P("earth", [{ at: 0, x: 960, y: 560, scale: 1.6 }, { at: "end", x: 960, y: 560, scale: 1.7 }])],
-      overlays: [{ type: "stamp", at: "L2+2.2", until: "end", text: "Unknown", x: 960, y: 880, rot: -5, color: "alert" }],
+      overlays: [{ type: "stamp", at: "L2+2.2", until: "end", text: "Unknown", x: 1460, y: 300, rot: -5, color: "alert" }],
       hooks: [
         { type: "shake", at: "L2", dur: 1.4, amp: 10 },
         { type: "shake", at: "L2+2.2", dur: 0.6, amp: 18 },

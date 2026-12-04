@@ -3,7 +3,7 @@ import { motion as M, palette } from "../brand/tokens";
 import { StickFigure, ScarfMode } from "../character/StickFigure";
 import { POSES, PoseName, Motion, addPose, lerpPose, motionLayer } from "../character/rig";
 import { ExpressionName } from "../character/expressions";
-import { LOOKS, crowdHair, crowdOutfit } from "../character/looks";
+import { LOOKS, SKIN, crowdHair, crowdOutfit, crowdSkin } from "../character/looks";
 import { SETS } from "../world/sets";
 import { PropShape } from "../world/props";
 import { RippleRing } from "../world/fx";
@@ -76,7 +76,7 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
         <StickFigure
           pose={pose}
           expression={expr}
-          look={a.look}
+          look={typeof a.outfit === "number" && a.look !== "pip" ? { ...LOOKS[a.look], ...SKIN[crowdSkin(a.outfit)] } : a.look}
           outfit={typeof a.outfit === "number" ? crowdOutfit(a.outfit) : a.outfit}
           hair={a.hair ?? (typeof a.outfit === "number" ? crowdHair(a.outfit) : undefined)}
           t={t}

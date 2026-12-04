@@ -14,7 +14,7 @@ export const mix = (a: string, b: string, t: number) => {
   return toHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
 };
 
-/** darken toward the brand's deepest ink (keeps shadows in the indigo family) */
-export const shade = (hex: string, amt = 0.25) => mix(hex, "#12112A", amt);
+/** darken toward a neutral near-black (no purple cast on real-world objects) */
+export const shade = (hex: string, amt = 0.25) => mix(hex, "#16171A", amt);
 /** lighten toward cream */
 export const tint = (hex: string, amt = 0.25) => mix(hex, "#FFF4E0", amt);

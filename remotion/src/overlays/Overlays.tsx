@@ -268,14 +268,14 @@ export const EarthSpinDiagram: React.FC<OverlayTime & { t: number; tangentAt: nu
           <circle cx={cx} cy={cy} r={R} />
         </clipPath>
       </defs>
-      <circle cx={cx} cy={cy} r={R + 26} fill={c.mint} opacity={0.12} />
-      <circle cx={cx} cy={cy} r={R} fill={c.indigo500} />
+      <circle cx={cx} cy={cy} r={R + 26} fill="#8EC7F2" opacity={0.18} />
+      <circle cx={cx} cy={cy} r={R} fill="#2F7FC0" />
       <g clipPath="url(#earthClip)">
         {Array.from({ length: 6 }).map((_, i) => {
           const a = ((i * 60 + spin) % 360) * (Math.PI / 180);
-          return <ellipse key={i} cx={cx + Math.cos(a) * R * 0.6} cy={cy + Math.sin(a) * R * 0.5} rx={90} ry={56} fill={c.indigo400} />;
+          return <ellipse key={i} cx={cx + Math.cos(a) * R * 0.6} cy={cy + Math.sin(a) * R * 0.5} rx={90} ry={56} fill="#5E9E4A" />;
         })}
-        <circle cx={cx - 110} cy={cy - 120} r={R} fill={c.indigo300} opacity={0.12} />
+        <circle cx={cx - 110} cy={cy - 120} r={R} fill="#FFFFFF" opacity={0.1} />
       </g>
       {/* spin arrow */}
       <path d={`M ${cx - R - 60} ${cy + 40} A ${R + 60} ${R + 60} 0 0 1 ${cx - 120} ${cy - R - 40}`} fill="none" stroke={c.cream} strokeWidth={6} strokeDasharray="4 14" strokeLinecap="round" opacity={0.7} />

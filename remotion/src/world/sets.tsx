@@ -6,9 +6,11 @@ import { Layer, useScene } from "../engine/SceneContext";
 import type { SetName, TimeOfDay } from "../engine/types";
 import { Dust, Stars } from "./fx";
 import { PropShape } from "./props";
+import { DISTANT_CITY, NATURAL_SKY, NATURAL_SUN, NEAR_CITY, env, mat } from "./palettes";
 
 /**
- * SETS — flat, layered, slightly blurred backgrounds in the indigo family.
+ * SETS — flat, layered, slightly blurred backgrounds in NATURAL colours (see palettes.ts).
+ * Brand indigo/mint only appears in the void (infographic) set and UI overlays.
  * Depth recipe (the "cinematic flat" look):
  *   depth 0.1–0.2  sky   : gradient + sun/moon glow
  *   depth 0.2–0.4  far   : blur 3–5, low contrast, atmospheric haze
@@ -19,17 +21,12 @@ import { PropShape } from "./props";
  * light (side + colour) that rim-lights the characters.
  */
 
-export const SKY: Record<TimeOfDay, [string, string, string]> = {
-  night: [c.indigo900, c.indigo800, c.indigo700],
-  dawn: [c.indigo600, "#8C7DB8", "#F2C9A8"],
-  day: ["#5B58B0", "#8F8CD6", "#CFCBF2"],
-  dusk: [c.indigo800, c.indigo500, "#E8A99A"],
-};
+export const SKY = NATURAL_SKY;
 
 const SUN: Record<TimeOfDay, { x: number; y: number; r: number; color: string; glow: number } | null> = {
-  dawn: { x: 0.22, y: 0.62, r: 70, color: c.sun, glow: 0.55 },
-  day: { x: 0.78, y: 0.16, r: 54, color: "#FFF1D6", glow: 0.35 },
-  dusk: { x: 0.8, y: 0.58, r: 80, color: "#FFC29A", glow: 0.6 },
+  dawn: { x: 0.22, y: 0.62, r: 70, color: NATURAL_SUN.dawn, glow: 0.55 },
+  day: { x: 0.78, y: 0.16, r: 54, color: NATURAL_SUN.day, glow: 0.45 },
+  dusk: { x: 0.8, y: 0.58, r: 80, color: NATURAL_SUN.dusk, glow: 0.6 },
   night: null,
 };
 
@@ -81,7 +78,8 @@ const Clouds: React.FC<{ w: number; y: number; count?: number; seed: string; opa
   speed = 6,
   color,
 }) => {
-  const { t } = useScene();
+  const { t, setValues } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "day";
   return (
     <g opacity={opacity}>
       {Array.from({ length: count }).map((_, i) => {
@@ -91,7 +89,7 @@ const Clouds: React.FC<{ w: number; y: number; count?: number; seed: string; opa
         const s = 0.5 + random(`${seed}s${i}`) * 0.8;
         return (
           <g key={i} transform={`translate(${x} ${yy}) scale(${s})`}>
-            <PropShape kind="cloud" t={t} color={color} />
+            <PropShape kind="cloud" t={t} color={color ?? (tod === "night" ? "#3A4A66" : tod === "dusk" ? "#F4C6A8" : tod === "dawn" ? "#FBE3D2" : mat.cloud)} />
           </g>
         );
       })}
@@ -122,7 +120,7 @@ const Building: React.FC<{ x: number; y: number; w: number; h: number; fill: str
   return (
     <g>
       <rect x={x} y={y} width={bw} height={h} fill={fill} />
-      <rect x={x + bw * 0.82} y={y} width={bw * 0.18} height={h} fill="#12112A" opacity={0.14} />
+      <rect x={x + bw * 0.82} y={y} width={bw * 0.18} height={h} fill="#000000" opacity={0.12} />
       {detail ? (
         <>
           <rect x={x - 8} y={y - 14} width={bw + 16} height={16} fill={tint(fill, 0.08)} />
@@ -189,14 +187,14 @@ const BedroomBack: React.FC = () => {
       {/* view through window */}
       <Layer depth={0.3} blur={3}>
         <Sky w={1920} h={1080} tod={tod} id="bedSky" />
-        <Skyline w={1920} base={760} tod={tod} fill={c.indigo600} seed="bedsky" scale={0.8} />
+        <Skyline w={1920} base={760} tod={tod} fill={DISTANT_CITY[tod]} seed="bedsky" scale={0.8} />
       </Layer>
       <Layer depth={1}>
         <defs>
           <linearGradient id="bedWall" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor={c.indigo600} />
-            <stop offset="45%" stopColor={c.indigo700} />
-            <stop offset="100%" stopColor={c.indigo800} />
+            <stop offset="0%" stopColor={env.bedroom.wallA} />
+            <stop offset="45%" stopColor={env.bedroom.wallB} />
+            <stop offset="100%" stopColor={env.bedroom.wallC} />
           </linearGradient>
           <linearGradient id="bedBeam" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={c.sun} stopOpacity={0.28} />
@@ -207,23 +205,23 @@ const BedroomBack: React.FC = () => {
         <path d={`M -400 -300 H 2320 V 1400 H -400 Z M 220 190 H 760 V 640 H 220 Z`} fillRule="evenodd" fill="url(#bedWall)" />
         {/* wallpaper stripes */}
         {Array.from({ length: 22 }).map((_, i) => (
-          <rect key={`wp${i}`} x={-300 + i * 120} y={-300} width={2} height={1000} fill={c.indigo500} opacity={0.18} />
+          <rect key={`wp${i}`} x={-300 + i * 120} y={-300} width={2} height={1000} fill={env.bedroom.stripe} opacity={0.35} />
         ))}
         {Array.from({ length: 9 }).map((_, i) => (
-          <rect key={i} x={-200 + i * 300} y={720} width={6} height={180} fill={c.indigo800} opacity={0.6} />
+          <rect key={i} x={-200 + i * 300} y={720} width={6} height={180} fill={env.bedroom.wallC} opacity={0.5} />
         ))}
-        <rect x={-400} y={700} width={2720} height={14} fill={c.indigo600} />
+        <rect x={-400} y={700} width={2720} height={14} fill={env.bedroom.skirting} />
         {/* window frame */}
-        <rect x={210} y={180} width={560} height={470} fill="none" stroke={c.indigo500} strokeWidth={20} rx={6} />
-        <rect x={482} y={190} width={16} height={450} fill={c.indigo500} />
-        <rect x={180} y={640} width={620} height={26} rx={6} fill={c.indigo500} />
+        <rect x={210} y={180} width={560} height={470} fill="none" stroke={env.bedroom.windowFrame} strokeWidth={20} rx={6} />
+        <rect x={482} y={190} width={16} height={450} fill={env.bedroom.windowFrame} />
+        <rect x={180} y={640} width={620} height={26} rx={6} fill={env.bedroom.windowFrame} />
         {/* sunbeam through the window onto the floor */}
         {tod === "dawn" || tod === "day" ? <path d="M 220 190 L 760 190 L 1500 1000 L 700 1000 Z" fill="url(#bedBeam)" /> : null}
         {/* curtains */}
-        <path d="M 150 150 Q 190 400 160 690 L 250 690 Q 230 400 250 150 Z" fill={c.indigo500} />
-        <path d="M 170 150 Q 200 400 180 690 L 196 690 Q 214 400 196 150 Z" fill={c.indigo400} opacity={0.6} />
-        <path d="M 730 150 Q 750 400 720 690 L 820 690 Q 790 400 830 150 Z" fill={c.indigo500} />
-        <rect x={130} y={140} width={720} height={16} rx={8} fill={c.indigo400} />
+        <path d="M 150 150 Q 190 400 160 690 L 250 690 Q 230 400 250 150 Z" fill={env.bedroom.curtain} />
+        <path d="M 170 150 Q 200 400 180 690 L 196 690 Q 214 400 196 150 Z" fill={env.bedroom.curtainLight} opacity={0.7} />
+        <path d="M 730 150 Q 750 400 720 690 L 820 690 Q 790 400 830 150 Z" fill={env.bedroom.curtain} />
+        <rect x={130} y={140} width={720} height={16} rx={8} fill={env.bedroom.rail} />
         {/* poster: the ripple logo, an easter egg */}
         <g transform="translate(1560 330)">
           <rect x={-110} y={-140} width={220} height={280} rx={8} fill={c.midnight} />
@@ -232,7 +230,7 @@ const BedroomBack: React.FC = () => {
           <circle r={18} fill={c.coral} />
         </g>
         {/* string lights */}
-        <path d="M 900 120 Q 1200 200 1500 130 Q 1700 90 1900 150" stroke={c.indigo800} strokeWidth={3} fill="none" />
+        <path d="M 900 120 Q 1200 200 1500 130 Q 1700 90 1900 150" stroke={env.bedroom.cord} strokeWidth={3} fill="none" />
         {Array.from({ length: 12 }).map((_, i) => {
           const x = 920 + i * 82;
           const y = 140 + Math.sin((i / 11) * Math.PI * 2) * 30 + 20;
@@ -245,7 +243,7 @@ const BedroomBack: React.FC = () => {
           );
         })}
         {/* shelf with stuff that floats in zero-g */}
-        <rect x={1060} y={420} width={300} height={14} rx={4} fill={c.indigo500} />
+        <rect x={1060} y={420} width={300} height={14} rx={4} fill={env.bedroom.shelf} />
         <g transform={`translate(1110 ${392 + floatY(1)}) rotate(${zeroG ? t * 12 : 0})`}>
           <PropShape kind="book" t={t} seed={1} />
         </g>
@@ -256,22 +254,22 @@ const BedroomBack: React.FC = () => {
           <PropShape kind="plant" t={t} seed={3} />
         </g>
         {/* floor + rug */}
-        <rect x={-400} y={900} width={2720} height={500} fill={c.indigo800} />
+        <rect x={-400} y={900} width={2720} height={500} fill={env.bedroom.floor} />
         {Array.from({ length: 14 }).map((_, i) => (
-          <rect key={`fb${i}`} x={-400 + i * 200} y={900} width={3} height={500} fill={c.indigo900} opacity={0.5} />
+          <rect key={`fb${i}`} x={-400 + i * 200} y={900} width={3} height={500} fill={env.bedroom.floorSeam} opacity={0.6} />
         ))}
-        <ellipse cx={1000} cy={985} rx={520} ry={60} fill={c.indigo600} opacity={0.7} />
-        <ellipse cx={1000} cy={985} rx={440} ry={44} fill="none" stroke={c.indigo500} strokeWidth={6} opacity={0.6} />
+        <ellipse cx={1000} cy={985} rx={520} ry={60} fill={env.bedroom.rug} opacity={0.9} />
+        <ellipse cx={1000} cy={985} rx={440} ry={44} fill="none" stroke={env.bedroom.rugRing} strokeWidth={6} opacity={0.7} />
         {/* bed */}
-        <rect x={1180} y={640} width={26} height={280} rx={8} fill={c.indigo500} />
-        <rect x={1180} y={760} width={620} height={110} rx={14} fill={c.indigo500} />
-        <rect x={1180} y={830} width={620} height={40} rx={10} fill={c.indigo600} opacity={0.6} />
-        <rect x={1194} y={720} width={600} height={60} rx={20} fill={c.creamDim} />
-        <rect x={1780} y={700} width={26} height={220} rx={8} fill={c.indigo500} />
+        <rect x={1180} y={640} width={26} height={280} rx={8} fill={env.bedroom.bedFrame} />
+        <rect x={1180} y={760} width={620} height={110} rx={14} fill={env.bedroom.bedBase} />
+        <rect x={1180} y={830} width={620} height={40} rx={10} fill={env.bedroom.bedFrame} opacity={0.6} />
+        <rect x={1194} y={720} width={600} height={60} rx={20} fill={env.bedroom.pillow} />
+        <rect x={1780} y={700} width={26} height={220} rx={8} fill={env.bedroom.bedFrame} />
         {/* nightstand + lamp */}
-        <rect x={900} y={760} width={180} height={150} rx={8} fill={c.indigo600} />
-        <rect x={920} y={800} width={140} height={10} rx={4} fill={c.indigo500} />
-        <rect x={980} y={690} width={10} height={70} fill={c.indigo500} />
+        <rect x={900} y={760} width={180} height={150} rx={8} fill={env.bedroom.nightstand} />
+        <rect x={920} y={800} width={140} height={10} rx={4} fill={env.bedroom.nightstandEdge} />
+        <rect x={980} y={690} width={10} height={70} fill={env.bedroom.lampStem} />
         <circle cx={985} cy={670} r={120} fill={c.creamGlow} opacity={0.08} />
         <path d="M 940 640 L 1030 640 L 1050 700 L 920 700 Z" fill={c.creamGlow} opacity={0.9} />
         <ellipse cx={985} cy={760} rx={120} ry={18} fill={c.creamGlow} opacity={0.12} />
@@ -291,9 +289,9 @@ const BedLinen: React.FC = () => {
         <PropShape kind="pillow" t={t} />
       </g>
       <g transform={`translate(${lift * 160} ${-lift * 560}) rotate(${lift * 10} 1500 740)`}>
-        <path d="M 1300 720 Q 1500 690 1790 712 L 1800 800 Q 1500 830 1290 800 Z" fill={c.indigo400} />
-        <path d="M 1310 750 Q 1500 728 1792 748" stroke={c.indigo300} strokeWidth={8} fill="none" />
-        <path d="M 1300 790 Q 1500 818 1798 792" stroke={c.indigo500} strokeWidth={8} fill="none" opacity={0.6} />
+        <path d="M 1300 720 Q 1500 690 1790 712 L 1800 800 Q 1500 830 1290 800 Z" fill={env.bedroom.blanket} />
+        <path d="M 1310 750 Q 1500 728 1792 748" stroke={env.bedroom.blanketLight} strokeWidth={8} fill="none" />
+        <path d="M 1300 790 Q 1500 818 1798 792" stroke={env.bedroom.blanketDark} strokeWidth={8} fill="none" opacity={0.7} />
       </g>
     </g>
   );
@@ -311,17 +309,17 @@ const KitchenBack: React.FC = () => {
     <>
       <Layer depth={0.3} blur={3}>
         <Sky w={1920} h={1080} tod={tod} id="kSky" />
-        <Skyline w={1920} base={700} tod={tod} fill={c.indigo500} seed="ksky" scale={0.7} />
+        <Skyline w={1920} base={700} tod={tod} fill={DISTANT_CITY[tod]} seed="ksky" scale={0.7} />
       </Layer>
       <Layer depth={1}>
         <defs>
           <linearGradient id="kWall" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor={c.indigo500} />
-            <stop offset="100%" stopColor={c.indigo700} />
+            <stop offset="0%" stopColor={env.kitchen.wallA} />
+            <stop offset="100%" stopColor={env.kitchen.wallB} />
           </linearGradient>
           <pattern id="kTile" width={60} height={60} patternUnits="userSpaceOnUse">
-            <rect width={60} height={60} fill={c.indigo300} />
-            <rect width={58} height={58} fill={c.indigo200} opacity={0.55} />
+            <rect width={60} height={60} fill={env.kitchen.tile} />
+            <rect width={58} height={58} fill={env.kitchen.tileFace} />
           </pattern>
           <linearGradient id="kBeam" x1="0" y1="0" x2="0.4" y2="1">
             <stop offset="0%" stopColor={c.sun} stopOpacity={0.25} />
@@ -330,28 +328,28 @@ const KitchenBack: React.FC = () => {
         </defs>
         <path d="M -400 -300 H 2320 V 1400 H -400 Z M 1300 170 H 1760 V 520 H 1300 Z" fillRule="evenodd" fill="url(#kWall)" />
         {/* window */}
-        <rect x={1290} y={160} width={480} height={370} fill="none" stroke={c.indigo300} strokeWidth={18} rx={6} />
-        <rect x={1522} y={170} width={14} height={350} fill={c.indigo300} />
+        <rect x={1290} y={160} width={480} height={370} fill="none" stroke={env.kitchen.windowFrame} strokeWidth={18} rx={6} />
+        <rect x={1522} y={170} width={14} height={350} fill={env.kitchen.windowFrame} />
         <path d="M 1300 170 L 1760 170 L 1500 980 L 900 980 Z" fill="url(#kBeam)" />
         {/* tiles backsplash */}
         <rect x={-400} y={540} width={1640} height={180} fill="url(#kTile)" />
         {/* upper cabinets */}
         {[0, 1, 2, 3].map((i) => (
           <g key={i}>
-            <rect x={60 + i * 270} y={170} width={250} height={250} rx={10} fill={c.indigo400} />
-            <rect x={60 + i * 270} y={170} width={250} height={20} rx={8} fill={c.indigo300} opacity={0.5} />
-            <rect x={60 + i * 270 + (i % 2 ? 26 : 210)} y={360} width={14} height={40} rx={6} fill={c.indigo200} />
+            <rect x={60 + i * 270} y={170} width={250} height={250} rx={10} fill={env.kitchen.cabinet} />
+            <rect x={60 + i * 270} y={170} width={250} height={20} rx={8} fill={env.kitchen.cabinetTop} opacity={0.8} />
+            <rect x={60 + i * 270 + (i % 2 ? 26 : 210)} y={360} width={14} height={40} rx={6} fill={env.kitchen.handle} />
           </g>
         ))}
         {/* counter */}
-        <rect x={-400} y={720} width={1640} height={24} rx={6} fill={c.indigo200} />
-        <rect x={-400} y={744} width={1640} height={240} fill={c.indigo500} />
+        <rect x={-400} y={720} width={1640} height={24} rx={6} fill={env.kitchen.counterTop} />
+        <rect x={-400} y={744} width={1640} height={240} fill={env.kitchen.counterBody} />
         {[0, 1, 2, 3, 4].map((i) => (
-          <rect key={i} x={-380 + i * 320} y={770} width={300} height={190} rx={8} fill={c.indigo400} />
+          <rect key={i} x={-380 + i * 320} y={770} width={300} height={190} rx={8} fill={env.kitchen.door} stroke={env.kitchen.wallB} strokeWidth={3} />
         ))}
         {/* floor */}
-        <rect x={-400} y={980} width={2720} height={400} fill={c.indigo800} />
-        <rect x={-400} y={980} width={2720} height={10} fill={c.indigo600} />
+        <rect x={-400} y={980} width={2720} height={400} fill={env.kitchen.floor} />
+        <rect x={-400} y={980} width={2720} height={10} fill={env.kitchen.floorEdge} />
         {/* fridge */}
         <g transform="translate(1440 980)">
           <PropShape kind="fridge" t={t} />
@@ -370,9 +368,9 @@ const KitchenBack: React.FC = () => {
           <PropShape kind="plant" t={t} seed={4} />
         </g>
         {/* hanging lamp */}
-        <rect x={1060} y={-200} width={4} height={380} fill={c.indigo800} />
+        <rect x={1060} y={-200} width={4} height={380} fill={env.kitchen.lampCord} />
         <circle cx={1062} cy={220} r={160} fill={c.creamGlow} opacity={0.08} />
-        <path d="M 1010 180 L 1114 180 L 1094 220 L 1030 220 Z" fill={c.indigo800} />
+        <path d="M 1010 180 L 1114 180 L 1094 220 L 1030 220 Z" fill={env.kitchen.lampShade} />
         <ellipse cx={1062} cy={222} rx={30} ry={6} fill={c.creamGlow} />
       </Layer>
     </>
@@ -394,20 +392,20 @@ const StreetBack: React.FC = () => {
         <Clouds w={setW} y={60} seed="stc" count={7} opacity={tod === "night" ? 0.15 : 0.5} />
       </Layer>
       <Layer depth={0.35} blur={4}>
-        <Skyline w={setW} base={640} tod={tod} fill={c.indigo500} seed="far" scale={1.1} />
+        <Skyline w={setW} base={640} tod={tod} fill={DISTANT_CITY[tod]} seed="far" scale={1.1} />
         <Haze y={380} h={300} color={SKY[tod][2]} opacity={0.4} />
       </Layer>
       <Layer depth={0.7} blur={1.5}>
         {Array.from({ length: Math.ceil(setW / 520) + 2 }).map((_, i) => {
           const x = -400 + i * 520;
           const h = 520 + random(`mb${i}`) * 260;
-          const cols = [c.indigo600, c.indigo700, "#3E3A78", "#2F2D66"];
+          const cols = env.street.buildings;
           return <Building key={i} x={x} y={820 - h} w={480} h={h + 200} fill={cols[i % cols.length]} tod={tod} seed={`mid${i}`} />;
         })}
         {/* awnings on a few shopfronts */}
         {Array.from({ length: Math.ceil(setW / 1040) + 1 }).map((_, i) => {
           const x = -340 + i * 1040;
-          const col = [w.teal, w.plum, w.mustard][i % 3];
+          const col = [w.teal, "#B0503E", "#3F7A4A"][i % 3];
           return (
             <g key={`aw${i}`}>
               <path d={`M ${x} 700 L ${x + 360} 700 L ${x + 380} 750 L ${x - 20} 750 Z`} fill={col} />
@@ -421,14 +419,14 @@ const StreetBack: React.FC = () => {
       </Layer>
       <Layer depth={1}>
         {/* sidewalk + kerb + road */}
-        <rect x={-800} y={800} width={setW + 1600} height={110} fill={c.indigo600} />
+        <rect x={-800} y={800} width={setW + 1600} height={110} fill={env.street.sidewalk} />
         {Array.from({ length: Math.ceil(setW / 160) + 10 }).map((_, i) => (
-          <rect key={i} x={-800 + i * 160} y={800} width={4} height={110} fill={c.indigo700} />
+          <rect key={i} x={-800 + i * 160} y={800} width={4} height={110} fill={env.street.sidewalkSeam} />
         ))}
-        <rect x={-800} y={906} width={setW + 1600} height={16} fill={c.indigo400} />
-        <rect x={-800} y={922} width={setW + 1600} height={400} fill={c.indigo800} />
+        <rect x={-800} y={906} width={setW + 1600} height={16} fill={env.street.kerb} />
+        <rect x={-800} y={922} width={setW + 1600} height={400} fill={env.street.road} />
         {Array.from({ length: Math.ceil(setW / 260) + 10 }).map((_, i) => (
-          <rect key={i} x={-800 + i * 260} y={1010} width={130} height={10} rx={5} fill={c.indigo500} />
+          <rect key={i} x={-800 + i * 260} y={1010} width={130} height={10} rx={5} fill={env.street.roadMark} />
         ))}
         {trees
           ? Array.from({ length: Math.ceil(setW / 900) + 1 }).map((_, i) => (
@@ -457,32 +455,31 @@ const ParkBack: React.FC = () => {
         <Clouds w={setW} y={40} seed="pkc" count={8} opacity={0.55} />
       </Layer>
       <Layer depth={0.3} blur={4}>
-        <Skyline w={setW} base={560} tod={tod} fill={c.indigo400} seed="pkcity" scale={0.75} />
+        <Skyline w={setW} base={560} tod={tod} fill={DISTANT_CITY[tod]} seed="pkcity" scale={0.75} />
         <Haze y={340} h={260} color={SKY[tod][2]} opacity={0.5} />
       </Layer>
       <Layer depth={0.55} blur={2}>
-        <path d={`M -1200 640 Q ${setW * 0.25} 470 ${setW * 0.55} 600 Q ${setW * 0.8} 690 ${setW + 1200} 560 L ${setW + 1200} 1400 L -1200 1400 Z`} fill={c.mintDeep} opacity={0.55} />
-        <path d={`M -1200 640 Q ${setW * 0.25} 470 ${setW * 0.55} 600 Q ${setW * 0.8} 690 ${setW + 1200} 560 L ${setW + 1200} 1400 L -1200 1400 Z`} fill={c.indigo600} opacity={0.55} />
+        <path d={`M -1200 640 Q ${setW * 0.25} 470 ${setW * 0.55} 600 Q ${setW * 0.8} 690 ${setW + 1200} 560 L ${setW + 1200} 1400 L -1200 1400 Z`} fill={env.park.hills} />
+        <path d={`M -1200 640 Q ${setW * 0.25} 470 ${setW * 0.55} 600 Q ${setW * 0.8} 690 ${setW + 1200} 560 L ${setW + 1200} 1400 L -1200 1400 Z`} fill={env.park.hillsShade} opacity={0.35} />
         {Array.from({ length: 9 }).map((_, i) => (
           <g key={i} transform={`translate(${-300 + i * 520 + random(`pt${i}`) * 200} ${640 - uproot * (200 + random(`pu${i}`) * 300)}) scale(0.6) rotate(${uproot * (random(`pr${i}`) - 0.5) * 60})`}>
-            <PropShape kind="tree" t={t} seed={i} color={i % 2 ? c.mintDeep : "#2FA585"} />
+            <PropShape kind="tree" t={t} seed={i} color={env.park.trees[i % 2]} />
           </g>
         ))}
       </Layer>
       <Layer depth={1}>
-        <rect x={-1200} y={800} width={setW + 2400} height={600} fill="#2C5E66" />
-        <rect x={-1200} y={800} width={setW + 2400} height={600} fill={c.indigo700} opacity={0.55} />
-        {Array.from({ length: Math.ceil(setW / 40) + 60 }).map((_, i) => {
+        <rect x={-1200} y={800} width={setW + 2400} height={600} fill={env.park.grass} />
+                {Array.from({ length: Math.ceil(setW / 40) + 60 }).map((_, i) => {
           const x = -1200 + i * 40 + random(`g${i}`) * 20;
           const sway = Math.sin(t * 1.5 + i * 0.7) * 4;
-          return <path key={i} d={`M ${x} 806 q ${2 + sway} -14 ${4 + sway * 1.5} -24`} stroke={c.mintDeep} strokeWidth={4} fill="none" opacity={0.55} strokeLinecap="round" />;
+          return <path key={i} d={`M ${x} 806 q ${2 + sway} -14 ${4 + sway * 1.5} -24`} stroke={env.park.grassBlade} strokeWidth={4} fill="none" opacity={0.8} strokeLinecap="round" />;
         })}
         {/* path */}
-        <path d={`M -1200 900 Q ${setW * 0.5} 860 ${setW + 1200} 910 L ${setW + 1200} 960 Q ${setW * 0.5} 910 -1200 950 Z`} fill={w.sand} opacity={0.5} />
+        <path d={`M -1200 900 Q ${setW * 0.5} 860 ${setW + 1200} 910 L ${setW + 1200} 960 Q ${setW * 0.5} 910 -1200 950 Z`} fill={env.park.path} opacity={0.9} />
         {/* pond */}
         <g transform={`translate(${setW * 0.72} 1000)`}>
-          <ellipse rx={420} ry={60} fill={c.indigo400} />
-          <ellipse rx={380} ry={44} fill={c.indigo300} opacity={0.6} />
+          <ellipse rx={420} ry={60} fill={env.park.pond} />
+          <ellipse rx={380} ry={44} fill={env.park.pondLight} opacity={0.6} />
           <ellipse cx={-120} cy={-10} rx={120} ry={8} fill={c.cream} opacity={0.35} />
         </g>
       </Layer>
@@ -506,7 +503,7 @@ const OceanBack: React.FC = () => {
         <Clouds w={setW} y={80} seed="occ" count={6} opacity={0.5} />
       </Layer>
       <Layer depth={0.4} blur={2}>
-        <rect x={-2000} y={horizon} width={setW + 4000} height={900} fill={c.indigo500} />
+        <rect x={-2000} y={horizon} width={setW + 4000} height={900} fill={env.ocean.far} />
         <rect x={-2000} y={horizon} width={setW + 4000} height={6} fill={tint(SKY[tod][2], 0.2)} opacity={0.7} />
         {/* sun glitter */}
         {Array.from({ length: 30 }).map((_, i) => (
@@ -518,7 +515,7 @@ const OceanBack: React.FC = () => {
           <g key={row} transform={`translate(${(t * 20 * (row % 2 ? 1 : -1)) % 100} ${horizon + 80 + row * 70})`}>
             {Array.from({ length: Math.ceil(setW / 600) + 6 }).map((_, i) => (
               <g key={i} transform={`translate(${-1200 + i * 600} 0)`}>
-                <PropShape kind="wave" t={t} seed={row * 10 + i} color={[c.indigo400, "#4E4C9C", c.indigo500, "#403E86"][row]} />
+                <PropShape kind="wave" t={t} seed={row * 10 + i} color={env.ocean.waves[row]} />
               </g>
             ))}
           </g>
@@ -533,8 +530,8 @@ const OceanBack: React.FC = () => {
             const r = 20 + random(`wbr${i}`) * 60;
             return (
               <g key={i} opacity={Math.min(1, lift * 2)}>
-                <circle cx={bx} cy={by} r={r} fill={c.indigo300} opacity={0.75} />
-                <circle cx={bx + r * 0.2} cy={by + r * 0.25} r={r * 0.65} fill={c.indigo400} opacity={0.5} />
+                <circle cx={bx} cy={by} r={r} fill={env.ocean.blob} opacity={0.8} />
+                <circle cx={bx + r * 0.2} cy={by + r * 0.25} r={r * 0.65} fill={env.ocean.blobCore} opacity={0.5} />
                 <circle cx={bx - r * 0.35} cy={by - r * 0.35} r={r * 0.22} fill={c.cream} opacity={0.6} />
               </g>
             );
@@ -542,11 +539,11 @@ const OceanBack: React.FC = () => {
         </Layer>
       ) : null}
       <Layer depth={1}>
-        <rect x={-2000} y={900} width={setW + 4000} height={500} fill={c.indigo600} />
+        <rect x={-2000} y={900} width={setW + 4000} height={500} fill={env.ocean.near} />
         <g transform={`translate(0 900)`}>
           {Array.from({ length: Math.ceil(setW / 600) + 6 }).map((_, i) => (
             <g key={i} transform={`translate(${-1200 + i * 600 + ((t * 30) % 600)} 0)`}>
-              <PropShape kind="wave" t={t} seed={i} color={c.indigo600} />
+              <PropShape kind="wave" t={t} seed={i} color={env.ocean.near} />
             </g>
           ))}
         </g>
@@ -567,18 +564,18 @@ const SkyBack: React.FC = () => {
     <>
       <Layer depth={0.1}>
         <Sky w={1920} h={1080} tod={tod} id="skySky" sun={space < 0.6} />
-        <rect x={-500} y={-500} width={3000} height={2200} fill={c.ink} opacity={space * 0.9} />
+        <rect x={-500} y={-500} width={3000} height={2200} fill={env.orbit.space} opacity={space * 0.92} />
         <Stars t={t} opacity={space} />
       </Layer>
       {/* ground far below: gets smaller and curves as you rise */}
       <Layer depth={0.3} blur={2 + alt * 3}>
         <g transform={`translate(960 ${900 + 260 * alt}) scale(${cityScale})`}>
-          {space > 0 ? <ellipse cx={0} cy={300 + 2300 * alt} rx={2680} ry={340 + 2300 * alt} fill={c.mint} opacity={space * 0.22} /> : null}
-          {space > 0 ? <ellipse cx={0} cy={300 + 2300 * alt} rx={2640} ry={320 + 2300 * alt} fill={c.skyGlow} opacity={space * 0.35} /> : null}
-          <ellipse cx={0} cy={300 + 2300 * alt} rx={2600} ry={300 + 2300 * alt} fill={c.indigo600} />
+          {space > 0 ? <ellipse cx={0} cy={300 + 2300 * alt} rx={2680} ry={340 + 2300 * alt} fill={env.sky.rim} opacity={space * 0.3} /> : null}
+          {space > 0 ? <ellipse cx={0} cy={300 + 2300 * alt} rx={2640} ry={320 + 2300 * alt} fill={env.sky.atmosphere} opacity={space * 0.45} /> : null}
+          <ellipse cx={0} cy={300 + 2300 * alt} rx={2600} ry={300 + 2300 * alt} fill={env.sky.ground} />
           <g opacity={1 - space}>
             <g transform="translate(-1500 0)">
-              <Skyline w={3000} base={30} tod={tod} fill={c.indigo500} seed="skyc" scale={0.55} />
+              <Skyline w={3000} base={30} tod={tod} fill={NEAR_CITY[tod]} seed="skyc" scale={0.55} />
             </g>
           </g>
         </g>
@@ -613,11 +610,11 @@ const OrbitBack: React.FC = () => {
   return (
     <>
       <Layer depth={0.05}>
-        <rect x={-1000} y={-1000} width={4000} height={3000} fill={c.ink} />
+        <rect x={-1000} y={-1000} width={4000} height={3000} fill={env.orbit.space} />
         <defs>
           <radialGradient id="neb" cx="30%" cy="30%" r="60%">
-            <stop offset="0%" stopColor={c.indigo500} stopOpacity={0.45} />
-            <stop offset="100%" stopColor={c.indigo500} stopOpacity={0} />
+            <stop offset="0%" stopColor={env.orbit.nebula} stopOpacity={0.5} />
+            <stop offset="100%" stopColor={env.orbit.nebula} stopOpacity={0} />
           </radialGradient>
         </defs>
         <rect x={-1000} y={-1000} width={4000} height={3000} fill="url(#neb)" />
@@ -635,7 +632,7 @@ const OrbitBack: React.FC = () => {
           <PropShape kind="earth" t={t} seed={3} />
         </g>
       </Layer>
-      <Dust t={t} count={18} color={c.indigo200} />
+      <Dust t={t} count={18} color={env.orbit.dust} />
     </>
   );
 };
@@ -654,31 +651,31 @@ const RooftopBack: React.FC = () => {
         <Clouds w={1920} y={120} seed="rfc" count={5} opacity={0.4} />
       </Layer>
       <Layer depth={0.4} blur={3}>
-        <Skyline w={1920} base={820} tod={tod} fill={c.indigo600} seed="rf" scale={0.9} />
+        <Skyline w={1920} base={820} tod={tod} fill={NEAR_CITY[tod]} seed="rf" scale={0.9} />
         <Haze y={600} h={260} color={SKY[tod][2]} opacity={0.35} />
       </Layer>
       <Layer depth={1}>
-        <rect x={-600} y={880} width={3200} height={400} fill={c.indigo800} />
-        <rect x={-600} y={860} width={3200} height={24} fill={c.indigo600} />
+        <rect x={-600} y={880} width={3200} height={400} fill={env.rooftop.roof} />
+        <rect x={-600} y={860} width={3200} height={24} fill={env.rooftop.ledge} />
         {Array.from({ length: 30 }).map((_, i) => (
-          <rect key={i} x={-600 + i * 110} y={760} width={8} height={100} fill={c.indigo600} />
+          <rect key={i} x={-600 + i * 110} y={760} width={8} height={100} fill={env.rooftop.rail} />
         ))}
-        <rect x={-600} y={756} width={3200} height={10} rx={5} fill={c.indigo500} />
+        <rect x={-600} y={756} width={3200} height={10} rx={5} fill={env.rooftop.railTop} />
         {/* water tank */}
         <g transform="translate(1600 880)">
-          <rect x={-90} y={-330} width={180} height={220} rx={16} fill={c.indigo700} />
-          <rect x={-90} y={-330} width={50} height={220} rx={14} fill={c.indigo600} opacity={0.6} />
-          <path d="M -100 -330 L 0 -400 L 100 -330 Z" fill={c.indigo700} />
-          <rect x={-70} y={-110} width={12} height={110} fill={c.indigo700} />
-          <rect x={58} y={-110} width={12} height={110} fill={c.indigo700} />
+          <rect x={-90} y={-330} width={180} height={220} rx={16} fill={env.rooftop.tank} />
+          <rect x={-90} y={-330} width={50} height={220} rx={14} fill={env.rooftop.tankShade} opacity={0.6} />
+          <path d="M -100 -330 L 0 -400 L 100 -330 Z" fill={env.rooftop.tankShade} />
+          <rect x={-70} y={-110} width={12} height={110} fill={env.rooftop.tankShade} />
+          <rect x={58} y={-110} width={12} height={110} fill={env.rooftop.tankShade} />
         </g>
         {/* AC unit + antenna */}
         <g transform="translate(300 880)">
-          <rect x={-80} y={-110} width={160} height={110} rx={8} fill={c.indigo600} />
-          <circle cx={0} cy={-55} r={36} fill={c.indigo700} />
+          <rect x={-80} y={-110} width={160} height={110} rx={8} fill={env.rooftop.ac} />
+          <circle cx={0} cy={-55} r={36} fill={env.rooftop.acDark} />
           <g transform={`rotate(${t * 200} 0 -55)`}>
-            <rect x={-30} y={-58} width={60} height={6} fill={c.indigo500} />
-            <rect x={-3} y={-85} width={6} height={60} fill={c.indigo500} />
+            <rect x={-30} y={-58} width={60} height={6} fill={env.rooftop.fan} />
+            <rect x={-3} y={-85} width={6} height={60} fill={env.rooftop.fan} />
           </g>
         </g>
       </Layer>

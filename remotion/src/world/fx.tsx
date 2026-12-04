@@ -52,13 +52,13 @@ export const Rain: React.FC<{ t: number; count?: number; opacity?: number }> = (
       const speed = 1400 + random(`rs${i}`) * 700;
       const y = ((random(`ry${i}`) * 1200 + t * speed) % 1240) - 120;
       const len = 26 + random(`rl${i}`) * 26;
-      return <line key={i} x1={sx} y1={y} x2={sx - len * 0.18} y2={y + len} stroke={palette.indigo100} strokeWidth={2} strokeLinecap="round" />;
+      return <line key={i} x1={sx} y1={y} x2={sx - len * 0.18} y2={y + len} stroke="#CFE3F2" strokeWidth={2} strokeLinecap="round" />;
     })}
   </g>
 );
 
 /** Slow dust motes / bubbles, the "something is in the air" texture of the format. */
-export const Dust: React.FC<{ t: number; count?: number; color?: string; rings?: boolean }> = ({ t, count = 40, color = palette.indigo200, rings = false }) => (
+export const Dust: React.FC<{ t: number; count?: number; color?: string; rings?: boolean }> = ({ t, count = 40, color = "#EDE6D6", rings = false }) => (
   <g>
     {Array.from({ length: count }).map((_, i) => {
       const r = 2 + random(`dr${i}`) * (rings ? 26 : 4);
@@ -171,7 +171,7 @@ export const Particles: React.FC<{ t: number; kind: "leaves" | "snow" | "bubbles
       const y = ((((random(`py${i}`) * 1240 + dir * t * speed) % 1240) + 1240) % 1240) - 80;
       const s = 0.6 + random(`ps${i}`) * 0.9;
       if (kind === "leaves") {
-        const col = [palette.mintDeep, "#2FA585", wardrobeLeaf][i % 3];
+        const col = ["#4F8F3A", "#7BAE48", wardrobeLeaf][i % 3];
         return (
           <g key={i} transform={`translate(${x} ${y}) rotate(${t * 60 * (i % 2 ? 1 : -1) + i * 40}) scale(${s})`}>
             <path d="M -16 0 Q 0 -14 16 0 Q 0 14 -16 0 Z" fill={col} />
@@ -179,7 +179,7 @@ export const Particles: React.FC<{ t: number; kind: "leaves" | "snow" | "bubbles
         );
       }
       if (kind === "snow") return <circle key={i} cx={x} cy={y} r={3 * s + 1} fill={palette.cream} opacity={0.75} />;
-      return <circle key={i} cx={x} cy={y} r={8 * s + 2} fill="none" stroke={palette.indigo100} strokeWidth={2} opacity={0.5} />;
+      return <circle key={i} cx={x} cy={y} r={8 * s + 2} fill="none" stroke="#D4ECF8" strokeWidth={2} opacity={0.5} />;
     })}
   </g>
 );
@@ -215,8 +215,8 @@ export type Grade = "none" | "warm" | "cool" | "alarm" | "night" | "dream";
 const GRADES: Record<Exclude<Grade, "none">, { color: string; blend: string; op: number }> = {
   warm: { color: "#FFB07A", blend: "soft-light", op: 0.28 },
   cool: { color: "#7AA8FF", blend: "soft-light", op: 0.25 },
-  alarm: { color: "#B04A8C", blend: "soft-light", op: 0.45 },
-  night: { color: "#3A3A8A", blend: "multiply", op: 0.45 },
+  alarm: { color: "#D2463A", blend: "soft-light", op: 0.45 },
+  night: { color: "#1C2E55", blend: "multiply", op: 0.45 },
   dream: { color: palette.mint, blend: "soft-light", op: 0.3 },
 };
 

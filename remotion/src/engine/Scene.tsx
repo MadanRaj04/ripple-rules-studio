@@ -226,7 +226,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
               {speed > 0 ? <SpeedLines t={tReal} opacity={speed} /> : null}
             </g>
             <ColorGrade grade={grade} t={t} leak={grade === "warm" || grade === "dream"} />
-            {frozen ? <rect width={1920} height={1080} fill={palette.indigo800} opacity={0.35} style={{ mixBlendMode: "color" }} /> : null}
+            {frozen ? <rect width={1920} height={1080} fill="#55606E" opacity={0.35} style={{ mixBlendMode: "color" }} /> : null}
             <Finish />
             {glitch > 0 ? <GlitchBars t={tReal} k={glitch} /> : null}
           </svg>

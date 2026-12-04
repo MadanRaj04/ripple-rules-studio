@@ -22,9 +22,11 @@ const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("
 const per = Number(arg("per", 3));
 const scale = Number(arg("scale", 0.4));
 const only = arg("scene", null);
+// optional: use an installed Chrome instead of letting Remotion download one (cloud/offline machines)
+const browserExecutable = process.env.REMOTION_BROWSER || null;
 
 const serveUrl = await bundle({ entryPoint: path.join(root, "src", "index.ts"), publicDir: path.join(root, "public") });
-const comp = await selectComposition({ serveUrl, id: compId, inputProps: {} });
+const comp = await selectComposition({ serveUrl, id: compId, inputProps: {}, browserExecutable });
 const { timing } = comp.props;
 console.log(`${compId}: ${comp.durationInFrames} frames = ${(comp.durationInFrames / comp.fps).toFixed(1)}s, ${timing.scenes.length} scenes`);
 
@@ -38,7 +40,7 @@ for (const s of timing.scenes) {
   console.log(`  ${s.id.padEnd(10)} starts ${(s.startFrame / comp.fps).toFixed(1)}s  length ${s.seconds.toFixed(1)}s`);
   for (let j = 0; j < per; j++) {
     const f = Math.min(comp.durationInFrames - 1, Math.round(s.startFrame + ((j + 0.7) / per) * s.frames));
-    await renderStill({ composition: comp, serveUrl, output: path.join(outDir, `${String(k).padStart(3, "0")}.png`), frame: f, scale, inputProps: comp.props });
+    await renderStill({ composition: comp, serveUrl, output: path.join(outDir, `${String(k).padStart(3, "0")}.png`), frame: f, scale, inputProps: comp.props, browserExecutable });
     k++;
   }
 }
