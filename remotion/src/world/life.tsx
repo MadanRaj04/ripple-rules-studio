@@ -1,6 +1,7 @@
 import React from "react";
 import { random } from "remotion";
 import { Layer, useScene } from "../engine/SceneContext";
+import { gravityAt } from "../engine/physics";
 import type { TimeOfDay } from "../engine/types";
 
 /**
@@ -15,12 +16,12 @@ import type { TimeOfDay } from "../engine/types";
 /* ------------------------------------------------------------------ birds */
 
 /** one bird: a soft "M" whose wings beat; size ≈ 1 → 30 px wingspan */
-const Bird: React.FC<{ x: number; y: number; s: number; phase: number; color: string; dir: 1 | -1 }> = ({ x, y, s, phase, color, dir }) => {
+const Bird: React.FC<{ x: number; y: number; s: number; phase: number; color: string; dir: 1 | -1; rot?: number }> = ({ x, y, s, phase, color, dir, rot = 0 }) => {
   const flap = Math.sin(phase); // -1..1
   const tip = -10 * flap; // wing tip height
   const mid = 3 + 2 * flap; // wing elbow
   return (
-    <g transform={`translate(${x} ${y}) scale(${s * dir} ${s})`}>
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s * dir} ${s})`}>
       <path
         d={`M -15 ${tip} Q -8 ${mid - 4} 0 2 Q 8 ${mid - 4} 15 ${tip}`}
         stroke={color}
@@ -38,7 +39,7 @@ const Bird: React.FC<{ x: number; y: number; s: number; phase: number; color: st
  * Flocks crossing the sky. A new flock starts every `every` seconds (seeded), flies in a loose V,
  * each bird bobbing and flapping on its own phase, with glides between bursts of flapping.
  */
-export const Birds: React.FC<{ w: number; yTop?: number; yBand?: number; every?: number; seed?: string; color?: string; scale?: number }> = ({
+export const Birds: React.FC<{ w: number; yTop?: number; yBand?: number; every?: number; seed?: string; color?: string; scale?: number; weightless?: number }> = ({
   w,
   yTop = 90,
   yBand = 320,
@@ -46,8 +47,10 @@ export const Birds: React.FC<{ w: number; yTop?: number; yBand?: number; every?:
   seed = "b",
   color = "#2E3440",
   scale = 1,
+  weightless = 0,
 }) => {
   const { t } = useScene();
+  const zw = Math.max(0, Math.min(1, weightless));
   const out: React.ReactNode[] = [];
   const now = Math.floor(t / every);
   // flocks that started recently are still crossing; offset so one is already mid-sky at t=0
@@ -76,10 +79,35 @@ export const Birds: React.FC<{ w: number; yTop?: number; yBand?: number; every?:
       const cycle = (t * 0.45 + random(`${key}g${i}`)) % 1;
       const phase = cycle < 0.55 ? t * (13 + i * 0.7) + i : Math.PI * 0.35;
       const s = (0.55 + random(`${key}s${i}`) * 0.25) * scale;
-      out.push(<Bird key={`${k}-${i}`} x={x} y={y} s={s} phase={phase} color={color} dir={dir} />);
+      const rot = 0;
+      out.push(<Bird key={`${k}-${i}`} x={x} y={y} s={s} phase={phase} color={color} dir={dir} rot={rot} />);
     }
   }
-  return <g>{out}</g>;
+  // without gravity a bird has no "down" to fly against: lift pushes it wherever its body points.
+  // Flocks break up; stranded birds hang in the sky tumbling slowly, flapping in panic, getting nowhere.
+  const stranded: React.ReactNode[] = [];
+  if (zw > 0) {
+    const n = Math.max(2, Math.round((w / 1920) * 4));
+    for (let i = 0; i < n; i++) {
+      const key = `${seed}z${i}`;
+      const x = random(`${key}x`) * w + t * (random(`${key}vx`) - 0.5) * 30 * scale;
+      const y = yTop + random(`${key}y`) * yBand - t * (4 + random(`${key}vy`) * 8) * scale + Math.sin(t * 0.8 + i * 2) * 10 * scale;
+      const spin = (random(`${key}sp`) < 0.5 ? -1 : 1) * (40 + random(`${key}sv`) * 90);
+      const rot = random(`${key}r`) * 360 + t * spin + Math.sin(t * 2.1 + i) * 20;
+      // frantic bursts with short stalls
+      const burst = (t * 0.7 + random(`${key}b`)) % 1 < 0.7;
+      const phase = burst ? t * (19 + i) + i : Math.PI * 0.6;
+      const sz = (0.6 + random(`${key}s`) * 0.3) * scale;
+      const dir: 1 | -1 = random(`${key}d`) < 0.5 ? 1 : -1;
+      stranded.push(<Bird key={key} x={x} y={y} s={sz} phase={phase} color={color} dir={dir} rot={rot} />);
+    }
+  }
+  return (
+    <g>
+      {zw < 1 ? <g opacity={1 - zw}>{out}</g> : null}
+      {zw > 0 ? <g opacity={zw}>{stranded}</g> : null}
+    </g>
+  );
 };
 
 /* ------------------------------------------------------------------ plane + contrail */
@@ -144,8 +172,9 @@ export const Steam: React.FC<{ x: number; y: number; scale?: number; seed?: numb
 
 /** birds at two depths + an occasional plane. Put it right after the sky in an outdoor set. */
 export const SkyLife: React.FC<{ w: number; tod: TimeOfDay; seed: string; yTop?: number }> = ({ w, tod, seed, yTop = 80 }) => {
-  const { setValues } = useScene();
+  const { setValues, spec, scene, t } = useScene();
   const birds = setValues.birds !== false && tod !== "night";
+  const weightless = 1 - gravityAt(spec, scene, t);
   const plane = setValues.plane !== false;
   const birdCol = tod === "dusk" || tod === "dawn" ? "#3A2E36" : "#2E3440";
   return (
@@ -158,10 +187,10 @@ export const SkyLife: React.FC<{ w: number; tod: TimeOfDay; seed: string; yTop?:
       {birds ? (
         <>
           <Layer depth={0.3} opacity={0.6}>
-            <Birds w={w} yTop={yTop + 40} yBand={220} every={9} seed={`${seed}far`} color={birdCol} scale={0.6} />
+            <Birds w={w} yTop={yTop + 40} yBand={220} every={9} seed={`${seed}far`} color={birdCol} scale={0.6} weightless={weightless} />
           </Layer>
           <Layer depth={0.55} opacity={0.9}>
-            <Birds w={w} yTop={yTop} yBand={260} every={11} seed={`${seed}near`} color={birdCol} scale={1.05} />
+            <Birds w={w} yTop={yTop} yBand={260} every={11} seed={`${seed}near`} color={birdCol} scale={1.05} weightless={weightless} />
           </Layer>
         </>
       ) : null}

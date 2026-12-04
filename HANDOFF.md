@@ -72,6 +72,9 @@
   - Hands never hide behind the head: raised arms fan clear of it, holding hands draw in front,
     `curl` hugs the shins, `glide` reaches ahead, `wave` stays forward of the face, `holdHead` rubs
     the back of the head. The audit reports `arm-hidden`.
+  - Immersion pass: air particles are world-anchored (parallax), no lens droplets / bokeh in
+    outdoor scenes, animated grain + lighter vignette, richer skies with a horizon bloom, clear
+    window views (beams start at the sill), birds tumble when gravity is off.
   - EP02 restaged again for physical sense: wake reach on his side, door push-off glide, pot reach,
     cat wall push, kids ricocheting between two lamp posts, chain members drifting into place one by
     one, Pip pushing off the post to the phone, Theo anchored at the roof hut hauling Pip in and through

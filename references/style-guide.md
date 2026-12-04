@@ -136,6 +136,15 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   no teleports, jerks, fast spins, snapping arms, popping elbows, grips out of reach, seated-in-air or
   walking-in-air. Remaining `pulled` lines must be deliberate (someone being hauled in). Check the big
   actions with a filmstrip after that.
+- **Nothing sticks to the screen.** Anything in the air (dust, leaves, debris, snow) lives in the
+  world on a parallax layer and slides past when the camera moves. Screen-fixed specks, blurred
+  droplets "on the lens", bokeh discs and frozen grain read as a dirty pane of glass between the
+  viewer and the world. Grain is re-seeded every frame; lens bokeh is for insert shots only. Light
+  through a window starts at the sill, never washing over the view outside.
+- **Saturated, lit skies.** Skies use the rich gradients in `palettes.ts` plus a broad bloom on the
+  sun's side of the horizon. Keep window views lightly blurred (1.5), never milky.
+- **The world obeys the rule too.** Birds without gravity don't fly in formation: flocks break up
+  and stranded birds tumble and flap in place (`SkyLife` reads the scene's gravity).
 - **Hands always show.** The head is big; a hand parked behind it makes the figure read as armless.
   The rig fans a free arm that is raised over the head out to the side it leans toward (`clearOfHead`),
   a front hand that is holding something is drawn over the head, and a free front hand is only tucked

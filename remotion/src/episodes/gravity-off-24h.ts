@@ -431,7 +431,7 @@ export const gravityOff24h: EpisodeSpec = {
       set: "street",
       weather: { kind: "zeroG", intensity: 0.6, wind: 0.3 },
       setProps: { tod: "day", crowd: "hold", crowdCount: 9 },
-      fx: { rays: true, bokeh: true },
+      fx: { rays: true },
       hud: hud("HOUR 0 / 24", "7:04 AM"),
       lines: [
         "Outside, your whole street is holding on to something.",
@@ -482,8 +482,7 @@ export const gravityOff24h: EpisodeSpec = {
       set: "street",
       weather: { kind: "zeroG", intensity: 0.5 },
       setProps: { tod: "day", trees: false, crowd: "float", crowdCount: 8 },
-      fx: { bokeh: true },
-      hud: hud("HOUR 0 / 24", "7:05 AM"),
+            hud: hud("HOUR 0 / 24", "7:05 AM"),
       lines: [
         "The cars are a different story.",
         "Tires only grip the road because the car's weight presses them down. No weight, *no* *grip*.",

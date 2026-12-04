@@ -1,5 +1,6 @@
 import React from "react";
-import { Easing, random } from "remotion";
+import { Easing, random, useCurrentFrame } from "remotion";
+import type { LayerWindow } from "../engine/SceneContext";
 import { palette } from "../brand/tokens";
 
 const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
@@ -57,22 +58,31 @@ export const Rain: React.FC<{ t: number; count?: number; opacity?: number }> = (
   </g>
 );
 
-/** Slow dust motes / bubbles, the "something is in the air" texture of the format. */
-export const Dust: React.FC<{ t: number; count?: number; color?: string; rings?: boolean }> = ({ t, count = 40, color = "#EDE6D6", rings = false }) => (
-  <g>
-    {Array.from({ length: count }).map((_, i) => {
-      const r = 2 + random(`dr${i}`) * (rings ? 26 : 4);
-      const x = (random(`dx${i}`) * 2000 + Math.sin(t * 0.3 + i) * 30 + t * (8 + random(`dv${i}`) * 10)) % 2000 - 40;
-      const y = (random(`dy${i}`) * 1140 - t * (6 + random(`du${i}`) * 14) + 1200) % 1140 - 30;
-      const op = 0.15 + random(`do${i}`) * 0.35;
-      return rings ? (
-        <circle key={i} cx={x} cy={y} r={r} fill="none" stroke={color} strokeWidth={2} opacity={op} />
-      ) : (
-        <circle key={i} cx={x} cy={y} r={r} fill={color} opacity={op} />
-      );
-    })}
-  </g>
-);
+/** Slow dust motes / bubbles, the "something is in the air" texture of the format.
+ * Pass `win` (layerWindow) when it sits inside a parallax Layer, so the motes belong to the world
+ * and slide past as the camera moves instead of sticking to the screen like dirt on glass. */
+export const Dust: React.FC<{ t: number; count?: number; color?: string; rings?: boolean; win?: LayerWindow }> = ({ t, count = 40, color = "#EDE6D6", rings = false, win }) => {
+  const W = win ? win.W : 2000;
+  const H = win ? win.H : 1140;
+  const L = win ? win.left : -40;
+  const T = win ? win.top : -30;
+  const md = (a: number, n: number) => ((a % n) + n) % n;
+  return (
+    <g>
+      {Array.from({ length: count }).map((_, i) => {
+        const r = 2 + random(`dr${i}`) * (rings ? 26 : 4);
+        const x = L + md(random(`dx${i}`) * 2000 + Math.sin(t * 0.3 + i) * 30 + t * (8 + random(`dv${i}`) * 10) - L, W);
+        const y = T + md(random(`dy${i}`) * 1140 - t * (6 + random(`du${i}`) * 14) - T, H);
+        const op = 0.15 + random(`do${i}`) * 0.35;
+        return rings ? (
+          <circle key={i} cx={x} cy={y} r={r} fill="none" stroke={color} strokeWidth={2} opacity={op} />
+        ) : (
+          <circle key={i} cx={x} cy={y} r={r} fill={color} opacity={op} />
+        );
+      })}
+    </g>
+  );
+};
 
 export const Stars: React.FC<{ t: number; count?: number; opacity?: number; height?: number }> = ({ t, count = 90, opacity = 1, height = 1080 }) => (
   <g opacity={opacity}>
@@ -86,31 +96,36 @@ export const Stars: React.FC<{ t: number; count?: number; opacity?: number; heig
   </g>
 );
 
-/** Static film grain + vignette: the finishing layer on every frame. */
-export const Finish: React.FC<{ vignette?: number }> = ({ vignette = 0.55 }) => (
-  <g pointerEvents="none">
-    <defs>
-      <radialGradient id="vig" cx="50%" cy="50%" r="75%">
-        <stop offset="55%" stopColor={palette.ink} stopOpacity={0} />
-        <stop offset="100%" stopColor={palette.ink} stopOpacity={vignette} />
-      </radialGradient>
-      <filter id="grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" />
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer>
-          <feFuncA type="table" tableValues="0 0.06" />
-        </feComponentTransfer>
-      </filter>
-    </defs>
-    <rect width={1920} height={1080} fill="url(#vig)" />
-    <rect width={1920} height={1080} filter="url(#grain)" />
-  </g>
-);
+/** Film grain + vignette: the finishing layer on every frame. The grain is re-seeded every frame
+ * (living film grain); a frozen noise pattern reads as a dirty pane of glass over the picture. */
+export const Finish: React.FC<{ vignette?: number }> = ({ vignette = 0.42 }) => {
+  const frame = useCurrentFrame();
+  const gid = `grain${frame % 8}`;
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <radialGradient id="vig" cx="50%" cy="50%" r="75%">
+          <stop offset="60%" stopColor={palette.ink} stopOpacity={0} />
+          <stop offset="100%" stopColor={palette.ink} stopOpacity={vignette} />
+        </radialGradient>
+        <filter id={gid}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={3 + (frame % 8) * 17} />
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncA type="table" tableValues="0 0.04" />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+      <rect width={1920} height={1080} fill="url(#vig)" />
+      <rect width={1920} height={1080} filter={`url(#${gid})`} />
+    </g>
+  );
+};
 
 /* ------------------------------------------------------------------ ATMOSPHERE (screen space) */
 
 /** soft god rays fanning from a corner (side of the key light) */
-export const GodRays: React.FC<{ t: number; side: -1 | 1; color?: string; opacity?: number }> = ({ t, side, color = palette.sun, opacity = 0.16 }) => {
+export const GodRays: React.FC<{ t: number; side: -1 | 1; color?: string; opacity?: number }> = ({ t, side, color = palette.sun, opacity = 0.1 }) => {
   const ox = side > 0 ? 1700 : 220;
   const oy = -120;
   return (
@@ -161,28 +176,35 @@ export const Bokeh: React.FC<{ t: number; count?: number; color?: string }> = ({
   </g>
 );
 
-/** falling / drifting particles: leaves (zero-g drift upwards), snow, bubbles */
-export const Particles: React.FC<{ t: number; kind: "leaves" | "snow" | "bubbles"; count?: number; up?: boolean }> = ({ t, kind, count = 34, up = false }) => (
-  <g>
-    {Array.from({ length: count }).map((_, i) => {
-      const speed = 30 + random(`pv${i}`) * 50;
-      const dir = up ? -1 : 1;
-      const x = ((random(`px${i}`) * 2100 + Math.sin(t * 0.7 + i) * 40 + t * 12) % 2100) - 90;
-      const y = ((((random(`py${i}`) * 1240 + dir * t * speed) % 1240) + 1240) % 1240) - 80;
-      const s = 0.6 + random(`ps${i}`) * 0.9;
-      if (kind === "leaves") {
-        const col = ["#4F8F3A", "#7BAE48", wardrobeLeaf][i % 3];
-        return (
-          <g key={i} transform={`translate(${x} ${y}) rotate(${t * 60 * (i % 2 ? 1 : -1) + i * 40}) scale(${s})`}>
-            <path d="M -16 0 Q 0 -14 16 0 Q 0 14 -16 0 Z" fill={col} />
-          </g>
-        );
-      }
-      if (kind === "snow") return <circle key={i} cx={x} cy={y} r={3 * s + 1} fill={palette.cream} opacity={0.75} />;
-      return <circle key={i} cx={x} cy={y} r={8 * s + 2} fill="none" stroke="#D4ECF8" strokeWidth={2} opacity={0.5} />;
-    })}
-  </g>
-);
+/** falling / drifting particles: leaves (zero-g drift upwards), snow, bubbles. `win` as for Dust. */
+export const Particles: React.FC<{ t: number; kind: "leaves" | "snow" | "bubbles"; count?: number; up?: boolean; win?: LayerWindow }> = ({ t, kind, count = 34, up = false, win }) => {
+  const W = win ? win.W : 2100;
+  const H = win ? win.H : 1240;
+  const L = win ? win.left : -90;
+  const T = win ? win.top : -80;
+  const md = (a: number, n: number) => ((a % n) + n) % n;
+  return (
+    <g>
+      {Array.from({ length: count }).map((_, i) => {
+        const speed = 30 + random(`pv${i}`) * 50;
+        const dir = up ? -1 : 1;
+        const x = L + md(random(`px${i}`) * 2100 + Math.sin(t * 0.7 + i) * 40 + t * 12 - L, W);
+        const y = T + md(random(`py${i}`) * 1240 + dir * t * speed - T, H);
+        const s = 0.6 + random(`ps${i}`) * 0.9;
+        if (kind === "leaves") {
+          const col = ["#4F8F3A", "#7BAE48", wardrobeLeaf][i % 3];
+          return (
+            <g key={i} transform={`translate(${x} ${y}) rotate(${t * 60 * (i % 2 ? 1 : -1) + i * 40}) scale(${s})`}>
+              <path d="M -16 0 Q 0 -14 16 0 Q 0 14 -16 0 Z" fill={col} />
+            </g>
+          );
+        }
+        if (kind === "snow") return <circle key={i} cx={x} cy={y} r={3 * s + 1} fill={palette.cream} opacity={0.75} />;
+        return <circle key={i} cx={x} cy={y} r={8 * s + 2} fill="none" stroke="#D4ECF8" strokeWidth={2} opacity={0.5} />;
+      })}
+    </g>
+  );
+};
 const wardrobeLeaf = "#C9B26B";
 
 /** speed lines radiating from the centre (comic "WHOOSH") */

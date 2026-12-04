@@ -2,7 +2,7 @@ import React from "react";
 import { random } from "remotion";
 import { shade, tint } from "../brand/color";
 import { palette as c, wardrobe as w } from "../brand/tokens";
-import { Layer, useScene } from "../engine/SceneContext";
+import { Layer, layerWindow, useScene } from "../engine/SceneContext";
 import type { SetName, TimeOfDay } from "../engine/types";
 import { Dust, Stars } from "./fx";
 import { Ground, RoomShell } from "./depth";
@@ -25,6 +25,12 @@ import { DISTANT_CITY, NATURAL_SKY, NATURAL_SUN, NEAR_CITY, env, mat } from "./p
  */
 
 export const SKY = NATURAL_SKY;
+
+/** dust motes anchored in a parallax layer (never stuck to the screen) */
+const DustIn: React.FC<{ depth: number; count: number; color: string; rings?: boolean }> = ({ depth, ...p }) => {
+  const { t, cam, setW, setH } = useScene();
+  return <Dust t={t} win={layerWindow(cam, setW, setH, depth)} {...p} />;
+};
 
 const SUN: Record<TimeOfDay, { x: number; y: number; r: number; color: string; glow: number } | null> = {
   dawn: { x: 0.22, y: 0.62, r: 70, color: NATURAL_SUN.dawn, glow: 0.55 },
@@ -52,6 +58,19 @@ const Sky: React.FC<{ w: number; h: number; tod: TimeOfDay; id: string; sun?: bo
         </radialGradient>
       </defs>
       <rect x={-2000} y={-2000} width={sw + 4000} height={h + 4000} fill={`url(#${id})`} />
+      {/* the sky is lit from the sun's side: a broad warm bloom along the horizon gives it colour
+          and depth instead of a flat gradient */}
+      {s ? (
+        <>
+          <defs>
+            <radialGradient id={`${id}hz`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={s.color} stopOpacity={tod === "day" ? 0.35 : 0.6} />
+              <stop offset="100%" stopColor={s.color} stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <ellipse cx={sw * s.x} cy={h * 0.95} rx={sw * 0.75 + 900} ry={h * 0.55} fill={`url(#${id}hz)`} />
+        </>
+      ) : null}
       {tod === "night" ? (
         <>
           <Stars t={t} count={70} height={h * 0.7} />
@@ -193,7 +212,7 @@ const BedroomBack: React.FC = () => {
   return (
     <>
       {/* view through window */}
-      <Layer depth={0.3} blur={3}>
+      <Layer depth={0.3} blur={1.5}>
         <Sky w={1920} h={1080} tod={tod} id="bedSky" />
         <Skyline w={1920} base={760} tod={tod} fill={DISTANT_CITY[tod]} seed="bedsky" scale={0.8} />
       </Layer>
@@ -224,8 +243,8 @@ const BedroomBack: React.FC = () => {
         <rect x={210} y={180} width={560} height={470} fill="none" stroke={env.bedroom.windowFrame} strokeWidth={20} rx={6} />
         <rect x={482} y={190} width={16} height={450} fill={env.bedroom.windowFrame} />
         <rect x={180} y={640} width={620} height={26} rx={6} fill={env.bedroom.windowFrame} />
-        {/* sunbeam through the window onto the floor */}
-        {tod === "dawn" || tod === "day" ? <path d="M 220 190 L 760 190 L 1500 1000 L 700 1000 Z" fill="url(#bedBeam)" /> : null}
+        {/* sunbeam from the sill onto the floor (never over the glass: that washes the view out) */}
+        {tod === "dawn" || tod === "day" ? <path d="M 220 650 L 760 650 L 1500 1000 L 700 1000 Z" fill="url(#bedBeam)" /> : null}
         {/* curtains */}
         <path d="M 150 150 Q 190 400 160 690 L 250 690 Q 230 400 250 150 Z" fill={env.bedroom.curtain} />
         <path d="M 170 150 Q 200 400 180 690 L 196 690 Q 214 400 196 150 Z" fill={env.bedroom.curtainLight} opacity={0.7} />
@@ -325,7 +344,7 @@ const KitchenBack: React.FC = () => {
   const fr = (i: number) => (zeroG ? Math.sin(t * 0.5 + i) * 18 + t * (i % 2 ? 6 : -6) : 0);
   return (
     <>
-      <Layer depth={0.3} blur={3}>
+      <Layer depth={0.3} blur={1.5}>
         <Sky w={1920} h={1080} tod={tod} id="kSky" />
         <Skyline w={1920} base={700} tod={tod} fill={DISTANT_CITY[tod]} seed="ksky" scale={0.7} />
       </Layer>
@@ -349,7 +368,7 @@ const KitchenBack: React.FC = () => {
         {/* window */}
         <rect x={1290} y={160} width={480} height={370} fill="none" stroke={env.kitchen.windowFrame} strokeWidth={18} rx={6} />
         <rect x={1522} y={170} width={14} height={350} fill={env.kitchen.windowFrame} />
-        <path d="M 1300 170 L 1760 170 L 1500 980 L 900 980 Z" fill="url(#kBeam)" />
+        <path d="M 1300 530 L 1760 530 L 1500 980 L 900 980 Z" fill="url(#kBeam)" />
         {/* tiles backsplash */}
         <rect x={-400} y={540} width={1640} height={180} fill="url(#kTile)" />
         {/* upper cabinets */}
@@ -696,7 +715,9 @@ const OrbitBack: React.FC = () => {
           <PropShape kind="earth" t={t} seed={3} />
         </g>
       </Layer>
-      <Dust t={t} count={18} color={env.orbit.dust} />
+      <Layer depth={0.9}>
+        <DustIn depth={0.9} count={18} color={env.orbit.dust} />
+      </Layer>
     </>
   );
 };
@@ -798,7 +819,9 @@ const VoidBack: React.FC = () => {
             return <circle key={i} cx={960} cy={540} r={r} fill="none" stroke={c.mint} strokeWidth={3} opacity={0.12 * (1 - r / 1120)} />;
           })
         : null}
-      <Dust t={t} count={26} rings color={c.indigo300} />
+      <Layer depth={0.9}>
+        <DustIn depth={0.9} count={26} rings color={c.indigo300} />
+      </Layer>
     </>
   );
 };

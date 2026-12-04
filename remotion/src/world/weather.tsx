@@ -91,8 +91,9 @@ const Field: React.FC<{ kind: WeatherKind; pass: Pass; intensity: number; wind: 
       const x = win.left + mod(r1 * win.W + wind * 50 * t + Math.sin(t * 0.4 + i) * 40, win.W);
       const y = win.top + mod(r2 * win.H - t * (16 + r3 * 26) * P.speed, win.H);
       const rot = t * (r3 - 0.5) * 90 + i * 37;
-      // close to the lens only soft round shapes read well (they become bokeh)
-      const type = pass === "front" ? (i % 2 ? 2 : 4) : i % 5;
+      // close to the lens: a paper or a leaf sailing past. (Blurred droplets there read as rain on a
+      // window pane between the viewer and the world.)
+      const type = pass === "front" ? (i % 2 ? 1 : 0) : i % 5;
       const node =
         type === 0 ? (
           <rect x={-14} y={-10} width={28} height={20} rx={2} fill="#F4F1EA" />
@@ -192,7 +193,7 @@ export const Weather: React.FC<{ spec?: WeatherSpec; pass: Pass; lightningHooks?
     <>
       {nodes}
       {kind !== "clear" ? (
-        <Layer depth={P.depth} blur={P.blur}>
+        <Layer depth={P.depth} blur={pass === "front" && kind === "zeroG" ? 3.5 : P.blur}>
           <Field kind={kind} pass={pass} intensity={intensity} wind={wind} />
           {pass === "mid" && (kind === "rain" || storm) ? <Splashes intensity={intensity} floorY={floorY} /> : null}
         </Layer>

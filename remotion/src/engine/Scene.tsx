@@ -13,7 +13,7 @@ import { Insert } from "../overlays/Inserts";
 import { autoBeatZoom, deadStretches } from "./retention";
 import { autoStrikes, sceneAmbience } from "./ambience";
 import { useEpisode } from "./EpisodeContext";
-import { Layer, SceneProvider, worldToScreen, Cam } from "./SceneContext";
+import { Layer, SceneProvider, layerWindow, worldToScreen, Cam } from "./SceneContext";
 import { resolveAt, sampleNumber } from "./timing";
 import type { ActorSpec, HookSpec, OverlaySpec, PropSpec, SceneSpec, TimedScene } from "./types";
 import {
@@ -279,11 +279,15 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
               <Weather spec={spec.weather} pass="mid" lightningHooks={lightningHooks} floorY={floorY} />
               <Weather spec={spec.weather} pass="front" lightningHooks={lightningHooks} floorY={floorY} />
               {spec.fx?.rays && light ? <GodRays t={t} side={light.side as -1 | 1} color={light.color} /> : null}
-              {spec.fx?.dust ? <Dust t={t} /> : null}
+              {/* air particles live in the world (just in front of the actors), so they parallax past
+                  the camera instead of sticking to the screen like marks on a window */}
+              <Layer depth={1.12}>
+                {spec.fx?.dust ? <Dust t={t} win={layerWindow(cam, set.w, set.h, 1.12)} /> : null}
+                {spec.fx?.leaves ? <Particles t={t} kind="leaves" up={Boolean(spec.setProps?.zeroG) || spec.set === "park"} win={layerWindow(cam, set.w, set.h, 1.12)} /> : null}
+                {spec.fx?.snow ? <Particles t={t} kind="snow" win={layerWindow(cam, set.w, set.h, 1.12)} /> : null}
+                {spec.fx?.bubbles ? <Particles t={t} kind="bubbles" up win={layerWindow(cam, set.w, set.h, 1.12)} /> : null}
+              </Layer>
               {spec.fx?.rain ? <Rain t={t} /> : null}
-              {spec.fx?.leaves ? <Particles t={t} kind="leaves" up={Boolean(spec.setProps?.zeroG) || spec.set === "park"} /> : null}
-              {spec.fx?.snow ? <Particles t={t} kind="snow" /> : null}
-              {spec.fx?.bubbles ? <Particles t={t} kind="bubbles" up /> : null}
               {spec.fx?.bokeh ? <Bokeh t={t} /> : null}
               {speed > 0 ? <SpeedLines t={tReal} opacity={speed} /> : null}
             </g>

@@ -67,10 +67,10 @@ export const mat = {
 
 /** Real sky gradients (top, middle, horizon). */
 export const NATURAL_SKY: Record<TimeOfDay, [string, string, string]> = {
-  night: ["#0B1426", "#16284A", "#2C4470"],
-  dawn: ["#5A8CC6", "#F2B48C", "#FFD9B0"],
-  day: ["#3E8EDB", "#7DB8EC", "#CFE7F8"],
-  dusk: ["#2D3E7A", "#D9775A", "#FFB36B"],
+  night: ["#07122A", "#132A55", "#2B4C82"],
+  dawn: ["#3D63B0", "#EE9479", "#FFC982"],
+  day: ["#1C62CC", "#4A9DEE", "#A6D7FB"],
+  dusk: ["#232C6C", "#D45F4E", "#FFA04A"],
 };
 
 export const NATURAL_SUN: Record<TimeOfDay, string> = {
@@ -84,7 +84,7 @@ export const NATURAL_SUN: Record<TimeOfDay, string> = {
 export const DISTANT_CITY: Record<TimeOfDay, string> = {
   night: "#1E2A40",
   dawn: "#8C8FA6",
-  day: "#8FA6BE",
+  day: "#7E9DC4",
   dusk: "#5B4E5E",
 };
 export const NEAR_CITY: Record<TimeOfDay, string> = {
