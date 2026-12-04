@@ -120,7 +120,9 @@ export const gravityOff24h: EpisodeSpec = {
         P("phone", [{ at: 0, x: 760, y: 300, rot: 40, scale: 0.8 }, { at: "end", x: 700, y: 260 }], { drift: true }),
         ...swarm("water", 3, 11, [600, 300, 300, 200], [-60, -60], { keys: [{ at: 0, scale: 0.6 }] }),
       ],
-      hooks: [{ type: "punch", at: "L1+1.6", zoom: 1.25, dur: 0.8 }],
+      hooks: [
+        { type: "insert", at: "L0+1.2", dur: 1.8, shot: "clock", title: "7:00", tone: "warm" },
+        { type: "punch", at: "L1+1.6", zoom: 1.25, dur: 0.8 }],
       overlays: [{ type: "title", at: "L3+0.2", until: "end", kicker: "What if, for 24 hours,", line: "Gravity switched off?", highlight: "GRAVITY" }],
       sfx: [
         { at: "L0", src: "sfx/alarm.wav", volume: 0.35 },
@@ -240,7 +242,9 @@ export const gravityOff24h: EpisodeSpec = {
         P("cereal", [{ at: 0, x: 900, y: 600, opacity: 0, scale: 0.4 }, { at: "L3", opacity: 0, scale: 0.4 }, { at: "L3+0.4", opacity: 1 }, { at: "end", x: 940, y: 520, scale: 2.2 }]),
       ],
       ripples: [{ at: "L1+0.7", x: 640, y: 640, scale: 0.5, flat: false }],
-      hooks: [{ type: "punch", at: "L1+0.7", zoom: 1.2, dur: 1.2 }],
+      hooks: [
+        { type: "insert", at: "L1+0.6", dur: 2.2, shot: "object", prop: "coffeeBlob", tone: "warm", zeroG: true },
+        { type: "punch", at: "L1+0.7", zoom: 1.2, dur: 1.2 }],
       overlays: [{ type: "callout", at: "L2+0.4", until: "L2.end+0.6", text: "Nothing stops it", x: 650, y: 380, side: "right" }],
       sfx: [
         { at: "L1+0.7", src: "sfx/pop.wav", volume: 0.6 },
@@ -255,6 +259,7 @@ export const gravityOff24h: EpisodeSpec = {
       grade: "night",
       hud: hud("HOUR 0 / 24", "7:01 AM"),
       hooks: [
+        { type: "insert", at: "L0+1.2", dur: 2, shot: "object", prop: "flame", tone: "night", zeroG: true },
         { type: "focus", at: "L2+0.4", until: "L2.end" },
         { type: "punch", at: "L2+2.2", zoom: 1.12, dur: 2 },
       ],
@@ -420,6 +425,9 @@ export const gravityOff24h: EpisodeSpec = {
       setProps: { tod: "day" },
       fx: { rays: true },
       hud: hud("HOUR 0 / 24", "7:06 AM"),
+      hooks: [
+        { type: "insert", at: "L1+0.3", until: "L2", shot: "topdown", title: "Human chain" },
+      ],
       lines: [
         "So people do the only thing that works. They *hold* *hands*.",
         "One neighbor grabs a railing. The next one grabs her. Then the next.",
@@ -470,6 +478,7 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       overlays: [{ type: "callout", at: "L1+0.6", until: "L1.end+0.4", text: "GPS satellite", x: 960, y: 290, side: "right" }],
       hooks: [
+        { type: "insert", at: "L0+0.6", until: "L1", shot: "phone", screen: "map", title: "GPS signal lost", tone: "day" },
         { type: "glitch", at: "L2+2", dur: 0.4 },
         { type: "punch", at: "L2+4", zoom: 1.12, dur: 1.6 },
 { type: "glitch", at: "L0+2.4", dur: 0.6 }],
@@ -835,6 +844,7 @@ export const gravityOff24h: EpisodeSpec = {
       actors: [F("pip", "pip", [{ at: 0, x: 1800, y: 700, rot: 10, pose: "reachUp", motion: "float", expr: "worried" }, { at: "L1", expr: "scared", pose: "starfish", motion: "flail" }, { at: "end", x: 1820, y: 60, rot: -20, ease: "in" }])],
       props: [P("phone", [{ at: 0, x: 1900, y: 600, rot: 20 }, { at: "end", x: 1960, y: 120 }], { drift: true })],
       hooks: [
+        { type: "insert", at: "L1", until: "L1+1.35", shot: "phone", screen: "message", title: "Theo", text: "where are you??|HOLD ON TO SOMETHING", tone: "dusk" },
         { type: "punch", at: "L2+0.4", zoom: 1.12, dur: 1.8 },
         { type: "punch", at: "L1+6.2", zoom: 1.1, dur: 1.6 },
         { type: "shake", at: "L1+6.2", dur: 0.4, amp: 8 },
@@ -881,6 +891,7 @@ export const gravityOff24h: EpisodeSpec = {
         { type: "stamp", at: "L2.end-0.2", until: "end", text: "Slam", x: 960, y: 420, rot: -8, color: "cream" },
       ],
       hooks: [
+        { type: "insert", at: "L0+0.75", dur: 1.7, shot: "grab", tone: "dusk" },
         { type: "punch", at: "L0+0.8", zoom: 1.25, dur: 1.4 },
         { type: "flash", at: "L0+0.8", dur: 0.35 },
         { type: "shake", at: "L2.end-0.2", dur: 0.5, amp: 16 },
@@ -935,6 +946,9 @@ export const gravityOff24h: EpisodeSpec = {
       setProps: { tod: "night", zeroG: true },
       grade: "night",
       hud: hud("HOURS 1 → 23 / 24"),
+      hooks: [
+        { type: "insert", at: "L2+0.3", dur: 3, shot: "headline", title: "Oceans lift off the seafloor", text: "Hour 12 of the day without gravity" },
+      ],
       lines: [
         "The hours crawl past.",
         "Hour six. Outside, the sky has turned a darker blue. There is less air left to scatter the sunlight.",

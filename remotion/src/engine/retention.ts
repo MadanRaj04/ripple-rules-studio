@@ -29,7 +29,10 @@ export const visualEvents = (spec: SceneSpec, timing: TimedScene): number[] => {
     add(o.at);
     if ("until" in o) add(o.until);
   });
-  (spec.hooks ?? []).forEach((h) => add(h.at));
+  (spec.hooks ?? []).forEach((h) => {
+    add(h.at);
+    if ("until" in h) add(h.until);
+  });
   (spec.ripples ?? []).forEach((r) => add(r.at));
   (spec.setKeys ?? []).forEach((k) => add(k.at));
   return [...new Set(ts.map((v) => Math.round(Math.max(0, Math.min(timing.seconds, v)) * 100) / 100))].sort((a, b) => a - b);

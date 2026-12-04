@@ -5,7 +5,7 @@ import { palette as c, wardrobe as w } from "../brand/tokens";
 import { Layer, useScene } from "../engine/SceneContext";
 import type { SetName, TimeOfDay } from "../engine/types";
 import { Dust, Stars } from "./fx";
-import { Ground } from "./depth";
+import { Ground, RoomShell } from "./depth";
 import { Foreground, SkyLife, Steam } from "./life";
 import { PropShape } from "./props";
 import { DISTANT_CITY, NATURAL_SKY, NATURAL_SUN, NEAR_CITY, env, mat } from "./palettes";
@@ -273,6 +273,7 @@ const BedroomBack: React.FC = () => {
           </>
         )}
       </Ground>
+      <RoomShell horizon={600} gy={960} baseY={900} ceilY={84} left={70} right={1855} wall={env.bedroom.wallC} ceiling={env.bedroom.wallA} trim={env.bedroom.skirting} />
       <Layer depth={1}>
         <ellipse cx={1000} cy={985} rx={520} ry={60} fill={env.bedroom.rug} opacity={0.9} />
         <ellipse cx={1000} cy={985} rx={440} ry={44} fill="none" stroke={env.bedroom.rugRing} strokeWidth={6} opacity={0.7} />
@@ -377,6 +378,7 @@ const KitchenBack: React.FC = () => {
           </>
         )}
       </Ground>
+      <RoomShell horizon={620} gy={1000} baseY={980} ceilY={56} left={60} right={1860} wall={env.kitchen.wallB} ceiling={env.kitchen.wallA} trim={env.kitchen.floorEdge} lights={[520]} />
       <Layer depth={1}>
         {/* fridge */}
         <g transform="translate(1440 980)">

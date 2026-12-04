@@ -7,6 +7,7 @@ import { SETS } from "../world/sets";
 import { Bokeh, ColorGrade, Dust, Finish, GodRays, Particles, Rain, RippleRing, SpeedLines } from "../world/fx";
 import { Actor, Prop, actorState, sceneLight } from "./Entities";
 import { Burst, Weather } from "../world/weather";
+import { Insert } from "../overlays/Inserts";
 import { autoBeatZoom, deadStretches } from "./retention";
 import { useEpisode } from "./EpisodeContext";
 import { Layer, SceneProvider, worldToScreen, Cam } from "./SceneContext";
@@ -211,6 +212,14 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
   const lightningHooks = hooks.filter((h) => h.type === "lightning").map((h) => resolveAt(h.at, timing));
   const bursts = hooks.flatMap((h, i) => (h.type === "burst" ? [{ ...h, a: resolveAt(h.at, timing), i }] : []));
   const floorY = set.floor ?? 900;
+  // insert shot (cutaway) active right now?
+  let insert: (Extract<HookSpec, { type: "insert" }> & { a: number; b: number }) | null = null;
+  for (const h of hooks) {
+    if (h.type !== "insert") continue;
+    const a = resolveAt(h.at, timing);
+    const b = h.until !== undefined ? resolveAt(h.until, timing) : a + (h.dur ?? 2.6);
+    if (tReal >= a && tReal < b) insert = { ...h, a, b };
+  }
   const light = sceneLight(spec);
   const grade = spec.grade ?? set.grade ?? "none";
 
@@ -259,6 +268,15 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
           </svg>
         )}
 
+        {insert ? (
+          <>
+            <Insert shot={insert.shot} lt={tReal - insert.a} life={insert.b - insert.a} t={tReal} title={insert.title} text={insert.text} screen={insert.screen} prop={insert.prop} tone={insert.tone} zeroG={insert.zeroG} />
+            <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+              <Finish />
+            </svg>
+          </>
+        ) : null}
+
         {/* screen-space overlays */}
         {spec.hud && !preview ? (
           <Hud
@@ -283,7 +301,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
             }
           />
         ) : null}
-        {!preview ? (spec.overlays ?? []).map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} />) : null}
+        {!preview && !insert ? (spec.overlays ?? []).map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} />) : null}
         {frozen ? <FreezeLabel lt={frozenLt} dur={frozen.dur ?? 1.4} label={frozen.label} sub={frozen.sub} /> : null}
 
         {/* letterbox + flash sit above everything but captions */}

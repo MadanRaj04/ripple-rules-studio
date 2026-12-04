@@ -209,7 +209,21 @@ export type HookSpec =
   /** particle burst in world space: sparks, debris, confetti, dust puff, water splash */
   | { type: "burst"; at: At; x: number; y: number; kind?: BurstKind; count?: number; scale?: number }
   /** lightning: bolt + flash (works best with weather "storm") */
-  | { type: "lightning"; at: At; x?: number };
+  | { type: "lightning"; at: At; x?: number }
+  /** hard cut to a close-up cutaway while the narration continues (see overlays/Inserts.tsx) */
+  | {
+      type: "insert";
+      at: At;
+      until?: At;
+      dur?: number;
+      shot: "phone" | "clock" | "grab" | "object" | "topdown" | "headline";
+      title?: string;
+      text?: string;
+      screen?: "map" | "news" | "message" | "call";
+      prop?: PropKind;
+      tone?: "warm" | "cool" | "day" | "night" | "dusk";
+      zeroG?: boolean;
+    };
 
 export type BurstKind = "sparks" | "debris" | "confetti" | "dust" | "splash" | "glass";
 
