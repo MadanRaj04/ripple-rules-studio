@@ -34,6 +34,8 @@ export type Look = {
   blush: boolean;
   /** figure scale multiplier (kids are smaller) */
   size: number;
+  /** body build: adult (default, ~4 heads tall) or kid (~3.2 heads) */
+  build?: "adult" | "kid";
 };
 
 /** Natural skin tones for everyone who isn't Pip (no purple people). */
@@ -103,7 +105,8 @@ export const LOOKS = {
     hair: "tuft",
     hairColor: w.ink,
     outfit: { top: "tee", topColor: w.mustard, bottom: "shorts", bottomColor: w.slate, shoes: w.bone, accent: w.bone },
-    size: 0.72,
+    size: 0.8,
+    build: "kid",
   },
   scientist: {
     ...extraBase,

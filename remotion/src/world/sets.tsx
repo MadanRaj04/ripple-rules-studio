@@ -811,11 +811,11 @@ const StreetFront: React.FC = () => <Foreground kind="bushes" w={3600} color="#2
 const BedroomFront: React.FC = () => <Foreground kind="plant" w={1920} color="#2C4A2C" xs={[40]} seed="bdfg" />;
 const KitchenFront: React.FC = () => <Foreground kind="plant" w={1920} color="#2E4C30" xs={[2060]} seed="ktfg" />;
 
-export type SetDef = { w: number; h: number; Back: React.FC; Front?: React.FC; /** world y of the floor where actors stand (rain splashes etc.) */ floor?: number; light?: SetLight; grade?: "none" | "warm" | "cool" | "alarm" | "night" | "dream" };
+export type SetDef = { w: number; h: number; Back: React.FC; Front?: React.FC; /** world y of the floor where actors stand (rain splashes etc.) */ floor?: number; /** actor scale on this set, so people are the right size next to its furniture (default 1) */ actorScale?: number; light?: SetLight; grade?: "none" | "warm" | "cool" | "alarm" | "night" | "dream" };
 
 export const SETS: Record<SetName, SetDef> = {
-  bedroom: { floor: 960, w: 1920, h: 1080, Back: BedroomBack, Front: BedroomFront, light: { side: "left", color: c.sun, strength: 0.8 }, grade: "warm" },
-  kitchen: { floor: 990, w: 1920, h: 1080, Back: KitchenBack, Front: KitchenFront, light: { side: "right", color: c.sun, strength: 0.8 }, grade: "warm" },
+  bedroom: { floor: 960, actorScale: 1.12, w: 1920, h: 1080, Back: BedroomBack, Front: BedroomFront, light: { side: "left", color: c.sun, strength: 0.8 }, grade: "warm" },
+  kitchen: { floor: 990, actorScale: 1.22, w: 1920, h: 1080, Back: KitchenBack, Front: KitchenFront, light: { side: "right", color: c.sun, strength: 0.8 }, grade: "warm" },
   street: { floor: 880, w: 3600, h: 1080, Back: StreetBack, Front: StreetFront, light: { side: "right", color: c.sun, strength: 0.75 } },
   park: { floor: 880, w: 3200, h: 1080, Back: ParkBack, Front: ParkFront, light: { side: "right", color: c.sun, strength: 0.75 } },
   ocean: { floor: 900, w: 2400, h: 1080, Back: OceanBack, light: { side: "right", color: c.sun, strength: 0.8 } },

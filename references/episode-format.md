@@ -95,6 +95,8 @@ grip: null                                                             // let go
 - Typical angles: flag on a pole to its left: `pose: "grab", facing: -1, rot: -56`; chain going left:
   `pose: "chainLink", facing: -1, rot: -45`; floating up above something you hold: `rot` ≈ 110–150.
 
+Ease `drop` = a fall under gravity that lands and bounces twice (use it for landings).
+
 ## Overlays
 
 | type | fields | default life |
@@ -131,6 +133,7 @@ are stripped before text-to-speech.
 |---|---|
 | `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`), `focus` (rack focus: background goes soft, `until?` `amount?`), `burst` (particles at `x`,`y`: `kind?` `sparks` `debris` `confetti` `dust` `splash` `glass`, `count?` `scale?`), `lightning` (bolt + flash), `insert` (cutaway shot, see below) |
 | `ambience` | sound bed: picked automatically (storm/rain/wind weather first, else by set: street/rooftop `city`, park `park`, kitchen/bedroom `room`, ocean `ocean`, sky `wind`, orbit `space`). Give a name under `public/amb` to override, `false` for silence. Storms also get thunder on every lightning strike |
+| `physics` | `{ gravity?, wind?, gust? }`. gravity 0 (weightless) … 1 (Earth), a number or keys `[{ at, g, ease? }]` (e.g. gravity coming back). Default 0 when `setProps.zeroG` or weather `zeroG`, else 1. wind −1 … 1 (+ blows right), default from `weather`. Scarves, long clothes, floating limbs, ropes and crowds all follow it |
 | `weather` | `{ kind, intensity?, wind? }`. kind: `clear` `rain` `storm` (rain + dim + auto lightning) `snow` `wind` (streaks + tumbling leaves) `fog` `dust` (glinting motes) `zeroG` (weightless debris rising). Drawn at three depths: behind, around and in front of the actors |
 | `dof` | depth-of-field strength (default 1). The background softens automatically as the camera zooms in; `0` keeps everything sharp |
 | `autoBeats` | default `true`: in any stretch over 6 s with nothing new on screen the camera creeps in slowly. `false` to disable |

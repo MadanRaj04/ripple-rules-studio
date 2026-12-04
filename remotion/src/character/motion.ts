@@ -93,15 +93,24 @@ const clampN = (v: number, m: number) => Math.max(-m, Math.min(m, v));
  * Pose offsets from how the body is moving.
  * v, a: body-frame velocity (px/s) and acceleration (px/s²).
  */
-export const secondaryMotion = (pose: Pose, v: { x: number; y: number }, a: { x: number; y: number }, grounded: boolean): Partial<Pose> => {
+export const secondaryMotion = (
+  pose: Pose,
+  v: { x: number; y: number },
+  a: { x: number; y: number },
+  grounded: boolean,
+  /** physics in body space: air = air velocity past the body (wind − own motion), g = gravity vector (0 … 1) */
+  phys: { air: { x: number; y: number }; g: { x: number; y: number } } = { air: { x: -v.x, y: -v.y }, g: { x: 0, y: 1 } },
+): Partial<Pose> => {
   if (grounded) {
-    // lean into travel; inertia pitches the torso on starts and stops
-    const lean = clampN(v.x * 0.011, 10) + clampN(-a.x * 0.0016, 7);
-    return { lean, head: -lean * 0.4, sB: clampN(-v.x * 0.01, 8), sF: clampN(-v.x * 0.01, 8) };
+    // lean into travel; inertia pitches the torso on starts and stops; brace into a strong head wind
+    const wind = phys.air.x + v.x; // the wind part alone (own motion removed)
+    const lean = clampN(v.x * 0.011, 10) + clampN(-a.x * 0.0016, 7) + clampN(-wind * 0.012, 9);
+    const flap = clampN(Math.abs(wind) * 0.01, 8);
+    return { lean, head: -lean * 0.4, sB: clampN(-v.x * 0.01, 8) - flap, sF: clampN(-v.x * 0.01, 8) - flap };
   }
-  // floating: air drag pulls every limb toward the trailing side
-  const fx = clampN(-v.x * 0.03, 26);
-  const fy = clampN(-v.y * 0.03, 26);
+  // floating: air drag pulls every limb downwind (the side the air is going), gravity pulls them down
+  const fx = clampN(phys.air.x * 0.03, 26) + phys.g.x * 16;
+  const fy = clampN(phys.air.y * 0.03, 26) + phys.g.y * 16;
   const drag = (absDeg: number, k: number) => {
     const r = (absDeg * Math.PI) / 180;
     return k * (fx * Math.cos(r) - fy * Math.sin(r));
@@ -115,7 +124,7 @@ export const secondaryMotion = (pose: Pose, v: { x: number; y: number }, a: { x:
     hF: drag(pose.hF, 0.8),
     kB: drag(pose.hB + pose.kB, 0.4),
     kF: drag(pose.hF + pose.kF, 0.4),
-    head: clampN(-v.x * 0.012, 10),
+    head: clampN(phys.air.x * 0.012, 10),
   };
 };
 

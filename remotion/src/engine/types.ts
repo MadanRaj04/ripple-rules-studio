@@ -21,7 +21,8 @@ import type { Hair, LookName, Outfit } from "../character/looks";
 import type { ScarfMode } from "../character/StickFigure";
 
 export type At = number | string;
-export type Ease = "smooth" | "linear" | "snap" | "out" | "in" | "spring";
+/** drop = fall under gravity, land, two small bounces */
+export type Ease = "smooth" | "linear" | "snap" | "out" | "in" | "spring" | "drop";
 
 export type SetName = "bedroom" | "street" | "sky" | "void" | "rooftop" | "kitchen" | "park" | "ocean" | "orbit";
 export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
@@ -259,6 +260,8 @@ export type SceneSpec = {
   fx?: { rain?: boolean; dust?: boolean; stars?: boolean; floaters?: boolean; rays?: boolean; bokeh?: boolean; leaves?: boolean; snow?: boolean; bubbles?: boolean };
   /** weather + ambient particles at three depths (behind, around and in front of the actors) */
   weather?: WeatherSpec;
+  /** gravity (0 weightless … 1 Earth, or keyed) and wind for scarves, cloth, limbs, ropes, props (engine/physics.ts) */
+  physics?: { gravity?: number | { at: At; g: number; ease?: Ease }[]; wind?: number; gust?: number };
   /** depth-of-field strength multiplier (default 1; 0 keeps every layer sharp) */
   dof?: number;
   /** automatic retention beats in long static stretches (slow push-in + focus). default true */

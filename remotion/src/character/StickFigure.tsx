@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import { shade, tint } from "../brand/color";
 import { EXPRESSIONS, ExpressionName, EyeType, Face } from "./expressions";
 import { Hair, LOOKS, Look, LookName, Outfit } from "./looks";
-import { Pose, PROPORTIONS, solve } from "./rig";
+import { BUILDS, Build, Pose, PROPORTIONS, solve } from "./rig";
 
 export type ScarfMode = "hang" | "trail" | "up" | "flutter";
 
@@ -21,6 +21,12 @@ export type StickFigureProps = {
   seed?: number;
   grounded?: boolean;
   scarf?: ScarfMode;
+  /** physics-driven scarf: figure-space angle per segment (engine/physics.ts clothAngles); overrides `scarf` */
+  scarfAngles?: number[];
+  /** body build (default: the look's, else adult) */
+  build?: Build;
+  /** physics in figure space: gravity 0 … 1 and the air velocity past the body (px/s) — clothes respond */
+  physics?: { g: number; air: Pt };
   /** rim light on the lit edge of head, body, limbs and clothes */
   light?: FigureLight | null;
   /** force eyes closed (blink override) */
@@ -100,6 +106,9 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   seed = 1,
   grounded = true,
   scarf = "hang",
+  scarfAngles,
+  build,
+  physics,
   light = null,
   blink,
   arms,
@@ -111,7 +120,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   const outfit = outfitIn === undefined ? look.outfit : outfitIn;
   const hair = hairIn ?? look.hair;
   const face: Face = EXPRESSIONS[expression] ?? EXPRESSIONS.neutral;
-  const sk = { ...solve(pose, grounded), ...(arms ?? {}) };
+  const sk = { ...solve(pose, grounded, BUILDS[build ?? look.build ?? "adult"]), ...(arms ?? {}) };
 
   const rim = light ? { dx: light.side * 3.4, dy: -1.6, color: light.color, op: light.strength ?? 0.9 } : null;
   const rimBack = rim ? { ...rim, op: rim.op * 0.45 } : null;
@@ -138,11 +147,11 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     const cfg = SCARF_BASE[scarf];
     let q = { x: a.x + p.x * 4, y: a.y + p.y * 4 };
     const pts = [q];
-    const segs = scarf === "hang" ? 4 : 6;
-    const segLen = scarf === "hang" ? 12 : 15;
+    const segs = scarfAngles ? scarfAngles.length : scarf === "hang" ? 4 : 6;
+    const segLen = scarfAngles ? 14 : scarf === "hang" ? 12 : 15;
     for (let i = 0; i < segs; i++) {
       const wav = Math.sin(t * Math.PI * 2 * cfg.freq - i * 0.75 + seed) * cfg.amp * (0.35 + i / segs);
-      const ang = ((cfg.angle + wav) * Math.PI) / 180;
+      const ang = ((scarfAngles ? scarfAngles[i] : cfg.angle + wav) * Math.PI) / 180;
       q = { x: q.x + Math.sin(ang) * segLen, y: q.y + Math.cos(ang) * segLen };
       pts.push(q);
     }
@@ -188,16 +197,20 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   const torsoGarment = (() => {
     if (!o) return null;
-    const ext = TOP_EXT[o.top] ?? 10;
-    const flare = o.top === "dress" ? 30 : o.top === "coat" || o.top === "labcoat" ? 14 : 0;
+    // physics: long hems billow up and out when weightless and swing with the air flowing past
+    const long = LONG_TOPS.has(o.top) || o.top === "labcoat";
+    const float = long && physics ? 1 - Math.max(0, Math.min(1, physics.g)) : 0;
+    const ext = (TOP_EXT[o.top] ?? 10) * (1 - 0.28 * float);
+    const flare = (o.top === "dress" ? 30 : o.top === "coat" || o.top === "labcoat" ? 14 : 0) + float * (20 + Math.sin(t * 1.3 + seed) * 6);
     const top = { x: sk.neck.x - u.x * 2, y: sk.neck.y - u.y * 2 };
     const bot = { x: sk.hip.x - u.x * ext, y: sk.hip.y - u.y * ext };
     const hw = 21;
     const bw = 17 + flare;
     const tl = { x: top.x - p.x * hw, y: top.y - p.y * hw };
     const tr = { x: top.x + p.x * hw, y: top.y + p.y * hw };
-    const br = { x: bot.x + p.x * bw, y: bot.y + p.y * bw };
-    const bl = { x: bot.x - p.x * bw, y: bot.y - p.y * bw };
+    const sway = long && physics ? { x: Math.max(-22, Math.min(22, physics.air.x * 0.03)), y: Math.max(-14, Math.min(14, physics.air.y * 0.02)) } : { x: 0, y: 0 };
+    const br = { x: bot.x + p.x * bw + sway.x, y: bot.y + p.y * bw + sway.y };
+    const bl = { x: bot.x - p.x * bw + sway.x, y: bot.y - p.y * bw + sway.y };
     const body = P([tl, tr, br, bl]) + " Z";
     const shadeSide = light ? -light.side : -1;
     const sh = shadeSide > 0 ? P([top, tr, br, bot]) + " Z" : P([top, tl, bl, bot]) + " Z";

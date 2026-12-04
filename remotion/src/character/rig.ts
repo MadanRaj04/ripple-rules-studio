@@ -22,17 +22,22 @@ export type Pose = {
   kF: number;
 };
 
-export const PROPORTIONS = {
-  thigh: 52,
-  shin: 52,
-  torso: 92,
-  neck: 8,
-  headR: 46,
-  upperArm: 46,
-  foreArm: 44,
-  shoulderDrop: 20,
-  limbWidth: 13,
-  torsoWidth: 15,
+/**
+ * Body builds. Adults are about 4 heads tall (long legs and torso), kids about 3.2 heads (the old
+ * chibi build), so a grown-up never reads as a child. The head is the same size in both builds
+ * (all head art is drawn for headR 46); what changes is the body under it.
+ */
+export type Build = "adult" | "kid";
+export const BUILDS = {
+  adult: { thigh: 70, shin: 68, torso: 116, neck: 10, headR: 46, upperArm: 56, foreArm: 54, shoulderDrop: 22, limbWidth: 13, torsoWidth: 15 },
+  kid: { thigh: 52, shin: 52, torso: 92, neck: 8, headR: 46, upperArm: 46, foreArm: 44, shoulderDrop: 20, limbWidth: 13, torsoWidth: 15 },
+};
+export type Proportions = (typeof BUILDS)["adult"];
+export const PROPORTIONS: Proportions = BUILDS.adult;
+/** standing height (feet to top of head) of a build at scale 1 */
+export const figureHeight = (build: Build = "adult") => {
+  const L = BUILDS[build];
+  return L.thigh + L.shin + L.torso + L.neck + L.headR * 2;
 };
 
 const P = (p: Partial<Pose>): Pose => ({
@@ -204,8 +209,7 @@ const add = (a: Pt, d: Pt, len: number): Pt => ({ x: a.x + d.x * len, y: a.y + d
  * Two-bone IK for an arm, in figure space. Returns the elbow and hand that reach `target` from
  * `shoulder` (the hand stops at full reach). `bend` = +1/-1 picks which side the elbow goes.
  */
-export const reachArm = (shoulder: Pt, target: Pt, bend: 1 | -1 = 1) => {
-  const L = PROPORTIONS;
+export const reachArm = (shoulder: Pt, target: Pt, bend: 1 | -1 = 1, L: Proportions = PROPORTIONS) => {
   const a = L.upperArm;
   const b = L.foreArm;
   const dx = target.x - shoulder.x;
@@ -244,8 +248,7 @@ export type Skeleton = {
  * grounded=true  -> origin (0,0) is the ground point under the lowest foot.
  * grounded=false -> origin (0,0) is the hip (good pivot for floating / spinning).
  */
-export const solve = (p: Pose, grounded: boolean): Skeleton => {
-  const L = PROPORTIONS;
+export const solve = (p: Pose, grounded: boolean, L: Proportions = PROPORTIONS): Skeleton => {
   const hip: Pt = { x: 0, y: 0 };
   const up = { x: Math.sin((p.lean * Math.PI) / 180), y: -Math.cos((p.lean * Math.PI) / 180) };
   const neck = add(hip, up, L.torso);

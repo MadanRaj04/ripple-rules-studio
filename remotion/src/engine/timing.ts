@@ -43,8 +43,27 @@ export const resolveAt = (at: At | undefined, scene: TimedScene, fallback = 0): 
   return (m[2] ? line.start + line.dur : line.start) + off;
 };
 
+/**
+ * Drop: a fall under gravity that lands at u = 0.72 and bounces twice, each smaller (restitution).
+ * Used as the "drop" ease for props and actors landing.
+ */
+export const dropEase = (u: number) => {
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  if (u < 0.72) return (u / 0.72) ** 2;
+  const bounce = (a: number, b: number, h: number) => {
+    const m = (a + b) / 2;
+    const k = (u - m) / ((b - a) / 2);
+    return 1 - h * (1 - k * k);
+  };
+  if (u < 0.9) return bounce(0.72, 0.9, 0.07);
+  return bounce(0.9, 1, 0.02);
+};
+
 export const easeFn = (e: Ease | undefined): ((t: number) => number) => {
   switch (e) {
+    case "drop":
+      return dropEase;
     case "linear":
       return (t) => t;
     case "snap":

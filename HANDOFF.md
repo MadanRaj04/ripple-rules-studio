@@ -41,6 +41,11 @@
       8 placed in EP02.
     - `world/crowd.tsx`: background crowds (walk/stand/float/hold) on street and park sets.
     - `engine/ambience.ts`: per-scene sound beds, thunder on lightning, whoosh on insert cuts.
+  - Physics pass:
+    - `engine/physics.ts`: per-scene gravity (keyable) and gusting wind; cloth chain for the scarf;
+      `drop` ease. Long clothes, floating limbs, ropes, crowds react to it.
+    - Adult builds ~4 heads tall, kids 3.2 (`BUILDS` in `character/rig.ts`); per-set `actorScale`.
+    - Grab close-up redrawn as a real wrist clasp; rooftop grab restaged (Pip streams downwind).
 
 ## Next steps
 1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.

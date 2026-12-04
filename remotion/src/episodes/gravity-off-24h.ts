@@ -458,6 +458,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "gps",
+      physics: { gravity: 0 },
       set: "orbit",
       setProps: { earthY: 1260, earthR: 2.2, moon: false },
       hud: hud("HOUR 0 / 24", "7:10 AM"),
@@ -486,6 +487,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "planes",
+      physics: { gravity: 0 },
       set: "sky",
       setProps: { tod: "day" },
       setKeys: [
@@ -526,6 +528,7 @@ export const gravityOff24h: EpisodeSpec = {
     chapter("ch3", 3, "Why You Rise", "The planet is spinning out from under you"),
     {
       id: "spin",
+      physics: { gravity: 0 },
       set: "void",
       hud: hud("HOUR 0 / 24", "7:13 AM"),
       hooks: [
@@ -547,6 +550,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "rise",
+      physics: { gravity: 0 },
       set: "sky",
       setProps: { tod: "day" },
       setKeys: [
@@ -595,6 +599,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "latitude",
+      physics: { gravity: 0 },
       set: "orbit",
       setProps: { earthY: 560, earthR: 1.6, moon: false },
       hud: hud("HOUR 0 / 24", "7:15 AM"),
@@ -686,6 +691,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "iss",
+      physics: { gravity: 0 },
       set: "orbit",
       setProps: { earthY: 1500, earthR: 2.6, moonX: 1700, moonY: 180 },
       hud: hud("HOUR 1 / 24", "8:00 AM"),
@@ -713,6 +719,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "moon",
+      physics: { gravity: 0 },
       set: "orbit",
       setProps: { earthX: 520, earthY: 600, earthR: 1.2, moon: false },
       hud: hud("HOUR 1 / 24", "8:01 AM"),
@@ -734,6 +741,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "rock",
+      physics: { gravity: 0 },
       set: "void",
       setProps: { tone: "alert", rings: false },
       grade: "alarm",
@@ -759,6 +767,7 @@ export const gravityOff24h: EpisodeSpec = {
     chapter("ch5", 5, "The Real Danger", "It's not the falling. It's the air."),
     {
       id: "air-leaves",
+      physics: { gravity: 0 },
       set: "street",
       weather: { kind: "wind", intensity: 0.9, wind: 0.9 },
       setProps: { tod: "dusk", trees: true, crowd: "hold", crowdCount: 8 },
@@ -797,6 +806,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "pressure",
+      physics: { gravity: 0 },
       set: "void",
       setProps: { tone: "alert" },
       grade: "alarm",
@@ -823,6 +833,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "drift",
+      physics: { gravity: 0 },
       set: "street",
       weather: { kind: "wind", intensity: 0.7, wind: 0.7 },
       setProps: { tod: "dusk", crowd: "float", crowdCount: 9 },
@@ -853,8 +864,9 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "anchor",
+      physics: { gravity: 0 },
       set: "rooftop",
-      weather: { kind: "wind", intensity: 0.8, wind: -0.8 },
+      weather: { kind: "wind", intensity: 0.8, wind: 0.8 },
       setProps: { tod: "dusk" },
       fx: { rays: true },
       hud: hud("HOUR 0 / 24", "MINUTE 2"),
@@ -880,7 +892,7 @@ export const gravityOff24h: EpisodeSpec = {
         ], { layer: "back" }),
         F("pip", "pip", [
           { at: 0, x: 1150, y: 920, rot: 15, pose: "reachDown", motion: "float", expr: "scared", facing: -1 },
-          { at: "L0+0.8", x: 936, y: 624, rot: 0, motion: "idle", expr: "shocked", ease: "out", grip: { F: { actor: "theo", hand: "F" } } },
+          { at: "L0+0.8", x: 1040, y: 560, rot: -100, pose: "reachUp", motion: "float", expr: "shocked", ease: "out", grip: { F: { actor: "theo", hand: "F" } } },
           { at: "L1+0.5", expr: "happy" },
           { at: "L2", expr: "determined", pose: "float", grip: null },
           { at: "L2+1.6", x: 520, y: 700, rot: -20, ease: "in" },
@@ -922,11 +934,11 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       actors: [
         F("okafor", "neighbor", [{ at: 0, x: 1530, y: 360, rot: -10, pose: "reachUp", motion: "float", expr: "determined", facing: -1 }]),
-        F("lee", "office", [{ at: 0, x: 1180, y: 840, rot: 70, pose: "reachForward", motion: "float", expr: "think" }]),
-        F("kid1", "kid", [{ at: 0, x: 400, y: 520, rot: -15, pose: "reachForward", motion: "float", expr: "happy" }]),
+        F("lee", "office", [{ at: 0, x: 1340, y: 660, rot: 70, pose: "reachForward", motion: "float", expr: "think" }]),
+        F("kid1", "kid", [{ at: 0, x: 330, y: 560, rot: -15, pose: "reachForward", motion: "float", expr: "happy" }]),
         F("kid2", "kid", [{ at: 0, x: 640, y: 470, rot: 10, pose: "reachForward", motion: "float", expr: "happy", facing: -1 }], { outfit: { top: "hoodie", topColor: "#2F8F86", bottom: "shorts", bottomColor: "#1A1930", shoes: "#E8DFCF", longSleeves: true } }),
-        F("theo", "theo", [{ at: 0, x: 880, y: 400, rot: 6, pose: "float", motion: "float", expr: "calm" }, { at: "L3", expr: "happy", pose: "celebrate" }]),
-        F("pip", "pip", [{ at: 0, x: 1040, y: 500, rot: -8, pose: "float", motion: "float", expr: "calm", facing: -1 }, { at: "L3", expr: "happy", pose: "celebrate" }]),
+        F("theo", "theo", [{ at: 0, x: 760, y: 380, rot: 6, pose: "float", motion: "float", expr: "calm" }, { at: "L3", expr: "happy", pose: "celebrate" }]),
+        F("pip", "pip", [{ at: 0, x: 1080, y: 540, rot: -8, pose: "float", motion: "float", expr: "calm", facing: -1 }, { at: "L3", expr: "happy", pose: "celebrate" }]),
       ],
       props: [
         P("water", [{ at: 0, x: 420, y: 420 }, { at: "end", x: 660, y: 400 }]),
@@ -1003,6 +1015,7 @@ export const gravityOff24h: EpisodeSpec = {
     },
     {
       id: "drop",
+      physics: { gravity: [{ at: 0, g: 0 }, { at: 0.45, g: 1, ease: "snap" }] },
       set: "kitchen",
       setProps: { tod: "dawn" },
       fx: { rays: true },
@@ -1023,16 +1036,16 @@ export const gravityOff24h: EpisodeSpec = {
       actors: [
         A("pip", "pip", [
           { at: 0, x: 900, y: 860, pose: "starfish", expr: "shocked", motion: "flail" },
-          { at: 0.5, x: 900, y: 980, pose: "sit", expr: "shocked", motion: "idle", ease: "in" },
+          { at: 0.62, x: 900, y: 980, pose: "sit", expr: "shocked", motion: "idle", ease: "drop" },
           { at: "L2+0.5", expr: "sad" },
           { at: "L3", expr: "happy", pose: "celebrate" },
         ], { ripples: [0.5] }),
-        A("theo", "theo", [{ at: 0, x: 1120, y: 860, pose: "starfish", expr: "shocked" }, { at: 0.55, x: 1120, y: 980, pose: "sit", motion: "idle", ease: "in" }, { at: "L2+0.6", expr: "smug" }, { at: "L3", expr: "happy", pose: "celebrate" }]),
-        A("kid1", "kid", [{ at: 0, x: 400, y: 760, pose: "starfish", expr: "shocked" }, { at: 0.6, x: 400, y: 980, pose: "celebrate", expr: "happy", ease: "in" }]),
+        A("theo", "theo", [{ at: 0, x: 1120, y: 860, pose: "starfish", expr: "shocked" }, { at: 0.66, x: 1120, y: 980, pose: "sit", motion: "idle", ease: "drop" }, { at: "L2+0.6", expr: "smug" }, { at: "L3", expr: "happy", pose: "celebrate" }]),
+        A("kid1", "kid", [{ at: 0, x: 400, y: 760, pose: "starfish", expr: "shocked" }, { at: 0.7, x: 400, y: 980, pose: "celebrate", expr: "happy", ease: "drop" }]),
       ],
       props: [
         P("coffeeBlob", [{ at: 0, x: 900, y: 520, scale: 2 }, { at: "L2", x: 900, y: 520, scale: 2 }, { at: "L2+0.4", x: 900, y: 690, scale: 2.6, opacity: 1, ease: "in" }, { at: "L2+0.6", opacity: 0 }]),
-        P("toast", [{ at: 0, x: 640, y: 400, rot: 40, scale: 0.8 }, { at: 0.6, x: 640, y: 690, rot: 90, ease: "in" }]),
+        P("toast", [{ at: 0, x: 640, y: 400, rot: 40, scale: 0.8 }, { at: 0.75, x: 640, y: 712, rot: 90, ease: "drop" }]),
       ],
       overlays: [
         { type: "stamp", at: 0.5, until: "L1", text: "Thud", x: 960, y: 360, rot: -6, color: "cream" },

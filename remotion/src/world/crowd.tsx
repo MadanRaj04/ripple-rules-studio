@@ -1,6 +1,7 @@
 import React from "react";
 import { random } from "remotion";
 import { Layer, useScene } from "../engine/SceneContext";
+import { windAt } from "../engine/physics";
 import { SKIN } from "../character/looks";
 
 /**
@@ -48,7 +49,8 @@ const Person: React.FC<{ seed: number; phase: number; mode: CrowdMode; t: number
 };
 
 export const Crowd: React.FC<{ w: number; groundY: number; depth?: number; seed?: string }> = ({ w, groundY, depth = 0.82, seed = "crowd" }) => {
-  const { t, setValues } = useScene();
+  const { t, setValues, spec } = useScene();
+  const wind = windAt(spec, t).x;
   const mode = (setValues.crowd as CrowdMode | "none" | undefined) ?? "none";
   if (mode === "none") return null;
   const n = Number(setValues.crowdCount ?? 14);
@@ -61,7 +63,8 @@ export const Crowd: React.FC<{ w: number; groundY: number; depth?: number; seed?
     let y = groundY + r("y") * 30;
     let rot = 0;
     let phase = t * 6 + i;
-    const face = r("f") < 0.5 ? 1 : -1;
+    // people holding on stream downwind; with no wind they face either way
+    const face = mode === "hold" && Math.abs(wind) > 80 ? (wind > 0 ? 1 : -1) : r("f") < 0.5 ? 1 : -1;
     if (mode === "walk") {
       const v = (60 + r("v") * 50) * face;
       x = -800 + (((r("x") * span + v * t) % span) + span) % span;
@@ -78,7 +81,8 @@ export const Crowd: React.FC<{ w: number; groundY: number; depth?: number; seed?
       // clinging to a pole, body streaming out sideways like a flag (hands at the pole)
       const px = x;
       const py = groundY - 150 - r("y") * 70;
-      rot = -80 * face + Math.sin(t * 3 + i) * 8;
+      const strength = Math.min(1, 0.55 + Math.abs(wind) / 900);
+      rot = -80 * face * strength + Math.sin(t * (2 + Math.abs(wind) / 300) + i) * (4 + Math.abs(wind) / 90);
       x = px + 148 * s * face;
       y = py;
       pole = <rect key={`p${i}`} x={px - 6} y={groundY - 330} width={12} height={334} rx={4} fill="#3D4552" />;

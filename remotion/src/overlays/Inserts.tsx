@@ -304,36 +304,62 @@ const Clock: React.FC<InsertProps> = ({ lt, t, title = "7:00", tone = "warm", ze
 
 /* ------------------------------------------------------------------ GRAB */
 
+/**
+ * GRAB — a trapeze grip: Theo's hand plunges in from the top right, Pip's open hand reaches up from the
+ * bottom left, they meet, and each hand's fingers close around the other's wrist (drawn over it, so the
+ * clasp reads at a glance). Then Theo tugs and the grip holds.
+ */
 const Grab: React.FC<InsertProps> = ({ lt, t, tone = "dusk" }) => {
-  const meet = 0.7;
+  const meet = 0.62;
   const p = ease(clamp(lt / meet));
   const after = Math.max(0, lt - meet);
-  const squeeze = after > 0 ? Math.exp(-after * 6) * Math.sin(after * 30) * 8 : 0;
+  const close = ease(clamp(after / 0.14));
+  const squeeze = after > 0 ? Math.exp(-after * 6) * Math.sin(after * 30) : 0;
   const shake = after > 0 && after < 0.3 ? (random(`gs${Math.floor(lt * 30)}`) - 0.5) * 24 : 0;
   const theo = SKIN.fair;
+  // u: from Pip's side (bottom left) toward Theo's side (top right)
+  const ang = 52;
+  const ux = Math.sin((ang * Math.PI) / 180);
+  const uy = -Math.cos((ang * Math.PI) / 180);
+  const tug = ease(clamp((after - 0.2) / 0.6)) * 50;
+  const mx = 960 + ux * tug + Math.sin(t * 1.3) * 6;
+  const my = 540 + uy * tug;
+  // before contact: Theo comes in along -u from off screen, Pip drifts away and wobbles
+  const theoOff = (1 - p) * 950;
+  const pipOff = (1 - p) * -120;
+  const wob = (1 - p) * Math.sin(t * 5) * 22;
+  const pip = { x: mx - ux * 95 + ux * pipOff + uy * wob, y: my - uy * 95 + uy * pipOff - ux * wob };
+  const th = { x: mx + ux * 95 + ux * theoOff, y: my + uy * 95 + uy * theoOff };
+  const rotPip = ang + squeeze * 3;
+  const rotTheo = ang + 180 - squeeze * 3;
+  const tf = (q: { x: number; y: number }, r: number) => `translate(${q.x} ${q.y}) rotate(${r})`;
   return (
     <g transform={`translate(${shake} ${shake * 0.6})`}>
       <Backdrop tone={tone} t={t} seed="gr" />
-      {/* Theo's hand from the top right (sleeve: his slate hoodie) */}
-      <g transform={`translate(${1180 - p * 150} ${-260 + p * 540}) rotate(${205 + squeeze * 0.3})`}>
-        <Hand skin={theo.limb} shade={theo.limbBack} sleeve={w.slate} grip={after > 0 ? 1 : 0.3} />
+      <g transform={tf(th, rotTheo)}>
+        <GripArm part="arm" skin={theo.limb} shade={theo.limbBack} sleeve={w.slate} close={close} />
       </g>
-      {/* Pip's hand from the bottom (drifting up) */}
-      <g transform={`translate(${860 + p * 40} ${1350 - p * 610 - Math.min(after, 0.4) * 30}) rotate(${-8 - squeeze * 0.3})`}>
-        <Hand skin={c.cream} shade={c.creamDim} grip={after > 0 ? 1 : 0.3} />
+      <g transform={tf(pip, rotPip)}>
+        <GripArm part="arm" skin={c.cream} shade={c.creamDim} close={close} />
       </g>
-      {/* impact */}
+      {/* fingers last: each hand's fingers wrap over the other's wrist */}
+      <g transform={tf(th, rotTheo)}>
+        <GripArm part="fingers" skin={theo.limb} shade={theo.limbBack} close={close} />
+      </g>
+      <g transform={tf(pip, rotPip)}>
+        <GripArm part="fingers" skin={c.cream} shade={c.creamDim} close={close} />
+      </g>
       {after > 0 && after < 0.5
         ? Array.from({ length: 10 }).map((_, i) => {
             const a = (i / 10) * Math.PI * 2;
-            const r1 = 170 + after * 300;
+            const r1 = 190 + after * 300;
             return (
               <line
                 key={i}
-                x1={960 + Math.cos(a) * r1}
-                y1={520 + Math.sin(a) * r1}
-                x2={960 + Math.cos(a) * (r1 + 70)}
-                y2={520 + Math.sin(a) * (r1 + 70)}
+                x1={mx + Math.cos(a) * r1}
+                y1={my + Math.sin(a) * r1}
+                x2={mx + Math.cos(a) * (r1 + 70)}
+                y2={my + Math.sin(a) * (r1 + 70)}
                 stroke="#FFF8EC"
                 strokeWidth={10}
                 strokeLinecap="round"
@@ -345,6 +371,54 @@ const Grab: React.FC<InsertProps> = ({ lt, t, tone = "dusk" }) => {
     </g>
   );
 };
+
+/**
+ * One arm of the grab, in a frame where the wrist is at (0,0), the forearm runs down (+y) off screen and
+ * the hand points up (-y). close 0 = open hand reaching, 1 = fingers wrapped across whatever lies past
+ * the palm (the other person's wrist).
+ */
+const GripArm: React.FC<{ part: "arm" | "fingers"; skin: string; shade: string; sleeve?: string; close: number }> = ({ part, skin, shade, sleeve, close }) => {
+  if (part === "arm")
+    return (
+      <g>
+        <rect x={-62} y={-10} width={124} height={1100} rx={62} fill={skin} />
+        {sleeve ? <rect x={-80} y={70} width={160} height={1100} rx={40} fill={sleeve} /> : null}
+        {sleeve ? <rect x={-84} y={70} width={168} height={40} rx={18} fill="#000000" opacity={0.18} /> : null}
+        <ellipse cx={0} cy={-70} rx={80} ry={86} fill={skin} />
+        <ellipse cx={0} cy={-70} rx={80} ry={86} fill="none" stroke={shade} strokeWidth={3} opacity={0.6} />
+        {/* thumb: out to the side when open, tucked along the far side when closed */}
+        <ellipse cx={-86 + close * 10} cy={-60 - close * 70} rx={26} ry={52} fill={skin} stroke={shade} strokeWidth={3} transform={`rotate(${-30 + close * 20} ${-86 + close * 10} ${-60 - close * 70})`} />
+      </g>
+    );
+  const lerp = (a: number, b: number) => a + (b - a) * close;
+  return (
+    <g>
+      {[0, 1, 2, 3].map((i) => {
+        // open: four fingers pointing up and fanned; closed: four bands wrapped across the other wrist
+        const spread = (i - 1.5) * 9 * (1 - close);
+        const x = lerp(-60 + i * 40, -84);
+        const y = lerp(-250, -140 - i * 40);
+        const wd = lerp(36, 168);
+        const ht = lerp(100, 40);
+        return (
+          <rect
+            key={i}
+            x={x}
+            y={y}
+            width={wd}
+            height={ht}
+            rx={Math.min(wd, ht) / 2}
+            fill={skin}
+            stroke={shade}
+            strokeWidth={3}
+            transform={`rotate(${spread} ${x + wd / 2} ${-150})`}
+          />
+        );
+      })}
+    </g>
+  );
+};
+
 
 /* ------------------------------------------------------------------ OBJECT */
 

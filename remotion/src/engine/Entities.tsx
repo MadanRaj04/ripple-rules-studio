@@ -1,10 +1,11 @@
 import React from "react";
 import { palette } from "../brand/tokens";
 import { StickFigure, ScarfMode } from "../character/StickFigure";
-import { Pose, PoseName, Motion, addPose, motionLayer, reachArm, solve } from "../character/rig";
+import { BUILDS, Pose, PoseName, Motion, addPose, motionLayer, reachArm, solve } from "../character/rig";
+import { clothAngles, gravityAt, windAt, worldToBody } from "./physics";
 import { ExprKey, Kinematics, PoseKey, blinkAmount, breathing, evalPose, exprChange, impactSquash, saccade, secondaryMotion, toBody } from "../character/motion";
 import { ExpressionName } from "../character/expressions";
-import { LOOKS, SKIN, crowdHair, crowdOutfit, crowdSkin } from "../character/looks";
+import { LOOKS, Look, SKIN, crowdHair, crowdOutfit, crowdSkin } from "../character/looks";
 import { SETS } from "../world/sets";
 import { PropShape } from "../world/props";
 import { RippleRing } from "../world/fx";
@@ -108,7 +109,8 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   const mo = sampleStep<typeof a.keys[number], Motion>(a.keys, "motion", t, scene, grounded ? "idle" : "float").value;
   const expr = sampleStep<typeof a.keys[number], ExpressionName>(a.keys, "expr", t, scene, "neutral").value;
   const scarfKey = sampleStep<typeof a.keys[number], ScarfMode | undefined>(a.keys, "scarf", t, scene, undefined).value;
-  const s = st.scale * LOOKS[a.look].size;
+  const L = BUILDS[(LOOKS[a.look] as Look).build ?? "adult"];
+  const s = st.scale * actorSize(a, spec);
 
   // 1. keyed poses through springs (overlap, overshoot, anticipation)
   const poseKeys: PoseKey[] = a.keys
@@ -123,7 +125,12 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   const vb = toBody(kin.vx, kin.vy, st.rot, facing, s);
   const ab = toBody(kin.ax, kin.ay, st.rot, facing, s);
   const withCycle = addPose(ev.pose, layer.d);
-  const sec = secondaryMotion(withCycle, vb, ab, grounded);
+  // physics: the air moving past the body (wind minus own motion) and gravity, in body space
+  const wind = windAt(spec, t);
+  const g = gravityAt(spec, scene, t);
+  const airB = toBody(wind.x - kin.vx, wind.y - kin.vy, st.rot, facing, s);
+  const gB = worldToBody({ x: 0, y: g }, st.rot, facing);
+  const sec = secondaryMotion(withCycle, vb, ab, grounded, { air: airB, g: gB });
   // 4. breathing / head drift
   const br = breathing(t, seed, mo === "walk" || mo === "run" || mo === "flail" ? 0.25 : 1);
   const pose = addPose(addPose(withCycle, sec), br);
@@ -137,7 +144,7 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     .sort((x, y) => x.t - y.t);
   const face = exprChange(exprKeys, t);
   const frame: Frame = opts.frame ? { ...opts.frame } : { x: st.x, y: st.y + layer.bob * s, rot: st.rot + layer.spin, sx: s * facing, sy: s };
-  const sk = solve(pose, grounded);
+  const sk = solve(pose, grounded, L);
 
   const gs = sampleStep<typeof a.keys[number], GripSpec | null>(a.keys, "grip", t, scene, null);
   const arms: ActorRig["arms"] = {};
@@ -155,7 +162,7 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     const from = changed && prev ? gripWorld(prev, spec, t, scene, depth) : null;
     const fkElbow = h === "F" ? sk.elbowF : sk.elbowB;
     const fkHand = h === "F" ? sk.handF : sk.handB;
-    const solveTo = (w: Pt) => reachArm(sk.shoulder, toLocal(frame, w), h === "F" ? -1 : 1);
+    const solveTo = (w: Pt) => reachArm(sk.shoulder, toLocal(frame, w), h === "F" ? -1 : 1, L);
     let elbow = fkElbow;
     let hand = fkHand;
     if (from) {
@@ -203,6 +210,9 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed };
 };
 
+/** an actor's overall size: keyed scale is applied on top of this (look size × the set's actorScale) */
+export const actorSize = (a: ActorSpec, spec: SceneSpec) => LOOKS[a.look].size * (SETS[spec.set].actorScale ?? 1);
+
 /** world velocity and acceleration of an actor's keyed position (finite differences) */
 const KIN_DT = 1 / 30;
 export const kinematics = (a: ActorSpec, t: number, scene: TimedScene): Kinematics => {
@@ -238,7 +248,25 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
   const scarf: ScarfMode = scarfKey ?? (mo === "run" ? "trail" : !grounded || mo === "float" || mo === "flail" ? "up" : mo === "walk" ? "flutter" : "hang");
   const look = LOOKS[a.look];
   const light = sceneLight(spec);
-  const s = st.scale * look.size;
+  const s = frame.sy;
+  // physics: the scarf hangs, streams and flaps from gravity + the air moving past (unless keyed)
+  const scarfAngles = look.scarf && !scarfKey
+    ? clothAngles({
+        t,
+        seed,
+        g: (tt) => gravityAt(spec, scene, tt),
+        wind: (tt) => windAt(spec, tt),
+        vel: (tt) => {
+          const k = kinematics(a, tt, scene);
+          return { x: k.vx, y: k.vy };
+        },
+        rot: frame.rot,
+        facing: rig.facing,
+      })
+    : undefined;
+  const g = gravityAt(spec, scene, t);
+  const w = windAt(spec, t);
+  const airLocal = worldToBody({ x: w.x - rig.kin.vx, y: w.y - rig.kin.vy }, frame.rot, rig.facing);
   // contact shadow
   let shadow: React.ReactNode = null;
   if (a.shadowY !== null) {
@@ -273,6 +301,9 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
           seed={seed}
           grounded={r.grounded}
           scarf={scarf}
+          scarfAngles={scarfAngles}
+          build={(look as Look).build}
+          physics={{ g, air: airLocal }}
           light={light && a.lit !== false ? { side: (light.side * r.facing) as 1 | -1, color: light.color, strength: light.strength } : null}
           arms={r.arms}
           fists={r.fists}
@@ -317,10 +348,20 @@ const Rope: React.FC<{ p: PropSpec }> = ({ p }) => {
   const a = ropePoint(p.from, spec, t, scene);
   const b = ropePoint(p.to, spec, t, scene);
   const len = Math.hypot(b.x - a.x, b.y - a.y);
-  const sag = Math.max(10, 80 - len * 0.05) + Math.sin(t * 2) * 6;
-  const mx = (a.x + b.x) / 2;
-  const my = (a.y + b.y) / 2 + sag;
-  const d = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+  // physics: slack hangs in a catenary under gravity and is pushed by the wind; weightless slack
+  // drifts in a lazy S instead of hanging
+  const g = gravityAt(spec, scene, t);
+  const wind = windAt(spec, t);
+  const slack = Math.max(10, 80 - len * 0.05);
+  const nx = -(b.y - a.y) / (len || 1);
+  const ny = (b.x - a.x) / (len || 1);
+  const s1 = (1 - g) * Math.sin(t * 0.9) * 46;
+  const s2 = (1 - g) * Math.sin(t * 0.9 + 2.2) * 46;
+  const push = { x: Math.max(-40, Math.min(40, wind.x * 0.05)), y: 0 };
+  const sagY = g * (slack + Math.sin(t * 2) * 6);
+  const c1 = { x: a.x + (b.x - a.x) / 3 + nx * s1 + push.x, y: a.y + (b.y - a.y) / 3 + ny * s1 + sagY * 1.33 };
+  const c2 = { x: a.x + ((b.x - a.x) * 2) / 3 + nx * s2 + push.x, y: a.y + ((b.y - a.y) * 2) / 3 + ny * s2 + sagY * 1.33 };
+  const d = `M ${a.x} ${a.y} C ${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b.x} ${b.y}`;
   return (
     <g>
       <path d={d} stroke={palette.ink} strokeOpacity={0.5} strokeWidth={10} fill="none" strokeLinecap="round" transform="translate(0 4)" />

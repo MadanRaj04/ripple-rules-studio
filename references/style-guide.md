@@ -108,6 +108,14 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - **Retention rhythm:** something new on screen at least every ~6 s (cut, camera key, expression, meter,
   burst, punch). Run `node scripts/retention.mjs <episode>` and fix the long gaps in story scenes. The
   engine creeps the camera in through any gap you leave.
+- **Physics:** one field per scene (gravity + gusting wind, `engine/physics.ts`). Pip's scarf is a
+  little cloth chain: it hangs under gravity, streams downwind, whips behind fast moves (each segment
+  lags the one before it), and floats up behind the head when weightless. Long coats and dresses
+  billow in zero-g; floating limbs drift downwind; ropes sag only with gravity; landings use the `drop`
+  ease (fall, land, two small bounces). Grounded people lean into a strong wind.
+- **Body proportions:** adults are about 4 heads tall (Pip included: he's a grown-up), kids about 3.2
+  heads and smaller (`build: "kid"` in looks). Sets scale everyone to their furniture (`actorScale`:
+  kitchen 1.22, bedroom 1.12).
 - **Coverage:** don't hold one wide shot for a whole scene. Cut to an `insert` (hand, phone, object,
   top-down) about once per long scene, the way a live-action editor cuts to coverage.
 - **Populated world:** streets and parks get a background crowd doing the same thing as the cast

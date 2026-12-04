@@ -5,7 +5,9 @@ import { palette } from "../brand/tokens";
 import { fonts } from "../brand/fonts";
 import { SETS } from "../world/sets";
 import { Bokeh, ColorGrade, Dust, Finish, GodRays, Particles, Rain, RippleRing, SpeedLines } from "../world/fx";
-import { Actor, Prop, actorState, sceneLight } from "./Entities";
+import { Actor, Prop, actorSize, actorState, sceneLight } from "./Entities";
+import { BUILDS, figureHeight } from "../character/rig";
+import { LOOKS, Look } from "../character/looks";
 import { Burst, Weather } from "../world/weather";
 import { Insert } from "../overlays/Inserts";
 import { autoBeatZoom, deadStretches } from "./retention";
@@ -72,6 +74,13 @@ const env = (t: number, a: number, hold: number, atk = 0.08, rel = 0.35) => {
 };
 
 type Props = { spec: SceneSpec; timing: TimedScene; captions: boolean; /** montage slice: no audio, captions or HUD */ preview?: boolean };
+
+/** world px from an actor's anchor (feet if grounded, hip if floating) up to the top of the head */
+const headAbove = (actor: ActorSpec, spec: SceneSpec, keyScale: number, grounded: boolean) => {
+  const L = BUILDS[(LOOKS[actor.look] as Look).build ?? "adult"];
+  const h = grounded ? figureHeight((LOOKS[actor.look] as Look).build) : L.torso + L.neck + L.headR * 2;
+  return h * keyScale * actorSize(actor, spec);
+};
 
 export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false }) => {
   const frame = useCurrentFrame();
@@ -305,7 +314,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
             }
           />
         ) : null}
-        {!preview && !insert ? (spec.overlays ?? []).map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} />) : null}
+        {!preview && !insert ? (spec.overlays ?? []).map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} spec={spec} />) : null}
         {frozen ? <FreezeLabel lt={frozenLt} dur={frozen.dur ?? 1.4} label={frozen.label} sub={frozen.sub} /> : null}
 
         {/* letterbox + flash sit above everything but captions */}
@@ -436,7 +445,7 @@ const GlitchBars: React.FC<{ t: number; k: number }> = ({ t, k }) => {
   );
 };
 
-const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam: Cam; actors: ActorSpec[] }> = ({ o, t, timing, cam, actors }) => {
+const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam: Cam; actors: ActorSpec[]; spec: SceneSpec }> = ({ o, t, timing, cam, actors, spec }) => {
   const a = resolveAt(o.at, timing);
   const b = "until" in o && o.until !== undefined ? resolveAt(o.until, timing) : Math.min(timing.seconds, a + DEFAULT_LIFE[o.type]);
   if (t < a || t > b) return null;
@@ -450,7 +459,7 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       if (!actor) return null;
       const st = actorState(actor, t, timing);
       const grounded = actor.grounded ?? true;
-      const headTop = grounded ? st.y - 320 * st.scale : st.y - 220 * st.scale;
+      const headTop = st.y - headAbove(actor, spec, st.scale, grounded) - 12 * st.scale * actorSize(actor, spec);
       const p = worldToScreen(cam, st.x + (o.dx ?? 0), headTop + (o.dy ?? 0));
       return <NameTag lt={lt} life={life} x={p.x} y={p.y} name={o.name} role={o.role} />;
     }
@@ -459,7 +468,7 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       if (!actor) return null;
       const st = actorState(actor, t, timing);
       const grounded = actor.grounded ?? true;
-      const headTop = grounded ? st.y - 330 * st.scale : st.y - 230 * st.scale;
+      const headTop = st.y - headAbove(actor, spec, st.scale, grounded) - 22 * st.scale * actorSize(actor, spec);
       const p = worldToScreen(cam, st.x + (o.dx ?? 0), headTop + (o.dy ?? 0));
       return <ActorMeter lt={lt} life={life} x={p.x} y={Math.max(150, p.y)} label={o.label} from={o.from ?? 0} to={o.to} tone={o.tone} unit={o.unit} />;
     }
@@ -497,7 +506,7 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
         if (actor) {
           const st = actorState(actor, t, timing);
           const grounded = actor.grounded ?? true;
-          const p = worldToScreen(cam, st.x, (grounded ? st.y - 250 * st.scale : st.y - 140 * st.scale) + (o.dy ?? 0));
+          const p = worldToScreen(cam, st.x, (st.y - headAbove(actor, spec, st.scale, grounded) * 0.72) + (o.dy ?? 0));
           x = p.x;
           y = p.y;
         }
