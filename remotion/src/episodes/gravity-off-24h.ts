@@ -116,7 +116,12 @@ const hud = (primary: string, tag?: string) => ({ primary, tag });
 export const gravityOff24h: EpisodeSpec = {
   id: "gravity-off-24h",
   title: "What If Earth's Gravity Switched Off for 24 Hours?",
-  voice: { provider: "sapi", voice: "Microsoft David Desktop", rate: 0 },
+  // Narrator: VoiceStudio "What if 2" on OmniVoice (chosen over VoxCPM2 on 2026-12-04: same accuracy,
+  // pacing closer to the reference, brighter timbre, ~20x faster, and per-line duration control).
+  // OmniVoice still reads ~3.1 words/s against the reference's 2.6, so takes are stretched to 0.88
+  // (≈2.7 words/s); that also keeps the episode over 10 minutes.
+  voice: { provider: "voicestudio", voice: "What if 2", model: "omnivoice", seed: 7, tempo: 0.88, durations: { "countdown:2": 2.6 },
+    seeds: { "ocean-lift:0": 11 } }, // seed 7 garbles "The oceans" into "Since"
   music: { src: "music/pad.wav", volume: 0.1 },
   captions: true,
   progress: true,

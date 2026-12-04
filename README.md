@@ -18,9 +18,10 @@ npm run storyboard -- EP01-GravityOff   # contact sheet of every scene -> out/st
 npm run render -- EP01-GravityOff out/EP01-GravityOff.mp4
 ```
 
-Needs Node 22.18+ (scripts load the `.ts` episode files directly), ffmpeg on PATH, and Windows for
-the offline placeholder voice (`sapi`). For a real narrator, set the episode's
-`voice: { provider: "elevenlabs", voice: "<voice id>" }` and `ELEVENLABS_API_KEY`.
+Needs Node 22.18+ (scripts load the `.ts` episode files directly) and ffmpeg on PATH. The narrator is
+the local **VoiceStudio** app (`voice: { provider: "voicestudio", voice: "What if 2", model: "omnivoice", seed: 7 }`);
+start VoiceStudio before `npm run voice`. Fallbacks: `sapi` (Windows placeholder voice) or
+`elevenlabs` with `ELEVENLABS_API_KEY`.
 
 ## Compositions
 

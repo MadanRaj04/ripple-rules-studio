@@ -113,11 +113,11 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
 - Two `arm-hidden` flags just over 0.4 s: a street kid's back hand, and Theo during the countdown.
 
 ## 6. What's left (this is why the work moved to the laptop)
-1. **Voice-over** (Windows built-in voice): `cd remotion && npm run voice -- gravity-off-24h`.
-   - The episode uses `voice: { provider: "sapi" }`; the script is `scripts/sapi.ps1`.
-   - For a better voice: provider `"elevenlabs"`, a voice id, and `ELEVENLABS_API_KEY`.
-   - Nice to have: make `voice.mjs` write per-word timings into the manifest (`words`), so word anchors
-     use the real timing instead of the 0.36 s/word estimate.
+1. **Voice-over** (local VoiceStudio app, voice "What if 2", engine OmniVoice, chosen over VoxCPM2 after an A/B): start VoiceStudio, then
+   `cd remotion && npm run voice -- gravity-off-24h`.
+   - The episode uses `voice: { provider: "voicestudio", voice: "What if 2", model: "omnivoice", seed: 7, tempo: 0.88, durations: { "countdown:2": 2.6 } }` (`tempo` slows every take to the reference pace; keep `durations` within ~1.07x of a line's natural length).
+   - Done: `voice.mjs` writes per-word timings into the manifest (`words`, via `scripts/align-words.py`),
+     so word anchors use the real spoken timing instead of the 0.36 s/word estimate.
 2. After voicing, real timing shifts things:
    - re-run `node scripts/motion-audit.mjs gravity-off-24h`;
    - run `npm run storyboard -- EP02-GravityOff24h`;

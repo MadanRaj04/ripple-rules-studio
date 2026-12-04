@@ -6,7 +6,7 @@ Full types: `remotion/src/engine/types.ts`. Template: `remotion/src/episodes/gra
 export const myEpisode: EpisodeSpec = {
   id: "no-sleep",                       // folder name for VO, composition defaultOutName
   title: "What If Nobody Needed Sleep?",
-  voice: { provider: "sapi", voice: "Microsoft David Desktop", rate: 0 },
+  voice: { provider: "voicestudio", voice: "What if 2", model: "omnivoice", seed: 7, tempo: 0.88, durations: { "countdown:2": 2.6 } }, // local VoiceStudio app; tempo = time-stretch every take (pitch kept); durations = target seconds per line (≤ ~1.07x natural)
   music: { src: "music/pad.wav", volume: 0.12 },
   captions: true,
   scenes: [ /* SceneSpec[] */ ],

@@ -299,8 +299,25 @@ export type SceneSpec = {
 };
 
 export type VoiceConfig = {
-  provider: "sapi" | "elevenlabs" | "none";
+  provider: "voicestudio" | "sapi" | "elevenlabs" | "none";
+  /** voicestudio: saved voice name or id ("What if 2"). sapi: voice name. elevenlabs: voice id */
   voice?: string;
+  /** voicestudio: engine id: "omnivoice" (channel default, fast, supports durations) or "voxcpm2" */
+  model?: string;
+  /** voicestudio: fixed seed so re-takes sound consistent */
+  seed?: number;
+  /** voicestudio: speaking speed multiplier (1 = normal) */
+  speed?: number;
+  /** voicestudio: target seconds for specific lines, keyed "<sceneId>:<lineIndex>" (OmniVoice) */
+  durations?: Record<string, number>;
+  /** voicestudio: per-line seed override, keyed "<sceneId>:<lineIndex>", to re-roll a garbled take */
+  seeds?: Record<string, number>;
+  /** any provider: time-stretch every take after cleaning, pitch kept (0.88 = 12% slower) */
+  tempo?: number;
+  /** voicestudio: language passed to the engine (default English) */
+  language?: string;
+  /** voicestudio: API base URL (default http://127.0.0.1:3900) */
+  url?: string;
   /** SAPI: -10..10. ElevenLabs: ignored */
   rate?: number;
 };

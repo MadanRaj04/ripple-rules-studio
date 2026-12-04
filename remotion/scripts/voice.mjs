@@ -5,8 +5,24 @@
  *
  *   node scripts/voice.mjs gravity-off            # uses the episode's voice config
  *   node scripts/voice.mjs gravity-off --force    # regenerate every line
+ *   node scripts/voice.mjs gravity-off --limit=3  # voice only the next 3 missing lines (a test)
+ *   node scripts/voice.mjs gravity-off --no-align # skip per-word timing (scripts/align-words.py)
+ *
+ * After voicing, each new take is aligned word by word (faster-whisper) and the timings go into the
+ * manifest as `words`, so word anchors hit the real spoken word, not an estimate.
  *
  * Providers (episode.voice.provider):
+ *   voicestudio local VoiceStudio app (http://127.0.0.1:3900). episode.voice.voice = saved voice
+ *               profile name or id (e.g. "What if 2"), .model = engine id ("omnivoice" or "voxcpm2").
+ *               .durations = { "<sceneId>:<line>": seconds } stretches a line to a target length
+ *               (OmniVoice), e.g. to space out a countdown. Keep it within ~1.07x of the line's
+ *               natural length: past that OmniVoice can collapse the take and drop words.
+ *               .seeds = { "<sceneId>:<line>": seed } re-rolls one take that came out garbled (the
+ *               word-timing pass warns about those).
+ *               .tempo (any provider) = time-stretch every take after cleaning, pitch kept
+ *               (ffmpeg rubberband): 0.88 = 12% slower. Use it to match the narrator's pace.
+ *               VoiceStudio must be running. Each take is cleaned and saved as soon as it is
+ *               made, so a crash mid-run loses nothing: re-run and it resumes.
  *   sapi        offline Windows voices (placeholder quality, zero setup)
  *   elevenlabs  set ELEVENLABS_API_KEY; episode.voice.voice = ElevenLabs voice id
  *   none        skip audio; scenes are timed from word counts
@@ -24,6 +40,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const id = process.argv[2];
 const force = process.argv.includes("--force");
+const limitArg = process.argv.find((a) => a.startsWith("--limit="));
+const limit = limitArg ? Number(limitArg.split("=")[1]) : Infinity;
 if (!id) {
   console.error("usage: node scripts/voice.mjs <episode-id> [--force]");
   process.exit(1);
@@ -45,28 +63,92 @@ if (voice.provider === "none") {
   process.exit(0);
 }
 
-const voiceTag = `${voice.provider}|${voice.voice ?? ""}|${voice.rate ?? 0}`;
+const voiceTag =
+  voice.provider === "voicestudio"
+    ? `voicestudio|${voice.voice ?? ""}|${voice.model ?? ""}|${voice.seed ?? ""}|${voice.speed ?? 1}`
+    : `${voice.provider}|${voice.voice ?? ""}|${voice.rate ?? 0}`;
+const tempo = voice.tempo ?? 1;
+const voiceTagT = tempo === 1 ? voiceTag : `${voiceTag}|tempo${tempo}`;
 const jobs = [];
-const manifest = { voice: voiceTag, lines: {} };
+const manifest = { voice: voiceTagT, lines: {} };
 
 for (const scene of ep.scenes) {
   scene.lines.forEach((text, i) => {
-    const hash = createHash("sha1").update(`${voiceTag}|${text}`).digest("hex").slice(0, 8);
+    const key = `${scene.id}:${i}`;
+    const target = voice.durations?.[key];
+    const seed = voice.seeds?.[key];
+    const hash = createHash("sha1").update(`${voiceTagT}|${text}${target ? `|${target}` : ""}${seed !== undefined ? `|seed${seed}` : ""}`).digest("hex").slice(0, 8);
     const file = `${scene.id}-${i}-${hash}.wav`;
     const abs = path.join(outDir, file);
-    const key = `${scene.id}:${i}`;
     manifest.lines[key] = { file: `episodes/${ep.id}/vo/${file}`, seconds: 0, text };
     // *emphasis* markers are for captions only — never spoken
-    if (force || !fs.existsSync(abs)) jobs.push({ key, text: text.split("*").join(""), abs });
+    if (force || !fs.existsSync(abs)) jobs.push({ key, text: text.split("*").join(""), abs, target, seed: seed ?? voice.seed });
   });
 }
 
 console.log(`${jobs.length} line(s) to voice, ${Object.keys(manifest.lines).length - jobs.length} cached`);
+if (jobs.length > limit) {
+  jobs.splice(limit);
+  console.log(`--limit: voicing ${limit} now; the rest stay on estimated timing`);
+}
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rr-vo-"));
 const raw = (j) => path.join(tmp, `${j.key.replace(/[^\w]/g, "_")}.raw`);
 
-if (jobs.length) {
+// trim silence at both ends, gentle EQ, loudness-normalise to -16 LUFS
+const clean = (src, dst) =>
+  execFileSync(
+    "ffmpeg",
+    [
+      "-y", "-loglevel", "error", "-i", src,
+      "-af",
+      `silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=70${tempo === 1 ? "" : `,rubberband=tempo=${tempo}:pitchq=quality`},loudnorm=I=-16:TP=-1.5:LRA=11`,
+      "-ar", "44100", "-ac", "1", dst,
+    ],
+    { stdio: "inherit" },
+  );
+
+if (jobs.length && voice.provider === "voicestudio") {
+  const base = (voice.url ?? "http://127.0.0.1:3900").replace(/\/+$/, "");
+  let profiles;
+  try {
+    profiles = await (await fetch(`${base}/profiles`)).json();
+  } catch {
+    throw new Error(`VoiceStudio is not reachable at ${base}. Start the VoiceStudio app and try again.`);
+  }
+  const want = String(voice.voice ?? "").toLowerCase();
+  const profile = profiles.find((p) => p.id === voice.voice) ?? profiles.find((p) => p.name.toLowerCase() === want);
+  if (!profile) throw new Error(`No VoiceStudio voice "${voice.voice}". Saved voices: ${profiles.map((p) => p.name).join(", ")}`);
+  console.log(`VoiceStudio voice "${profile.name}" (${profile.id}), engine ${voice.model ?? "(app default)"}`);
+  const t0 = Date.now();
+  for (const [n, j] of jobs.entries()) {
+    let wav = null;
+    for (let attempt = 1; attempt <= 3 && !wav; attempt++) {
+      const form = new FormData();
+      form.set("text", j.text);
+      form.set("profile_id", profile.id);
+      form.set("language", voice.language ?? "English");
+      if (voice.model) form.set("engine", voice.model);
+      if (j.seed !== undefined) form.set("seed", String(j.seed));
+      if (voice.speed !== undefined) form.set("speed", String(voice.speed));
+      if (j.target) form.set("duration", String(j.target));
+      try {
+        const res = await fetch(`${base}/generate`, { method: "POST", body: form, signal: AbortSignal.timeout(15 * 60 * 1000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+        wav = Buffer.from(await res.arrayBuffer());
+      } catch (e) {
+        console.warn(`  ${j.key} attempt ${attempt} failed: ${e.message}`);
+        if (attempt === 3) throw new Error(`VoiceStudio failed on ${j.key} three times. Re-run to resume; finished lines are kept.`);
+      }
+    }
+    j.src = raw(j) + ".wav";
+    fs.writeFileSync(j.src, wav);
+    clean(j.src, j.abs);
+    const done = n + 1;
+    const eta = ((Date.now() - t0) / done) * (jobs.length - done) / 60000;
+    console.log(`[${done}/${jobs.length}] ${j.key}  (about ${eta.toFixed(0)} min left)`);
+  }
+} else if (jobs.length) {
   if (voice.provider === "sapi") {
     const jobFile = path.join(tmp, "jobs.json");
     fs.writeFileSync(jobFile, JSON.stringify(jobs.map((j) => ({ text: j.text, out: raw(j) + ".wav", voice: voice.voice ?? "", rate: voice.rate ?? 0 }))));
@@ -90,19 +172,7 @@ if (jobs.length) {
     throw new Error(`Unknown voice provider ${voice.provider}`);
   }
 
-  // clean-up pass: trim silence at both ends, gentle EQ, loudness-normalise to -16 LUFS
-  for (const j of jobs) {
-    execFileSync(
-      "ffmpeg",
-      [
-        "-y", "-loglevel", "error", "-i", j.src,
-        "-af",
-        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11",
-        "-ar", "44100", "-ac", "1", j.abs,
-      ],
-      { stdio: "inherit" },
-    );
-  }
+  for (const j of jobs) clean(j.src, j.abs);
 }
 fs.rmSync(tmp, { recursive: true, force: true });
 
@@ -121,8 +191,41 @@ const wavSeconds = (file) => {
   throw new Error(`Bad WAV ${file}`);
 };
 for (const [key, line] of Object.entries(manifest.lines)) {
+  if (!fs.existsSync(path.join(root, "public", line.file))) {
+    delete manifest.lines[key]; // not voiced yet: the renderer estimates this line
+    continue;
+  }
   line.seconds = Number(wavSeconds(path.join(root, "public", line.file)).toFixed(3));
   if (!old.lines?.[key] || old.lines[key].text !== line.text) console.log(`${key}  ${line.seconds}s  ${line.text}`);
+}
+
+// per-word timings (word anchors use them instead of the estimate). Kept from the last run when the
+// take is unchanged; new takes are aligned with faster-whisper via scripts/align-words.py.
+// Python: RR_ALIGN_PYTHON, else VoiceStudio's own venv. Skipped (with a note) when neither exists.
+for (const [key, line] of Object.entries(manifest.lines)) {
+  const prev = old.lines?.[key];
+  if (prev?.file === line.file && prev.words?.length) line.words = prev.words;
+}
+const unaligned = Object.entries(manifest.lines).filter(([, l]) => !l.words);
+const py = process.env.RR_ALIGN_PYTHON ?? "D:/voicestudio/project/.venv/Scripts/python.exe";
+if (unaligned.length && !process.argv.includes("--no-align")) {
+  if (!fs.existsSync(py)) {
+    console.log(`word timing: no aligner python at ${py} (set RR_ALIGN_PYTHON); anchors use estimates`);
+  } else {
+    const aTmp = fs.mkdtempSync(path.join(os.tmpdir(), "rr-align-"));
+    const jobsFile = path.join(aTmp, "jobs.json");
+    const outFile = path.join(aTmp, "words.json");
+    fs.writeFileSync(jobsFile, JSON.stringify(unaligned.map(([key, l]) => ({ key, file: path.join(root, "public", l.file), text: l.text }))));
+    console.log(`word timing: aligning ${unaligned.length} take(s)`);
+    try {
+      execFileSync(py, [path.join(root, "scripts", "align-words.py"), jobsFile, outFile], { stdio: "inherit" });
+      const words = JSON.parse(fs.readFileSync(outFile, "utf8"));
+      for (const [key, w] of Object.entries(words)) if (manifest.lines[key]) manifest.lines[key].words = w;
+    } catch (e) {
+      console.warn(`word timing failed (${e.message}); anchors use estimates`);
+    }
+    fs.rmSync(aTmp, { recursive: true, force: true });
+  }
 }
 
 // drop stale takes

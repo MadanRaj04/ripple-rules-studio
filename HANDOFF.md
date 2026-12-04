@@ -82,16 +82,23 @@
     landing, Pip swinging round his grip in the updraft.
 
 ## Next steps
-1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.
-   - On Windows: `npm run voice -- gravity-off-24h` (uses the built-in voice).
-   - Anywhere else: set the provider to `"elevenlabs"` with a voice id and `ELEVENLABS_API_KEY`, then run
-     the same command.
-   - Without a voice, timing is estimated from word counts (0.36 s/word) and the video has no narration.
+1. **Voice-over for EP02.** The narrator is the local VoiceStudio app: voice "What if 2", engine `omnivoice`,
+   seed 7 (`provider: "voicestudio"` in `voice.mjs`). Start VoiceStudio, then `npm run voice -- gravity-off-24h`.
+   OmniVoice was picked over VoxCPM2 after an A/B on 7 EP02 lines: same transcription accuracy, pacing closer
+   to the reference voice (2.7–3.1 vs 2.8–4.6 words/s), brighter timbre closer to the reference, about 20x
+   faster (a few minutes for the episode), and it takes a target length per line. Use
+   `voice.durations: { "<sceneId>:<line>": seconds }` for beats that need room, e.g. the countdown
+   (`"countdown:2": 2.6`); keep a target within ~1.07x of the line's natural length, past that OmniVoice
+   collapses the take (e.g. asked for 8.0 s, gave 6.1 s). OmniVoice reads ~3.1 words/s, faster than the
+   reference's 2.6, and its `speed` knob is erratic, so `voice.tempo: 0.88` time-stretches every take
+   (ffmpeg rubberband, pitch kept) to ~2.7 words/s. That also keeps EP02 over 10 minutes.
+   The script retries each line 3 times and keeps finished takes.
 2. Re-run `npm run storyboard -- EP02-GravityOff24h` after voicing (real timing shifts scenes), check it.
 3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (≈40–45 min on 4 cores).
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
-5. When voicing, have `voice.mjs` write per-word timings into the manifest (`words`) so word anchors
-   use the real timing instead of the estimate.
+5. Done: `voice.mjs` now writes per-word timings into the manifest (`words`) via `scripts/align-words.py`
+   (faster-whisper on CPU, mapped back onto the script's own words), so word anchors use the real
+   spoken timing. Needs VoiceStudio's venv python, or set `RR_ALIGN_PYTHON`; `--no-align` skips it.
 
 ## Rendering on a cloud / offline machine
 Remotion normally downloads its own Chrome. If it can't, pass an installed one:
