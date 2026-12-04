@@ -108,6 +108,11 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - **Retention rhythm:** something new on screen at least every ~6 s (cut, camera key, expression, meter,
   burst, punch). Run `node scripts/retention.mjs <episode>` and fix the long gaps in story scenes. The
   engine creeps the camera in through any gap you leave.
+- **Coverage:** don't hold one wide shot for a whole scene. Cut to an `insert` (hand, phone, object,
+  top-down) about once per long scene, the way a live-action editor cuts to coverage.
+- **Populated world:** streets and parks get a background crowd doing the same thing as the cast
+  (holding poles, floating up), so the event feels city-wide.
+- Interiors are boxes, not backdrops: ceiling and side walls in perspective.
 - Tune feel in `JOINT_DYN` (per-joint delay / damping / frequency), not per episode.
 - Check motion with a filmstrip, not a full render:
   `node scripts/filmstrip.mjs <Comp> --scene=<id> --at=L1 --n=12 --step=3 [--crop=x,y,w,h]`.
@@ -119,6 +124,9 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - `sfx/ripple.wav` plays on every rule change and big reveal. `pop.wav` for cards/stats, `whoosh.wav` for fast moves.
 - Music bed `music/pad.wav` at 0.10–0.15 volume under the voice.
 - VO is loudness-normalised to −16 LUFS by `scripts/voice.mjs`.
+- Every scene has a quiet ambience bed (city, park birds, room tone, wind, rain, storm, ocean, space)
+  around −30 to −40 dB, faded in/out on each cut. Thunder lands on lightning; a whoosh on insert cuts.
+  Regenerate the beds with `npm run sfx` (writes `public/amb/*.wav`).
 
 ## Don't
 

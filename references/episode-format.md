@@ -129,7 +129,8 @@ are stripped before text-to-speech.
 
 | field | what it does |
 |---|---|
-| `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`), `focus` (rack focus: background goes soft, `until?` `amount?`), `burst` (particles at `x`,`y`: `kind?` `sparks` `debris` `confetti` `dust` `splash` `glass`, `count?` `scale?`), `lightning` (bolt + flash) |
+| `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`), `focus` (rack focus: background goes soft, `until?` `amount?`), `burst` (particles at `x`,`y`: `kind?` `sparks` `debris` `confetti` `dust` `splash` `glass`, `count?` `scale?`), `lightning` (bolt + flash), `insert` (cutaway shot, see below) |
+| `ambience` | sound bed: picked automatically (storm/rain/wind weather first, else by set: street/rooftop `city`, park `park`, kitchen/bedroom `room`, ocean `ocean`, sky `wind`, orbit `space`). Give a name under `public/amb` to override, `false` for silence. Storms also get thunder on every lightning strike |
 | `weather` | `{ kind, intensity?, wind? }`. kind: `clear` `rain` `storm` (rain + dim + auto lightning) `snow` `wind` (streaks + tumbling leaves) `fog` `dust` (glinting motes) `zeroG` (weightless debris rising). Drawn at three depths: behind, around and in front of the actors |
 | `dof` | depth-of-field strength (default 1). The background softens automatically as the camera zooms in; `0` keeps everything sharp |
 | `autoBeats` | default `true`: in any stretch over 6 s with nothing new on screen the camera creeps in slowly. `false` to disable |
@@ -148,6 +149,29 @@ Outdoor sets (and views through windows) have flocks of birds, an occasional pla
 lit windows that switch on and off, rooftop steam and blurred foreground framing (bushes, grass,
 plants at the bottom edge). Switch any off with `setProps`: `birds: false`, `plane: false`,
 `steam: false`, `fg: false`. Floors, roads and roofs are perspective planes (see `world/depth.tsx`).
+The bedroom and kitchen are full boxes: a perspective ceiling and side walls (`RoomShell`) share the
+floor's vanishing point.
+
+Background crowds (street and park): `setProps.crowd`: `walk` `stand` `float` (rising, tumbling)
+`hold` (clinging to poles, bodies streaming sideways), default none; `crowdCount` (default 14). They are
+faceless and sit at depth 0.82, so they never compete with the cast.
+
+## Insert shots (cutaways)
+
+A hook `{ type: "insert", at, until?, dur?, shot, ... }` cuts away from the wide shot for a close-up
+(default 2.6 s), then cuts back. Overlays are hidden while it is on; a soft whoosh plays on the cut.
+Use one wherever a story scene sits on one framing for a long time.
+
+| shot | fields | what you see |
+|---|---|---|
+| `phone` | `screen`: `map` `news` `message` `call`; `title?` `text?` (message lines split on `\|`) | Pip's hand holding a phone |
+| `clock` | `zeroG?` | alarm clock shaking and ringing (drifts if zeroG) |
+| `grab` | | Theo's hand catching Pip's wrist from above |
+| `object` | `prop`, `zeroG?` | any prop big in frame (coffeeBlob, toast, mug, flame...) |
+| `topdown` | `title?` | the street from above: a human chain anchored to a lamp post |
+| `headline` | `title?` `text?` | newspaper front page |
+
+`tone?` sets the blurred backdrop: `warm` `cool` `day` `night` `dusk`.
 
 ## Sets: coordinates
 

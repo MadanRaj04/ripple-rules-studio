@@ -69,3 +69,68 @@ const voices = [
 ];
 const expr = voices.map(([f, a, l], i) => `${a}*sin(2*PI*${f}*t)*(0.55+0.45*sin(2*PI*${l}*t+${i}))`).join("+");
 ff(["-f", "lavfi", "-i", `aevalsrc='${expr}':s=44100:d=64`, "-af", "lowpass=f=1400,volume=1.6"], "music/pad.wav");
+
+/* ------------------------------------------------------------------ AMBIENCE BEDS (40 s each)
+ * Played quietly under every scene so the world is never silent: picked from the weather first,
+ * then the set (see engine/ambience.ts). All synthesised, no recordings.
+ */
+fs.mkdirSync(path.join(pub, "amb"), { recursive: true });
+const D = 40;
+const chirp = (o, p, f) =>
+  `0.16*sin(2*PI*(${f}+${f * 0.35}*sin(2*PI*11*t))*t)*lt(mod(t+${o},${p}),0.22)*sin(PI*mod(t+${o},${p})/0.22)*lt(mod(t+${o},${p * 3}),${p * 1.6})`;
+// city: low traffic rumble + air hiss + far-off horn now and then
+ff(
+  ["-f", "lavfi", "-i", `anoisesrc=d=${D}:c=brown:a=0.6:seed=11`, "-f", "lavfi", "-i", `anoisesrc=d=${D}:c=pink:a=0.12:seed=12`,
+   "-f", "lavfi", "-i", `aevalsrc='0.05*sin(2*PI*392*t)*lt(mod(t,17),0.5)*sin(PI*mod(t,17)/0.5)+0.04*sin(2*PI*330*t)*lt(mod(t+6,23),0.35)*sin(PI*mod(t+6,23)/0.35)':s=44100:d=${D}`,
+   "-filter_complex", "[0]lowpass=f=420,volume=1.3[a];[1]highpass=f=900,lowpass=f=5000[b];[a][b][2]amix=inputs=3:normalize=0,afade=t=in:d=1,afade=t=out:st=38:d=2"],
+  "amb/city.wav",
+);
+// park: leaves rustling + birdsong
+ff(
+  ["-f", "lavfi", "-i", `anoisesrc=d=${D}:c=pink:a=0.25:seed=21`,
+   "-f", "lavfi", "-i", `aevalsrc='${chirp(0, 2.3, 3100)}+${chirp(0.9, 3.1, 3900)}+${chirp(1.7, 4.3, 2600)}+${chirp(2.2, 1.7, 4400)}':s=44100:d=${D}`,
+   "-filter_complex", "[0]highpass=f=600,lowpass=f=3500,tremolo=f=0.2:d=0.5,volume=1.8[a];[1]aecho=0.6:0.4:90:0.25[b];[a][b]amix=inputs=2:normalize=0,afade=t=in:d=1,afade=t=out:st=38:d=2"],
+  "amb/park.wav",
+);
+// room tone: quiet air + fridge hum
+ff(
+  ["-f", "lavfi", "-i", `anoisesrc=d=${D}:c=brown:a=0.25:seed=31`, "-f", "lavfi", "-i", `aevalsrc='0.012*sin(2*PI*100*t)+0.006*sin(2*PI*200*t)':s=44100:d=${D}`,
+   "-filter_complex", "[0]lowpass=f=260[a];[a][1]amix=inputs=2:normalize=0,afade=t=in:d=1,afade=t=out:st=38:d=2"],
+  "amb/room.wav",
+);
+// wind: gusting band of noise
+ff(
+  ["-f", "lavfi", "-i", `anoisesrc=d=${D}:c=pink:a=0.7:seed=41`,
+   "-af", "bandpass=f=500:width_type=o:w=1.6,tremolo=f=0.13:d=0.75,volume=1.1,afade=t=in:d=1,afade=t=out:st=38:d=2"],
+  "amb/wind.wav",
+);
+// rain: hiss + patter + body
+ff(
+  ["-f", "lavfi", "-i", `anoisesrc=d=${D}:c=white:a=0.25:seed=51`, "-f", "lavfi", "-i", `anoisesrc=d=${D}:c=brown:a=0.5:seed=52`,
+   "-filter_complex", "[0]highpass=f=1200,lowpass=f=9000[a];[1]lowpass=f=600,volume=0.8[b];[a][b]amix=inputs=2:normalize=0,afade=t=in:d=1,afade=t=out:st=38:d=2"],
+  "amb/rain.wav",
+);
+// storm: heavy rain + low rolling rumble
+ff(
+  ["-f", "lavfi", "-i", `anoisesrc=d=${D}:c=white:a=0.4:seed=61`, "-f", "lavfi", "-i", `anoisesrc=d=${D}:c=brown:a=0.9:seed=62`,
+   "-filter_complex", "[0]highpass=f=900,lowpass=f=8000[a];[1]lowpass=f=180,tremolo=f=0.11:d=0.7,volume=1.6[b];[a][b]amix=inputs=2:normalize=0,afade=t=in:d=1,afade=t=out:st=38:d=2"],
+  "amb/storm.wav",
+);
+// ocean: slow wave swells
+ff(
+  ["-f", "lavfi", "-i", `anoisesrc=d=${D}:c=pink:a=0.6:seed=71`,
+   "-af", "lowpass=f=1400,tremolo=f=0.11:d=0.85,volume=1.2,afade=t=in:d=1,afade=t=out:st=38:d=2"],
+  "amb/ocean.wav",
+);
+// space: a low, slowly beating drone
+ff(
+  ["-f", "lavfi", "-i", `aevalsrc='0.08*sin(2*PI*55*t)+0.06*sin(2*PI*55.4*t)+0.03*sin(2*PI*110.3*t)+0.02*sin(2*PI*164.9*t)':s=44100:d=${D}`,
+   "-af", "afade=t=in:d=2,afade=t=out:st=37:d=3"],
+  "amb/space.wav",
+);
+// thunder: crack + long rolling decay
+ff(
+  ["-f", "lavfi", "-i", "anoisesrc=d=4:c=brown:a=1:seed=81", "-f", "lavfi", "-i", "anoisesrc=d=0.4:c=white:a=0.6:seed=82",
+   "-filter_complex", "[0]lowpass=f=300,volume=2.2,afade=t=out:st=0.2:d=3.8:curve=exp[a];[1]highpass=f=1500,afade=t=out:d=0.4[b];[b][a]amix=inputs=2:normalize=0"],
+  "sfx/thunder.wav",
+);

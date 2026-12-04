@@ -341,7 +341,7 @@ export const gravityOff24h: EpisodeSpec = {
       id: "street",
       set: "street",
       weather: { kind: "zeroG", intensity: 0.6, wind: 0.3 },
-      setProps: { tod: "day" },
+      setProps: { tod: "day", crowd: "hold", crowdCount: 9 },
       fx: { rays: true, bokeh: true },
       hud: hud("HOUR 0 / 24", "7:04 AM"),
       lines: [
@@ -381,7 +381,7 @@ export const gravityOff24h: EpisodeSpec = {
       id: "cars",
       set: "street",
       weather: { kind: "zeroG", intensity: 0.5 },
-      setProps: { tod: "day", trees: false },
+      setProps: { tod: "day", trees: false, crowd: "float", crowdCount: 8 },
       fx: { bokeh: true },
       hud: hud("HOUR 0 / 24", "7:05 AM"),
       lines: [
@@ -422,7 +422,7 @@ export const gravityOff24h: EpisodeSpec = {
       id: "chain",
       set: "street",
       weather: { kind: "zeroG", intensity: 0.6, wind: 0.4 },
-      setProps: { tod: "day" },
+      setProps: { tod: "day", crowd: "hold", crowdCount: 10 },
       fx: { rays: true },
       hud: hud("HOUR 0 / 24", "7:06 AM"),
       hooks: [
@@ -620,7 +620,7 @@ export const gravityOff24h: EpisodeSpec = {
       id: "park",
       set: "park",
       weather: { kind: "zeroG", intensity: 0.8 },
-      setProps: { tod: "day" },
+      setProps: { tod: "day", crowd: "float", crowdCount: 10 },
       fx: { leaves: true, rays: true },
       hud: hud("HOUR 0 / 24", "7:30 AM"),
       lines: [
@@ -761,7 +761,7 @@ export const gravityOff24h: EpisodeSpec = {
       id: "air-leaves",
       set: "street",
       weather: { kind: "wind", intensity: 0.9, wind: 0.9 },
-      setProps: { tod: "dusk", trees: true },
+      setProps: { tod: "dusk", trees: true, crowd: "hold", crowdCount: 8 },
       fx: { leaves: true, dust: true },
       grade: "cool",
       hud: hud("HOUR 0 / 24", "MINUTE 10"),
@@ -825,7 +825,7 @@ export const gravityOff24h: EpisodeSpec = {
       id: "drift",
       set: "street",
       weather: { kind: "wind", intensity: 0.7, wind: 0.7 },
-      setProps: { tod: "dusk" },
+      setProps: { tod: "dusk", crowd: "float", crowdCount: 9 },
       grade: "cool",
       hud: { primary: "HOUR 0 / 24", tag: "MINUTE 2", secondary: "ALTITUDE {n} M", count: { from: 20, to: 70, ease: "linear" } },
       overlays: [

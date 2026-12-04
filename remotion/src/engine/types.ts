@@ -277,6 +277,8 @@ export type SceneSpec = {
   sfx?: SfxSpec[];
   /** how this scene enters. default "cut" */
   enter?: "cut" | "ripple" | "fade" | "whip";
+  /** ambient sound bed: a file under public/amb (no extension), or false for silence. Default: from weather/set */
+  ambience?: string | false;
   /** minimum scene length in seconds (for silent beats) */
   minSeconds?: number;
   /** extra seconds after the last line */

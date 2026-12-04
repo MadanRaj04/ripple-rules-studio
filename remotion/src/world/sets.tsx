@@ -7,6 +7,7 @@ import type { SetName, TimeOfDay } from "../engine/types";
 import { Dust, Stars } from "./fx";
 import { Ground, RoomShell } from "./depth";
 import { Foreground, SkyLife, Steam } from "./life";
+import { Crowd } from "./crowd";
 import { PropShape } from "./props";
 import { DISTANT_CITY, NATURAL_SKY, NATURAL_SUN, NEAR_CITY, env, mat } from "./palettes";
 
@@ -472,6 +473,7 @@ const StreetBack: React.FC = () => {
           );
         }}
       </Ground>
+      <Crowd w={setW} groundY={830} seed="stc" />
       <Layer depth={0.78}>
         {trees
           ? Array.from({ length: Math.ceil(setW / 900) + 1 }).map((_, i) => (
@@ -528,6 +530,7 @@ const ParkBack: React.FC = () => {
           );
         }}
       </Ground>
+      <Crowd w={setW} groundY={820} seed="pkc" />
       <Layer depth={1}>
                 {Array.from({ length: Math.ceil(setW / 40) + 60 }).map((_, i) => {
           const x = -1200 + i * 40 + random(`g${i}`) * 20;

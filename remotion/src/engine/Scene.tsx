@@ -9,6 +9,7 @@ import { Actor, Prop, actorState, sceneLight } from "./Entities";
 import { Burst, Weather } from "../world/weather";
 import { Insert } from "../overlays/Inserts";
 import { autoBeatZoom, deadStretches } from "./retention";
+import { autoStrikes, sceneAmbience } from "./ambience";
 import { useEpisode } from "./EpisodeContext";
 import { Layer, SceneProvider, worldToScreen, Cam } from "./SceneContext";
 import { resolveAt, sampleNumber } from "./timing";
@@ -212,6 +213,9 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
   const lightningHooks = hooks.filter((h) => h.type === "lightning").map((h) => resolveAt(h.at, timing));
   const bursts = hooks.flatMap((h, i) => (h.type === "burst" ? [{ ...h, a: resolveAt(h.at, timing), i }] : []));
   const floorY = set.floor ?? 900;
+  const amb = sceneAmbience(spec);
+  const thunder = [...lightningHooks, ...(spec.weather?.kind === "storm" ? autoStrikes(timing.seconds) : [])];
+  const insertCuts = hooks.filter((h) => h.type === "insert").map((h) => resolveAt(h.at, timing));
   // insert shot (cutaway) active right now?
   let insert: (Extract<HookSpec, { type: "insert" }> & { a: number; b: number }) | null = null;
   for (const h of hooks) {
@@ -324,6 +328,28 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
                 </Sequence>
               ) : null,
             )
+          : null}
+        {/* ambience bed (fades in/out with the scene) + thunder + cut whooshes */}
+        {!preview && amb ? (
+          <Audio
+            src={staticFile(amb.src)}
+            loop
+            volume={(f) => amb.volume * Math.min(1, f / (fps * 0.6), Math.max(0, (timing.seconds * fps - f) / (fps * 0.6)))}
+          />
+        ) : null}
+        {!preview
+          ? thunder.map((at, i) => (
+              <Sequence key={`th${i}`} from={Math.round((at + 0.15) * fps)} name="SFX thunder">
+                <Audio src={staticFile("sfx/thunder.wav")} volume={0.5} />
+              </Sequence>
+            ))
+          : null}
+        {!preview
+          ? insertCuts.map((at, i) => (
+              <Sequence key={`ic${i}`} from={Math.max(0, Math.round((at - 0.12) * fps))} name="SFX insert cut">
+                <Audio src={staticFile("sfx/whoosh.wav")} volume={0.18} />
+              </Sequence>
+            ))
           : null}
         {!preview
           ? (spec.sfx ?? []).map((s, i) => (

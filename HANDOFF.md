@@ -35,6 +35,12 @@
   - `engine/retention.ts` + `scripts/retention.mjs`: dead-stretch report; automatic slow push-in in gaps.
   - EP02: weather on 18 scenes, storm in `fallback`, landing dust + confetti in `drop`, meters and
     punches in the long gaps (dead time cut from 324 s to ~120 s, mostly animated cards).
+  - Rooms and coverage pass:
+    - `RoomShell` (`world/depth.tsx`): perspective ceiling + side walls in bedroom and kitchen.
+    - `overlays/Inserts.tsx`: `insert` hook cutaways (phone, clock, grab, object, top-down, headline);
+      8 placed in EP02.
+    - `world/crowd.tsx`: background crowds (walk/stand/float/hold) on street and park sets.
+    - `engine/ambience.ts`: per-scene sound beds, thunder on lightning, whoosh on insert cuts.
 
 ## Next steps
 1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.
