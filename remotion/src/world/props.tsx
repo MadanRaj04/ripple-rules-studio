@@ -9,7 +9,7 @@ import { mat } from "./palettes";
  * at a scale where Pip is ~300px tall. Style: flat 2–3 tones + one soft highlight, no outlines.
  * `color` tints props that take one (balloon, umbrella, boat, bus, book).
  */
-export const PropShape: React.FC<{ kind: PropKind; t: number; seed?: number; color?: string }> = ({ kind, t, seed = 0, color }) => {
+export const PropShape: React.FC<{ kind: PropKind; t: number; seed?: number; color?: string; v?: number }> = ({ kind, t, seed = 0, color, v = 0 }) => {
   switch (kind) {
     case "mug":
       return (
@@ -447,6 +447,88 @@ export const PropShape: React.FC<{ kind: PropKind; t: number; seed?: number; col
         />
       );
     }
+    /* ---- props with state v (0 … 1) ---- */
+    case "door": {
+      // an interior door, origin = bottom centre. v = how far it is open (the leaf swings toward us)
+      const open = Math.max(0, Math.min(1, v));
+      const leaf = 120 * (1 - open * 0.85);
+      return (
+        <g>
+          <rect x={-74} y={-268} width={148} height={270} rx={4} fill={mat.oakDark} />
+          <rect x={-64} y={-258} width={128} height={256} fill="#2A2530" />
+          <g>
+            <rect x={-64} y={-258} width={leaf + 8} height={252} rx={3} fill={color ?? mat.porcelain} />
+            <rect x={-56} y={-246} width={Math.max(0, leaf - 8)} height={96} rx={3} fill="#000000" opacity={0.05} />
+            <rect x={-56} y={-136} width={Math.max(0, leaf - 8)} height={112} rx={3} fill="#000000" opacity={0.05} />
+            {open < 0.6 ? <circle cx={-64 + leaf - 8} cy={-128} r={6} fill={mat.steelDark} /> : null}
+          </g>
+          {/* the gap under the door, where air leaks */}
+          <rect x={-60} y={-6} width={120} height={6} fill="#141018" opacity={0.7} />
+        </g>
+      );
+    }
+    case "roofDoor": {
+      // rooftop stair hut with its door, origin = bottom centre. v = door open
+      const open = Math.max(0, Math.min(1, v));
+      const leaf = 104 * (1 - open * 0.9);
+      return (
+        <g>
+          <rect x={-170} y={-330} width={340} height={332} fill={color ?? "#8E8278"} />
+          <rect x={-170} y={-330} width={340} height={30} fill="#000000" opacity={0.15} />
+          <rect x={-186} y={-348} width={372} height={24} rx={4} fill="#5E554F" />
+          <rect x={-60} y={-248} width={120} height={250} fill="#1C1820" />
+          <rect x={-60} y={-248} width={leaf + 16} height={250} fill="#B5543F" />
+          <rect x={-60} y={-248} width={leaf + 16} height={250} fill="none" stroke="#7E3A2C" strokeWidth={4} />
+          {open < 0.6 ? <circle cx={-60 + leaf} cy={-120} r={7} fill="#E8DFCF" /> : null}
+          <rect x={-40} y={-300} width={80} height={30} rx={4} fill="#3DDBB0" opacity={0.75} />
+        </g>
+      );
+    }
+    case "tapeRoll":
+      return (
+        <g>
+          <circle r={24} fill="#F2B544" />
+          <circle r={11} fill={mat.oakDark} />
+          <circle r={7} fill="#2A2530" />
+        </g>
+      );
+    case "tapeStrip": {
+      // a strip of tape laid from the origin to the right, v = how much of its 300 px is down
+      const len = 300 * Math.max(0, Math.min(1, v));
+      return <rect x={0} y={-11} width={len} height={22} rx={3} fill="#F2B544" opacity={0.92} stroke="#C98A1E" strokeWidth={2} />;
+    }
+    case "towel": {
+      // a folded towel; v = how far it has been stuffed into the gap (flattens and slides under)
+      const k = Math.max(0, Math.min(1, v));
+      const h = 46 * (1 - k * 0.75);
+      return (
+        <g>
+          <rect x={-70} y={-h} width={140} height={h} rx={12} fill={color ?? "#6FB7C9"} />
+          <rect x={-70} y={-h + 8} width={140} height={6} fill="#FFFFFF" opacity={0.5} />
+          <rect x={-70} y={-12} width={140} height={5} fill="#FFFFFF" opacity={0.35} />
+        </g>
+      );
+    }
+    case "coffeePot":
+      return (
+        <g>
+          <path d="M -34 -70 L 34 -70 L 44 30 Q 44 46 28 46 L -28 46 Q -44 46 -44 30 Z" fill={mat.glass} opacity={0.85} />
+          <path d="M -40 -6 L 40 -6 L 44 30 Q 44 46 28 46 L -28 46 Q -44 46 -44 30 Z" fill="#5B3A2E" />
+          <rect x={-38} y={-86} width={76} height={20} rx={6} fill="#2A2530" />
+          <path d="M -38 -82 L -62 -92 L -40 -66 Z" fill="#2A2530" />
+          <path d="M 38 -60 q 34 0 34 34 q 0 30 -34 30" fill="none" stroke="#2A2530" strokeWidth={12} strokeLinecap="round" />
+        </g>
+      );
+    case "toaster":
+      return (
+        <g>
+          <rect x={-80} y={-110} width={160} height={110} rx={26} fill={mat.steel} />
+          <rect x={-80} y={-110} width={50} height={110} rx={22} fill="#FFFFFF" opacity={0.25} />
+          <rect x={-52} y={-112} width={104} height={12} rx={6} fill="#3A3A44" />
+          <rect x={82} y={-70} width={12} height={34} rx={4} fill="#3A3A44" />
+          <rect x={-80} y={-8} width={160} height={8} rx={4} fill={mat.steelDark} />
+        </g>
+      );
     default:
       return null;
   }

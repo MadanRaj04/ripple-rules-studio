@@ -23,10 +23,17 @@ The episode file must keep **type-only imports** (`import type ...`) so `scripts
 | `"L1"` | when narration line 1 starts (0-based) |
 | `"L1+0.4"` / `"L1-0.2"` | offset from that |
 | `"L2.end"` | when line 2 finishes |
+| `"L2:phone"` | when the word "phone" is spoken in line 2 (first match, case-insensitive, punctuation ignored) |
+| `"L1:next#2"` | the 2nd "next" in line 1 |
+| `"L2:Together+0.3"` | offset from a word (one offset only) |
 | `"end"`, `"end-1"` | scene end |
 | `"start+1"` | same as `1` |
 
 Always prefer line anchors: scene length comes from the real VO, so seconds drift when a line changes.
+**Put actions on the word that names them** (`"L1:reach"`, `"L2:slam"`): the viewer should see it as they
+hear it. Word times come from VO word timings (`words` in the manifest) when present, otherwise they are
+estimated from character counts plus pauses after punctuation. A misspelt word throws at render time,
+and `node scripts/retention.mjs <episode>` resolves every anchor, so run it after editing.
 
 ## SceneSpec
 
@@ -88,6 +95,8 @@ grip: null                                                             // let go
 
 - Give the prop an `id` to grip it. Grips follow moving/drifting props.
 - Grips blend in over 0.3 s; gripping hands are drawn as fists.
+- `hang` can also be set per key (`hang: false` = just reach, the body stays put; `true` = hang from it),
+  e.g. reaching for an alarm from bed, passing a bottle along a line.
 - `hang` (actor option) defaults to true when floating, false when grounded (grounded actors only reach).
 - Use poses that keep hands **clear of the head**: `grab` (pole, railing, car door), `chainLink`
   (human chains: front hand forward, back hand trailing for the next person), `anchor`, `reachDown`.
@@ -96,6 +105,15 @@ grip: null                                                             // let go
   `pose: "chainLink", facing: -1, rot: -45`; floating up above something you hold: `rot` ≈ 110–150.
 
 Ease `drop` = a fall under gravity that lands and bounces twice (use it for landings).
+
+### Action poses
+
+`floorSit` (on the floor, legs out — not on an invisible chair), `sitKnees` (knees up, arms around them),
+`landCrouch` (impact), `pull` (hauling someone in), `glide` (arms ahead, pushed off), `workHigh`
+(hands up at a window), `workLow` (crouched, hands at the floor), `brace` (pushing something heavy),
+`holdHead` (after a bonk), `crouchFloat` (tucked, ready to push off). New expressions: `hurt`, `relief`.
+
+Seated characters must sit on something you can see: the floor, a bed, a bench.
 
 ## Overlays
 
@@ -115,7 +133,7 @@ Ease `drop` = a fall under gravity that lands and bounces twice (use it for land
 | `teaser` | `text`, `sub?` ("BUT THAT'S NOT THE WORST PART") | 2.6 s |
 | `stamp` | `text`, `x?`, `y?`, `rot?`, `color?`: `mint`/`cream`/`alert` | 2 s |
 | `compare` | `title?`, `left {label,value}`, `right {label,value}`, `winner?` | 5 s |
-| `countdown` | `label`, `from`, `to`, `unit?`, `decimals?` | 4 s |
+| `countdown` | `label`, `from`, `to`, `unit?`, `decimals?`, `x?`, `y?`, `size?` (move/shrink the ring off the cast) | 4 s |
 | `callout` | `text`, `actor?` or `x`/`y`, `side?`, `dy?` | 3 s |
 | `list` | `title`, `items[]`, `step?` (builds up) | 8 s |
 | `fact` | `text`, `label?` (full-width banner) | 4.5 s |
@@ -133,7 +151,7 @@ are stripped before text-to-speech.
 |---|---|
 | `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`), `focus` (rack focus: background goes soft, `until?` `amount?`), `burst` (particles at `x`,`y`: `kind?` `sparks` `debris` `confetti` `dust` `splash` `glass`, `count?` `scale?`), `lightning` (bolt + flash), `insert` (cutaway shot, see below) |
 | `ambience` | sound bed: picked automatically (storm/rain/wind weather first, else by set: street/rooftop `city`, park `park`, kitchen/bedroom `room`, ocean `ocean`, sky `wind`, orbit `space`). Give a name under `public/amb` to override, `false` for silence. Storms also get thunder on every lightning strike |
-| `physics` | `{ gravity?, wind?, gust? }`. gravity 0 (weightless) … 1 (Earth), a number or keys `[{ at, g, ease? }]` (e.g. gravity coming back). Default 0 when `setProps.zeroG` or weather `zeroG`, else 1. wind −1 … 1 (+ blows right), default from `weather`. Scarves, long clothes, floating limbs, ropes and crowds all follow it |
+| `physics` | `{ gravity?, wind?, gust? }`. gravity 0 (weightless) … 1 (Earth), a number or keys `[{ at, g, ease? }]` (e.g. gravity coming back). Default 0 when `setProps.zeroG` or weather `zeroG`, else 1. wind −1 … 1 (+ blows right), default from `weather`. Scarves, long clothes, floating limbs, ropes and crowds all follow it. `updraft: [{ at, v, ease? }]` (v 0 … 1) adds air rushing straight up (e.g. the atmosphere leaving) |
 | `weather` | `{ kind, intensity?, wind? }`. kind: `clear` `rain` `storm` (rain + dim + auto lightning) `snow` `wind` (streaks + tumbling leaves) `fog` `dust` (glinting motes) `zeroG` (weightless debris rising). Drawn at three depths: behind, around and in front of the actors |
 | `dof` | depth-of-field strength (default 1). The background softens automatically as the camera zooms in; `0` keeps everything sharp |
 | `autoBeats` | default `true`: in any stretch over 6 s with nothing new on screen the camera creeps in slowly. `false` to disable |
@@ -156,7 +174,8 @@ The bedroom and kitchen are full boxes: a perspective ceiling and side walls (`R
 floor's vanishing point.
 
 Background crowds (street and park): `setProps.crowd`: `walk` `stand` `float` (rising, tumbling)
-`hold` (clinging to poles, bodies streaming sideways), default none; `crowdCount` (default 14). They are
+`hold` (each person is drawn with their own lamp pole: about 40% hug it, the rest cling with both hands
+and stream like a flag along the wind, never "walking" on a wall), default none; `crowdCount` (default 14). They are
 faceless and sit at depth 0.82, so they never compete with the cast.
 
 ## Insert shots (cutaways)
@@ -198,6 +217,11 @@ Use one wherever a story scene sits on one framing for a long time.
 (lampPost/bench/bike/tree/chair/table/fridge are drawn from their base; the rest from their centre).
 Props are drawn in real materials (`mat` in `world/palettes.ts`); `color` overrides the main colour of car, bus, book, boat, balloon, umbrella, tree, leaf, cloud, wave.
 `drift: true` or `drift: "L2"` adds zero-g bob and spin from that moment; `spin` sets degrees/second.
+
+Action props with a state value `v` (0 … 1, keyable on prop keys like x/y):
+`door` (v = open), `roofDoor` (stair hut, v = open), `tapeRoll`, `tapeStrip` (v = how much is laid),
+`towel` (v = stuffed flat), `coffeePot`, `toaster`. Grip a prop and move both together to show work being
+done: e.g. the tape roll travels along the window while the strip's `v` grows behind it.
 
 ## Compositions to register (src/Root.tsx)
 

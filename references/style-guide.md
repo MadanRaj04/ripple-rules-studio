@@ -121,6 +121,13 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - **Populated world:** streets and parks get a background crowd doing the same thing as the cast
   (holding poles, floating up), so the event feels city-wide.
 - Interiors are boxes, not backdrops: ceiling and side walls in perspective.
+- **Act out the narration, on the word.** When the voice says "she's taping the windows", we see her
+  pulling tape along the frame as the word lands, not standing next to a window. Every verb in a line
+  is a key anchored to that word (`"L1:taping"`): reach, grab, push off, pour, slam, pass, land.
+  Background extras do something readable and physical (hug a pole, stream like a flag), never a
+  walk cycle that goes nowhere.
+- Seated people sit on something visible (floor, bed, bench). A landing is a `drop` onto the floor,
+  then a crouch or a floor sit, never a sitting pose in mid-air.
 - Tune feel in `JOINT_DYN` (per-joint delay / damping / frequency), not per episode.
 - Check motion with a filmstrip, not a full render:
   `node scripts/filmstrip.mjs <Comp> --scene=<id> --at=L1 --n=12 --step=3 [--crop=x,y,w,h]`.

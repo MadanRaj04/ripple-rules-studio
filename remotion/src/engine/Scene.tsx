@@ -497,7 +497,7 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
     case "compare":
       return <Compare lt={lt} life={life} title={o.title} left={o.left} right={o.right} winner={o.winner} />;
     case "countdown":
-      return <Countdown lt={lt} life={life} label={o.label} from={o.from} to={o.to} unit={o.unit} decimals={o.decimals} />;
+      return <Countdown lt={lt} life={life} label={o.label} from={o.from} to={o.to} unit={o.unit} decimals={o.decimals} x={o.x} y={o.y} size={o.size} />;
     case "callout": {
       let x = o.x ?? 960;
       let y = o.y ?? 540;

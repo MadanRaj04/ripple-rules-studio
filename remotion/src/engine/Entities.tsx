@@ -126,7 +126,7 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   const ab = toBody(kin.ax, kin.ay, st.rot, facing, s);
   const withCycle = addPose(ev.pose, layer.d);
   // physics: the air moving past the body (wind minus own motion) and gravity, in body space
-  const wind = windAt(spec, t);
+  const wind = windAt(spec, t, scene);
   const g = gravityAt(spec, scene, t);
   const airB = toBody(wind.x - kin.vx, wind.y - kin.vy, st.rot, facing, s);
   const gB = worldToBody({ x: 0, y: g }, st.rot, facing);
@@ -195,7 +195,7 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     }
   });
 
-  const hang = a.hang ?? !grounded;
+  const hang = sampleStep<typeof a.keys[number], boolean | undefined>(a.keys, "hang", t, scene, undefined).value ?? a.hang ?? !grounded;
   if (hang && pulls && !opts.noPull) {
     frame.x += pull.x / pulls;
     frame.y += pull.y / pulls;
@@ -255,7 +255,7 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
         t,
         seed,
         g: (tt) => gravityAt(spec, scene, tt),
-        wind: (tt) => windAt(spec, tt),
+        wind: (tt) => windAt(spec, tt, scene),
         vel: (tt) => {
           const k = kinematics(a, tt, scene);
           return { x: k.vx, y: k.vy };
@@ -265,7 +265,7 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
       })
     : undefined;
   const g = gravityAt(spec, scene, t);
-  const w = windAt(spec, t);
+  const w = windAt(spec, t, scene);
   const airLocal = worldToBody({ x: w.x - rig.kin.vx, y: w.y - rig.kin.vy }, frame.rot, rig.facing);
   // contact shadow
   let shadow: React.ReactNode = null;
@@ -351,7 +351,7 @@ const Rope: React.FC<{ p: PropSpec }> = ({ p }) => {
   // physics: slack hangs in a catenary under gravity and is pushed by the wind; weightless slack
   // drifts in a lazy S instead of hanging
   const g = gravityAt(spec, scene, t);
-  const wind = windAt(spec, t);
+  const wind = windAt(spec, t, scene);
   const slack = Math.max(10, 80 - len * 0.05);
   const nx = -(b.y - a.y) / (len || 1);
   const ny = (b.x - a.x) / (len || 1);
@@ -378,7 +378,7 @@ export const Prop: React.FC<{ p: PropSpec; seed: number }> = ({ p, seed }) => {
   const opacity = sampleNumber(p.keys, "opacity", t, scene, 1);
   return (
     <g transform={`translate(${f.x} ${f.y}) rotate(${f.rot}) scale(${f.sx} ${f.sy})`} opacity={opacity}>
-      <PropShape kind={p.kind} t={t} seed={p.seed ?? seed} color={p.color} />
+      <PropShape kind={p.kind} t={t} seed={p.seed ?? seed} color={p.color} v={sampleNumber(p.keys, "v", t, scene, 0)} />
     </g>
   );
 };

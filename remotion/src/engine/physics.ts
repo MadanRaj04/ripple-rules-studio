@@ -43,12 +43,14 @@ export const windSpeed = (spec: SceneSpec): number => {
 };
 
 /** air velocity at time t (px/s): steady wind with gusts, plus a slight vertical swirl */
-export const windAt = (spec: SceneSpec, t: number): Pt => {
+export const windAt = (spec: SceneSpec, t: number, scene?: TimedScene): Pt => {
   const base = windSpeed(spec);
-  if (!base) return { x: 0, y: 0 };
+  // updraft: air flowing straight up (e.g. the atmosphere leaving), keyed 0 … 1
+  const up = spec.physics?.updraft && scene ? sampleNumber(spec.physics.updraft as never[], "v" as never, t, scene, 0) * 900 : 0;
+  if (!base) return { x: 0, y: -up };
   const gust = spec.physics?.gust ?? 0.35;
   const n = Math.sin(t * 1.7) * 0.5 + Math.sin(t * 0.63 + 1.3) * 0.35 + Math.sin(t * 3.9 + 0.4) * 0.15;
-  return { x: base * (1 + gust * n), y: Math.abs(base) * 0.06 * Math.sin(t * 2.3) };
+  return { x: base * (1 + gust * n) * (1 - Math.min(0.7, up / 1300)), y: Math.abs(base) * 0.06 * Math.sin(t * 2.3) - up * (1 + gust * 0.5 * n) };
 };
 
 /** physical constants of the cloth model */

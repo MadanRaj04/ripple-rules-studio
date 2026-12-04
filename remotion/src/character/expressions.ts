@@ -28,6 +28,8 @@ export const EXPRESSIONS = {
   smug: { eyes: "half", brows: [6, -2], mouth: "smirk", look: [2, 0] },
   awe: { eyes: "big", brows: [-4, -10], mouth: "o", look: [2, -5] },
   calm: { eyes: "half", brows: [-2, 0], mouth: "smile", look: [0, 0] },
+  hurt: { eyes: "closed", brows: [14, 2], mouth: "wobble", look: [0, 0] },
+  relief: { eyes: "closed", brows: [-6, -4], mouth: "grin", look: [0, 0] },
 } satisfies Record<string, Face>;
 
 export type ExpressionName = keyof typeof EXPRESSIONS;

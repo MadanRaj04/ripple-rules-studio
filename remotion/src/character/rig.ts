@@ -80,6 +80,26 @@ export const POSES = {
   chainLink: P({ lean: 0, head: -6, sF: 124, eF: 6, sB: -30, eB: -6, hB: 16, kB: -18, hF: -10, kF: -12 }),
   /** both hands closed around something in front of the face (pole, railing, car door). Hands stay clear of the head. */
   grab: P({ lean: 4, head: -10, sF: 118, eF: 10, sB: 138, eB: 6, hB: 18, kB: -22, hF: -12, kF: -16 }),
+  /** sitting ON THE FLOOR: legs out in front, hands planted behind (never reads as a chair) */
+  floorSit: P({ lean: -12, head: 4, hF: 86, kF: -4, hB: 82, kB: -2, sB: -30, eB: 0, sF: -24, eF: 4 }),
+  /** sitting on the floor hugging the knees (waiting, watching a sunrise) */
+  sitKnees: P({ lean: 10, head: -8, hF: 128, kF: -150, hB: 122, kB: -146, sF: 96, eF: 46, sB: 90, eB: 50 }),
+  /** a hard landing: knees bent deep, hands toward the floor */
+  landCrouch: P({ lean: 34, head: -22, hF: 72, kF: -122, hB: 52, kB: -112, sF: 40, eF: -10, sB: 22, eB: -6 }),
+  /** leaning back hauling something in front (rope, a friend) */
+  pull: P({ lean: -22, head: 6, sF: 82, eF: 10, sB: 74, eB: 14, hF: 24, kF: -10, hB: -18, kB: -4 }),
+  /** stretched out straight, arms ahead: gliding after a push-off */
+  glide: P({ lean: 0, head: -8, sF: 172, eF: 0, sB: 166, eB: 2, hF: -4, kF: 0, hB: 6, kB: -4 }),
+  /** both hands up in front, working at something above (taping a window) */
+  workHigh: P({ lean: 4, head: -14, sF: 142, eF: 24, sB: 118, eB: 34, hF: -8, kF: -6, hB: 8, kB: -10 }),
+  /** crouched, both hands pushing something low in front (stuffing a towel under a door) */
+  workLow: P({ lean: 40, head: -18, sF: -6, eF: 14, sB: -16, eB: 22, hF: 96, kF: -128, hB: 80, kB: -120 }),
+  /** arms straight out in front, bracing for impact */
+  brace: P({ lean: -10, head: -8, sF: 92, eF: 0, sB: 84, eB: 2, hF: -10, kF: -6, hB: 12, kB: -8 }),
+  /** both hands on the head (ouch) */
+  holdHead: P({ lean: 14, head: 12, sF: 160, eF: 118, sB: 150, eB: 124, hF: -6, kF: -8, hB: 8, kB: -10 }),
+  /** kicking off a surface with the feet: legs bent, ready to spring */
+  crouchFloat: P({ lean: 20, head: -10, sF: 120, eF: 20, sB: 100, eB: 30, hF: 110, kF: -120, hB: 96, kB: -110 }),
 } satisfies Record<string, Pose>;
 
 export type PoseName = keyof typeof POSES;

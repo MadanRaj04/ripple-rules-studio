@@ -717,7 +717,7 @@ export const Compare: React.FC<OverlayTime & { title?: string; left: { label: st
 
 /* ------------------------------------------------------------ COUNTDOWN */
 
-export const Countdown: React.FC<OverlayTime & { label: string; from: number; to: number; unit?: string; decimals?: number }> = ({ lt, life, label, from, to, unit, decimals = 0 }) => {
+export const Countdown: React.FC<OverlayTime & { label: string; from: number; to: number; unit?: string; decimals?: number; x?: number; y?: number; size?: number }> = ({ lt, life, label, from, to, unit, decimals = 0, x = 960, y = 540, size = 1 }) => {
   const o = fadeIO(lt, life, 0.3);
   const p = clamp((lt - 0.3) / Math.max(0.5, life - 0.9));
   const v = from + (to - from) * p;
@@ -726,8 +726,8 @@ export const Countdown: React.FC<OverlayTime & { label: string; from: number; to
   const R = 230;
   const C = 2 * Math.PI * R;
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: o, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <svg width={620} height={620} style={{ position: "absolute" }}>
+    <div style={{ position: "absolute", left: x - 310, top: y - 310, width: 620, height: 620, opacity: o, display: "flex", alignItems: "center", justifyContent: "center", scale: String(size) }}>
+      <svg width={620} height={620} style={{ position: "absolute", inset: 0 }}>
         <circle cx={310} cy={310} r={R} fill="rgba(18,17,42,0.65)" stroke="rgba(255,244,224,0.15)" strokeWidth={22} />
         <circle cx={310} cy={310} r={R} fill="none" stroke={c.mint} strokeWidth={22} strokeDasharray={C} strokeDashoffset={C * p} strokeLinecap="round" transform="rotate(-90 310 310)" />
       </svg>

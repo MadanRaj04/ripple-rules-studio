@@ -17,7 +17,8 @@ export const resolveTiming = (ep: EpisodeSpec, manifest: VoManifest | null): Epi
     const lines: TimedLine[] = s.lines.map((text, i) => {
       const m = manifest?.lines[lineKey(s.id, i)];
       const dur = m && m.text === text ? m.seconds : estimate(text);
-      const line: TimedLine = { text, start: cursor, dur, audio: m && m.text === text ? m.file : undefined };
+      const real = m && m.text === text;
+      const line: TimedLine = { text, start: cursor, dur, audio: real ? m.file : undefined, words: real ? m.words : undefined };
       cursor += dur + motion.lineGap;
       return line;
     });
@@ -28,18 +29,54 @@ export const resolveTiming = (ep: EpisodeSpec, manifest: VoManifest | null): Epi
   return { scenes, transitionSeconds: motion.transitionSeconds };
 };
 
-/** Resolve an `At` anchor to seconds from scene start. */
+const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
+
+/**
+ * When word `word` (its `nth` occurrence) starts inside a line. Uses real word timings from the VO
+ * manifest when present; otherwise spreads the line's duration over its words by length, with a
+ * little extra time after punctuation (the narrator pauses there).
+ */
+export const wordTime = (line: TimedLine, word: string, nth = 1): number | null => {
+  const target = norm(word);
+  if (line.words?.length) {
+    let n = 0;
+    for (const w of line.words) if (norm(w.w) === target && ++n === nth) return line.start + w.t;
+    return null;
+  }
+  const toks = line.text.replace(/\*/g, "").trim().split(/\s+/);
+  const weight = (tok: string) => tok.length + 1.5 + (/[.,;:!?]$/.test(tok) ? 3 : 0);
+  const total = toks.reduce((s, tk) => s + weight(tk), 0);
+  const speak = Math.max(0.2, line.dur - 0.2);
+  let acc = 0;
+  let n = 0;
+  for (const tk of toks) {
+    if (norm(tk) === target && ++n === nth) return line.start + (acc / total) * speak;
+    acc += weight(tk);
+  }
+  return null;
+};
+
+/**
+ * Resolve an `At` anchor to seconds from scene start.
+ *   number | "start" | "end" | "L2" | "L2.end" | "L2:phone" (when the narrator says "phone" in line 2)
+ *   | "L2:phone#2" (second "phone"), each with an optional "+0.4" / "-0.2" offset.
+ */
 export const resolveAt = (at: At | undefined, scene: TimedScene, fallback = 0): number => {
   if (at === undefined) return fallback;
   if (typeof at === "number") return at;
-  const m = at.trim().match(/^(?:L(\d+)(\.end)?|(end)|(start))\s*([+-]\s*\d*\.?\d+)?$/);
+  const m = at.trim().match(/^(?:L(\d+)(?:(\.end)|:([A-Za-z0-9'-]+)(?:#(\d+))?)?|(end)|(start))\s*([+-]\s*\d*\.?\d+)?$/);
   if (!m) throw new Error(`Bad time anchor "${at}" in scene ${scene.id}`);
-  const off = m[5] ? parseFloat(m[5].replace(/\s/g, "")) : 0;
-  if (m[3]) return scene.seconds + off;
-  if (m[4]) return off;
+  const off = m[7] ? parseFloat(m[7].replace(/\s/g, "")) : 0;
+  if (m[5]) return scene.seconds + off;
+  if (m[6]) return off;
   const idx = parseInt(m[1], 10);
   const line = scene.lines[Math.min(idx, scene.lines.length - 1)];
   if (!line) return off;
+  if (m[3]) {
+    const w = wordTime(line, m[3], m[4] ? parseInt(m[4], 10) : 1);
+    if (w === null) throw new Error(`Word "${m[3]}" not found in line ${idx} of scene ${scene.id}: "${line.text}"`);
+    return w + off;
+  }
   return (m[2] ? line.start + line.dur : line.start) + off;
 };
 

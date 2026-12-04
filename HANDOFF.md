@@ -47,6 +47,17 @@
     - Adult builds ~4 heads tall, kids 3.2 (`BUILDS` in `character/rig.ts`); per-set `actorScale`.
     - Grab close-up redrawn as a real wrist clasp; rooftop grab restaged (Pip streams downwind).
 
+  - Action pass (every action matches the narration):
+    - Word anchors (`"L2:phone"`, `"L1:next#2"`), key-level `hang`, prop state `v`, action props
+      (door, roof door, tape roll/strip, towel, coffee pot, toaster), action poses (floorSit, sitKnees,
+      landCrouch, pull, glide, workHigh, workLow, brace, holdHead, crouchFloat), `hurt`/`relief`,
+      `physics.updraft`, movable countdown ring.
+    - Crowd `hold` redesigned: people hug their pole or stream like flags (no walking on walls).
+    - EP02 restaged scene by scene: alarm reach, push-offs, coffee pour, toast, cat glide, head bonk,
+      bouncing kids, chain grabbing one by one, phone grab while drifting, roof door pull + slam,
+      Mrs. Okafor taping the window, Mr. Lee stuffing a towel under the door, bottles passed hand to
+      hand, floor sitting at hour 24, landing on the floor when gravity returns, updraft at the end.
+
 ## Next steps
 1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.
    - On Windows: `npm run voice -- gravity-off-24h` (uses the built-in voice).
@@ -56,8 +67,8 @@
 2. Re-run `npm run storyboard -- EP02-GravityOff24h` after voicing (real timing shifts scenes), check it.
 3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (≈40–45 min on 4 cores).
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
-5. Optional polish noticed in review: the countdown ring covers the characters in the kitchen at hour 24;
-   the "YOU, RIGHT NOW" compare panel sits over Pip's head in the kitchen mass scene.
+5. When voicing, have `voice.mjs` write per-word timings into the manifest (`words`) so word anchors
+   use the real timing instead of the estimate.
 
 ## Rendering on a cloud / offline machine
 Remotion normally downloads its own Chrome. If it can't, pass an installed one:

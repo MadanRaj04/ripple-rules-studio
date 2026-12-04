@@ -53,6 +53,8 @@ export type ActorKey = {
   at: At;
   /** start / change / release (null) what the hands hold. Step value, like pose. */
   grip?: GripSpec | null;
+  /** step value: true = gripping pulls the body to the target (hanging on), false = only the arm reaches */
+  hang?: boolean;
   x?: number;
   y?: number;
   scale?: number;
@@ -125,9 +127,17 @@ export type PropKind =
   | "kettle"
   | "fridge"
   | "rock"
-  | "wave";
+  | "wave"
+  | "door"
+  | "roofDoor"
+  | "tapeRoll"
+  | "tapeStrip"
+  | "towel"
+  | "coffeePot"
+  | "toaster";
 
-export type PropKey = { at: At; x?: number; y?: number; rot?: number; scale?: number; opacity?: number; ease?: Ease };
+/** v: the prop's own state 0 … 1 (door open, tape length, towel stuffed, pot tilt …), see world/props.tsx */
+export type PropKey = { at: At; x?: number; y?: number; rot?: number; scale?: number; opacity?: number; v?: number; ease?: Ease };
 /** rope prop: endpoints follow actors or fixed points */
 export type RopeEnd = { actor: string; hand?: boolean } | { x: number; y: number };
 
@@ -183,7 +193,7 @@ export type OverlaySpec =
   /** side-by-side comparison panel */
   | { type: "compare"; at: At; until?: At; title?: string; left: { label: string; value: string }; right: { label: string; value: string }; winner?: "left" | "right" }
   /** big centre countdown / clock */
-  | { type: "countdown"; at: At; until?: At; label: string; from: number; to: number; unit?: string; decimals?: number }
+  | { type: "countdown"; at: At; until?: At; label: string; from: number; to: number; unit?: string; decimals?: number; /** centre of the ring on screen and its size (default centre, 1) */ x?: number; y?: number; size?: number }
   /** arrow + label pointing at an actor or a world point */
   | { type: "callout"; at: At; until?: At; text: string; actor?: string; x?: number; y?: number; side?: "left" | "right"; dy?: number }
   /** numbered list that builds up (top-N style) */
@@ -261,7 +271,7 @@ export type SceneSpec = {
   /** weather + ambient particles at three depths (behind, around and in front of the actors) */
   weather?: WeatherSpec;
   /** gravity (0 weightless … 1 Earth, or keyed) and wind for scarves, cloth, limbs, ropes, props (engine/physics.ts) */
-  physics?: { gravity?: number | { at: At; g: number; ease?: Ease }[]; wind?: number; gust?: number };
+  physics?: { gravity?: number | { at: At; g: number; ease?: Ease }[]; wind?: number; gust?: number; updraft?: { at: At; v: number; ease?: Ease }[] };
   /** depth-of-field strength multiplier (default 1; 0 keeps every layer sharp) */
   dof?: number;
   /** automatic retention beats in long static stretches (slow push-in + focus). default true */
@@ -309,7 +319,8 @@ export type EpisodeSpec = {
 
 /* ---------- resolved timing (produced by engine/timing.ts) ---------- */
 
-export type TimedLine = { text: string; start: number; dur: number; audio?: string };
+/** words: per-word start times (s from line start) when the voice engine reports them */
+export type TimedLine = { text: string; start: number; dur: number; audio?: string; words?: { w: string; t: number }[] };
 export type TimedScene = {
   id: string;
   seconds: number;
@@ -322,5 +333,5 @@ export type EpisodeTiming = { scenes: TimedScene[]; transitionSeconds: number };
 
 export type VoManifest = {
   voice: string;
-  lines: Record<string, { file: string; seconds: number; text: string }>;
+  lines: Record<string, { file: string; seconds: number; text: string; words?: { w: string; t: number }[] }>;
 };
