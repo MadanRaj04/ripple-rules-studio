@@ -1,0 +1,133 @@
+# Session context: Ripple Rules studio (bring a new Claude session up to date)
+
+Paste or attach this file at the start of a new session. It covers what was built and decided in the
+earlier cloud session (up to commit `51992e1`, 2026-12-04). Detailed feature notes are in `HANDOFF.md`;
+the rules are in `references/style-guide.md` and `references/episode-format.md`. Read those too.
+
+## 0. First thing to do
+```
+git pull origin main          # everything is committed and pushed to main
+cd remotion
+npm install
+npx tsc --noEmit              # should be clean
+node scripts/motion-audit.mjs gravity-off-24h   # should show only the ~14 known, deliberate findings (see §5)
+```
+Requirements: Node >= 22.18 (scripts import the `.ts` episode files directly) and ffmpeg on PATH.
+On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only needed in the cloud.
+
+## 1. The project
+- "Ripple Rules": a what-if explainer series with stick figures, made in **Remotion 4** (SVG).
+  The repo is `ripple-rules-studio`, branch `main`, and the Remotion project is in `remotion/`.
+- Current episode: **EP02 "What If Earth's Gravity Switched Off for 24 Hours?"**
+  - Spec: `remotion/src/episodes/gravity-off-24h.ts`
+  - Composition: `EP02-GravityOff24h`
+  - Thumbnail: `Thumb-GravityOff24h`
+- Cast:
+  - Pip: the hero. Coral head, mint scarf. The scarf is the physics indicator.
+  - Theo: best friend, green cap.
+  - Mrs. Okafor, Mr. Lee, the kids and the astronaut.
+
+## 2. How the user works (follow these)
+- **Test with stills or short reels, never full renders**, until the final render.
+  - Stills: `node scripts/filmstrip.mjs EP02-GravityOff24h --scene=<id> --at=<sec|L1+0.5> --n=1 --scale=0.5`
+  - Reel: `node scripts/reel.mjs EP02-GravityOff24h --scale=0.5 --out=out/x.mp4 --clips=scene@at@secs,...`
+- **Learn techniques from the reference explainer, but don't copy its look.**
+- **Actions must match the narration on the word.** Key actions to word anchors such as
+  `"L2:phone"`, `"L1:next#2"` or `"L3:walls-0.3+0.5"`. `node scripts/words.mjs gravity-off-24h` prints
+  every word's time.
+- They review a reel and report problems with timestamps. Before saying something is fixed:
+  - find the cause in the engine, not just the scene;
+  - fix it everywhere;
+  - run the motion audit;
+  - check stills.
+- Report plainly what was verified and how (stills, contact sheet, audit).
+
+## 3. Feedback history (don't regress these)
+1. **Teleporting, snappy motion, people jumping into place.**
+   - Fixed: grabs pull the body in at a believable speed and release gently.
+   - Fixed: grips start at their key.
+   - Fixed: softer pose springs, slower for bigger moves.
+   - Fixed: changes of motion style cross-fade, and changing direction is a turn.
+   - Fixed: the flail is calmer.
+   - Fixed: push-off glides use the `push` ease.
+2. **Reflective ground and a grey band:** the camera showed past the set's edge. `keepInSet` in
+   `Scene.tsx` now clamps zoom and position.
+3. **Nobody walks or runs in zero-g.** They push off, coast, pull hand over hand, or get hauled.
+4. **No sitting in mid-air.**
+   - Floating people tuck (`crouchFloat`).
+   - When gravity returns: fall, flare the limbs, land in a crouch (`landCrouch`), then sit (`sitKnees`).
+5. **Hand-offs:** a passed object is caught, held and pushed on, never chased by a moving arm.
+6. **Hands must never hide behind the head** (it read as armless).
+   - In `rig.ts`, `clearOfHead` fans free raised arms out to the side.
+   - In `StickFigure.tsx`, a hand that is gripping draws over the head, and a free front hand only
+     tucks behind the head when it is over the face.
+   - A pose can opt out with `hc: 0`.
+   - Poses fixed: `curl`, `glide`, `wave`, `holdHead`.
+7. **Immersion.** Nothing may stick to the screen:
+   - Dust, leaves and debris live in the world on a parallax layer (`layerWindow`).
+   - No blurred droplets "on the lens" and no bokeh discs in outdoor scenes. Bokeh is for insert shots only.
+   - The film grain is re-seeded every frame.
+   - Skies are saturated, with a horizon bloom on the sun's side.
+   - Sunbeams through windows start at the sill, so the view outside stays clear.
+8. **The world obeys the rule.** With gravity off, birds don't fly in flocks. Stranded birds tumble
+   and flap in place (`SkyLife` / `Birds` in `world/life.tsx`, using `gravityAt`).
+9. Adults are about 4 heads tall and kids about 3.2 (`BUILDS`). Actors are scaled per set.
+
+## 4. Engine map (`remotion/src`)
+- `engine/Scene.tsx`: renders a scene:
+  - sets, weather passes, actors and props, effects, colour grade, `Finish` (grain and vignette), overlays;
+  - `keepInSet` camera clamp.
+- `engine/Entities.tsx`: `solveActor`, which is all motion as a pure function of time:
+  - pose springs, motion layers, kinematics, grips with arm IK, hang pull;
+  - outputs used by the audit: `pull`, `short`, `hidden`, `headW`.
+- `engine/timing.ts`:
+  - `resolveAt` (word anchors with summed offsets);
+  - `sampleStep`;
+  - eases: `smooth`, `out`, `in`, `push`, `drop`.
+- `engine/physics.ts`: `gravityAt`, wind and the cloth chain.
+- `character/rig.ts`:
+  - poses (`POSES`) and builds;
+  - `solve` (forward kinematics), `reachArm` (IK), `clearOfHead`, `overFace`.
+- `character/motion.ts`: `JOINT_DYN` (feel), springs and anticipation.
+- `character/StickFigure.tsx`: drawing and draw order.
+- World:
+  - `world/sets.tsx`: sets and `Sky`;
+  - `world/palettes.ts`: colours;
+  - `world/life.tsx`: birds, planes, steam, foreground;
+  - `world/weather.tsx`;
+  - `world/fx.tsx`;
+  - `world/depth.tsx`: perspective ground and rooms;
+  - `world/crowd.tsx`.
+- Helpers in `remotion/scripts`:
+  - `motion-audit.mjs [--scene=id] [--grips]`: checks every actor and prop at 30 fps for teleports,
+    jerks, spins, arm snaps, elbow flips, out-of-reach grips, sitting or walking in mid-air, and hands
+    hidden by the head for more than 0.4 s. **Every finished scene must pass it.**
+  - `probe.mjs <scene> <actor> t...`: the solved rig at given moments.
+  - `words.mjs`, `reel.mjs`, `filmstrip.mjs`, `retention.mjs`, `storyboard.mjs`, `voice.mjs`, `sfx.mjs`.
+
+## 5. Known, accepted audit findings (about 14)
+- `pulled`: Theo hauling Pip in, the chain settling, Mr. Lee pushing the towel.
+- Two small `elbow-flip`s of about 20 px (kitchen 12.7 s, drift 10.7 s).
+- One `no-reach` of about 24 px in air-leaves.
+- The coffee blob landing on Pip's head (`prop-jump`).
+- Two `arm-hidden` flags just over 0.4 s: a street kid's back hand, and Theo during the countdown.
+
+## 6. What's left (this is why the work moved to the laptop)
+1. **Voice-over** (Windows built-in voice): `cd remotion && npm run voice -- gravity-off-24h`.
+   - The episode uses `voice: { provider: "sapi" }`; the script is `scripts/sapi.ps1`.
+   - For a better voice: provider `"elevenlabs"`, a voice id, and `ELEVENLABS_API_KEY`.
+   - Nice to have: make `voice.mjs` write per-word timings into the manifest (`words`), so word anchors
+     use the real timing instead of the 0.36 s/word estimate.
+2. After voicing, real timing shifts things:
+   - re-run `node scripts/motion-audit.mjs gravity-off-24h`;
+   - run `npm run storyboard -- EP02-GravityOff24h`;
+   - render a short reel of the action-heavy moments to check that actions still land on their words.
+3. **Final render:** `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4`. It takes about
+   40–45 minutes on 4 cores, and should be faster on this laptop.
+4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
+
+## 7. House rules
+- Keep the user's personal details out of anything sent to outside services.
+- Don't put model names in commits.
+- Commit and push finished work to `main`.
+- Update `HANDOFF.md` and the reference docs when the engine or rules change.
