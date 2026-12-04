@@ -11,4 +11,4 @@ const E = await import(pathToFileURL(out).href); fs.rmSync(tmp, { recursive: tru
 const ep = E.EPISODES["gravity-off-24h"]; const tm = E.resolveTiming(ep, null);
 const i = ep.scenes.findIndex((s) => s.id === sceneId); const spec = ep.scenes[i]; const a = spec.actors.find((x) => x.id === actorId);
 for (const t of ts.map(Number)) { const r = E.solveActor(a, spec, t, tm.scenes[i]); const f = (p) => p ? `${p.x.toFixed(0)},${p.y.toFixed(0)}` : "-";
-  console.log(`t=${t} frame ${f(r.frame)} rot ${r.frame.rot.toFixed(0)} sx ${r.frame.sx.toFixed(2)} hip ${f(r.hipW)} foot ${r.footY.toFixed(0)} sh ${f(r.shoulderW)} hF ${f(r.hands.F)} hB ${f(r.hands.B)} short ${JSON.stringify(r.short)} pull ${f(r.pull)}`); }
+  console.log(`t=${t} frame ${f(r.frame)} rot ${r.frame.rot.toFixed(0)} sx ${r.frame.sx.toFixed(2)} hip ${f(r.hipW)} foot ${r.footY.toFixed(0)} sh ${f(r.shoulderW)} hF ${f(r.hands.F)} hB ${f(r.hands.B)} short ${JSON.stringify(r.short)} pull ${f(r.pull)} head ${f(r.headW)} r ${r.headRW?.toFixed(0)} pose ${JSON.stringify(r.pose)}`); }

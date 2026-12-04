@@ -15,7 +15,7 @@ import type { ExpressionName } from "./expressions";
 import { POSES, Pose, PoseName } from "./rig";
 
 type Joint = keyof Pose;
-const JOINTS: Joint[] = ["lean", "head", "sB", "eB", "sF", "eF", "hB", "kB", "hF", "kF"];
+const JOINTS: Joint[] = ["lean", "head", "sB", "eB", "sF", "eF", "hB", "kB", "hF", "kF", "hc"];
 
 /** per-joint timing: delay (s) after the key, damping ratio (lower = more overshoot), frequency (Hz) */
 const JOINT_DYN: Record<Joint, { delay: number; zeta: number; hz: number }> = {
@@ -30,6 +30,7 @@ const JOINT_DYN: Record<Joint, { delay: number; zeta: number; hz: number }> = {
   hF: { delay: 0.02, zeta: 0.88, hz: 1.3 },
   kB: { delay: 0.07, zeta: 0.85, hz: 1.4 },
   kF: { delay: 0.06, zeta: 0.85, hz: 1.4 },
+  hc: { delay: 0.04, zeta: 1, hz: 1.4 },
 };
 
 /** step response of a damped spring: 0 → 1 with a little overshoot (closed form, deterministic) */

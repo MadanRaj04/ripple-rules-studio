@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import { shade, tint } from "../brand/color";
 import { EXPRESSIONS, ExpressionName, EyeType, Face } from "./expressions";
 import { Hair, LOOKS, Look, LookName, Outfit } from "./looks";
-import { BUILDS, Build, Pose, PROPORTIONS, solve } from "./rig";
+import { BUILDS, Build, Pose, PROPORTIONS, overFace, solve } from "./rig";
 
 export type ScarfMode = "hang" | "trail" | "up" | "flutter";
 
@@ -514,9 +514,10 @@ export const StickFigure: React.FC<StickFigureProps> = ({
       : `M ${-R * 0.15} ${-R * 0.99} A ${R} ${R} 0 0 0 ${-R * 0.6} ${R * 0.8}`
     : null;
 
-  // a front hand that comes up over the face would hide it: tuck that arm behind the head instead
-  const nearHead = (q: Pt) => Math.hypot(q.x - headC.x, q.y - headC.y) < R * 1.15;
-  const armBehindHead = nearHead(sk.handF) || nearHead(lerpPt(sk.elbowF, sk.handF, 0.5));
+  // a free front hand over the FACE would hide it: tuck that arm behind the head instead. A hand
+  // on the top or back of the head (clutching it) or one holding on (pole, tape, a friend) stays
+  // in front, or the hand vanishes and the figure reads as armless.
+  const armBehindHead = !fists?.F && (overFace(sk, sk.handF, R) || overFace(sk, lerpPt(sk.elbowF, sk.handF, 0.5), R));
 
   return (
     <g>

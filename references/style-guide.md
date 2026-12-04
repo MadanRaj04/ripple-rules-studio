@@ -136,6 +136,12 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   no teleports, jerks, fast spins, snapping arms, popping elbows, grips out of reach, seated-in-air or
   walking-in-air. Remaining `pulled` lines must be deliberate (someone being hauled in). Check the big
   actions with a filmstrip after that.
+- **Hands always show.** The head is big; a hand parked behind it makes the figure read as armless.
+  The rig fans a free arm that is raised over the head out to the side it leans toward (`clearOfHead`),
+  a front hand that is holding something is drawn over the head, and a free front hand is only tucked
+  behind the head when it is over the face. A pose that puts hands on the head on purpose sets `hc: 0`.
+  Heads are too big to reach the top of, so "ouch" (`holdHead`) rubs the back of the head instead.
+  The audit flags `arm-hidden` when a hand stays behind the head for more than 0.4 s.
 - Tune feel in `JOINT_DYN` (per-joint delay / damping / frequency), not per episode.
 - Check motion with a filmstrip, not a full render:
   `node scripts/filmstrip.mjs <Comp> --scene=<id> --at=L1 --n=12 --step=3 [--crop=x,y,w,h]`.

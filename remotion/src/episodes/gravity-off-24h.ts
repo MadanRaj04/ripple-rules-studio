@@ -1022,7 +1022,7 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L2:door+0.15", opacity: 0 },
         ], { layer: "back" }),
         F("pip", "pip", [
-          { at: 0, x: 1150, y: 980, rot: -20, pose: "reachUp", motion: "flail", expr: "scared", facing: -1 },
+          { at: 0, x: 1150, y: 980, rot: -20, pose: "starfish", motion: "flail", expr: "scared", facing: -1 },
           { at: "L0:grabs-0.6", pose: "chainLink" },
           { at: "L0:grabs", x: 875, y: 745, rot: -45, motion: "float", expr: "shocked", grip: { F: { actor: "theo", hand: "F" } } },
           { at: "L1+0.5", expr: "happy" },

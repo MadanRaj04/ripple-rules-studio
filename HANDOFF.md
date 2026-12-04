@@ -69,6 +69,9 @@
     reports teleports, jerks, spins, arm snaps, elbow flips, out-of-reach grips, sitting in mid-air and
     walking in mid-air. EP02 went from 651 findings to 0 apart from deliberate hauls.
     Also `scripts/words.mjs` (word times) and `scripts/probe.mjs` (solved rig at a moment).
+  - Hands never hide behind the head: raised arms fan clear of it, holding hands draw in front,
+    `curl` hugs the shins, `glide` reaches ahead, `wave` stays forward of the face, `holdHead` rubs
+    the back of the head. The audit reports `arm-hidden`.
   - EP02 restaged again for physical sense: wake reach on his side, door push-off glide, pot reach,
     cat wall push, kids ricocheting between two lamp posts, chain members drifting into place one by
     one, Pip pushing off the post to the phone, Theo anchored at the roof hut hauling Pip in and through

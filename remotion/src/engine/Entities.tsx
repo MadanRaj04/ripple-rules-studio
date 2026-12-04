@@ -1,7 +1,7 @@
 import React from "react";
 import { palette } from "../brand/tokens";
 import { StickFigure, ScarfMode } from "../character/StickFigure";
-import { BUILDS, Pose, PoseName, Motion, addPose, motionLayer, reachArm, solve } from "../character/rig";
+import { BUILDS, Pose, PoseName, Motion, addPose, motionLayer, overFace, reachArm, solve } from "../character/rig";
 import { clothAngles, gravityAt, windAt, worldToBody } from "./physics";
 import { ExprKey, Kinematics, PoseKey, blinkAmount, breathing, evalPose, exprChange, impactSquash, saccade, secondaryMotion, toBody } from "../character/motion";
 import { ExpressionName } from "../character/expressions";
@@ -100,6 +100,11 @@ export type ActorRig = {
   fists: { F?: boolean; B?: boolean };
   /** world positions of both hands after grips */
   hands: { F: Pt; B: Pt };
+  /** head centre (world) and its radius on screen */
+  headW: Pt;
+  headRW: number;
+  /** hands drawn behind the head and covered by it (the figure would read as armless) */
+  hidden: { F: boolean; B: boolean };
   kin: Kinematics;
   squash: number;
   face: ReturnType<typeof exprChange>;
@@ -185,6 +190,8 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   const face = exprChange(exprKeys, t);
   const frame: Frame = opts.frame ? { ...opts.frame } : { x: st.x, y: st.y + layer.bob * s, rot: st.rot + layer.spin, sx: s * faceX, sy: s };
   const sk = solve(pose, grounded, L);
+  // the pose exactly as keyed (no head clearance): what a hanging grip pulls the body against
+  const skKeyed = solve(pose, grounded, L, false);
 
   const gs = sampleStep<typeof a.keys[number], GripSpec | null>(a.keys, "grip", t, scene, null, false);
   const arms: ActorRig["arms"] = {};
@@ -208,7 +215,7 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     const fkElbow = h === "F" ? sk.elbowF : sk.elbowB;
     const fkHand = h === "F" ? sk.handF : sk.handB;
     const solveTo = (w: Pt) => reachArm(sk.shoulder, toLocal(frame, w), h === "F" ? -1 : 1, L);
-    const fkWorld = toWorld(frame, fkHand);
+    const fkWorld = toWorld(frame, h === "F" ? skKeyed.handF : skKeyed.handB);
     // how far the body has to travel to put the posed hand on the target: big moves take longer,
     // so the body is hauled in at a believable speed instead of jumping
     const pTo = tgt ? { x: tgt.x - fkWorld.x, y: tgt.y - fkWorld.y } : null;
@@ -264,11 +271,15 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     const again = solveActor(a, spec, t, scene, depth, { frame, noPull: true });
     return { ...again, pull: { x: pullX / n, y: pullY / n } };
   }
+  const lhF = arms.handF ?? sk.handF;
+  const lhB = arms.handB ?? sk.handB;
+  const near = (q: Pt) => Math.hypot(q.x - sk.headC.x, q.y - sk.headC.y) < L.headR + 4;
+  const hidden = { F: !fists.F && near(lhF) && overFace(sk, lhF, L.headR), B: near(lhB) };
   const hands = {
     F: toWorld(frame, arms.handF ?? sk.handF),
     B: toWorld(frame, arms.handB ?? sk.handB),
   };
-  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed, short, footY: Math.max(toWorld(frame, sk.footF).y, toWorld(frame, sk.footB).y), shoulderL: sk.shoulder, shoulderW: toWorld(frame, sk.shoulder), hipW: toWorld(frame, sk.hip) };
+  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed, short, footY: Math.max(toWorld(frame, sk.footF).y, toWorld(frame, sk.footB).y), shoulderL: sk.shoulder, shoulderW: toWorld(frame, sk.shoulder), hipW: toWorld(frame, sk.hip), headW: toWorld(frame, sk.headC), headRW: L.headR * Math.abs(frame.sy), hidden };
 };
 
 /** an actor's overall size: keyed scale is applied on top of this (look size × the set's actorScale) */

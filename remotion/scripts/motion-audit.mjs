@@ -8,6 +8,7 @@
  *   spin       body rotates too fast
  *   arm-snap   a hand whips toward or away from something
  *   elbow-flip an elbow pops to the other side of the arm
+ *   arm-hidden a hand sits behind the head, so the figure reads as armless
  *   pulled     a grip drags the body far from where it was keyed (the keys are in the wrong place)
  *   sit-air    sitting pose while not on the floor, or while moving up/down
  *   walk-air   walking/running motion while floating or weightless
@@ -147,6 +148,7 @@ ep.scenes.forEach((spec, si) => {
     let prevV = null;
     let prevW = null;
     let prevCross = { F: 0, B: 0 };
+    const hidN = { F: 0, B: 0 };
     for (let f = 0; f <= n; f++) {
       const t = f * DT;
       let r;
@@ -209,6 +211,12 @@ ep.scenes.forEach((spec, si) => {
         const c = Math.abs(d) > 18 ? Math.sign(d) : 0;
         if (prevCross[h] && c && c !== prevCross[h]) add(a.id, "elbow-flip", t, Math.abs(d), h);
         if (c) prevCross[h] = c;
+      }
+      // a hand hidden behind the head reads as a missing arm
+      // (an arm swinging past the face for a moment is fine; one parked there for 0.4 s is not)
+      for (const h of ["F", "B"]) {
+        hidN[h] = r.hidden?.[h] ? hidN[h] + 1 : 0;
+        if (hidN[h] * DT > 0.4) add(a.id, "arm-hidden", t, hidN[h] * DT, h);
       }
       if (r.pull && hyp(r.pull.x, r.pull.y) > T.pull) add(a.id, "pulled", t, hyp(r.pull.x, r.pull.y));
       for (const h of ["F", "B"]) if ((r.short?.[h] ?? 0) > 20) add(a.id, "no-reach", t, r.short[h], h);

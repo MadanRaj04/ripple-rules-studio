@@ -20,6 +20,8 @@ export type Pose = {
   kB: number;
   hF: number;
   kF: number;
+  /** 1 = keep the hands clear of the head (default); 0 = the pose puts them on the head on purpose */
+  hc: number;
 };
 
 /**
@@ -51,6 +53,7 @@ const P = (p: Partial<Pose>): Pose => ({
   kB: -5,
   hF: -7,
   kF: 0,
+  hc: 1,
   ...p,
 });
 
@@ -58,7 +61,8 @@ const P = (p: Partial<Pose>): Pose => ({
 export const POSES = {
   stand: P({}),
   relaxed: P({ sB: 4, eB: 6, sF: -2, eF: 8, head: 4 }),
-  wave: P({ sF: 112, eF: 52, sB: 6, eB: 10, head: -4 }),
+  /** hand up beside the face (kept forward of it, so the wave never hides behind the head) */
+  wave: P({ sF: 84, eF: 70, sB: 6, eB: 10, head: -4 }),
   shock: P({ lean: -8, head: -8, sB: -104, eB: -42, sF: 104, eF: 42, hB: 12, kB: -6, hF: -12, kF: -4 }),
   think: P({ head: 8, lean: 2, sF: 40, eF: 130, sB: 25, eB: 85 }),
   point: P({ sF: 92, eF: 0, sB: 6, eB: 12, head: -2 }),
@@ -73,7 +77,8 @@ export const POSES = {
   float: P({ lean: 8, head: -6, sB: -64, eB: 24, sF: 104, eF: 24, hB: 26, kB: -42, hF: -18, kF: -30 }),
   starfish: P({ lean: 0, head: -4, sB: -112, eB: 6, sF: 116, eF: 4, hB: 26, kB: -6, hF: -26, kF: -6 }),
   holdOn: P({ lean: 4, head: -10, sB: -150, eB: -8, sF: 146, eF: 10, hB: 22, kB: -18, hF: 40, kF: -24 }),
-  curl: P({ lean: 30, head: 25, sB: 60, eB: 110, sF: 70, eF: 110, hB: 95, kB: -120, hF: 90, kF: -115 }),
+  /** tucked into a ball, arms hugging the shins (hands stay clear of the face) */
+  curl: P({ lean: 30, head: 25, sB: -40, eB: 85, sF: -32, eF: 80, hB: 95, kB: -120, hF: 90, kF: -115 }),
   anchor: P({ lean: -6, head: -16, sF: 150, eF: 8, sB: -40, eB: 10, hB: 12, kB: -4, hF: -14, kF: 0 }),
   hug: P({ lean: 4, sB: 80, eB: 60, sF: 85, eF: 55, head: 6 }),
   /** human chain: front arm reaches ahead (to the person in front), back arm trails for the next one */
@@ -89,15 +94,15 @@ export const POSES = {
   /** leaning back hauling something in front (rope, a friend) */
   pull: P({ lean: -22, head: 6, sF: 82, eF: 10, sB: 74, eB: 14, hF: 24, kF: -10, hB: -18, kB: -4 }),
   /** stretched out straight, arms ahead: gliding after a push-off */
-  glide: P({ lean: 0, head: -8, sF: 172, eF: 0, sB: 166, eB: 2, hF: -4, kF: 0, hB: 6, kB: -4 }),
+  glide: P({ lean: 0, head: -8, sF: 150, eF: 2, sB: 126, eB: 4, hF: -4, kF: 0, hB: 6, kB: -4 }),
   /** both hands up in front, working at something above (taping a window) */
   workHigh: P({ lean: 4, head: -14, sF: 142, eF: 24, sB: 118, eB: 34, hF: -8, kF: -6, hB: 8, kB: -10 }),
   /** crouched, both hands pushing something low in front (stuffing a towel under a door) */
   workLow: P({ lean: 40, head: -18, sF: -6, eF: 14, sB: -16, eB: 22, hF: 96, kF: -128, hB: 80, kB: -120 }),
   /** arms straight out in front, bracing for impact */
   brace: P({ lean: -10, head: -8, sF: 92, eF: 0, sB: 84, eB: 2, hF: -10, kF: -6, hB: 12, kB: -8 }),
-  /** both hands on the head (ouch) */
-  holdHead: P({ lean: 14, head: 12, sF: 160, eF: 118, sB: 150, eB: 124, hF: -6, kF: -8, hB: 8, kB: -10 }),
+  /** ouch: front hand rubbing the back of the head (heads are too big to reach the top), other arm out */
+  holdHead: P({ lean: 14, head: 12, sF: 193, eF: -48, sB: -40, eB: 20, hF: -6, kF: -8, hB: 8, kB: -10, hc: 0 }),
   /** kicking off a surface with the feet: legs bent, ready to spring */
   crouchFloat: P({ lean: 20, head: -10, sF: 120, eF: 20, sB: 100, eB: 30, hF: 110, kF: -120, hB: 96, kB: -110 }),
 } satisfies Record<string, Pose>;
@@ -266,12 +271,57 @@ export type Skeleton = {
   footF: Pt;
 };
 
+const wrapDeg = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
+/** band (deg) beyond the occluded zone that is compressed, so the remap blends back into the pose */
+const HEAD_FAN = 24;
+/** half-width (deg) of the quick pass across the head when an arm sweeps over it */
+const HEAD_PASS = 15;
+/**
+ * Shoulder angle (absolute, dir() convention) adjusted so the hand and forearm are not hidden
+ * behind the head: an arm raised over the head fans out to whichever side it is already leaning
+ * toward. The remap is continuous (piecewise linear), so an arm sweeping over the head passes
+ * behind it quickly instead of popping from one side to the other.
+ */
+export const clearOfHead = (A: number, e: number, shoulder: Pt, headC: Pt, L: Proportions): number => {
+  const c = (Math.atan2(headC.x - shoulder.x, headC.y - shoulder.y) * 180) / Math.PI;
+  const rel = wrapDeg(A - c);
+  // a sharply folded arm (hands on the head) is placed there on purpose: leave it, fading the
+  // correction out between 90° and 115° of elbow bend so nothing pops
+  const keep = Math.min(1, Math.max(0, (115 - Math.abs(e)) / 25));
+  if (Math.abs(rel) >= 90 || keep === 0) return A;
+  // measured on the straight arm, so the clear angle is a smooth function of the body alone
+  const visible = (ang: number) => {
+    const hd = add(shoulder, dir(ang), L.upperArm + L.foreArm);
+    const mid = add(shoulder, dir(ang), L.upperArm + L.foreArm * 0.5);
+    return Math.hypot(hd.x - headC.x, hd.y - headC.y) >= L.headR + 18 && Math.hypot(mid.x - headC.x, mid.y - headC.y) >= L.headR + 4;
+  };
+  const sg = rel >= 0 ? 1 : -1;
+  let w = 0;
+  while (w < 70 && !visible(c + w * sg)) w += 0.5;
+  if (w === 0) return A;
+  const W = w + HEAD_FAN;
+  const u = Math.abs(rel);
+  if (u >= W) return A;
+  const u2 = u <= HEAD_PASS ? (u / HEAD_PASS) * w : w + ((u - HEAD_PASS) * (W - w)) / (W - HEAD_PASS);
+  return A + (u2 - u) * sg * keep;
+};
+
+/** a point in front of the face (where a front arm is tucked behind the head so the face shows) */
+export const overFace = (sk: { headC: Pt; headAngle: number }, q: Pt, R: number) => {
+  const a = (-sk.headAngle * Math.PI) / 180;
+  const dx = q.x - sk.headC.x;
+  const dy = q.y - sk.headC.y;
+  const lx = dx * Math.cos(a) - dy * Math.sin(a);
+  const ly = dx * Math.sin(a) + dy * Math.cos(a);
+  return Math.hypot(lx, ly) < R * 1.15 && ly > -R * 0.4 && lx > -R * 0.25;
+};
+
 /**
  * Forward kinematics. Returns joint points in figure space.
  * grounded=true  -> origin (0,0) is the ground point under the lowest foot.
  * grounded=false -> origin (0,0) is the hip (good pivot for floating / spinning).
  */
-export const solve = (p: Pose, grounded: boolean, L: Proportions = PROPORTIONS): Skeleton => {
+export const solve = (p: Pose, grounded: boolean, L: Proportions = PROPORTIONS, clearHead = true): Skeleton => {
   const hip: Pt = { x: 0, y: 0 };
   const up = { x: Math.sin((p.lean * Math.PI) / 180), y: -Math.cos((p.lean * Math.PI) / 180) };
   const neck = add(hip, up, L.torso);
@@ -280,10 +330,15 @@ export const solve = (p: Pose, grounded: boolean, L: Proportions = PROPORTIONS):
   const hu = { x: Math.sin((headAngle * Math.PI) / 180), y: -Math.cos((headAngle * Math.PI) / 180) };
   const headC = add(neck, hu, L.neck + L.headR);
 
-  const elbowB = add(shoulder, dir(p.lean + p.sB), L.upperArm);
-  const handB = add(elbowB, dir(p.lean + p.sB + p.eB), L.foreArm);
-  const elbowF = add(shoulder, dir(p.lean + p.sF), L.upperArm);
-  const handF = add(elbowF, dir(p.lean + p.sF + p.eF), L.foreArm);
+  // an arm raised over the head would vanish behind it (the figure reads as armless): fan it out
+  // to the arm's own side just far enough that the hand and forearm stay in view
+  const hc = clearHead ? Math.max(0, Math.min(1, p.hc ?? 1)) : 0;
+  const aB = p.lean + p.sB + (clearOfHead(p.lean + p.sB, p.eB, shoulder, headC, L) - p.lean - p.sB) * hc;
+  const aF = p.lean + p.sF + (clearOfHead(p.lean + p.sF, p.eF, shoulder, headC, L) - p.lean - p.sF) * hc;
+  const elbowB = add(shoulder, dir(aB), L.upperArm);
+  const handB = add(elbowB, dir(aB + p.eB), L.foreArm);
+  const elbowF = add(shoulder, dir(aF), L.upperArm);
+  const handF = add(elbowF, dir(aF + p.eF), L.foreArm);
 
   const kneeB = add(hip, dir(p.hB), L.thigh);
   const footB = add(kneeB, dir(p.hB + p.kB), L.shin);
