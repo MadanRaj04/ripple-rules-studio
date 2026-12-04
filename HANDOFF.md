@@ -1,38 +1,33 @@
-# Handoff: visual overhaul + long-form EP02 (paused 2026-12-04)
+# Handoff: EP02 "What If Earth's Gravity Switched Off for 24 Hours?" (updated 2026-12-04)
 
-## Done (compiles: `npx tsc --noEmit` is clean)
-- **Clothes for every non-Pip character.**
-  - `src/character/looks.ts`: Outfit, Hair and Accessory types, the 12-look cast, and `crowdOutfit(seed)` / `crowdHair(seed)`.
-  - `src/character/StickFigure.tsx` (v2): garments, sleeves, pants/skirts, shoes, hair styles, accessories, rim light, gradient head, eye shine and Pip's blush.
-  - **Natural skin tones** (`SKIN` in looks.ts). Nobody is lavender/purple any more; only Pip is coral.
-  - Check it with the `CastSheet` composition (Dev folder).
-- **Engine** (`src/engine/types.ts`):
-  - Scene `light`, `grade`, `hooks`, `chapter`, `chrome`, `montage`.
-  - Actor `outfit` (an Outfit, or a number for a generated outfit), `hair`, `lit`.
-  - Prop `flip`, `color`, `rope`.
-  - Hooks: punch, shake, flash, letterbox, freeze, speedlines, glitch (all in `src/engine/Scene.tsx`).
-  - Montage cold open: renders muted slices of other scenes.
-  - Chapter progress bar: `src/engine/Episode.tsx` + `ChapterProgress`.
-- **Overlays:** chapter, teaser, stamp, compare, countdown, callout, list, fact, question, plus kinetic captions. In captions, `*word*` marks an emphasis word; the asterisks are stripped for TTS.
-- **Sets:** new `kitchen`, `park`, `ocean`, `orbit`, and the old sets were upgraded. **Props:** 24 new ones. **FX:** god rays, bokeh, particles, colour grades, light leak.
-- **SFX:** added impact, tick, riser, glitch (`npm run sfx`).
-- **EP02 script:** `src/episodes/gravity-off-24h.ts`. About 1,750 words, 43 scenes, 6 chapters + report, expected about 11 min. It is registered as composition `EP02-GravityOff24h`.
+## Done
+- **Natural colours everywhere.** `remotion/src/world/palettes.ts` holds real materials (`mat`) and one
+  palette per set (`env`). Bedroom = warm wood/cream, kitchen = white + sage tiles, street = brick/concrete/
+  blue sky, park = greens, ocean = blues, orbit = black space + blue Earth, rooftop = tar/concrete/iron.
+  Brand indigo/mint is now UI-only (overlays, chapter cards, diagrams, `void` set). Props are drawn in real
+  materials. Shadows are neutral, not indigo.
+- **Crowd skin variety:** `crowdSkin(seed)` in `looks.ts`; any actor with `outfit: <number>` gets a varied
+  natural skin tone.
+- **Fonts bundled** in `remotion/public/fonts` (no Google Fonts fetch at render time).
+- **EP02 storyboard reviewed** (all 40 scenes, estimated timing ≈ 11:07). Fixed: purple globe in the
+  spin diagram, purple cars, plum awnings, "UNKNOWN" stamp covering captions.
+- **Thumbnail:** `Thumb-GravityOff24h` (sky background, "GRAVITY / OFF FOR / 24 HOURS", "What if?" badge).
+- **Docs:** `SKILL.md`, `references/style-guide.md`, `character-bible.md`, `episode-format.md` updated with
+  the colour rules, cast skin rules, new sets, props, overlays and hooks.
 
 ## Next steps
-1. **No purple environments.** The user does not want everything in purple/indigo; each environment should have its own natural palette.
-   - Give each set its own palette, for example:
-     - bedroom: warm wood/cream
-     - kitchen: white/sage tiles
-     - street: brick/concrete/blue sky
-     - park: greens + blue sky
-     - ocean: blue/teal
-     - orbit: black + real blue Earth
-   - Today the sets pull from `palette.indigo*` in `src/world/sets.tsx` and `src/world/props.tsx`. Add an `env` palette per set (e.g. `src/world/palettes.ts`) and swap the indigo references.
-   - Keep the brand colours (midnight, mint, cream) for UI overlays and the void/infographic set only.
-   - Also make the SKY gradients natural blues and oranges.
-   - Give crowd skin tones variety: pick from `SKIN` by seed, the way `crowdOutfit` does.
-2. `node scripts/voice.mjs gravity-off-24h`. This needs Windows SAPI, i.e. the local machine. In a cloud/Linux session, set `voice.provider` to `"none"` (estimated timing) or ElevenLabs.
-3. `node scripts/storyboard.mjs EP02-GravityOff24h`, then review every scene and fix the framing. EP02 has never been previewed yet.
-4. Add a `Thumb-GravityOff24h` still in `Root.tsx`.
-5. Render (about 45 min): `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4`.
-6. Update `SKILL.md` and `references/*.md` with the new hooks, overlays, sets, wardrobe and skin rules.
+1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.
+   - On Windows: `npm run voice -- gravity-off-24h` (uses the built-in voice).
+   - Anywhere else: set the provider to `"elevenlabs"` with a voice id and `ELEVENLABS_API_KEY`, then run
+     the same command.
+   - Without a voice, timing is estimated from word counts (0.36 s/word) and the video has no narration.
+2. Re-run `npm run storyboard -- EP02-GravityOff24h` after voicing (real timing shifts scenes), check it.
+3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (≈40–45 min on 4 cores).
+4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
+5. Optional polish noticed in review: the countdown ring covers the characters in the kitchen at hour 24;
+   the "YOU, RIGHT NOW" compare panel sits over Pip's head in the kitchen mass scene.
+
+## Rendering on a cloud / offline machine
+Remotion normally downloads its own Chrome. If it can't, pass an installed one:
+`--browser-executable=<path-to-chrome>` for `remotion render` / `remotion still`, and
+`REMOTION_BROWSER=<path>` for `scripts/storyboard.mjs`.

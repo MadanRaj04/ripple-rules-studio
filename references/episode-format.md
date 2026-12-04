@@ -87,8 +87,35 @@ Grounded actors: `y` = feet. At scale 1 the head top is ~300 px above `y`.
 | `report` | `fact`, `source?`, `question`, `options[3]` | to scene end |
 | `endCard` | `nextRule` | to scene end |
 | `logoSting` | — (2.4 s) | 2.4 s |
+| `chapter` | `number`, `title`, `sub?` (full-screen card; mark the scene with `chapter`) | 3.2 s |
+| `teaser` | `text`, `sub?` ("BUT THAT'S NOT THE WORST PART") | 2.6 s |
+| `stamp` | `text`, `x?`, `y?`, `rot?`, `color?`: `mint`/`cream`/`alert` | 2 s |
+| `compare` | `title?`, `left {label,value}`, `right {label,value}`, `winner?` | 5 s |
+| `countdown` | `label`, `from`, `to`, `unit?`, `decimals?` | 4 s |
+| `callout` | `text`, `actor?` or `x`/`y`, `side?`, `dy?` | 3 s |
+| `list` | `title`, `items[]`, `step?` (builds up) | 8 s |
+| `fact` | `text`, `label?` (full-width banner) | 4.5 s |
+| `question` | `text` (one line to the viewer) | 3.5 s |
 
-All take `at` and an optional `until`.
+All take `at` and an optional `until`. Keep stamps, callouts and panels out of the bottom 200 px
+(captions live there); a stamp at `y` ≥ 820 will cover the subtitles.
+
+In captions, `*word*` in a line marks an emphasis word (shown bigger, in mint); the asterisks
+are stripped before text-to-speech.
+
+## Scene-level extras
+
+| field | what it does |
+|---|---|
+| `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`) |
+| `grade` | `none` `warm` `cool` `alarm` `night` `dream` (overrides the set default) |
+| `light` | `{ side, color?, strength? }` rim light on actors, or `false` |
+| `fx` | `rain dust stars floaters rays bokeh leaves snow bubbles` (booleans) |
+| `chapter` | marks the first scene of a chapter (drives the progress bar) |
+| `chrome: false` | hides the HUD and progress bar (stings, end card) |
+| `montage` | cold open: `[{ scene, at?, seconds, label? }]` plays muted slices of other scenes |
+| `enter` | `cut` (default), `ripple`, `fade`, `whip` |
+| `minSeconds`, `hold` | minimum length / extra air after the last line |
 
 ## Sets: coordinates
 
@@ -98,14 +125,19 @@ All take `at` and an optional `until`.
 | `street` | 3600×1080 | sidewalk y 800–906 (stand at y≈860) · kerb 906 · road y 922+ (car y≈968) · lamp posts: place `lampPost` props at y 850 | `tod` |
 | `sky` | 1920×1080 | open sky; city below | `tod`; setKey `altitude` 0–1 (>0.5 = stars/space, curved horizon) |
 | `rooftop` | 1920×1080 | roof floor y 880 · railing top y 756 · water tank x 1600 | `tod` |
-| `void` | 1920×1080 | abstract backdrop for graphics | `rings` (bool), `tone`: `midnight`/`indigo` |
+| `kitchen` | 1920×1080 | counter top y 720 (items sit at y≈690) · floor y 980 · fridge x 1440 · window x 1300–1760, y 170–520 · hanging lamp x 1062 | `tod`, `zeroG` (counter items float) |
+| `park` | 3200×1080 | grass from y 800 (stand at y≈860) · path y≈900–950 · pond centre x 0.72·w, y 1000 | `tod`; setKey `uproot` 0–1 (trees lift) |
+| `ocean` | 2400×1080 | horizon y 600 · wave rows y 680–890 · near water y 900 | `tod`; setKey `lift` 0–1 (water rises into blobs) |
+| `orbit` | 1920×1080 | black space + stars | `earthX`, `earthY`, `earthR` (Earth scale, prop is 400 px wide at 1), `moon` (bool), `moonX`, `moonY` |
+| `void` | 1920×1080 | abstract backdrop for graphics (the only set in brand colours) | `rings` (bool), `grid` (bool), `tone`: `midnight`/`indigo`/`alert` |
 
 `tod`: `dawn` `day` `dusk` `night`.
 
 ## Props
 
-`mug coffeeBlob water book pillow alarm car ball plant bird phone lampPost bench bike cat`
-(lampPost/bench/bike are drawn from their base; the rest from their centre).
+`mug coffeeBlob book pillow alarm car ball plant bird phone lampPost bench bike water cat plane tree dog fish flame toast cereal bus umbrella balloon chair table cloud moon earth satellite boat leaf rope kettle fridge rock wave`
+(lampPost/bench/bike/tree/chair/table/fridge are drawn from their base; the rest from their centre).
+Props are drawn in real materials (`mat` in `world/palettes.ts`); `color` overrides the main colour of car, bus, book, boat, balloon, umbrella, tree, leaf, cloud, wave.
 `drift: true` or `drift: "L2"` adds zero-g bob and spin from that moment; `spin` sets degrees/second.
 
 ## Compositions to register (src/Root.tsx)

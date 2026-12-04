@@ -17,13 +17,16 @@ export type ThumbnailProps = {
   highlight: number;
   expression: ExpressionName;
   pose: PoseName;
-  bg: "midnight" | "mint" | "indigo";
+  bg: "midnight" | "mint" | "indigo" | "sky";
   tilt: number;
+  /** optional corner tag, e.g. "24 HOURS" */
+  badge?: string;
 };
 
-export const Thumbnail: React.FC<ThumbnailProps> = ({ lines, highlight, expression, pose, bg, tilt }) => {
-  const bgColor = bg === "mint" ? c.mint : bg === "indigo" ? c.indigo600 : c.midnight;
-  const ring = bg === "mint" ? c.midnight : c.mint;
+export const Thumbnail: React.FC<ThumbnailProps> = ({ lines, highlight, expression, pose, bg, tilt, badge }) => {
+  const sky = bg === "sky";
+  const bgColor = sky ? "linear-gradient(180deg, #1F6FC4 0%, #4E9BE3 55%, #BFE0F7 100%)" : bg === "mint" ? c.mint : bg === "indigo" ? c.indigo600 : c.midnight;
+  const ring = bg === "mint" ? c.midnight : sky ? c.cream : c.mint;
   const text = bg === "mint" ? c.midnight : c.cream;
   const hl = bg === "mint" ? c.cream : c.mint;
   return (
@@ -36,8 +39,32 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({ lines, highlight, expressi
           </radialGradient>
         </defs>
         <rect width={1280} height={720} fill="url(#tg)" />
+        {sky ? (
+          <g>
+            {/* the city far below, already curving away */}
+            <ellipse cx={760} cy={1500} rx={1500} ry={860} fill="#5E8A54" />
+            <ellipse cx={760} cy={1500} rx={1500} ry={860} fill="none" stroke="#DDF0FF" strokeWidth={14} opacity={0.6} />
+            {Array.from({ length: 34 }).map((_, i) => {
+              const x = -40 + i * 42;
+              const h = 18 + ((i * 37) % 50);
+              const y = 640 + Math.pow((x - 760) / 1500, 2) * 860 * 0.9;
+              return <rect key={i} x={x} y={y - h} width={34} height={h + 30} fill="#6F8399" />;
+            })}
+            {[
+              [180, 560, 1.1],
+              [1150, 610, 0.9],
+              [700, 660, 1.3],
+            ].map(([x, y, k], i) => (
+              <g key={i} transform={`translate(${x} ${y}) scale(${k})`} fill="#FFFFFF" opacity={0.92}>
+                <ellipse rx={150} ry={40} />
+                <ellipse cx={-50} cy={-22} rx={70} ry={44} />
+                <ellipse cx={45} cy={-30} rx={80} ry={52} />
+              </g>
+            ))}
+          </g>
+        ) : null}
         {[110, 200, 300, 410].map((r, i) => (
-          <circle key={r} cx={960} cy={390} r={r} fill="none" stroke={ring} strokeWidth={12 - i * 2} opacity={1 - i * 0.22} />
+          <circle key={r} cx={960} cy={390} r={r} fill="none" stroke={ring} strokeWidth={12 - i * 2} opacity={(1 - i * 0.22) * (sky ? 0.45 : 1)} />
         ))}
         <g transform={`translate(960 ${pose === "float" || pose === "starfish" ? 470 : 720}) rotate(${tilt}) scale(${pose === "float" || pose === "starfish" ? 1.9 : 1.75})`}>
           <StickFigure pose={POSES[pose]} expression={expression} look="pip" t={0.5} grounded={!(pose === "float" || pose === "starfish")} scarf="up" />
@@ -53,7 +80,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({ lines, highlight, expressi
               fontSize: 128,
               lineHeight: 0.98,
               color: i === highlight ? hl : text,
-              textShadow: bg === "mint" ? "none" : "0 6px 0 rgba(18,17,42,.6)",
+              textShadow: bg === "mint" ? "none" : sky ? "0 6px 0 rgba(10,30,60,.75), 0 0 30px rgba(10,30,60,.35)" : "0 6px 0 rgba(18,17,42,.6)",
               letterSpacing: -1,
             }}
           >
@@ -61,6 +88,27 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({ lines, highlight, expressi
           </div>
         ))}
       </div>
+      {badge ? (
+        <div
+          style={{
+            position: "absolute",
+            right: 40,
+            top: 36,
+            padding: "10px 22px",
+            borderRadius: 14,
+            background: c.midnight,
+            color: c.mint,
+            fontFamily: fonts.display,
+            fontWeight: 700,
+            fontSize: 46,
+            letterSpacing: 2,
+            transform: "rotate(4deg)",
+            boxShadow: "0 8px 0 rgba(0,0,0,.25)",
+          }}
+        >
+          {badge.toUpperCase()}
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };

@@ -42,6 +42,13 @@ export const RemotionRoot: React.FC = () => {
           height={720}
           defaultProps={{ lines: ["No", "Gravity", "Today"], highlight: 1, expression: "shocked", pose: "starfish", bg: "midnight", tilt: -14 }}
         />
+        <Still
+          id="Thumb-GravityOff24h"
+          component={Thumbnail}
+          width={1280}
+          height={720}
+          defaultProps={{ lines: ["Gravity", "Off for", "24 Hours"], highlight: 0, expression: "shocked", pose: "starfish", bg: "sky", tilt: -14, badge: "What if?" }}
+        />
       </Folder>
       <Folder name="Brand">
         <Still id="Logo" component={LogoStill} width={800} height={800} />

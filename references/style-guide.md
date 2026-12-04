@@ -10,11 +10,37 @@ All values live in `remotion/src/brand/tokens.ts`. Change them there, never inli
 | `coral` | `#FF5A4E` | **Pip only** (head). Never on sets, text or extras |
 | `mint` | `#3DDBB0` | Ripples, scarf, highlights, active caption word, HUD accent |
 | `cream` | `#FFF4E0` | Text, Pip's limbs, cards |
-| `indigo900 → indigo100` | `#151433 → #D3D1F0` | The set ramp: far = lighter + blurred, near = darker |
+| `indigo900 → indigo100` | `#151433 → #D3D1F0` | **UI and the `void` set only** (infographics, chapter cards, Ripple Report) |
 | `creamGlow` | `#FFE7B8` | Lit windows, lamps |
-| `extraHead / extraLimb` | lavender | Every non-Pip character |
 
-Sky gradients by time of day (`SKY` in `world/sets.tsx`): night, dawn (indigo → warm cream horizon), day (lavender), dusk.
+### Two colour worlds
+
+1. **UI world (brand):** midnight, indigo, mint, cream. Used for overlays, captions, HUD, chapter
+   cards, stat panels, the `void` set and diagrams. Earth in a diagram is still blue and green.
+2. **Real world (natural):** every location uses real colours from `remotion/src/world/palettes.ts`:
+   - `mat`: shared materials (oak, walnut, brick, concrete, asphalt, steel, glass, grass, water, ...)
+   - `env.<set>`: one palette per set
+
+| Set | Palette |
+|---|---|
+| bedroom | warm cream plaster walls, oak floor, sage curtains, blue blanket, rust rug |
+| kitchen | white walls, sage tiles, white cabinets, dark stone counter, light wood floor |
+| street | brick / sandstone / grey buildings, concrete sidewalk, asphalt road, teal-red-green awnings |
+| park | green hills and grass, sandy path, blue pond, two foliage greens |
+| ocean | blue to deep-teal water, white foam |
+| sky | real sky gradient, green ground far below, blue atmosphere rim at altitude |
+| orbit | near-black space, faint navy nebula, blue-and-green Earth |
+| rooftop | tar roof, concrete ledge, iron railing, wooden water tank, steel AC unit |
+
+**No purple in the real world.** No lavender people, purple cars, purple props or purple skies.
+Shadows darken toward a neutral near-black (`shade()` in `brand/color.ts`), not toward indigo.
+
+Sky gradients by time of day (`NATURAL_SKY` in `world/palettes.ts`): night (deep navy), dawn
+(blue to peach), day (clear blue to pale horizon), dusk (navy to orange). Distant cities use
+`DISTANT_CITY[tod]` / `NEAR_CITY[tod]`: hazy blue-grey, warmer at dusk.
+
+Colour grades (`fx.tsx`): `warm` (orange), `cool` (blue), `alarm` (red pulse), `night` (navy
+multiply), `dream` (mint, brand moments only).
 
 ## Type
 
@@ -28,6 +54,8 @@ Sky gradients by time of day (`SKY` in `world/sets.tsx`): night, dawn (indigo �
 | Captions | Inter 800 | 46 |
 | Rule card | Patrick Hand | 78–96 |
 
+Fonts are bundled in `remotion/public/fonts` (Latin, variable, SIL OFL) and loaded by `brand/fonts.ts`, so renders need no internet.
+
 All caps for HUD, tags, labels and title words. Sentence case for captions and report text.
 Text on scenes gets the dark shadow (`0 3px 0` + soft glow) instead of boxes.
 
@@ -37,7 +65,7 @@ Text on scenes gets the dark shadow (`0 3px 0` + soft glow) instead of boxes.
 - Captions: bottom band, 180 px side margins. Keep everything else out of the bottom ~200 px.
 - Title card: lower-middle, over a floor ripple.
 - Stat meter: top-centre. Big word: choose `y` so it doesn't sit on Pip.
-- Thumbnails: 1280×720, words left (max 4, one in mint), Pip right, inside concentric rings.
+- Thumbnails: 1280×720, words left (max 4, one in mint), Pip right, inside concentric rings. `bg: "sky"` gives a natural blue-sky scene; `badge` adds a corner tag.
 - Banner: content inside 1235×338 centred safe area.
 
 ## Depth recipe (the "cinematic flat" look)
@@ -45,8 +73,8 @@ Text on scenes gets the dark shadow (`0 3px 0` + soft glow) instead of boxes.
 | Layer | Depth | Blur | Values |
 |---|---|---|---|
 | Sky | 0.1–0.15 | 0 | gradient |
-| Far skyline | 0.3–0.4 | 3–5 | mid indigo, few lit windows |
-| Mid buildings | 0.6–0.8 | 1–2 | darker indigo, lit windows |
+| Far skyline | 0.3–0.4 | 3–5 | hazy blue-grey (`DISTANT_CITY`), few lit windows |
+| Mid buildings | 0.6–0.8 | 1–2 | brick / sandstone / grey, lit windows |
 | Actor plane | 1 | 0 | sharp |
 | Foreground | 1.2+ | 6+ | darkest; use sparingly, never over Pip |
 

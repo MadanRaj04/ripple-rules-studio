@@ -22,13 +22,19 @@ fabric scarf with physics, back limbs in a darker cream for depth, procedural mo
 | Look | Who | Notes |
 |---|---|---|
 | `pip` | Pip | only coral character |
-| `theo` | best friend | lavender, mint cap |
-| `neighbor` | Mrs. Okafor | lavender, hair bun |
+| `theo` | best friend | natural skin, mint cap |
+| `neighbor` | Mrs. Okafor | natural skin, hair bun |
 | `kid` | child | small (0.72), hair tuft |
 | `scientist` | expert / explainer | glasses |
-| `crowd`, `crowdBeanie` | background people | darker indigo, low contrast |
+| `crowd`, `crowdBeanie` | background people | natural skin, generated clothes |
 
-Add a recurring character by adding a look. Keep them lavender/indigo; give each one accessory
+**Skin and clothes.** Everyone except Pip has a natural skin tone from `SKIN` in `looks.ts`
+(`light`, `fair`, `tan`, `brown`, `deep`) and wears clothes. Nobody is lavender or purple.
+For crowds, give an actor `outfit: <number>`: that seed picks a generated outfit
+(`crowdOutfit`), hair (`crowdHair`) and skin tone (`crowdSkin`), so the same seed always gives
+the same person and a crowd looks varied.
+
+Add a recurring character by adding a look with a `SKIN` tone and an outfit; give each one an accessory
 (cap, bun, beanie, glasses, tuft, headphones) so they read in silhouette.
 
 ## Poses (`POSES` in `rig.ts`)

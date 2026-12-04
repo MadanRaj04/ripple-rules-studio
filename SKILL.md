@@ -40,11 +40,14 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 5. **Voice:** `node scripts/voice.mjs <id>` → writes `public/episodes/<id>/vo/*.wav` + `manifest.json`. Lines are cached by text hash; editing one line re-voices only that line. Provider is set in the episode (`sapi` offline placeholder, `elevenlabs` with `ELEVENLABS_API_KEY`).
 6. **Storyboard check:** `node scripts/storyboard.mjs <CompositionId>` → `out/storyboard/<comp>/sheet.jpg`. Look at it. Check that Pip is on screen and readable in every shot, that overlays don't collide with each other or with captions (bottom 200 px), that nothing important falls off-frame during camera moves, and that each scene shows what its narration says. For a single scene, add `--scene=<sceneId> --per=8 --scale=0.6`. Fix and repeat.
 7. **Render** only when the user asks: `npx remotion render <CompositionId> out/<id>.mp4`. Or let them use Studio (`npm run dev`).
+   On a machine that can't download Remotion's Chrome (cloud/offline), pass an installed one: `--browser-executable=<path>` for `remotion render`/`still`, and `REMOTION_BROWSER=<path>` for `scripts/storyboard.mjs`.
 8. **Thumbnail:** add a `<Still>` using `Thumbnail` (max 4 words, one word highlighted, Pip on the right with a strong expression), then `npx remotion still Thumb-<Name> out/thumb-<id>.png`.
 
 ## Hard rules (brand)
 
-- Only **Pip** is coral (`#FF5A4E`). Everything else is indigo, mint or cream. Extras use the lavender looks.
+- Only **Pip** is coral (`#FF5A4E`).
+- **Two colour worlds.** Locations use natural colours (`src/world/palettes.ts`: wood bedroom, sage kitchen, brick street, green park, blue ocean, blue Earth). Brand indigo/mint/cream is for UI only: overlays, captions, chapter cards, diagrams and the `void` set. No purple people, props or skies.
+- Everyone except Pip has a natural skin tone and clothes; crowds get varied skin from `outfit: <seed>`.
 - Every rule change gets a **mint ripple** (actor `ripples`, scene `ripples`, `ruleCard`, or the ripple transition). It is the channel's signature; don't use it decoratively elsewhere.
 - One idea per shot. Pip readable at all times (at least ~250 px tall on screen, or a close-up).
 - Captions stay on (burned in, mint active word). Keep overlays out of the bottom 200 px.
