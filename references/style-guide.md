@@ -96,6 +96,18 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
     cross-fades the brows and gives the head a small pop.
   - Limbs are drawn as smooth curves through the elbow/knee. An arm that crosses the face is drawn
     behind the head.
+- **2.5D depth** (learned from top explainer channels): never a flat backdrop.
+  - Floors/roads/roofs are perspective planes (`<Ground>` in `world/depth.tsx`): lines converge,
+    near rows spread, the floor shears when the camera pans.
+  - Depth of field: wide = sharp, close-up = soft background (automatic from camera zoom; `focus` hook
+    for a rack focus).
+  - Something always sits in front of the actors on a pan: blurred foreground framing at depth 1.5.
+  - Atmosphere at three depths: weather/particles behind, around and in front of the actors.
+- **The world is alive:** birds cross the sky in flocks, planes leave contrails, windows switch on and off,
+  steam rises, trees sway, debris drifts. A frozen background reads as cheap.
+- **Retention rhythm:** something new on screen at least every ~6 s (cut, camera key, expression, meter,
+  burst, punch). Run `node scripts/retention.mjs <episode>` and fix the long gaps in story scenes. The
+  engine creeps the camera in through any gap you leave.
 - Tune feel in `JOINT_DYN` (per-joint delay / damping / frequency), not per episode.
 - Check motion with a filmstrip, not a full render:
   `node scripts/filmstrip.mjs <Comp> --scene=<id> --at=L1 --n=12 --step=3 [--crop=x,y,w,h]`.

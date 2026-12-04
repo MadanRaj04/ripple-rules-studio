@@ -13,6 +13,8 @@ export type SceneCtxValue = {
   setH: number;
   /** resolved set options (static setProps merged with animated setKeys) */
   setValues: Record<string, number | string | boolean>;
+  /** depth of field 0..1: how strongly layers off the actor plane are blurred (rises with camera zoom) */
+  dof?: number;
 };
 
 const Ctx = createContext<SceneCtxValue | null>(null);
@@ -56,7 +58,11 @@ export const Layer: React.FC<{ depth: number; blur?: number; opacity?: number; c
   opacity = 1,
   children,
 }) => {
-  const { cam, setW, setH } = useScene();
+  const { cam, setW, setH, dof = 0 } = useScene();
+  // depth of field: the farther a layer is from the actor plane, the softer it gets when the camera is close
+  const dist = Math.min(1, Math.abs(1 - depth));
+  const total = Math.round((blur + dof * dist * 11) * 2) / 2;
+  blur = total;
   const id = `blur${String(blur).replace(".", "_")}`;
   return (
     <g transform={layerTransform(cam, setW, setH, depth)} opacity={opacity}>

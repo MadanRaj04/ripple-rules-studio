@@ -5,6 +5,8 @@ import { palette as c, wardrobe as w } from "../brand/tokens";
 import { Layer, useScene } from "../engine/SceneContext";
 import type { SetName, TimeOfDay } from "../engine/types";
 import { Dust, Stars } from "./fx";
+import { Ground } from "./depth";
+import { Foreground, SkyLife, Steam } from "./life";
 import { PropShape } from "./props";
 import { DISTANT_CITY, NATURAL_SKY, NATURAL_SUN, NEAR_CITY, env, mat } from "./palettes";
 
@@ -97,7 +99,11 @@ const Clouds: React.FC<{ w: number; y: number; count?: number; seed: string; opa
   );
 };
 
-const windowLit = (key: string, tod: TimeOfDay) => random(key) < (tod === "day" ? 0.12 : tod === "night" ? 0.55 : 0.4);
+const windowLit = (key: string, tod: TimeOfDay, t = 0) => {
+  const period = 7 + random(`${key}p`) * 16;
+  const epoch = Math.floor((t + random(`${key}o`) * period) / period);
+  return random(`${key}e${epoch}`) < (tod === "day" ? 0.12 : tod === "night" ? 0.55 : 0.4);
+};
 
 /** A building facade with framed windows, a shaded side, and roof clutter. */
 const Building: React.FC<{ x: number; y: number; w: number; h: number; fill: string; tod: TimeOfDay; seed: string; win?: string; detail?: boolean }> = ({
@@ -117,6 +123,7 @@ const Building: React.FC<{ x: number; y: number; w: number; h: number; fill: str
   const wh = 46;
   const winCol = win ?? shade(fill, 0.25);
   const roof = random(`${seed}roof`);
+  const { t } = useScene();
   return (
     <g>
       <rect x={x} y={y} width={bw} height={h} fill={fill} />
@@ -135,7 +142,7 @@ const Building: React.FC<{ x: number; y: number; w: number; h: number; fill: str
         const wx = x + (cx + 0.25) * (bw / cols);
         const wy = y + 40 + ry * 95;
         if (wy + wh > y + h - 30) return null;
-        const lit = windowLit(`${seed}${i}`, tod);
+        const lit = windowLit(`${seed}${i}`, tod, t);
         return (
           <g key={i}>
             {lit && tod !== "day" ? <rect x={wx - 8} y={wy - 8} width={ww + 16} height={wh + 16} rx={8} fill={c.creamGlow} opacity={0.12} /> : null}
@@ -189,6 +196,7 @@ const BedroomBack: React.FC = () => {
         <Sky w={1920} h={1080} tod={tod} id="bedSky" />
         <Skyline w={1920} base={760} tod={tod} fill={DISTANT_CITY[tod]} seed="bedsky" scale={0.8} />
       </Layer>
+      <SkyLife w={1920} tod={tod} seed="bd" yTop={140} />
       <Layer depth={1}>
         <defs>
           <linearGradient id="bedWall" x1="0" y1="0" x2="1" y2="0">
@@ -253,11 +261,19 @@ const BedroomBack: React.FC = () => {
         <g transform={`translate(1300 ${380 + floatY(3)}) rotate(${zeroG ? t * 6 : 0}) scale(0.6)`}>
           <PropShape kind="plant" t={t} seed={3} />
         </g>
-        {/* floor + rug */}
-        <rect x={-400} y={900} width={2720} height={500} fill={env.bedroom.floor} />
-        {Array.from({ length: 14 }).map((_, i) => (
-          <rect key={`fb${i}`} x={-400 + i * 200} y={900} width={3} height={500} fill={env.bedroom.floorSeam} opacity={0.6} />
-        ))}
+      </Layer>
+      {/* 2.5D oak floor: planks run into the room */}
+      <Ground horizon={600} gy={960}>
+        {(g) => (
+          <>
+            {g.band(g.depthAt(900), 4, env.bedroom.floor)}
+            {g.rails(150, g.depthAt(900), 4, env.bedroom.floorSeam, 3, 0.55)}
+            {g.rows([1.02, 1.3, 1.7], env.bedroom.floorSeam, 2, 0.3)}
+            {g.contactShade(g.depthAt(900), g.depthAt(900) + 0.15, "#3A2614", 0.4, "bdAO")}
+          </>
+        )}
+      </Ground>
+      <Layer depth={1}>
         <ellipse cx={1000} cy={985} rx={520} ry={60} fill={env.bedroom.rug} opacity={0.9} />
         <ellipse cx={1000} cy={985} rx={440} ry={44} fill="none" stroke={env.bedroom.rugRing} strokeWidth={6} opacity={0.7} />
         {/* bed */}
@@ -311,6 +327,7 @@ const KitchenBack: React.FC = () => {
         <Sky w={1920} h={1080} tod={tod} id="kSky" />
         <Skyline w={1920} base={700} tod={tod} fill={DISTANT_CITY[tod]} seed="ksky" scale={0.7} />
       </Layer>
+      <SkyLife w={1920} tod={tod} seed="kt" yTop={120} />
       <Layer depth={1}>
         <defs>
           <linearGradient id="kWall" x1="0" y1="0" x2="1" y2="0">
@@ -347,9 +364,20 @@ const KitchenBack: React.FC = () => {
         {[0, 1, 2, 3, 4].map((i) => (
           <rect key={i} x={-380 + i * 320} y={770} width={300} height={190} rx={8} fill={env.kitchen.door} stroke={env.kitchen.wallB} strokeWidth={3} />
         ))}
-        {/* floor */}
-        <rect x={-400} y={980} width={2720} height={400} fill={env.kitchen.floor} />
-        <rect x={-400} y={980} width={2720} height={10} fill={env.kitchen.floorEdge} />
+      </Layer>
+      {/* 2.5D tiled floor */}
+      <Ground horizon={620} gy={1000}>
+        {(g) => (
+          <>
+            {g.band(g.depthAt(980), 4, env.kitchen.floor)}
+            {g.rails(130, g.depthAt(980), 4, env.kitchen.floorEdge, 2.5, 0.55)}
+            {g.rows([1.06, 1.18, 1.33, 1.52, 1.76], env.kitchen.floorEdge, 2, 0.45)}
+            {g.contactShade(g.depthAt(980), g.depthAt(980) + 0.12, "#3A3226", 0.4, "kAO")}
+            {g.band(g.depthAt(980), g.depthAt(990), env.kitchen.floorEdge)}
+          </>
+        )}
+      </Ground>
+      <Layer depth={1}>
         {/* fridge */}
         <g transform="translate(1440 980)">
           <PropShape kind="fridge" t={t} />
@@ -391,6 +419,7 @@ const StreetBack: React.FC = () => {
       <Layer depth={0.2} blur={3}>
         <Clouds w={setW} y={60} seed="stc" count={7} opacity={tod === "night" ? 0.15 : 0.5} />
       </Layer>
+      <SkyLife w={setW} tod={tod} seed="st" />
       <Layer depth={0.35} blur={4}>
         <Skyline w={setW} base={640} tod={tod} fill={DISTANT_CITY[tod]} seed="far" scale={1.1} />
         <Haze y={380} h={300} color={SKY[tod][2]} opacity={0.4} />
@@ -417,17 +446,31 @@ const StreetBack: React.FC = () => {
           );
         })}
       </Layer>
-      <Layer depth={1}>
-        {/* sidewalk + kerb + road */}
-        <rect x={-800} y={800} width={setW + 1600} height={110} fill={env.street.sidewalk} />
-        {Array.from({ length: Math.ceil(setW / 160) + 10 }).map((_, i) => (
-          <rect key={i} x={-800 + i * 160} y={800} width={4} height={110} fill={env.street.sidewalkSeam} />
-        ))}
-        <rect x={-800} y={906} width={setW + 1600} height={16} fill={env.street.kerb} />
-        <rect x={-800} y={922} width={setW + 1600} height={400} fill={env.street.road} />
-        {Array.from({ length: Math.ceil(setW / 260) + 10 }).map((_, i) => (
-          <rect key={i} x={-800 + i * 260} y={1010} width={130} height={10} rx={5} fill={env.street.roadMark} />
-        ))}
+      {/* 2.5D street floor: sidewalk, kerb and road in perspective (feet line y=880) */}
+      <Ground horizon={560} gy={880}>
+        {(g) => {
+          const dWall = g.depthAt(800);
+          const dKerb = g.depthAt(906);
+          const dRoad = g.depthAt(922);
+          const dLane = g.depthAt(1004);
+          const dashes: React.ReactNode[] = [];
+          for (let x = Math.floor((g.x0 + 800) / 260) * 260; x < g.x1 - 800; x += 260) dashes.push(g.quad(x, x + 130, dLane, dLane + 0.05, env.street.roadMark, 1, x));
+          return (
+            <>
+              {g.band(dWall, dKerb, env.street.sidewalk)}
+              {g.rails(160, dWall, dKerb, env.street.sidewalkSeam, 3, 0.9)}
+              {g.rows([dWall + (dKerb - dWall) * 0.5], env.street.sidewalkSeam, 2, 0.5)}
+              {g.contactShade(dWall, dWall + 0.12, "#2A2620", 0.35, "stAO")}
+              {g.band(dKerb, dRoad, env.street.kerb)}
+              {g.band(dRoad, 4, env.street.road)}
+              {g.contactShade(dRoad, dRoad + 0.1, "#000000", 0.3, "stKerbAO")}
+              {dashes}
+              {g.rails(1300, dRoad + 0.02, 4, "#000000", 2, 0.06, 400)}
+            </>
+          );
+        }}
+      </Ground>
+      <Layer depth={0.78}>
         {trees
           ? Array.from({ length: Math.ceil(setW / 900) + 1 }).map((_, i) => (
               <g key={`tr${i}`} transform={`translate(${-200 + i * 900} 806) scale(0.85)`}>
@@ -454,6 +497,7 @@ const ParkBack: React.FC = () => {
       <Layer depth={0.2} blur={3}>
         <Clouds w={setW} y={40} seed="pkc" count={8} opacity={0.55} />
       </Layer>
+      <SkyLife w={setW} tod={tod} seed="pk" />
       <Layer depth={0.3} blur={4}>
         <Skyline w={setW} base={560} tod={tod} fill={DISTANT_CITY[tod]} seed="pkcity" scale={0.75} />
         <Haze y={340} h={260} color={SKY[tod][2]} opacity={0.5} />
@@ -467,8 +511,22 @@ const ParkBack: React.FC = () => {
           </g>
         ))}
       </Layer>
+      {/* 2.5D lawn: mowing stripes run into the distance */}
+      <Ground horizon={560} gy={880}>
+        {(g) => {
+          const d0 = g.depthAt(800);
+          const stripes: React.ReactNode[] = [];
+          for (let x = Math.floor(g.x0 / 220) * 220; x < g.x1; x += 440) stripes.push(g.quad(x, x + 220, d0, 4, "#FFFFFF", 0.05, x));
+          return (
+            <>
+              {g.band(d0, 4, env.park.grass)}
+              {stripes}
+              {g.contactShade(d0, d0 + 0.1, "#1E3A14", 0.3, "pkAO")}
+            </>
+          );
+        }}
+      </Ground>
       <Layer depth={1}>
-        <rect x={-1200} y={800} width={setW + 2400} height={600} fill={env.park.grass} />
                 {Array.from({ length: Math.ceil(setW / 40) + 60 }).map((_, i) => {
           const x = -1200 + i * 40 + random(`g${i}`) * 20;
           const sway = Math.sin(t * 1.5 + i * 0.7) * 4;
@@ -502,6 +560,7 @@ const OceanBack: React.FC = () => {
       <Layer depth={0.2} blur={3}>
         <Clouds w={setW} y={80} seed="occ" count={6} opacity={0.5} />
       </Layer>
+      <SkyLife w={setW} tod={tod} seed="oc" />
       <Layer depth={0.4} blur={2}>
         <rect x={-2000} y={horizon} width={setW + 4000} height={900} fill={env.ocean.far} />
         <rect x={-2000} y={horizon} width={setW + 4000} height={6} fill={tint(SKY[tod][2], 0.2)} opacity={0.7} />
@@ -650,12 +709,24 @@ const RooftopBack: React.FC = () => {
       <Layer depth={0.22} blur={3}>
         <Clouds w={1920} y={120} seed="rfc" count={5} opacity={0.4} />
       </Layer>
+      <SkyLife w={1920} tod={tod} seed="rf" yTop={60} />
       <Layer depth={0.4} blur={3}>
         <Skyline w={1920} base={820} tod={tod} fill={NEAR_CITY[tod]} seed="rf" scale={0.9} />
+        {setValues.steam !== false ? [260, 980, 1640].map((x, i) => <Steam key={i} x={x} y={470 + i * 40} seed={i} scale={0.8} color={tod === "night" ? "#8A93A8" : "#F4E6DA"} />) : null}
         <Haze y={600} h={260} color={SKY[tod][2]} opacity={0.35} />
       </Layer>
+      {/* 2.5D roof deck */}
+      <Ground horizon={600} gy={900}>
+        {(g) => (
+          <>
+            {g.band(g.depthAt(880), 4, env.rooftop.roof)}
+            {g.rails(240, g.depthAt(880), 4, env.rooftop.ledge, 3, 0.35)}
+            {g.rows([1.05, 1.25, 1.5, 1.85], env.rooftop.ledge, 2, 0.3)}
+            {g.contactShade(g.depthAt(880), g.depthAt(880) + 0.12, "#000000", 0.35, "rfAO")}
+          </>
+        )}
+      </Ground>
       <Layer depth={1}>
-        <rect x={-600} y={880} width={3200} height={400} fill={env.rooftop.roof} />
         <rect x={-600} y={860} width={3200} height={24} fill={env.rooftop.ledge} />
         {Array.from({ length: 30 }).map((_, i) => (
           <rect key={i} x={-600 + i * 110} y={760} width={8} height={100} fill={env.rooftop.rail} />
@@ -730,16 +801,21 @@ const VoidBack: React.FC = () => {
 /* ------------------------------ registry ------------------------------ */
 
 export type SetLight = { side: "left" | "right"; color?: string; strength?: number };
-export type SetDef = { w: number; h: number; Back: React.FC; Front?: React.FC; light?: SetLight; grade?: "none" | "warm" | "cool" | "alarm" | "night" | "dream" };
+const ParkFront: React.FC = () => <Foreground kind="grass" w={3200} color="#2F5A22" every={1300} seed="pkfg" />;
+const StreetFront: React.FC = () => <Foreground kind="bushes" w={3600} color="#24402A" every={1700} seed="stfg" />;
+const BedroomFront: React.FC = () => <Foreground kind="plant" w={1920} color="#2C4A2C" xs={[40]} seed="bdfg" />;
+const KitchenFront: React.FC = () => <Foreground kind="plant" w={1920} color="#2E4C30" xs={[2060]} seed="ktfg" />;
+
+export type SetDef = { w: number; h: number; Back: React.FC; Front?: React.FC; /** world y of the floor where actors stand (rain splashes etc.) */ floor?: number; light?: SetLight; grade?: "none" | "warm" | "cool" | "alarm" | "night" | "dream" };
 
 export const SETS: Record<SetName, SetDef> = {
-  bedroom: { w: 1920, h: 1080, Back: BedroomBack, light: { side: "left", color: c.sun, strength: 0.8 }, grade: "warm" },
-  kitchen: { w: 1920, h: 1080, Back: KitchenBack, light: { side: "right", color: c.sun, strength: 0.8 }, grade: "warm" },
-  street: { w: 3600, h: 1080, Back: StreetBack, light: { side: "right", color: c.sun, strength: 0.75 } },
-  park: { w: 3200, h: 1080, Back: ParkBack, light: { side: "right", color: c.sun, strength: 0.75 } },
-  ocean: { w: 2400, h: 1080, Back: OceanBack, light: { side: "right", color: c.sun, strength: 0.8 } },
+  bedroom: { floor: 960, w: 1920, h: 1080, Back: BedroomBack, Front: BedroomFront, light: { side: "left", color: c.sun, strength: 0.8 }, grade: "warm" },
+  kitchen: { floor: 990, w: 1920, h: 1080, Back: KitchenBack, Front: KitchenFront, light: { side: "right", color: c.sun, strength: 0.8 }, grade: "warm" },
+  street: { floor: 880, w: 3600, h: 1080, Back: StreetBack, Front: StreetFront, light: { side: "right", color: c.sun, strength: 0.75 } },
+  park: { floor: 880, w: 3200, h: 1080, Back: ParkBack, Front: ParkFront, light: { side: "right", color: c.sun, strength: 0.75 } },
+  ocean: { floor: 900, w: 2400, h: 1080, Back: OceanBack, light: { side: "right", color: c.sun, strength: 0.8 } },
   sky: { w: 1920, h: 1080, Back: SkyBack, light: { side: "right", color: c.sun, strength: 0.8 } },
   orbit: { w: 1920, h: 1080, Back: OrbitBack, light: { side: "right", color: c.cream, strength: 0.9 }, grade: "cool" },
-  rooftop: { w: 1920, h: 1080, Back: RooftopBack, light: { side: "right", color: "#FFC29A", strength: 0.9 }, grade: "warm" },
+  rooftop: { floor: 900, w: 1920, h: 1080, Back: RooftopBack, light: { side: "right", color: "#FFC29A", strength: 0.9 }, grade: "warm" },
   void: { w: 1920, h: 1080, Back: VoidBack, light: { side: "right", color: c.mint, strength: 0.55 } },
 };

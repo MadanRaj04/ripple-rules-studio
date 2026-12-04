@@ -81,6 +81,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "wake",
       set: "bedroom",
+      weather: { kind: "zeroG", intensity: 0.35 },
       setProps: { tod: "dawn", zeroG: true },
       setKeys: [
         { at: "L1+0.6", blanketLift: 0 },
@@ -206,6 +207,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "kitchen",
       set: "kitchen",
+      weather: { kind: "zeroG", intensity: 0.5 },
       setProps: { tod: "day", zeroG: true },
       fx: { rays: true, dust: true },
       hud: hud("HOUR 0 / 24", "7:00 AM"),
@@ -248,9 +250,14 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "flame",
       set: "kitchen",
+      weather: { kind: "dust", intensity: 0.4 },
       setProps: { tod: "night", zeroG: true },
       grade: "night",
       hud: hud("HOUR 0 / 24", "7:01 AM"),
+      hooks: [
+        { type: "focus", at: "L2+0.4", until: "L2.end" },
+        { type: "punch", at: "L2+2.2", zoom: 1.12, dur: 2 },
+      ],
       lines: [
         "Even fire changes. Your birthday candle burns as a little, glowing *ball*.",
         "Normally, hot air rises and stretches a flame into a teardrop.",
@@ -270,6 +277,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "cat",
       set: "bedroom",
+      weather: { kind: "zeroG", intensity: 0.35 },
       setProps: { tod: "day", zeroG: true },
       fx: { dust: true },
       hud: hud("HOUR 0 / 24", "7:01 AM"),
@@ -293,6 +301,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "mass",
       set: "kitchen",
+      weather: { kind: "zeroG", intensity: 0.3 },
       setProps: { tod: "day", zeroG: true },
       hud: hud("HOUR 0 / 24", "7:02 AM"),
       lines: [
@@ -316,7 +325,8 @@ export const gravityOff24h: EpisodeSpec = {
         { type: "compare", at: "L1", until: "L1.end+0.3", title: "You, right now", left: { label: "Weight", value: "0 kg" }, right: { label: "Mass", value: "62 kg" }, winner: "right" },
         { type: "stamp", at: "L2+0.8", until: "end", text: "Still heavy", x: 1260, y: 300, color: "alert" },
       ],
-      hooks: [{ type: "shake", at: "L2+0.8", dur: 0.5, amp: 14 }],
+      hooks: [{ type: "punch", at: "L1+3", zoom: 1.1, dur: 2 },
+        { type: "shake", at: "L2+0.8", dur: 0.5, amp: 14 }],
       sfx: [{ at: "L2+0.8", src: "sfx/impact.wav", volume: 0.6 }],
     },
 
@@ -325,6 +335,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "street",
       set: "street",
+      weather: { kind: "zeroG", intensity: 0.6, wind: 0.3 },
       setProps: { tod: "day" },
       fx: { rays: true, bokeh: true },
       hud: hud("HOUR 0 / 24", "7:04 AM"),
@@ -355,6 +366,8 @@ export const gravityOff24h: EpisodeSpec = {
         F("kid2", "kid", [{ at: 0, x: 2860, y: 520, rot: 30, pose: "starfish", motion: "flail", expr: "happy" }, { at: "end", x: 2780, y: 430, rot: -20 }], { shadowY: 860, outfit: { top: "hoodie", topColor: "#2F8F86", bottom: "shorts", bottomColor: "#1A1930", shoes: "#E8DFCF", longSleeves: true } }),
       ],
       overlays: [
+        { type: "meter", at: "L1+3.4", until: "L2+0.4", actor: "okafor", label: "Grip", from: 100, to: 64, tone: "alert" },
+        { type: "meter", at: "L3+0.5", until: "end", actor: "kid1", label: "Fun", from: 10, to: 100, tone: "joy" },
         { type: "nameTag", at: "L1+0.3", until: "L1.end+0.3", actor: "okafor", name: "Mrs. Okafor", role: "Neighbor", dx: -120, dy: 40 },
         { type: "nameTag", at: "L2+0.2", until: "L2.end+0.2", actor: "lee", name: "Mr. Lee", role: "Running late", dx: 60, dy: 30 },
       ],
@@ -362,6 +375,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "cars",
       set: "street",
+      weather: { kind: "zeroG", intensity: 0.5 },
       setProps: { tod: "day", trees: false },
       fx: { bokeh: true },
       hud: hud("HOUR 0 / 24", "7:05 AM"),
@@ -386,6 +400,7 @@ export const gravityOff24h: EpisodeSpec = {
         F("pip", "pip", [{ at: 0, x: 1560, y: 560, rot: -56, pose: "grab", motion: "float", expr: "worried", facing: -1, grip: { F: { prop: "pipLamp", dy: -310 }, B: { prop: "pipLamp", dy: -260 } } }, { at: "L3", expr: "shocked" }], { shadowY: 860 }),
       ],
       overlays: [
+        { type: "meter", at: "L3+3.4", until: "end", actor: "pip", label: "Panic", from: 30, to: 88, tone: "alert" },
         { type: "stamp", at: "L1+2.6", until: "L1.end+0.5", text: "No grip", x: 1300, y: 330, rot: -6, color: "alert" },
         { type: "callout", at: "L3+1.2", until: "end", text: "Brakes: useless", x: 1700, y: 830, side: "right" },
       ],
@@ -401,6 +416,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "chain",
       set: "street",
+      weather: { kind: "zeroG", intensity: 0.6, wind: 0.4 },
       setProps: { tod: "day" },
       fx: { rays: true },
       hud: hud("HOUR 0 / 24", "7:06 AM"),
@@ -453,7 +469,10 @@ export const gravityOff24h: EpisodeSpec = {
         P("phone", [{ at: 0, x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L0.end", x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L1", x: 960, y: 900, scale: 2, opacity: 0 }]),
       ],
       overlays: [{ type: "callout", at: "L1+0.6", until: "L1.end+0.4", text: "GPS satellite", x: 960, y: 290, side: "right" }],
-      hooks: [{ type: "glitch", at: "L0+2.4", dur: 0.6 }],
+      hooks: [
+        { type: "glitch", at: "L2+2", dur: 0.4 },
+        { type: "punch", at: "L2+4", zoom: 1.12, dur: 1.6 },
+{ type: "glitch", at: "L0+2.4", dur: 0.6 }],
       sfx: [{ at: "L0+2.4", src: "sfx/glitch.wav", volume: 0.5 }],
     },
     {
@@ -480,6 +499,8 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       actors: [F("pip", "pip", [{ at: 0, x: 960, y: 1400, opacity: 0, pose: "float", motion: "float", expr: "awe" }, { at: "L3", x: 960, y: 1300, opacity: 1 }, { at: "L3+1.4", expr: "shocked" }, { at: "end", x: 960, y: 820, pose: "starfish", motion: "flail", ease: "in" }])],
       hooks: [
+        { type: "focus", at: "L1+1", until: "L1.end" },
+        { type: "punch", at: "L1+3", zoom: 1.12, dur: 1.8 },
         { type: "shake", at: "L0+0.8", dur: 0.6, amp: 12 },
         { type: "punch", at: "L3+1.4", zoom: 1.2, dur: 1 },
       ],
@@ -498,6 +519,10 @@ export const gravityOff24h: EpisodeSpec = {
       id: "spin",
       set: "void",
       hud: hud("HOUR 0 / 24", "7:13 AM"),
+      hooks: [
+        { type: "punch", at: "L2+3", zoom: 1.1, dur: 2 },
+        { type: "punch", at: "L3+0.6", zoom: 1.08, dur: 1.4 },
+      ],
       lines: [
         "Here's why. Earth is spinning.",
         "At the equator, the ground under you moves at about one thousand six hundred and seventy kilometers an hour.",
@@ -552,7 +577,9 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "end", x: 960, y: 560, rot: 12 },
         ]),
       ],
-      overlays: [{ type: "bigWord", at: "L3+1", until: "end", text: "SPACE", sub: "about 215 km up after one hour", y: 230 }],
+      overlays: [
+        { type: "meter", at: 3, until: "L1+2", actor: "pip", label: "Panic", from: 15, to: 78, tone: "alert" },
+{ type: "bigWord", at: "L3+1", until: "end", text: "SPACE", sub: "about 215 km up after one hour", y: 230 }],
       hooks: [{ type: "punch", at: "L3+1", zoom: 1.15, dur: 1.2 }],
       sfx: [{ at: "L3+1", src: "sfx/impact.wav", volume: 0.5 }],
       hold: 0.8,
@@ -562,6 +589,9 @@ export const gravityOff24h: EpisodeSpec = {
       set: "orbit",
       setProps: { earthY: 560, earthR: 1.6, moon: false },
       hud: hud("HOUR 0 / 24", "7:15 AM"),
+      hooks: [
+        { type: "punch", at: 3.2, zoom: 1.1, dur: 2 },
+      ],
       lines: [
         "Where you live matters. Near the poles, the ground barely moves, so people there drift away slowly.",
         "Near the equator, you'd go fastest. Singapore would empty out long before Oslo.",
@@ -580,6 +610,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "park",
       set: "park",
+      weather: { kind: "zeroG", intensity: 0.8 },
       setProps: { tod: "day" },
       fx: { leaves: true, rays: true },
       hud: hud("HOUR 0 / 24", "7:30 AM"),
@@ -604,12 +635,16 @@ export const gravityOff24h: EpisodeSpec = {
         F("granny", "grandpa", [{ at: 0, x: 1420, y: 740, rot: 146, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "parkBench", dx: 60, dy: -96 }, B: { prop: "parkBench", dx: 100, dy: -96 } } }], { shadowY: 890, outfit: { top: "coat", topColor: "#A79BD0", bottom: "none", bottomColor: "#A79BD0", shoes: "#1A1930", accent: "#E8DFCF", longSleeves: true }, hair: "bun" }),
         F("jog", "jogger", [{ at: 0, x: 2400, y: 700, rot: 20, pose: "starfish", motion: "flail", expr: "shocked" }, { at: "end", x: 2500, y: 520, rot: 50 }], { shadowY: 890 }),
       ],
-      overlays: [{ type: "stamp", at: "L2+1", until: "L2.end+0.6", text: "No downhill", x: 1300, y: 300, rot: 6, color: "mint" }],
+      overlays: [
+        { type: "meter", at: 3.5, until: "L1", actor: "pip", label: "Awe", from: 20, to: 92, tone: "joy" },
+        { type: "meter", at: "L1+0.8", until: "L2", actor: "granny", label: "Grip", from: 100, to: 35, tone: "alert", dx: 260, dy: 140 },
+{ type: "stamp", at: "L2+1", until: "L2.end+0.6", text: "No downhill", x: 1300, y: 300, rot: 6, color: "mint" }],
       sfx: [{ at: "L2+1", src: "sfx/impact.wav", volume: 0.4 }],
     },
     {
       id: "ocean-lift",
       set: "ocean",
+      weather: { kind: "zeroG", intensity: 0.7 },
       setProps: { tod: "day" },
       setKeys: [
         { at: 0, lift: 0 },
@@ -632,6 +667,9 @@ export const gravityOff24h: EpisodeSpec = {
         ...swarm("fish", 5, 31, [600, 760, 1200, 200], [80, -360], { keys: [{ at: 0, scale: 1 }] }),
       ],
       hooks: [
+        { type: "punch", at: 4, zoom: 1.1, dur: 2.4 },
+        { type: "focus", at: "L2+0.3", until: "L2.end" },
+        { type: "burst", at: "L2+2.5", x: 1200, y: 650, kind: "splash", count: 34, scale: 1.4 },
         { type: "punch", at: "L3+1.6", zoom: 1.2, dur: 1.4 },
         { type: "letterbox", at: "L3" },
       ],
@@ -656,6 +694,7 @@ export const gravityOff24h: EpisodeSpec = {
       props: [P("satellite", [{ at: 0, x: 400, y: 860, rot: -6, scale: 0.9 }, { at: "L2", x: 640, y: 760, rot: -8 }, { at: "end", x: 1900, y: 260, rot: -14, scale: 0.4, ease: "in" }])],
       actors: [F("astro", "astronaut", [{ at: 0, x: 520, y: 700, rot: 30, pose: "wave", motion: "float", expr: "happy", scale: 0.55 }, { at: "L1", expr: "think" }, { at: "L2", expr: "shocked", x: 760, y: 610 }, { at: "end", x: 1880, y: 160, scale: 0.25, ease: "in" }])],
       overlays: [
+        { type: "meter", at: "L1+1", until: "L2+0.5", actor: "astro", label: "Calm", from: 90, to: 15, tone: "cool" },
         { type: "callout", at: "L0+1.2", until: "L0.end+0.6", text: "ISS", actor: "astro", side: "right" },
         { type: "stat", at: "L2+0.6", until: "L2.end+0.6", label: "Station speed", from: 0, to: 7.66, unit: "KM/S", verdict: "Straight line", max: 8 },
         { type: "fact", at: "L3+0.4", until: "end", text: "After 24 hours: ~660,000 km away. The Moon is 384,400 km away.", label: "Real math" },
@@ -668,6 +707,9 @@ export const gravityOff24h: EpisodeSpec = {
       set: "orbit",
       setProps: { earthX: 520, earthY: 600, earthR: 1.2, moon: false },
       hud: hud("HOUR 1 / 24", "8:01 AM"),
+      hooks: [
+        { type: "punch", at: "L1+3", zoom: 1.1, dur: 2.2 },
+      ],
       lines: [
         "The Moon starts leaving too, but much more slowly.",
         "It was orbiting at about one kilometer per second. In a whole day, it only gets about ten thousand kilometers farther away.",
@@ -696,6 +738,7 @@ export const gravityOff24h: EpisodeSpec = {
       props: [P("earth", [{ at: 0, x: 960, y: 560, scale: 1.6 }, { at: "end", x: 960, y: 560, scale: 1.7 }])],
       overlays: [{ type: "stamp", at: "L2+2.2", until: "end", text: "Unknown", x: 1460, y: 300, rot: -5, color: "alert" }],
       hooks: [
+        { type: "punch", at: 3.6, zoom: 1.1, dur: 2 },
         { type: "shake", at: "L2", dur: 1.4, amp: 10 },
         { type: "shake", at: "L2+2.2", dur: 0.6, amp: 18 },
       ],
@@ -708,10 +751,14 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "air-leaves",
       set: "street",
+      weather: { kind: "wind", intensity: 0.9, wind: 0.9 },
       setProps: { tod: "dusk", trees: true },
       fx: { leaves: true, dust: true },
       grade: "cool",
       hud: hud("HOUR 0 / 24", "MINUTE 10"),
+      overlays: [
+        { type: "meter", at: "L1+0.5", until: "L2+1", actor: "pip", label: "Air", from: 100, to: 70, tone: "cool" },
+      ],
       lines: [
         "But the most dangerous ripple is the one you can't see.",
         "Air is held to Earth by gravity too. That's why it gets thinner as you climb a mountain.",
@@ -731,6 +778,8 @@ export const gravityOff24h: EpisodeSpec = {
         F("pip", "pip", [{ at: 0, x: 1357, y: 560, rot: -56, facing: -1, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "windLamp", dy: -300 }, B: { prop: "windLamp", dy: -250 } } }, { at: "L3", expr: "scared", rot: -80 }], { shadowY: 860 }),
       ],
       hooks: [
+        { type: "focus", at: "L2", until: "L2.end" },
+        { type: "punch", at: "L2+1.5", zoom: 1.12, dur: 2 },
         { type: "shake", at: "L3", dur: 1.2, amp: 8 },
         { type: "speedlines", at: "L3+0.2", until: "end" },
       ],
@@ -743,6 +792,9 @@ export const gravityOff24h: EpisodeSpec = {
       setProps: { tone: "alert" },
       grade: "alarm",
       hud: hud("HOUR 0 → 1 / 24"),
+      hooks: [
+        { type: "punch", at: 6, zoom: 1.08, dur: 2 },
+      ],
       lines: [
         "Minute by minute, the air around you gets thinner.",
         "Scientists can only estimate it, but within an hour, the air outside could be as thin as on *Mars*.",
@@ -763,9 +815,13 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "drift",
       set: "street",
+      weather: { kind: "wind", intensity: 0.7, wind: 0.7 },
       setProps: { tod: "dusk" },
       grade: "cool",
       hud: { primary: "HOUR 0 / 24", tag: "MINUTE 2", secondary: "ALTITUDE {n} M", count: { from: 20, to: 70, ease: "linear" } },
+      overlays: [
+        { type: "meter", at: "L1+3", until: "L2+1", actor: "pip", label: "Panic", from: 40, to: 97, tone: "alert" },
+      ],
       lines: [
         "Which means the safest place on Earth is suddenly a sealed room.",
         "And you are not in one. You let go of the lamp post to grab your phone, and now you are drifting up the side of your building.",
@@ -778,12 +834,17 @@ export const gravityOff24h: EpisodeSpec = {
       follow: [{ actor: "pip", at: "L1+1", dx: 0, dy: -40 }],
       actors: [F("pip", "pip", [{ at: 0, x: 1800, y: 700, rot: 10, pose: "reachUp", motion: "float", expr: "worried" }, { at: "L1", expr: "scared", pose: "starfish", motion: "flail" }, { at: "end", x: 1820, y: 60, rot: -20, ease: "in" }])],
       props: [P("phone", [{ at: 0, x: 1900, y: 600, rot: 20 }, { at: "end", x: 1960, y: 120 }], { drift: true })],
-      hooks: [{ type: "freeze", at: "L1+1.4", dur: 1.6, label: "That's you", sub: "about to miss the roof" }],
+      hooks: [
+        { type: "punch", at: "L2+0.4", zoom: 1.12, dur: 1.8 },
+        { type: "punch", at: "L1+6.2", zoom: 1.1, dur: 1.6 },
+        { type: "shake", at: "L1+6.2", dur: 0.4, amp: 8 },
+{ type: "freeze", at: "L1+1.4", dur: 1.6, label: "That's you", sub: "about to miss the roof" }],
       sfx: [{ at: "L2", src: "sfx/riser.wav", volume: 0.45 }],
     },
     {
       id: "anchor",
       set: "rooftop",
+      weather: { kind: "wind", intensity: 0.8, wind: -0.8 },
       setProps: { tod: "dusk" },
       fx: { rays: true },
       hud: hud("HOUR 0 / 24", "MINUTE 2"),
@@ -832,6 +893,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "seal",
       set: "kitchen",
+      weather: { kind: "dust", intensity: 0.5 },
       setProps: { tod: "dusk", zeroG: true },
       grade: "warm",
       hud: hud("HOUR 1 / 24", "8:00 AM"),
@@ -869,6 +931,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "hours",
       set: "bedroom",
+      weather: { kind: "dust", intensity: 0.4 },
       setProps: { tod: "night", zeroG: true },
       grade: "night",
       hud: hud("HOURS 1 → 23 / 24"),
@@ -887,6 +950,8 @@ export const gravityOff24h: EpisodeSpec = {
         F("theo", "theo", [{ at: 0, x: 380, y: 560, rot: 8, pose: "float", motion: "float", expr: "sad", facing: 1 }, { at: "L3", x: 1100, y: 780, rot: 0, pose: "sit", motion: "idle", expr: "calm", facing: -1 }]),
       ],
       overlays: [
+        { type: "meter", at: "L1+2.5", until: "L2", actor: "theo", label: "Boredom", from: 20, to: 85, tone: "cool", dx: 230, dy: 80 },
+        { type: "meter", at: "L3+0.8", until: "end", actor: "pip", label: "Nerves", from: 30, to: 90, tone: "alert" },
         { type: "fact", at: "L1+0.6", until: "L1.end+0.4", text: "Fewer air molecules = less blue light scattered", label: "Hour 6" },
         { type: "fact", at: "L2+0.6", until: "L2.end+0.4", text: "Equator, hour 12: roughly 14,000 km up", label: "Hour 12" },
       ],
@@ -898,6 +963,7 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "countdown",
       set: "kitchen",
+      weather: { kind: "zeroG", intensity: 0.5 },
       setProps: { tod: "night", zeroG: true },
       grade: "night",
       hud: hud("HOUR 23 / 24", "6:59 AM"),
@@ -962,6 +1028,11 @@ export const gravityOff24h: EpisodeSpec = {
         { type: "flash", at: 0.5, dur: 0.3 },
         { type: "shake", at: 0.5, dur: 0.7, amp: 22 },
         { type: "punch", at: "L2+0.4", zoom: 1.15, dur: 0.8 },
+        { type: "burst", at: 0.5, x: 900, y: 985, kind: "dust", count: 14 },
+        { type: "burst", at: 0.55, x: 1120, y: 985, kind: "dust", count: 14 },
+        { type: "burst", at: 0.6, x: 400, y: 985, kind: "dust", count: 12 },
+        { type: "burst", at: "L2+0.42", x: 900, y: 690, kind: "splash", count: 30 },
+        { type: "burst", at: "L3+0.2", x: 960, y: 560, kind: "confetti", count: 40, scale: 1.3 },
       ],
       sfx: [
         { at: 0.5, src: "sfx/impact.wav", volume: 0.8 },
@@ -972,13 +1043,13 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "fallback",
       set: "ocean",
+      weather: { kind: "storm", intensity: 1 },
       setProps: { tod: "dusk" },
       setKeys: [
         { at: 0, lift: 1 },
         { at: "end", lift: 0.05, ease: "in" },
       ],
       grade: "alarm",
-      fx: { rain: true },
       hud: hud("HOUR 24 / 24", "7:01 AM"),
       lines: [
         "Outside, it's a very different story.",
@@ -991,8 +1062,14 @@ export const gravityOff24h: EpisodeSpec = {
         { at: "end", x: 1200, y: 640, zoom: 1.1 },
       ],
       hooks: [
+        { type: "punch", at: 2.6, zoom: 1.1, dur: 2 },
+        { type: "lightning", at: 3.2 },
+        { type: "burst", at: "L2+3", x: 900, y: 660, kind: "splash", count: 30, scale: 1.3 },
         { type: "letterbox", at: 0 },
+        { type: "lightning", at: "L2+0.3" },
+        { type: "lightning", at: "L3" },
         { type: "shake", at: "L3", dur: 2, amp: 12 },
+        { type: "burst", at: "L3+0.2", x: 1100, y: 640, kind: "splash", count: 40, scale: 1.6 },
       ],
       overlays: [{ type: "teaser", at: "L3.end", until: "end", text: "And the space station?", sub: "it's not coming back" }],
       sfx: [{ at: "L3", src: "sfx/impact.wav", volume: 0.6 }],
@@ -1003,6 +1080,10 @@ export const gravityOff24h: EpisodeSpec = {
       set: "orbit",
       setProps: { earthX: 360, earthY: 820, earthR: 0.5, moonX: 980, moonY: 600 },
       hud: hud("HOUR 24 / 24", "7:02 AM"),
+      hooks: [
+        { type: "punch", at: 5, zoom: 1.1, dur: 2.2 },
+        { type: "punch", at: "L2+1", zoom: 1.08, dur: 2 },
+      ],
       lines: [
         "By hour twenty-four, the space station is more than six hundred thousand kilometers out, moving far too fast for Earth to pull it back.",
         "The Moon settles into a new, slightly stretched orbit.",
@@ -1016,10 +1097,15 @@ export const gravityOff24h: EpisodeSpec = {
     {
       id: "reflect",
       set: "rooftop",
+      weather: { kind: "dust", intensity: 0.5 },
       setProps: { tod: "dawn" },
       fx: { rays: true, dust: true },
       grade: "warm",
       hud: hud("DAY 2", "7:30 AM"),
+      overlays: [
+        { type: "meter", at: "L2+1", until: "end", actor: "pip", label: "Joy", from: 40, to: 96, tone: "joy", dx: -60 },
+        { type: "meter", at: "L2+1.6", until: "end", actor: "theo", label: "Joy", from: 35, to: 93, tone: "joy", dx: 70 },
+      ],
       lines: [
         "So if Earth's gravity switched off for a day, the planet itself would probably survive. The world you know would not.",
         "Gravity isn't just what keeps you on the ground. It holds on to the air you breathe, the oceans, and everyone you love.",
@@ -1033,7 +1119,11 @@ export const gravityOff24h: EpisodeSpec = {
         A("pip", "pip", [{ at: 0, x: 880, y: 880, pose: "sit", motion: "idle", expr: "calm", facing: 1 }, { at: "L2", expr: "happy" }]),
         A("theo", "theo", [{ at: 0, x: 1060, y: 880, pose: "sit", motion: "idle", expr: "calm", facing: -1 }, { at: "L2", expr: "happy" }]),
       ],
-      hooks: [{ type: "letterbox", at: "L1" }],
+      hooks: [
+        { type: "focus", at: "L1", until: "L1.end", amount: 0.7 },
+        { type: "punch", at: 4.4, zoom: 1.06, dur: 2.4 },
+        { type: "punch", at: "L1+4.6", zoom: 1.06, dur: 2.4 },
+{ type: "letterbox", at: "L1" }],
       hold: 2,
     },
 
@@ -1043,6 +1133,9 @@ export const gravityOff24h: EpisodeSpec = {
       set: "void",
       enter: "ripple",
       chapter: "Ripple Report",
+      hooks: [
+        { type: "punch", at: "L2", zoom: 1.06, dur: 2 },
+      ],
       lines: [
         "Ripple Report. Here's the part that's real.",
         "To stay on the spinning ground at the equator, you only need about a third of one percent of Earth's gravity.",

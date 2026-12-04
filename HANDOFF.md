@@ -23,8 +23,20 @@
   layered camera drift. Captions: more space between words, gentler pop.
 - **Filmstrip tool:** `scripts/filmstrip.mjs` renders a run of frames from one moment for motion checks.
 
+- **Environment pass (2.5D, living world, weather, retention)** — modelled on the techniques of a
+  reference explainer the user shared (perspective rooms, shallow depth of field, birds, rim light):
+  - `world/depth.tsx`: perspective ground planes on every set (street, park, rooftop, kitchen, bedroom).
+  - Depth of field from camera zoom (`Layer` blur), `focus` hook, `dof` scene field.
+  - `world/life.tsx`: bird flocks at two depths, planes + contrails, rooftop steam, blurred foreground
+    framing; building windows switch on/off over time.
+  - `world/weather.tsx`: `weather` per scene (rain, storm with lightning, snow, wind, fog, dust, zeroG
+    debris) at three depths; `burst` and `lightning` hooks.
+  - `meter` overlay (feeling bar above a character).
+  - `engine/retention.ts` + `scripts/retention.mjs`: dead-stretch report; automatic slow push-in in gaps.
+  - EP02: weather on 18 scenes, storm in `fallback`, landing dust + confetti in `drop`, meters and
+    punches in the long gaps (dead time cut from 324 s to ~120 s, mostly animated cards).
+
 ## Next steps
-0. **Environment pass** (next with the user).
 1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.
    - On Windows: `npm run voice -- gravity-off-24h` (uses the built-in voice).
    - Anywhere else: set the provider to `"elevenlabs"` with a voice id and `ELEVENLABS_API_KEY`, then run

@@ -164,6 +164,8 @@ export type HudSpec = {
 export type OverlaySpec =
   | { type: "title"; at: At; until?: At; kicker: string; line: string; highlight?: string }
   | { type: "nameTag"; at: At; until?: At; actor: string; name: string; role?: string; dx?: number; dy?: number }
+  /** feeling/stat bar riding above a character: "PANIC 87%". tone: alert | joy | calm | cool */
+  | { type: "meter"; at: At; until?: At; actor: string; label: string; from?: number; to: number; tone?: "alert" | "joy" | "calm" | "cool"; unit?: string; dx?: number; dy?: number }
   | { type: "stat"; at: At; until?: At; label: string; from: number; to: number; unit?: string; verdict?: string; sub?: string; max?: number }
   | { type: "bigWord"; at: At; until?: At; text: string; sub?: string; y?: number }
   | { type: "ruleCard"; at: At; until?: At; rule: string; oldValue: string; newValue: string; number?: number }
@@ -201,7 +203,24 @@ export type HookSpec =
   | { type: "letterbox"; at: At; until?: At }
   | { type: "freeze"; at: At; dur?: number; label?: string; sub?: string }
   | { type: "speedlines"; at: At; until?: At }
-  | { type: "glitch"; at: At; dur?: number };
+  | { type: "glitch"; at: At; dur?: number }
+  /** throw the background out of focus (rack focus), amount 0..1 */
+  | { type: "focus"; at: At; until?: At; amount?: number }
+  /** particle burst in world space: sparks, debris, confetti, dust puff, water splash */
+  | { type: "burst"; at: At; x: number; y: number; kind?: BurstKind; count?: number; scale?: number }
+  /** lightning: bolt + flash (works best with weather "storm") */
+  | { type: "lightning"; at: At; x?: number };
+
+export type BurstKind = "sparks" | "debris" | "confetti" | "dust" | "splash" | "glass";
+
+export type WeatherKind = "clear" | "rain" | "storm" | "snow" | "wind" | "fog" | "dust" | "zeroG";
+export type WeatherSpec = {
+  kind: WeatherKind;
+  /** 0..1 (default 0.6) */
+  intensity?: number;
+  /** horizontal wind, -1..1 (default 0.25) */
+  wind?: number;
+};
 
 export type SfxSpec = { at: At; src: string; volume?: number };
 
@@ -224,6 +243,12 @@ export type SceneSpec = {
   /** world-space ripple bursts (not tied to an actor) */
   ripples?: { at: At; x: number; y: number; scale?: number; flat?: boolean }[];
   fx?: { rain?: boolean; dust?: boolean; stars?: boolean; floaters?: boolean; rays?: boolean; bokeh?: boolean; leaves?: boolean; snow?: boolean; bubbles?: boolean };
+  /** weather + ambient particles at three depths (behind, around and in front of the actors) */
+  weather?: WeatherSpec;
+  /** depth-of-field strength multiplier (default 1; 0 keeps every layer sharp) */
+  dof?: number;
+  /** automatic retention beats in long static stretches (slow push-in + focus). default true */
+  autoBeats?: boolean;
   /** key light for rim-lighting characters. side = where the light comes from on screen. false = flat */
   light?: { side: "left" | "right"; color?: string; strength?: number } | false;
   /** colour grade over the whole frame */

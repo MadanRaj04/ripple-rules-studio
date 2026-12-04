@@ -123,6 +123,64 @@ export const NameTag: React.FC<OverlayTime & { x: number; y: number; name: strin
   );
 };
 
+/* --------------------------------------------------------- ACTOR METER */
+
+const METER_TONE = { alert: "#FF6A5C", joy: "#FFD25A", calm: "#4FD6B0", cool: "#7FB2FF" } as const;
+export type MeterTone = keyof typeof METER_TONE;
+
+/**
+ * A feeling/stat bar that rides above a character ("PANIC 87%"): pops in, the number counts,
+ * the bar fills, and it jiggles when the value crosses a big step. Strong retention device:
+ * it tells the viewer what to feel and gives the eye a number to watch.
+ */
+export const ActorMeter: React.FC<OverlayTime & { x: number; y: number; label: string; from: number; to: number; tone?: MeterTone; unit?: string }> = ({
+  lt,
+  life,
+  x,
+  y,
+  label,
+  from,
+  to,
+  tone = "alert",
+  unit = "%",
+}) => {
+  const o = fadeIO(lt, life, 0.25);
+  const pop = lt < 0.35 ? 0.6 + 0.4 * out(lt / 0.35) + Math.sin((lt / 0.35) * Math.PI) * 0.12 : 1;
+  const p = inOut(clamp((lt - 0.25) / 1.1));
+  const v = from + (to - from) * p;
+  const col = METER_TONE[tone];
+  const shake = p > 0 && p < 1 && Math.abs(to - from) > 40 ? Math.sin(lt * 60) * 2 : 0;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x + shake,
+        top: y,
+        translate: "-50% -100%",
+        scale: String(pop),
+        opacity: o,
+        background: "rgba(18,17,42,0.86)",
+        border: "2px solid rgba(255,244,224,0.25)",
+        borderRadius: 14,
+        padding: "8px 16px 10px",
+        minWidth: 210,
+        boxShadow: "0 6px 18px rgba(0,0,0,0.35)",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 18, fontFamily: fonts.display, fontWeight: 700, fontSize: 30, color: c.cream, letterSpacing: 1.5, lineHeight: 1.1 }}>
+        <span>{label.toUpperCase()}</span>
+        <span style={{ color: col }}>
+          {Math.round(v)}
+          {unit}
+        </span>
+      </div>
+      <div style={{ height: 8, borderRadius: 4, background: "rgba(255,244,224,0.15)", marginTop: 6, overflow: "hidden" }}>
+        <div style={{ width: `${clamp(v / 100) * 100}%`, height: "100%", background: col, borderRadius: 4 }} />
+      </div>
+    </div>
+  );
+};
+
 /* --------------------------------------------------------- STAT METER */
 
 export const StatMeter: React.FC<OverlayTime & { label: string; from: number; to: number; unit?: string; verdict?: string; sub?: string; max?: number }> = ({

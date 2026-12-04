@@ -101,6 +101,7 @@ grip: null                                                             // let go
 |---|---|---|
 | `title` | `kicker`, `line`, `highlight` (word shown in mint) | 4 s |
 | `nameTag` | `actor`, `name`, `role?`, `dx?`, `dy?` (follows the actor) | 3 s |
+| `meter` | `actor`, `label`, `from?`, `to`, `tone?` (`alert` `joy` `calm` `cool`), `unit?` (default `%`), `dx?`, `dy?`: a feeling/stat bar riding above a character ("PANIC 87%"). Don't stack it on a `nameTag` or `compare` that says the same thing | 3.2 s |
 | `stat` | `label`, `from`, `to`, `unit?`, `verdict?`, `sub?`, `max?` | 4.5 s |
 | `bigWord` | `text`, `sub?`, `y?` | 2.6 s |
 | `ruleCard` | `rule`, `oldValue`, `newValue`, `number?` (strike + stamp + ripples) | 3.6 s |
@@ -128,15 +129,25 @@ are stripped before text-to-speech.
 
 | field | what it does |
 |---|---|
-| `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`) |
+| `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`), `focus` (rack focus: background goes soft, `until?` `amount?`), `burst` (particles at `x`,`y`: `kind?` `sparks` `debris` `confetti` `dust` `splash` `glass`, `count?` `scale?`), `lightning` (bolt + flash) |
+| `weather` | `{ kind, intensity?, wind? }`. kind: `clear` `rain` `storm` (rain + dim + auto lightning) `snow` `wind` (streaks + tumbling leaves) `fog` `dust` (glinting motes) `zeroG` (weightless debris rising). Drawn at three depths: behind, around and in front of the actors |
+| `dof` | depth-of-field strength (default 1). The background softens automatically as the camera zooms in; `0` keeps everything sharp |
+| `autoBeats` | default `true`: in any stretch over 6 s with nothing new on screen the camera creeps in slowly. `false` to disable |
 | `grade` | `none` `warm` `cool` `alarm` `night` `dream` (overrides the set default) |
 | `light` | `{ side, color?, strength? }` rim light on actors, or `false` |
-| `fx` | `rain dust stars floaters rays bokeh leaves snow bubbles` (booleans) |
+| `fx` | `rain dust stars floaters rays bokeh leaves snow bubbles` (booleans; older, flat; prefer `weather`) |
 | `chapter` | marks the first scene of a chapter (drives the progress bar) |
 | `chrome: false` | hides the HUD and progress bar (stings, end card) |
 | `montage` | cold open: `[{ scene, at?, seconds, label? }]` plays muted slices of other scenes |
 | `enter` | `cut` (default), `ripple`, `fade`, `whip` |
 | `minSeconds`, `hold` | minimum length / extra air after the last line |
+
+## Set options for ambient life
+
+Outdoor sets (and views through windows) have flocks of birds, an occasional plane with a contrail,
+lit windows that switch on and off, rooftop steam and blurred foreground framing (bushes, grass,
+plants at the bottom edge). Switch any off with `setProps`: `birds: false`, `plane: false`,
+`steam: false`, `fg: false`. Floors, roads and roofs are perspective planes (see `world/depth.tsx`).
 
 ## Sets: coordinates
 

@@ -6,6 +6,8 @@ import { fonts } from "../brand/fonts";
 import { SETS } from "../world/sets";
 import { Bokeh, ColorGrade, Dust, Finish, GodRays, Particles, Rain, RippleRing, SpeedLines } from "../world/fx";
 import { Actor, Prop, actorState, sceneLight } from "./Entities";
+import { Burst, Weather } from "../world/weather";
+import { autoBeatZoom, deadStretches } from "./retention";
 import { useEpisode } from "./EpisodeContext";
 import { Layer, SceneProvider, worldToScreen, Cam } from "./SceneContext";
 import { resolveAt, sampleNumber } from "./timing";
@@ -24,6 +26,7 @@ import {
   ListPanel,
   LogoSting,
   NameTag,
+  ActorMeter,
   Question,
   RippleReport,
   RuleCard,
@@ -36,6 +39,7 @@ import {
 const DEFAULT_LIFE: Record<OverlaySpec["type"], number> = {
   title: 4,
   nameTag: 3,
+  meter: 3.2,
   stat: 4.5,
   bigWord: 2.6,
   ruleCard: 3.6,
@@ -98,6 +102,9 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
     zoom: sampleNumber(ck, "zoom", t, timing, 1) * (1 + Math.sin(t * 0.21 + 0.5) * 0.004),
     roll: sampleNumber(ck, "roll", t, timing, 0) + Math.sin(t * 0.29 + 0.9) * 0.22,
   };
+
+  // retention: creep in slowly through long stretches where nothing new happens
+  if (spec.autoBeats !== false && !spec.montage) cam.zoom *= autoBeatZoom(deadStretches(spec, timing, 6), tReal);
 
   // camera follow: blend toward an actor while a follow window is active
   for (const f of spec.follow ?? []) {
@@ -190,7 +197,20 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
   const renderActors = (arr: ActorSpec[]) => arr.map((a) => <Actor key={a.id} a={a} seed={actors.indexOf(a) + 1} />);
   const renderProps = (arr: PropSpec[]) => arr.map((p) => <Prop key={props.indexOf(p)} p={p} seed={props.indexOf(p) + 1} />);
 
-  const ctx = { spec, scene: timing, t, cam, setW: set.w, setH: set.h, setValues };
+  // depth of field: wide shots stay sharp, pushing in throws the background out of focus.
+  // scene.dof scales it (0 = always sharp); `focus` hooks pull focus on demand.
+  let dof = clamp((cam.zoom - 1.08) / 0.55) * (spec.dof ?? 1);
+  for (const h of hooks) {
+    if (h.type !== "focus") continue;
+    const a = resolveAt(h.at, timing);
+    const b = h.until !== undefined ? resolveAt(h.until, timing) : a + 3;
+    const k = clamp(Math.min((tReal - a) / 0.5, (b - tReal) / 0.5));
+    dof = Math.max(dof, k * (h.amount ?? 1));
+  }
+  const ctx = { spec, scene: timing, t, cam, setW: set.w, setH: set.h, setValues, dof };
+  const lightningHooks = hooks.filter((h) => h.type === "lightning").map((h) => resolveAt(h.at, timing));
+  const bursts = hooks.flatMap((h, i) => (h.type === "burst" ? [{ ...h, a: resolveAt(h.at, timing), i }] : []));
+  const floorY = set.floor ?? 900;
   const light = sceneLight(spec);
   const grade = spec.grade ?? set.grade ?? "none";
 
@@ -203,6 +223,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
           <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
             <g transform={`translate(${shakeX} ${shakeY})`}>
               <set.Back />
+              <Weather spec={spec.weather} pass="back" lightningHooks={lightningHooks} floorY={floorY} />
               <Layer depth={1}>
                 {renderProps(byLayer(props, "back"))}
                 {renderActors(byLayer(actors, "back"))}
@@ -216,7 +237,12 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
               <Layer depth={1}>
                 {renderProps(byLayer(props, "front"))}
                 {renderActors(byLayer(actors, "front"))}
+                {bursts.map((b) => (
+                  <Burst key={b.i} x={b.x} y={b.y} t={t - b.a} kind={b.kind} count={b.count} scale={b.scale} seed={b.i} />
+                ))}
               </Layer>
+              <Weather spec={spec.weather} pass="mid" lightningHooks={lightningHooks} floorY={floorY} />
+              <Weather spec={spec.weather} pass="front" lightningHooks={lightningHooks} floorY={floorY} />
               {spec.fx?.rays && light ? <GodRays t={t} side={light.side as -1 | 1} color={light.color} /> : null}
               {spec.fx?.dust ? <Dust t={t} /> : null}
               {spec.fx?.rain ? <Rain t={t} /> : null}
@@ -383,6 +409,15 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       const headTop = grounded ? st.y - 320 * st.scale : st.y - 220 * st.scale;
       const p = worldToScreen(cam, st.x + (o.dx ?? 0), headTop + (o.dy ?? 0));
       return <NameTag lt={lt} life={life} x={p.x} y={p.y} name={o.name} role={o.role} />;
+    }
+    case "meter": {
+      const actor = actors.find((x) => x.id === o.actor);
+      if (!actor) return null;
+      const st = actorState(actor, t, timing);
+      const grounded = actor.grounded ?? true;
+      const headTop = grounded ? st.y - 330 * st.scale : st.y - 230 * st.scale;
+      const p = worldToScreen(cam, st.x + (o.dx ?? 0), headTop + (o.dy ?? 0));
+      return <ActorMeter lt={lt} life={life} x={p.x} y={Math.max(150, p.y)} label={o.label} from={o.from ?? 0} to={o.to} tone={o.tone} unit={o.unit} />;
     }
     case "stat":
       return <StatMeter lt={lt} life={life} label={o.label} from={o.from} to={o.to} unit={o.unit} verdict={o.verdict} sub={o.sub} max={o.max} />;
