@@ -155,7 +155,8 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L1-0.3", x: 1530, y: 706, rot: -90 },
           { at: "L1:reach", x: 1400, y: 700, rot: -62, expr: "determined", grip: { F: { prop: "alarm" } }, hang: false },
           { at: "L1:peels", x: 1400, y: 700, rot: -62, expr: "shocked", grip: null },
-          { at: "L1.end+0.2", x: 1500, y: 640, rot: -84, motion: "float" },
+          { at: "L1:off", motion: "float" },
+          { at: "L1.end+0.3", x: 1470, y: 540, rot: -72 },
           { at: "L2:pillow", pose: "starfish", expr: "scared" },
           { at: "L2:phone", x: 1400, y: 500, rot: -45, pose: "reachUp", expr: "awe" },
           { at: "L3", x: 1330, y: 400, rot: -30, pose: "float", expr: "awe" },
@@ -1220,7 +1221,6 @@ export const gravityOff24h: EpisodeSpec = {
         F("pip", "pip", [{ at: 0, x: 820, y: 650, rot: -4, pose: "crouchFloat", motion: "float", expr: "worried", facing: 1 }, { at: "L2", expr: "scared" }, { at: "end", x: 822, y: 640, rot: -6 }]),
         F("theo", "theo", [{ at: 0, x: 1080, y: 655, rot: 4, pose: "crouchFloat", motion: "float", expr: "determined", facing: 1 }, { at: "end", x: 1078, y: 645, rot: 5 }]),
       ],
-      props: [P("coffeeBlob", [{ at: 0, x: 820, y: 470, scale: 2 }, { at: "end", x: 820, y: 470 }], { drift: true })],
       overlays: [{ type: "countdown", at: 0.1, until: "end", label: "Gravity returns in", from: 10, to: 0, unit: "seconds", x: 1560, y: 330, size: 0.62 }],
       sfx: [
         { at: "L0", src: "sfx/tick.wav", volume: 0.5 },
@@ -1259,7 +1259,7 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L0:back", x: 822, y: 705, rot: -6, pose: "starfish", motion: "none" },
           { at: "L0:back+0.34", pose: "landCrouch" },
           { at: "L0:back+0.42", x: 822, y: 990, rot: 0, ease: "drop" },
-          { at: "L1:drops", pose: "floorSit" },
+          { at: "L1:drops", pose: "sitKnees" },
           { at: "L1", expr: "worried" },
           { at: "L2:head", expr: "hurt" },
           { at: "L2:head+0.6", expr: "sad" },
@@ -1283,7 +1283,8 @@ export const gravityOff24h: EpisodeSpec = {
         ]),
       ],
       props: [
-        P("coffeeBlob", [{ at: 0, x: 820, y: 470, scale: 2 }, { at: "L2:lands-0.35", x: 820, y: 470, scale: 2 }, { at: "L2:head", x: 820, y: 700, scale: 2.6, opacity: 1, ease: "in" }, { at: "L2:head+0.2", opacity: 0 }]),
+        // it was floating up near the ceiling, out of shot: it lands on the word "head"
+        P("coffeeBlob", [{ at: 0, x: 840, y: -260, scale: 2 }, { at: "L2:head-0.55", x: 840, y: -260, scale: 2 }, { at: "L2:head", x: 840, y: 770, scale: 2.4, opacity: 1, ease: "in" }, { at: "L2:head+0.2", opacity: 0 }]),
         P("toast", [{ at: 0, x: 640, y: 400, rot: 40, scale: 0.8 }, { at: "L0:back", x: 640, y: 400, rot: 40 }, { at: "L0:back+0.5", x: 640, y: 712, rot: 90, ease: "drop" }]),
       ],
       overlays: [
@@ -1297,7 +1298,7 @@ export const gravityOff24h: EpisodeSpec = {
         { type: "burst", at: "L0:back+0.42", x: 820, y: 985, kind: "dust", count: 14 },
         { type: "burst", at: "L0:back+0.45", x: 1080, y: 985, kind: "dust", count: 14 },
         { type: "burst", at: "L0:back+0.4", x: 400, y: 985, kind: "dust", count: 12 },
-        { type: "burst", at: "L2:head", x: 820, y: 700, kind: "splash", count: 30 },
+        { type: "burst", at: "L2:head", x: 840, y: 770, kind: "splash", count: 30 },
         { type: "burst", at: "L3+0.2", x: 960, y: 560, kind: "confetti", count: 40, scale: 1.3 },
       ],
       sfx: [
