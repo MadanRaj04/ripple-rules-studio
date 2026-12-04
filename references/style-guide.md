@@ -127,7 +127,15 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   Background extras do something readable and physical (hug a pole, stream like a flag), never a
   walk cycle that goes nowhere.
 - Seated people sit on something visible (floor, bed, bench). A landing is a `drop` onto the floor,
-  then a crouch or a floor sit, never a sitting pose in mid-air.
+  then a crouch or a floor sit, never a sitting pose in mid-air. Floating people tuck (`crouchFloat`),
+  they don't sit on air; the pose changes *during* the fall (limbs flare, then crouch for contact).
+- **Physically possible moves only.** In zero-g nobody walks or runs: they push off something and coast
+  in a straight line (`push` ease), pull themselves hand over hand, or are hauled by someone holding on.
+  Bounces happen on something visible (a pole, the ground), with a puff at the contact.
+- **Smooth, never snappy.** Every finished scene must pass `node scripts/motion-audit.mjs <episode>`:
+  no teleports, jerks, fast spins, snapping arms, popping elbows, grips out of reach, seated-in-air or
+  walking-in-air. Remaining `pulled` lines must be deliberate (someone being hauled in). Check the big
+  actions with a filmstrip after that.
 - Tune feel in `JOINT_DYN` (per-joint delay / damping / frequency), not per episode.
 - Check motion with a filmstrip, not a full render:
   `node scripts/filmstrip.mjs <Comp> --scene=<id> --at=L1 --n=12 --step=3 [--crop=x,y,w,h]`.

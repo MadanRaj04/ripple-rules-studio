@@ -64,9 +64,10 @@ export const wordTime = (line: TimedLine, word: string, nth = 1): number | null 
 export const resolveAt = (at: At | undefined, scene: TimedScene, fallback = 0): number => {
   if (at === undefined) return fallback;
   if (typeof at === "number") return at;
-  const m = at.trim().match(/^(?:L(\d+)(?:(\.end)|:([A-Za-z0-9'-]+)(?:#(\d+))?)?|(end)|(start))\s*([+-]\s*\d*\.?\d+)?$/);
+  // one or more offsets are summed: "L2:word+0.3-0.1"
+  const m = at.trim().match(/^(?:L(\d+)(?:(\.end)|:([A-Za-z0-9'-]+)(?:#(\d+))?)?|(end)|(start))((?:\s*[+-]\s*\d*\.?\d+)*)$/);
   if (!m) throw new Error(`Bad time anchor "${at}" in scene ${scene.id}`);
-  const off = m[7] ? parseFloat(m[7].replace(/\s/g, "")) : 0;
+  const off = (m[7].match(/[+-]\s*\d*\.?\d+/g) ?? []).reduce((acc, o) => acc + parseFloat(o.replace(/\s/g, "")), 0);
   if (m[5]) return scene.seconds + off;
   if (m[6]) return off;
   const idx = parseInt(m[1], 10);
@@ -97,6 +98,14 @@ export const dropEase = (u: number) => {
   return bounce(0.9, 1, 0.02);
 };
 
+const PUSH_A = 0.15;
+export const pushEase = (u: number) => {
+  const v = 1 / (1 - PUSH_A / 2);
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  return u < PUSH_A ? (v * u * u) / (2 * PUSH_A) : v * (u - PUSH_A / 2);
+};
+
 export const easeFn = (e: Ease | undefined): ((t: number) => number) => {
   switch (e) {
     case "drop":
@@ -106,7 +115,11 @@ export const easeFn = (e: Ease | undefined): ((t: number) => number) => {
     case "snap":
       return Easing.bezier(0.7, 0, 0.2, 1);
     case "out":
-      return Easing.bezier(0.16, 1, 0.3, 1);
+      // ease-out cubic: starts about 3x the average speed (an expo-out starts at 6x and reads as a jump)
+      return Easing.bezier(0.33, 1, 0.68, 1);
+    case "push":
+      // a push-off in zero-g: speed builds over the first 15%, then a steady coast (no slowing down)
+      return pushEase;
     case "in":
       return Easing.bezier(0.5, 0, 0.9, 0.4);
     case "spring":
@@ -142,7 +155,7 @@ export const sampleNumber = <K extends Keyed>(keys: K[], prop: keyof K, t: numbe
 };
 
 /** Sample a discrete property: returns the latest value and when it was set (for blending). */
-export const sampleStep = <K extends Keyed, V>(keys: K[], prop: keyof K, t: number, scene: TimedScene, dflt: V): { value: V; prev: V; since: number } => {
+export const sampleStep = <K extends Keyed, V>(keys: K[], prop: keyof K, t: number, scene: TimedScene, dflt: V, holdFirst = true): { value: V; prev: V; since: number } => {
   const pts = keys
     .filter((k) => k[prop] !== undefined)
     .map((k) => ({ t: resolveAt(k.at, scene), v: k[prop] as V }))
@@ -157,7 +170,9 @@ export const sampleStep = <K extends Keyed, V>(keys: K[], prop: keyof K, t: numb
       since = p.t;
     }
   }
-  if (pts.length && t < pts[0].t) {
+  // before the first key: hold its value (pose, facing ...) unless the property is an action that
+  // starts at its key (grips: you are not holding something before you grab it)
+  if (holdFirst && pts.length && t < pts[0].t) {
     value = pts[0].v;
     prev = pts[0].v;
   }

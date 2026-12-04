@@ -59,7 +59,7 @@ const toLocal = (f: Frame, p: Pt): Pt => {
 const lerpPt = (a: Pt, b: Pt, k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 
 /** where a prop is drawn (shared by Prop and grips, so hands land exactly on it) */
-const propFrame = (p: PropSpec, seed: number, t: number, scene: TimedScene): Frame => {
+export const propFrame = (p: PropSpec, seed: number, t: number, scene: TimedScene): Frame => {
   const k = p.keys;
   const x = sampleNumber(k, "x", t, scene, 0);
   const y = sampleNumber(k, "y", t, scene, 0);
@@ -75,7 +75,16 @@ const propFrame = (p: PropSpec, seed: number, t: number, scene: TimedScene): Fra
 };
 
 /** seconds for a grip to close / an arm to swing onto its target */
-const GRIP_BLEND = 0.3;
+const GRIP_BLEND = 0.45;
+/** hang pull: the body is hauled toward a new grip at about this speed (px/s), within these times */
+const HANG_SPEED = 420;
+const HANG_MIN = 0.5;
+const HANG_MAX = 1.6;
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+/** seconds to cross-fade from one motion cycle to the next */
+const MOTION_BLEND = 0.8;
+/** seconds to turn around */
+const TURN_TIME = 0.35;
 
 export type ActorRig = {
   frame: Frame;
@@ -95,6 +104,16 @@ export type ActorRig = {
   squash: number;
   face: ReturnType<typeof exprChange>;
   seed: number;
+  /** how far the hang pulled the body off its keyed position (for the motion audit) */
+  pull?: Pt;
+  /** shoulder and hip in world space (for the motion audit) */
+  shoulderL: Pt;
+  /** world y of the lower foot */
+  footY: number;
+  /** px a fully closed grip falls short of its target (arm too short): the hand floats beside it */
+  short: { F?: number; B?: number };
+  shoulderW: Pt;
+  hipW: Pt;
 };
 
 /**
@@ -105,8 +124,16 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   const seed = (spec.actors ?? []).indexOf(a) + 1;
   const grounded = a.grounded ?? true;
   const st = actorState(a, t, scene);
-  const facing = sampleStep(a.keys, "facing", t, scene, 1 as 1 | -1).value;
-  const mo = sampleStep<typeof a.keys[number], Motion>(a.keys, "motion", t, scene, grounded ? "idle" : "float").value;
+  const faceS = sampleStep(a.keys, "facing", t, scene, 1 as 1 | -1);
+  const facing = faceS.value;
+  // turning around: the figure narrows and opens out the other way (≈0.35 s) instead of mirroring
+  // in a single frame. Never quite zero width, so arm IK in body space stays solvable.
+  const turnU = faceS.prev !== facing && faceS.since > 1e-3 ? clamp01((t - faceS.since) / TURN_TIME) : 1;
+  const turnK = turnU * turnU * (3 - 2 * turnU);
+  let faceX: number = faceS.prev + (facing - faceS.prev) * turnK;
+  if (Math.abs(faceX) < 0.12) faceX = (turnK < 0.5 ? faceS.prev : facing) * 0.12;
+  const moS = sampleStep<typeof a.keys[number], Motion>(a.keys, "motion", t, scene, grounded ? "idle" : "float");
+  const mo = moS.value;
   const expr = sampleStep<typeof a.keys[number], ExpressionName>(a.keys, "expr", t, scene, "neutral").value;
   const scarfKey = sampleStep<typeof a.keys[number], ScarfMode | undefined>(a.keys, "scarf", t, scene, undefined).value;
   const L = BUILDS[(LOOKS[a.look] as Look).build ?? "adult"];
@@ -119,7 +146,20 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     .sort((x, y) => x.t - y.t);
   const ev = evalPose(poseKeys, t, grounded ? "stand" : "float");
   // 2. procedural cycle (walk, float, flail ...)
-  const layer = motionLayer(mo, t, seed);
+  // cross-fade from the previous cycle so a change of motion (idle → float, flail → none) never pops
+  const layer = (() => {
+    const cur = motionLayer(mo, t, seed);
+    const u = clamp01((t - moS.since) / MOTION_BLEND);
+    if (moS.prev === mo || u >= 1 || moS.since <= 1e-3) return cur;
+    const was = motionLayer(moS.prev, t, seed);
+    const k = u * u * (3 - 2 * u);
+    const d: Partial<Pose> = {};
+    new Set([...Object.keys(cur.d), ...Object.keys(was.d)]).forEach((j) => {
+      const jj = j as keyof Pose;
+      d[jj] = (was.d[jj] ?? 0) * (1 - k) + (cur.d[jj] ?? 0) * k;
+    });
+    return { d, bob: was.bob * (1 - k) + cur.bob * k, spin: was.spin * (1 - k) + cur.spin * k };
+  })();
   // 3. secondary motion from how the body travels
   const kin = kinematics(a, t, scene);
   const vb = toBody(kin.vx, kin.vy, st.rot, facing, s);
@@ -143,26 +183,39 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     .map((k) => ({ t: resolveAt(k.at, scene), expr: k.expr as ExpressionName }))
     .sort((x, y) => x.t - y.t);
   const face = exprChange(exprKeys, t);
-  const frame: Frame = opts.frame ? { ...opts.frame } : { x: st.x, y: st.y + layer.bob * s, rot: st.rot + layer.spin, sx: s * facing, sy: s };
+  const frame: Frame = opts.frame ? { ...opts.frame } : { x: st.x, y: st.y + layer.bob * s, rot: st.rot + layer.spin, sx: s * faceX, sy: s };
   const sk = solve(pose, grounded, L);
 
-  const gs = sampleStep<typeof a.keys[number], GripSpec | null>(a.keys, "grip", t, scene, null);
+  const gs = sampleStep<typeof a.keys[number], GripSpec | null>(a.keys, "grip", t, scene, null, false);
   const arms: ActorRig["arms"] = {};
   const fists: ActorRig["fists"] = {};
-  let pull: Pt = { x: 0, y: 0 };
-  let pulls = 0;
+  const short: { F?: number; B?: number } = {};
+  // hang pull: a weighted sum, so a grip that is closing or letting go moves the body gradually
+  let pullX = 0;
+  let pullY = 0;
+  let pullW = 0;
+  const since = t - gs.since;
 
   (["F", "B"] as const).forEach((h) => {
     const cur = gs.value?.[h] ?? null;
     const prev = gs.prev?.[h] ?? null;
-    const changed = JSON.stringify(cur) !== JSON.stringify(prev);
-    const k = changed ? easeFn("smooth")(Math.min(1, Math.max(0, (t - gs.since) / GRIP_BLEND))) : 1;
+    // a grip keyed at the very start of the scene is already closed (no grab animation on frame 0)
+    const changed = gs.since > 1e-3 && JSON.stringify(cur) !== JSON.stringify(prev);
+    const k = changed ? easeFn("smooth")(clamp01(since / GRIP_BLEND)) : 1;
     // the target we're moving toward, and the one we're leaving (for a smooth hand-over)
     const tgt = cur ? gripWorld(cur, spec, t, scene, depth) : null;
     const from = changed && prev ? gripWorld(prev, spec, t, scene, depth) : null;
     const fkElbow = h === "F" ? sk.elbowF : sk.elbowB;
     const fkHand = h === "F" ? sk.handF : sk.handB;
     const solveTo = (w: Pt) => reachArm(sk.shoulder, toLocal(frame, w), h === "F" ? -1 : 1, L);
+    const fkWorld = toWorld(frame, fkHand);
+    // how far the body has to travel to put the posed hand on the target: big moves take longer,
+    // so the body is hauled in at a believable speed instead of jumping
+    const pTo = tgt ? { x: tgt.x - fkWorld.x, y: tgt.y - fkWorld.y } : null;
+    const pFrom = from ? { x: from.x - fkWorld.x, y: from.y - fkWorld.y } : null;
+    const dist = Math.max(pTo ? Math.hypot(pTo.x, pTo.y) : 0, pFrom ? Math.hypot(pFrom.x, pFrom.y) : 0);
+    const hangDur = Math.min(HANG_MAX, Math.max(HANG_MIN, dist / HANG_SPEED));
+    const kh = changed ? easeFn("smooth")(clamp01(since / hangDur)) : 1;
     let elbow = fkElbow;
     let hand = fkHand;
     if (from) {
@@ -172,17 +225,24 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     }
     if (tgt) {
       const r = solveTo(tgt);
+      if (k >= 1) short[h] = r.short * Math.abs(frame.sy);
       elbow = lerpPt(elbow, r.elbow, k);
       hand = lerpPt(hand, r.hand, k);
       fists[h] = k > 0.6;
       // hanging: move the body so the POSED hand sits on the target (the pose decides how they
       // hang); the IK above then only makes the small final correction
-      const fkWorld = toWorld(frame, fkHand);
-      pull = { x: pull.x + (tgt.x - fkWorld.x) * k, y: pull.y + (tgt.y - fkWorld.y) * k };
-      pulls++;
+      pullX += pTo!.x * kh;
+      pullY += pTo!.y * kh;
+      pullW += kh;
     } else if (from) {
       elbow = lerpPt(elbow, fkElbow, k);
       hand = lerpPt(hand, fkHand, k);
+    }
+    if (from && pFrom) {
+      // letting go: the body drifts back to its keyed path instead of snapping there
+      pullX += pFrom.x * (1 - kh);
+      pullY += pFrom.y * (1 - kh);
+      pullW += 1 - kh;
     }
     if (tgt || from) {
       if (h === "F") {
@@ -195,19 +255,20 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     }
   });
 
-  const hang = sampleStep<typeof a.keys[number], boolean | undefined>(a.keys, "hang", t, scene, undefined).value ?? a.hang ?? !grounded;
-  if (hang && pulls && !opts.noPull) {
-    frame.x += pull.x / pulls;
-    frame.y += pull.y / pulls;
+  const hang = sampleStep<typeof a.keys[number], boolean | undefined>(a.keys, "hang", t, scene, undefined, false).value ?? a.hang ?? !grounded;
+  if (hang && pullW > 1e-4 && !opts.noPull) {
+    const n = Math.max(1, pullW);
+    frame.x += pullX / n;
+    frame.y += pullY / n;
     // re-solve the arms from the new body position
     const again = solveActor(a, spec, t, scene, depth, { frame, noPull: true });
-    return again;
+    return { ...again, pull: { x: pullX / n, y: pullY / n } };
   }
   const hands = {
     F: toWorld(frame, arms.handF ?? sk.handF),
     B: toWorld(frame, arms.handB ?? sk.handB),
   };
-  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed };
+  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed, short, footY: Math.max(toWorld(frame, sk.footF).y, toWorld(frame, sk.footB).y), shoulderL: sk.shoulder, shoulderW: toWorld(frame, sk.shoulder), hipW: toWorld(frame, sk.hip) };
 };
 
 /** an actor's overall size: keyed scale is applied on top of this (look size × the set's actorScale) */

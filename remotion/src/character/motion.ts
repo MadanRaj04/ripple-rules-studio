@@ -19,16 +19,17 @@ const JOINTS: Joint[] = ["lean", "head", "sB", "eB", "sF", "eF", "hB", "kB", "hF
 
 /** per-joint timing: delay (s) after the key, damping ratio (lower = more overshoot), frequency (Hz) */
 const JOINT_DYN: Record<Joint, { delay: number; zeta: number; hz: number }> = {
-  lean: { delay: 0, zeta: 0.72, hz: 1.9 },
-  head: { delay: 0.05, zeta: 0.55, hz: 2.0 },
-  sB: { delay: 0.03, zeta: 0.56, hz: 2.1 },
-  sF: { delay: 0.02, zeta: 0.56, hz: 2.1 },
-  eB: { delay: 0.08, zeta: 0.5, hz: 2.3 },
-  eF: { delay: 0.07, zeta: 0.5, hz: 2.3 },
-  hB: { delay: 0.02, zeta: 0.75, hz: 2.0 },
-  hF: { delay: 0.01, zeta: 0.75, hz: 2.0 },
-  kB: { delay: 0.05, zeta: 0.7, hz: 2.2 },
-  kF: { delay: 0.04, zeta: 0.7, hz: 2.2 },
+  // ~0.6–0.8 s to settle, a small overshoot on the arms only: weighty, never snappy
+  lean: { delay: 0, zeta: 0.85, hz: 1.25 },
+  head: { delay: 0.06, zeta: 0.72, hz: 1.35 },
+  sB: { delay: 0.05, zeta: 0.7, hz: 1.4 },
+  sF: { delay: 0.04, zeta: 0.7, hz: 1.4 },
+  eB: { delay: 0.11, zeta: 0.66, hz: 1.5 },
+  eF: { delay: 0.1, zeta: 0.66, hz: 1.5 },
+  hB: { delay: 0.03, zeta: 0.88, hz: 1.3 },
+  hF: { delay: 0.02, zeta: 0.88, hz: 1.3 },
+  kB: { delay: 0.07, zeta: 0.85, hz: 1.4 },
+  kF: { delay: 0.06, zeta: 0.85, hz: 1.4 },
 };
 
 /** step response of a damped spring: 0 → 1 with a little overshoot (closed form, deterministic) */
@@ -41,8 +42,8 @@ export const springStep = (tau: number, zeta: number, hz: number) => {
 };
 
 /** anticipation: a quick dip the opposite way before a big move (fraction of the change) */
-const ANTIC_DUR = 0.14;
-const anticipation = (tau: number) => (tau > 0 && tau < ANTIC_DUR ? -0.12 * Math.sin((Math.PI * tau) / ANTIC_DUR) : 0);
+const ANTIC_DUR = 0.2;
+const anticipation = (tau: number) => (tau > 0 && tau < ANTIC_DUR ? -0.06 * Math.sin((Math.PI * tau) / ANTIC_DUR) : 0);
 
 export type PoseKey = { t: number; pose: PoseName };
 
@@ -64,7 +65,9 @@ export const evalPose = (keys: PoseKey[], t: number, fallback: PoseName): { pose
       const delta = target[j] - from[j];
       const big = Math.abs(delta) > 30 && (j === "lean" || j === "sB" || j === "sF");
       const lag = d.delay + (big ? ANTIC_DUR * 0.5 : 0);
-      out[j] = from[j] + delta * (springStep(tau - lag, d.zeta, d.hz) + (big ? anticipation(tau) : 0));
+      // bigger moves take longer (a 180° arm swing can't take as long as a 20° one)
+      const hz = d.hz * Math.max(0.5, Math.min(1, 70 / (Math.abs(delta) || 1)));
+      out[j] = from[j] + delta * (springStep(tau - lag, d.zeta, hz) + (big ? anticipation(tau) : 0));
     }
     return out;
   };
@@ -72,7 +75,7 @@ export const evalPose = (keys: PoseKey[], t: number, fallback: PoseName): { pose
   for (let i = 0; i < keys.length; i++) if (keys[i].t <= t) k = i;
   if (k < 0) return { pose: { ...(POSES[keys[0].pose] ?? POSES[fallback]) }, since: -1e9, settle: 1 };
   const since = keys[k].t;
-  return { pose: at(k, t), since, settle: Math.min(1, (t - since) / 0.6) };
+  return { pose: at(k, t), since, settle: Math.min(1, (t - since) / 1.2) };
 };
 
 /* ---------------------------------------------------------------- secondary motion */

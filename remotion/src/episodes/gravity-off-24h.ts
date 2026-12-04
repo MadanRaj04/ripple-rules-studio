@@ -1,4 +1,4 @@
-import type { ActorKey, ActorSpec, EpisodeSpec, PropKind, PropSpec, SceneSpec } from "../engine/types";
+import type { ActorKey, ActorSpec, EpisodeSpec, GripTarget, PropKind, PropSpec, SceneSpec } from "../engine/types";
 import type { LookName } from "../character/looks";
 
 /**
@@ -51,6 +51,50 @@ const swarm = (kind: PropKind, n: number, seed: number, box: number[], d: number
       ],
     };
   });
+/**
+ * Ricochet in zero-g: straight lines at constant speed between contact points, spinning steadily.
+ * Each contact gets a small burst at `hit` (where it touches). Returns the actor keys and the hooks.
+ */
+const ricochet = (start: string, pts: { x: number; y: number; hit?: { x: number; y: number; kind?: "dust" | "sparks" } }[], speed: number, rot0: number, spin: number, keyExtra: (i: number) => Partial<ActorKey> = () => ({})) => {
+  const keys: ActorKey[] = [];
+  const hooks: NonNullable<SceneSpec["hooks"]> = [];
+  let tt = 0;
+  pts.forEach((p, i) => {
+    if (i > 0) tt += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) / speed;
+    const at = `${start}+${tt.toFixed(2)}`;
+    keys.push({ at, x: p.x, y: p.y, rot: rot0 + spin * tt, ease: "linear", ...keyExtra(i) });
+    if (p.hit) hooks.push({ type: "burst", at, x: p.hit.x, y: p.hit.y, kind: p.hit.kind ?? "dust", count: 8, scale: 0.7 });
+  });
+  return { keys, hooks };
+};
+const KID1 = ricochet("L3:bouncing", [
+  { x: 2700, y: 640 },
+  { x: 3050, y: 740, hit: { x: 3090, y: 700 } },
+  { x: 2880, y: 800, hit: { x: 2880, y: 870 } },
+  { x: 2710, y: 560, hit: { x: 2670, y: 540 } },
+  { x: 3050, y: 420, hit: { x: 3090, y: 400 } },
+  { x: 2710, y: 290, hit: { x: 2670, y: 270 } },
+  { x: 2960, y: 190 },
+], 400, -20, 140, (i) => (i === 3 ? { pose: "starfish" } : i === 5 ? { pose: "celebrate" } : {}));
+const KID2 = ricochet("L3:walls-0.3", [
+  { x: 2900, y: 520 },
+  { x: 2710, y: 640, hit: { x: 2670, y: 620 } },
+  { x: 2840, y: 800, hit: { x: 2840, y: 870 } },
+  { x: 3050, y: 560, hit: { x: 3090, y: 540 } },
+  { x: 2710, y: 400, hit: { x: 2670, y: 380 } },
+  { x: 2880, y: 300 },
+], 380, 30, -120, (i) => (i === 2 ? { pose: "celebrate" } : i === 4 ? { pose: "starfish" } : {}));
+/**
+ * One person in a human chain: drifts slowly up into place (no flailing while others hold on),
+ * reaches out, and grabs `grip` at `at`, arriving exactly where their hand meets the target.
+ */
+const chainLink = (id: string, look: LookName, i: number, grip: GripTarget, at: string, x: number, y: number, o: Partial<ActorSpec>): ActorSpec =>
+  F(id, look, [
+    { at: 0, x: x - 60 + rnd(i * 3.3) * 40, y: y + 170 + rnd(i * 5.1) * 90, rot: -10 + rnd(i * 2.2) * 30, facing: -1, pose: "starfish", motion: "float", expr: "scared" },
+    { at: `${at}-0.8`, pose: "chainLink", expr: "determined" },
+    { at, x, y, rot: -45, grip: { F: grip } },
+    { at: `${at}+1.2`, expr: i % 3 === 0 ? "calm" : i % 3 === 1 ? "happy" : "determined" },
+  ], { shadowY: 860, ...o });
 const chapter = (id: string, n: number, title: string, sub: string): SceneSpec => ({
   id,
   set: "void",
@@ -107,18 +151,19 @@ export const gravityOff24h: EpisodeSpec = {
           { at: 0, x: 1530, y: 706, rot: -90, pose: "lie", expr: "sleep", motion: "idle" },
           { at: "L0:something", expr: "calm" },
           { at: "L0:wrong", expr: "worried" },
-          // reaches for the alarm (only the arm moves) ... then the whole body lifts off the mattress
-          { at: "L1:reach", x: 1480, rot: -48, facing: -1, pose: "reachForward", expr: "determined", grip: { F: { prop: "alarm" } }, hang: false, ease: "out" },
-          { at: "L1:peels", x: 1530, y: 706, rot: -90, expr: "shocked", grip: null, pose: "starfish", motion: "flail" },
-          { at: "L1.end", x: 1440, y: 590, rot: -70, ease: "out" },
-          { at: "L2:pillow", pose: "brace", expr: "scared", motion: "float" },
-          { at: "L2:phone", x: 1380, y: 480, rot: -40, pose: "reachUp", expr: "awe" },
+          // reaches for the alarm (only the arm moves) ... then the whole body slowly lifts off the mattress
+          { at: "L1-0.3", x: 1530, y: 706, rot: -90 },
+          { at: "L1:reach", x: 1400, y: 700, rot: -62, expr: "determined", grip: { F: { prop: "alarm" } }, hang: false },
+          { at: "L1:peels", x: 1400, y: 700, rot: -62, expr: "shocked", grip: null },
+          { at: "L1.end+0.2", x: 1500, y: 640, rot: -84, motion: "float" },
+          { at: "L2:pillow", pose: "starfish", expr: "scared" },
+          { at: "L2:phone", x: 1400, y: 500, rot: -45, pose: "reachUp", expr: "awe" },
           { at: "L3", x: 1330, y: 400, rot: -30, pose: "float", expr: "awe" },
           { at: "end", x: 1290, y: 370, rot: -12 },
         ], { ripples: ["L3+0.2"] }),
       ],
       props: [
-        P("alarm", [{ at: 0, x: 1050, y: 728, scale: 0.7 }, { at: "L1:peels", x: 1050, y: 728 }, { at: "end", x: 880, y: 380 }], { drift: "L1:peels", id: "alarm" }),
+        P("alarm", [{ at: 0, x: 1205, y: 728, scale: 0.7 }, { at: "L1:peels", x: 1205, y: 728 }, { at: "end", x: 880, y: 380 }], { drift: "L1:peels", id: "alarm" }),
         P("pillow", [{ at: 0, x: 1640, y: 720, opacity: 0 }, { at: "L2:pillow-0.3", x: 1640, y: 720, opacity: 0 }, { at: "L2:pillow", x: 1600, y: 660, opacity: 1 }, { at: "L2:face+0.4", x: 1300, y: 470, rot: 35 }, { at: "end", x: 1000, y: 330, rot: 80 }], { drift: "L2:face" }),
         P("phone", [{ at: 0, x: 760, y: 300, rot: 40, scale: 0.8 }, { at: "end", x: 700, y: 260 }], { drift: true }),
         ...swarm("water", 3, 11, [600, 300, 300, 200], [-60, -60], { keys: [{ at: 0, scale: 0.6 }] }),
@@ -197,7 +242,7 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "end", x: 720, rot: -25, pose: "float", ease: "out" },
         ]),
       ],
-      props: [P("ball", [{ at: 0, x: 1110, y: 690, opacity: 0 }, { at: "L2", opacity: 0 }, { at: "L2+0.4", opacity: 1 }, { at: "L3:push", x: 1110, y: 690 }, { at: "end", x: 2100, y: 600, ease: "out" }], { drift: "L3:push", id: "ball" })],
+      props: [P("ball", [{ at: 0, x: 1110, y: 690, opacity: 0 }, { at: "L2", opacity: 0 }, { at: "L2+0.4", opacity: 1 }, { at: "L3:push", x: 1110, y: 690 }, { at: "end", x: 2100, y: 600, ease: "push" }], { drift: "L3:push", id: "ball" })],
       ripples: [{ at: "L3:push", x: 1110, y: 690, scale: 0.5, flat: false }],
       overlays: [
         { type: "ruleCard", at: 0.15, until: "L1.end+0.3", rule: "Earth's gravity:", oldValue: "ON", newValue: "OFF", number: 1 },
@@ -225,22 +270,24 @@ export const gravityOff24h: EpisodeSpec = {
         "Your cereal spreads out into a slowly spinning galaxy.",
       ],
       camera: [
-        { at: 0, x: 760, y: 520, zoom: 1.05 },
-        { at: "L1", x: 640, y: 470, zoom: 1.3 },
-        { at: "L2", x: 700, y: 440, zoom: 1.2 },
+        { at: 0, x: 760, y: 560, zoom: 1.05 },
+        { at: "L1", x: 800, y: 560, zoom: 1.3 },
+        { at: "L2", x: 860, y: 480, zoom: 1.2 },
         { at: "L3", x: 820, y: 470, zoom: 1.1 },
       ],
       actors: [
         F("pip", "pip", [
           // crouched in the doorway, one hand on the frame ... push off and glide in like a swimmer
-          { at: 0, x: 300, y: 540, rot: 0, pose: "crouchFloat", motion: "none", expr: "determined", facing: 1, grip: { B: { x: 205, y: 520 } } },
-          { at: "L0:pushing", pose: "glide", rot: 82, grip: null, x: 300, y: 520 },
-          { at: "L0:swimmer+0.4", x: 470, y: 480, ease: "out" },
-          { at: "L0.end", rot: -10, pose: "float", motion: "float", expr: "happy" },
-          // picks up the coffee pot and tips it
-          { at: "L1:pour-0.5", pose: "reachForward", expr: "neutral", grip: { F: { prop: "pot", dx: 0, dy: -60 } } },
+          { at: 0, x: 290, y: 640, rot: 0, pose: "crouchFloat", motion: "none", expr: "determined", facing: 1, grip: { B: { x: 205, y: 560 } }, hang: false },
+          { at: "L0:pushing", x: 290, y: 640, rot: 0, grip: null },
+          { at: "L0:pushing+0.1", pose: "glide" },
+          { at: "L0:pushing+1.0", rot: 70 },
+          { at: "L0.end", x: 600, y: 650, rot: 10, pose: "float", motion: "float", expr: "happy", ease: "push" },
+          // reaches the coffee pot, takes it and tips it
+          { at: "L1:pour-0.6", x: 600, y: 720, pose: "reachForward", expr: "neutral", grip: { F: { prop: "pot", dx: 0, dy: -60 } }, hang: false },
+          { at: "L1:pour+0.6", x: 640, y: 700 },
           { at: "L1:leaves", expr: "shocked" },
-          { at: "L1.end", grip: null, pose: "float" },
+          { at: "L1.end", x: 640, y: 700, grip: null, pose: "float" },
           // watches the toast pop and keep going, then the cereal galaxy
           { at: "L2:pops", expr: "awe", pose: "shock" },
           { at: "L2:keeps", pose: "float" },
@@ -250,13 +297,13 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       props: [
         P("door", [{ at: 0, x: 70, y: 990, scale: 1.8, v: 1 }], { layer: "back" }),
-        P("coffeePot", [{ at: 0, x: 400, y: 676 }, { at: "L1:pour-0.2", x: 400, y: 676, rot: 0 }, { at: "L1:pour+0.5", x: 420, y: 600, rot: 105 }, { at: "end", x: 440, y: 590, rot: 112 }], { id: "pot" }),
-        P("coffeeBlob", [{ at: 0, x: 520, y: 590, opacity: 0, scale: 2.4 }, { at: "L1:leaves", x: 520, y: 590, opacity: 0 }, { at: "L1:leaves+0.25", opacity: 1 }, { at: "end", x: 640, y: 470 }], { drift: "L1:leaves" }),
-        P("toast", [{ at: 0, x: 1000, y: 650, scale: 0.8 }, { at: "L2:pops", x: 1000, y: 650 }, { at: "L2:pops+0.45", x: 1004, y: 470, rot: 20, ease: "out" }, { at: "end", x: 1030, y: 110, rot: 160, ease: "linear" }], { drift: "L2:keeps", spin: 30 }),
+        P("coffeePot", [{ at: 0, x: 720, y: 676 }, { at: "L1:pour-0.2", x: 720, y: 676, rot: 0 }, { at: "L1:pour+0.6", x: 730, y: 640, rot: 100 }, { at: "L1.end", x: 732, y: 638, rot: 102 }, { at: "end", x: 760, y: 610, rot: 115 }], { id: "pot", drift: "L1.end" }),
+        P("coffeeBlob", [{ at: 0, x: 830, y: 610, opacity: 0, scale: 0.6 }, { at: "L1:leaves-0.3", x: 830, y: 610, opacity: 0, scale: 0.6 }, { at: "L1:leaves+0.3", x: 860, y: 590, opacity: 1, scale: 2.4, ease: "out" }, { at: "end", x: 960, y: 480 }], { drift: "L1:leaves" }),
+        P("toast", [{ at: 0, x: 1000, y: 650, scale: 0.8 }, { at: "L2:pops", x: 1000, y: 650, rot: 0 }, { at: "L2:pops+2.6", x: 1040, y: -160, rot: 160, ease: "push" }], { drift: "L2:keeps", spin: 30 }),
         P("toaster", [{ at: 0, x: 1000, y: 722 }]),
         P("cereal", [{ at: 0, x: 760, y: 600, opacity: 0, scale: 0.4 }, { at: "L3", opacity: 0, scale: 0.4 }, { at: "L3+0.4", opacity: 1 }, { at: "end", x: 800, y: 520, scale: 2.2 }]),
       ],
-      ripples: [{ at: "L1:leaves", x: 520, y: 590, scale: 0.5, flat: false }],
+      ripples: [{ at: "L1:leaves", x: 860, y: 590, scale: 0.5, flat: false }],
       hooks: [
         { type: "insert", at: "L1:bubble", dur: 2, shot: "object", prop: "coffeeBlob", tone: "warm", zeroG: true },
         { type: "punch", at: "L1:leaves", zoom: 1.2, dur: 1.2 }],
@@ -315,9 +362,11 @@ export const gravityOff24h: EpisodeSpec = {
           { at: 0, x: 1350, y: 520, rot: 10, pose: "shrug", motion: "float", expr: "smug", facing: -1 },
           { at: "L1", expr: "happy" },
           // drifts back to the wall, then shows it: push off, glide dead straight, bonk
-          { at: "L1.end", x: 1640, y: 520, rot: 0, pose: "crouchFloat", expr: "determined", grip: { B: { x: 1790, y: 470 } } },
-          { at: "L2:push", pose: "glide", rot: -82, grip: null, x: 1640, y: 520, motion: "none" },
-          { at: "L2:hit", x: 760, y: 500, ease: "linear" },
+          { at: "L1.end", x: 1730, y: 590, rot: 0, pose: "crouchFloat", expr: "determined", grip: { B: { x: 1795, y: 500 } }, hang: false },
+          { at: "L2:push-0.15", rot: 0 },
+          { at: "L2:push", x: 1730, y: 590, pose: "glide", grip: null, motion: "none" },
+          { at: "L2:push+0.7", rot: -70 },
+          { at: "L2:hit", x: 760, y: 540, ease: "push" },
           { at: "L2:hit+0.05", pose: "holdHead", expr: "hurt" },
           { at: "L2:hit+0.7", x: 840, y: 515, rot: -50, ease: "out", motion: "float" },
           { at: "end", expr: "sad", pose: "float" },
@@ -398,6 +447,7 @@ export const gravityOff24h: EpisodeSpec = {
       props: [
         P("lampPost", [{ at: 0, x: 1500, y: 850 }], { layer: "back", id: "okaforLamp" }),
         P("lampPost", [{ at: 0, x: 3100, y: 850 }], { layer: "back" }),
+        P("lampPost", [{ at: 0, x: 2650, y: 850 }], { layer: "back" }),
         P("car", [{ at: 0, x: 2200, y: 968 }, { at: "end", x: 2220, y: 930, rot: -3 }], { drift: "L2", spin: 0.8, color: "#3E6FA8", id: "leeCar" }),
         P("dog", [{ at: 0, x: 1880, y: 760, rot: -10 }, { at: "end", x: 1960, y: 640, rot: 20 }], { drift: true }),
         ...swarm("leaf", 8, 21, [1200, 200, 1800, 500], [120, -140]),
@@ -407,28 +457,17 @@ export const gravityOff24h: EpisodeSpec = {
         F("okafor", "neighbor", [{ at: 0, x: 1657, y: 600, rot: -56, facing: -1, pose: "grab", motion: "float", expr: "scared", grip: { F: { prop: "okaforLamp", dy: -300 }, B: { prop: "okaforLamp", dy: -250 } } }, { at: "L1.end", expr: "worried" }], { shadowY: 860 }),
         F("lee", "office", [{ at: 0, x: 2040, y: 720, rot: 112, pose: "grab", motion: "float", expr: "worried", facing: 1, grip: { F: { prop: "leeCar", dx: -40, dy: -62 }, B: { prop: "leeCar", dx: 10, dy: -58 } } }, { at: "L2+1", expr: "smug" }], { shadowY: 860 }),
         F("kid1", "kid", [
-          { at: 0, x: 2520, y: 600, rot: -20, pose: "celebrate", motion: "float", expr: "happy" },
-          { at: "L3:bouncing", x: 2520, y: 600, rot: -20 },
-          { at: "L3:bouncing+0.5", x: 2660, y: 796, rot: 30, ease: "linear" },
-          { at: "L3:bouncing+1.05", x: 2820, y: 480, rot: 150, ease: "linear", pose: "starfish" },
-          { at: "L3:bouncing+1.6", x: 2980, y: 796, rot: 260, ease: "linear" },
-          { at: "L3:bouncing+2.15", x: 3140, y: 500, rot: 380, ease: "linear", pose: "celebrate" },
-          { at: "end", x: 3220, y: 440, rot: 420, ease: "out" },
+          { at: 0, x: 2700, y: 640, rot: -20, pose: "celebrate", motion: "float", expr: "happy" },
+          ...KID1.keys,
         ], { shadowY: 860 }),
         F("kid2", "kid", [
-          { at: 0, x: 2860, y: 520, rot: 30, pose: "starfish", motion: "float", expr: "happy" },
-          { at: "L3:walls-0.5", x: 2860, y: 520, rot: 30 },
-          { at: "L3:walls", x: 3040, y: 420, rot: 80, ease: "linear" },
-          { at: "L3:walls+0.6", x: 2880, y: 796, rot: 200, ease: "linear", pose: "celebrate" },
-          { at: "L3:walls+1.2", x: 2700, y: 470, rot: 300, ease: "linear" },
-          { at: "end", x: 2620, y: 420, rot: 340, ease: "out", pose: "starfish" },
+          { at: 0, x: 2900, y: 520, rot: 30, pose: "starfish", motion: "float", expr: "happy" },
+          ...KID2.keys,
         ], { shadowY: 860, outfit: { top: "hoodie", topColor: "#2F8F86", bottom: "shorts", bottomColor: "#1A1930", shoes: "#E8DFCF", longSleeves: true } }),
       ],
       hooks: [
-        { type: "burst", at: "L3:bouncing+0.5", x: 2660, y: 870, kind: "dust", count: 10 },
-        { type: "burst", at: "L3:bouncing+1.6", x: 2980, y: 870, kind: "dust", count: 10 },
-        { type: "burst", at: "L3:walls+0.6", x: 2880, y: 870, kind: "dust", count: 10 },
-        { type: "burst", at: "L3:walls", x: 3090, y: 400, kind: "sparks", count: 8, scale: 0.7 },
+        ...KID1.hooks,
+        ...KID2.hooks,
       ],
       overlays: [
         { type: "meter", at: "L1+3.4", until: "L2+0.4", actor: "okafor", label: "Grip", from: 100, to: 64, tone: "alert" },
@@ -496,53 +535,22 @@ export const gravityOff24h: EpisodeSpec = {
       camera: [
         { at: 0, x: 900, y: 620, zoom: 1.2 },
         { at: "L1", x: 1300, y: 520, zoom: 1 },
-        { at: "L2", x: 1500, y: 480, zoom: 0.78 },
+        { at: "L2", x: 1450, y: 500, zoom: 1 },
       ],
       props: [
         P("lampPost", [{ at: 0, x: 600, y: 850 }], { layer: "back", id: "chainLamp" }),
         P("bench", [{ at: 0, x: 2400, y: 860 }], { layer: "back" }),
       ],
       actors: [
-        F("n1", "grandpa", [
-          { at: 0, x: 797, y: 530, rot: -20, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:grabs", x: 797, y: 510, pose: "chainLink", motion: "float", expr: "determined", grip: { F: { prop: "chainLamp", dy: -300 } } },
-          { at: "L1:grabs+0.4", rot: -45 },
-        ], { shadowY: 860 }),
-        F("n2", "neighbor", [
-          { at: 0, x: 1089, y: 505, rot: 5, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:grabs#2", x: 1089, y: 485, pose: "chainLink", motion: "float", expr: "determined", grip: { F: { actor: "n1" } } },
-          { at: "L1:grabs#2+0.4", rot: -45 },
-        ], { shadowY: 860, outfit: 3 }),
-        F("n3", "neighbor", [
-          { at: 0, x: 1381, y: 525, rot: 30, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:next#2", x: 1381, y: 505, pose: "chainLink", motion: "float", expr: "calm", grip: { F: { actor: "n2" } } },
-          { at: "L1:next#2+0.4", rot: -45 },
-        ], { shadowY: 860, outfit: 7 }),
-        F("n4", "jogger", [
-          { at: 0, x: 1598, y: 500, rot: -20, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:next#2+0.6", x: 1598, y: 480, pose: "chainLink", motion: "float", expr: "happy", grip: { F: { actor: "n3" } } },
-          { at: "L1:next#2+1.0", rot: -45 },
-        ], { shadowY: 860 }),
-        F("n5", "neighbor", [
-          { at: 0, x: 1890, y: 530, rot: 5, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:next#2+1.1", x: 1890, y: 510, pose: "chainLink", motion: "float", expr: "worried", grip: { F: { actor: "n4" } } },
-          { at: "L1:next#2+1.5", rot: -45 },
-        ], { shadowY: 860, outfit: 12 }),
-        F("pip", "pip", [
-          { at: 0, x: 2182, y: 502, rot: 30, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:next#2+1.6", x: 2182, y: 482, pose: "chainLink", motion: "float", expr: "determined", grip: { F: { actor: "n5" } } },
-          { at: "L1:next#2+2.0", rot: -45 }, { at: "L2", expr: "happy" },
-        ], { shadowY: 860 }),
-        F("n6", "dad", [
-          { at: 0, x: 2399, y: 535, rot: -20, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:next#2+2.1", x: 2399, y: 515, pose: "chainLink", motion: "float", expr: "calm", grip: { F: { actor: "pip" } } },
-          { at: "L1:next#2+2.5", rot: -45 },
-        ], { shadowY: 860 }),
-        F("n7", "neighbor", [
-          { at: 0, x: 2691, y: 490, rot: 5, facing: -1, pose: "starfish", motion: "flail", expr: "scared" },
-          { at: "L1:next#2+2.6", x: 2691, y: 470, pose: "chainLink", motion: "float", expr: "happy", grip: { F: { actor: "n6" } } },
-          { at: "L1:next#2+3.0", rot: -45 },
-        ], { shadowY: 860, outfit: 21 }),
+        // drifting up helplessly ... one grabs the lamp, each next one drifts into place and grabs a hand
+        chainLink("n1", "grandpa", 0, { prop: "chainLamp", dy: -300 }, "L1:grabs", 770, 598, {}),
+        chainLink("n2", "neighbor", 1, { actor: "n1" }, "L1:grabs#2", 983, 608, { outfit: 3 }),
+        chainLink("n3", "neighbor", 2, { actor: "n2" }, "L1:next#2", 1197, 620, { outfit: 7 }),
+        chainLink("n4", "jogger", 3, { actor: "n3" }, "L1:next#2+0.5", 1410, 623, {}),
+        chainLink("n5", "neighbor", 4, { actor: "n4" }, "L1:next#2+1.0", 1607, 598, { outfit: 12 }),
+        chainLink("pip", "pip", 5, { actor: "n5" }, "L1:next#2+1.5", 1821, 671, {}),
+        chainLink("n6", "dad", 6, { actor: "pip" }, "L1:next#2+2.0", 2029, 669, {}),
+        chainLink("n7", "neighbor", 7, { actor: "n6" }, "L1:next#2+2.5", 2242, 679, { outfit: 21 }),
       ],
       overlays: [{ type: "question", at: "L2.end+0.2", until: "end", text: "What would YOU grab first?" }],
       hold: 2.6,
@@ -567,7 +575,7 @@ export const gravityOff24h: EpisodeSpec = {
         P("satellite", [{ at: 0, x: 420, y: 520, rot: -20, scale: 0.6 }, { at: "L1+1", x: 470, y: 470, rot: -20 }, { at: "end", x: -80, y: 160, rot: -30, ease: "in" }]),
         P("satellite", [{ at: 0, x: 960, y: 300, rot: 0, scale: 0.6 }, { at: "L1+1", x: 960, y: 290 }, { at: "end", x: 1060, y: -100, rot: 10, ease: "in" }]),
         P("satellite", [{ at: 0, x: 1500, y: 520, rot: 20, scale: 0.6 }, { at: "L1+1", x: 1450, y: 470, rot: 20 }, { at: "end", x: 2050, y: 200, rot: 30, ease: "in" }]),
-        P("phone", [{ at: 0, x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L0.end", x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L1", x: 960, y: 900, scale: 2, opacity: 0 }]),
+        P("phone", [{ at: 0, x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L0.end-0.3", x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L1+0.4", x: 960, y: 720, scale: 2.6, opacity: 0 }]),
       ],
       overlays: [{ type: "callout", at: "L1+0.6", until: "L1.end+0.4", text: "GPS satellite", x: 960, y: 290, side: "right" }],
       hooks: [
@@ -738,7 +746,7 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       actors: [
         F("pip", "pip", [{ at: 0, x: 1100, y: 640, rot: 8, pose: "float", motion: "float", expr: "awe" }, { at: "end", x: 1500, y: 560, rot: -6 }], { shadowY: 890 }),
-        F("granny", "grandpa", [{ at: 0, x: 1420, y: 740, rot: 146, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "parkBench", dx: 60, dy: -96 }, B: { prop: "parkBench", dx: 100, dy: -96 } } }], { shadowY: 890, outfit: { top: "coat", topColor: "#A79BD0", bottom: "none", bottomColor: "#A79BD0", shoes: "#1A1930", accent: "#E8DFCF", longSleeves: true }, hair: "bun" }),
+        F("granny", "grandpa", [{ at: 0, x: 1321, y: 611, rot: 146, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "parkBench", dx: 60, dy: -96 }, B: { prop: "parkBench", dx: 100, dy: -96 } } }], { shadowY: 890, outfit: { top: "coat", topColor: "#A79BD0", bottom: "none", bottomColor: "#A79BD0", shoes: "#1A1930", accent: "#E8DFCF", longSleeves: true }, hair: "bun" }),
         F("jog", "jogger", [{ at: 0, x: 2400, y: 700, rot: 20, pose: "starfish", motion: "flail", expr: "shocked" }, { at: "end", x: 2500, y: 520, rot: 50 }], { shadowY: 890 }),
       ],
       overlays: [
@@ -885,7 +893,7 @@ export const gravityOff24h: EpisodeSpec = {
         ...swarm("leaf", 10, 41, [900, 500, 1200, 400], [40, -700]),
       ],
       actors: [
-        F("pip", "pip", [{ at: 0, x: 1357, y: 560, rot: -56, facing: -1, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "windLamp", dy: -300 }, B: { prop: "windLamp", dy: -250 } } }, { at: "L3:wind", expr: "worried", rot: -56 }, { at: "L3:Upward", expr: "scared", rot: -150, ease: "in" }], { shadowY: 860 }),
+        F("pip", "pip", [{ at: 0, x: 1382, y: 571, rot: -56, facing: -1, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "windLamp", dy: -300 }, B: { prop: "windLamp", dy: -250 } } }, { at: "L3:wind", x: 1382, y: 571, expr: "worried", rot: -56 }, { at: "L3:Upward", expr: "scared" }, { at: "L3:Upward+0.9", x: 1170, y: 417, rot: -150 }], { shadowY: 860 }),
       ],
       hooks: [
         { type: "focus", at: "L2", until: "L2.end" },
@@ -948,16 +956,21 @@ export const gravityOff24h: EpisodeSpec = {
         F("pip", "pip", [
           // both hands on the lamp post, streaming in the wind ...
           { at: 0, x: 1860, y: 600, rot: -56, facing: -1, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "driftLamp", dy: -300 }, B: { prop: "driftLamp", dy: -250 } } },
-          // ... one hand lets go, reaching for the phone ...
-          { at: "L1:go", pose: "reachForward", expr: "determined", grip: { F: { prop: "driftLamp", dy: -300 }, B: null } },
-          // ... got it, and the post is gone: now drifting up the side of the building
-          { at: "L1:phone", pose: "reachUp", expr: "happy", grip: { F: { prop: "phone" }, B: null } },
-          { at: "L1:drifting", expr: "scared", pose: "starfish", motion: "flail", grip: { F: { prop: "phone" } } },
+          // ... one hand lets go, reaching for the phone floating past ...
+          { at: "L1:go", x: 1860, y: 600, pose: "reachForward", expr: "determined", grip: { F: { prop: "driftLamp", dy: -300 }, B: null } },
+          { at: "L1:go+0.8", x: 1803, y: 482 },
+          // ... he lets go of the post to reach it: a push toward the phone, and he's got it ...
+          { at: "L1:grab-0.2", x: 1803, y: 482, rot: -56, grip: { F: null } },
+          { at: "L1:phone", pose: "reachUp", expr: "happy", grip: { F: { prop: "phone" } }, hang: false },
+          { at: "L1:phone+0.5", x: 2150, y: 520, rot: -30, ease: "push" },
+          // ... and nothing holds him any more: up the side of the building
+          { at: "L1:drifting", x: 2160, y: 470, expr: "scared", pose: "starfish", motion: "flail" },
+          { at: "end", x: 2190, y: -60, rot: -10, ease: "in" },
         ]),
       ],
       props: [
         P("lampPost", [{ at: 0, x: 1700, y: 850 }], { layer: "back", id: "driftLamp" }),
-        P("phone", [{ at: 0, x: 1960, y: 520, rot: 20 }, { at: "L1:phone", x: 1990, y: 500, rot: 30 }, { at: "end", x: 2000, y: -40, rot: 60, ease: "in" }], { drift: true, id: "phone" }),
+        P("phone", [{ at: 0, x: 2080, y: 560, rot: 20 }, { at: "L1:phone", x: 2060, y: 420, rot: 30, ease: "linear" }, { at: "L1:drifting", x: 2065, y: 410 }, { at: "end", x: 2095, y: -115, rot: 40, ease: "in" }], { drift: true, id: "phone" }),
       ],
       hooks: [
         { type: "insert", at: "L1:phone+0.3", dur: 1.5, shot: "phone", screen: "message", title: "Theo", text: "where are you??|HOLD ON TO SOMETHING", tone: "dusk" },
@@ -992,26 +1005,36 @@ export const gravityOff24h: EpisodeSpec = {
         P("roofDoor", [{ at: 0, x: 250, y: 890, scale: 1.4, v: 0 }, { at: "L2:tumble-0.5", v: 0 }, { at: "L2:tumble", v: 1, ease: "out" }, { at: "L2:slam-0.12", v: 1 }, { at: "L2:slam", v: 0, ease: "in" }], { layer: "back" }),
       ],
       actors: [
-        A("theo", "theo", [
-          { at: 0, x: 820, y: 880, pose: "anchor", expr: "determined", motion: "idle", grip: { B: { x: 690, y: 762 } } },
+        // Theo floats by the stair hut, one hand on its corner, the other catching Pip
+        F("theo", "theo", [
+          { at: 0, x: 532, y: 760, rot: 45, facing: 1, pose: "chainLink", motion: "float", expr: "determined", grip: { B: { x: 488, y: 700 } } },
           { at: "L1", expr: "happy" },
-          { at: "L2:pulls", pose: "pull", expr: "determined" },
-          { at: "L2:Together", grip: { B: null }, pose: "pull", motion: "run", x: 820 },
-          { at: "L2:door", x: 300, ease: "in" },
-          { at: "L2:door+0.1", opacity: 1 },
-          { at: "L2:door+0.35", opacity: 0 },
+          // he pulls: arm in ...
+          { at: "L2:pulls", x: 532, y: 760, pose: "pull", expr: "determined" },
+          { at: "L2:pulls+0.5", x: 451, y: 682 },
+          // ... then hand over hand along the hut to its door
+          { at: "L2:Together", x: 451, y: 682, grip: { B: { x: 345, y: 690 } } },
+          // ... and they tumble in through the doorway
+          { at: "L2:tumble+0.2", x: 250, y: 695, rot: 45, grip: { B: null } },
+          { at: "L2:door", x: 250, y: 740, rot: 10, pose: "float" },
+          { at: "L2:door-0.25", opacity: 1 },
+          { at: "L2:door+0.15", opacity: 0 },
         ], { layer: "back" }),
         F("pip", "pip", [
-          { at: 0, x: 1150, y: 920, rot: 15, pose: "reachDown", motion: "float", expr: "scared", facing: -1 },
-          { at: "L0+0.8", x: 1040, y: 560, rot: -100, pose: "reachUp", motion: "float", expr: "shocked", ease: "out", grip: { F: { actor: "theo", hand: "F" } } },
+          { at: 0, x: 1150, y: 980, rot: -20, pose: "reachUp", motion: "flail", expr: "scared", facing: -1 },
+          { at: "L0:grabs-0.6", pose: "chainLink" },
+          { at: "L0:grabs", x: 875, y: 745, rot: -45, motion: "float", expr: "shocked", grip: { F: { actor: "theo", hand: "F" } } },
           { at: "L1+0.5", expr: "happy" },
-          { at: "L2:pull", expr: "determined", rot: -45, pose: "pull" },
-          { at: "L2:Together", x: 960, y: 600, rot: -40, grip: null, pose: "float", motion: "flail" },
-          { at: "L2:tumble", rot: -160 },
-          { at: "L2:door", x: 340, y: 700, rot: -330, ease: "in" },
-          { at: "L2:door+0.1", opacity: 1 },
-          { at: "L2:door+0.35", opacity: 0 },
-        ], { ripples: ["L0+0.8"] }),
+          // you pull
+          { at: "L2:pulls", x: 875, y: 745 },
+          { at: "L2:pulls+0.5", x: 735, y: 745 },
+          { at: "L2:pull", expr: "determined", pose: "pull" },
+          { at: "L2:pull+0.45", x: 545, y: 677, rot: -45 },
+          { at: "L2:tumble+0.2", x: 370, y: 651, pose: "float" },
+          { at: "L2:door", x: 330, y: 640, rot: -120 },
+          { at: "L2:door-0.1", opacity: 1 },
+          { at: "L2:door+0.3", opacity: 0 },
+        ], { ripples: ["L0:grabs"] }),
       ],
       overlays: [
         { type: "nameTag", at: "L1", until: "L1.end+0.4", actor: "theo", name: "Theo", role: "Best friend", dx: -230, dy: 60 },
@@ -1051,14 +1074,51 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       actors: [
         // Mrs. Okafor runs a strip of tape along the top of the window, then down the side
-        F("okafor", "neighbor", [{ at: 0, x: 1400, y: 470, pose: "workHigh", motion: "float", expr: "determined", facing: 1, grip: { F: { prop: "roll" } } }]),
-        // Mr. Lee shoves a towel into the gap under the door, push after push
-        F("lee", "office", [{ at: 0, x: 380, y: 860, pose: "workLow", motion: "float", expr: "determined", facing: -1, grip: { F: { prop: "towel", dx: -40, dy: -20 }, B: { prop: "towel", dx: 30, dy: -20 } } }]),
-        // the kids (and Theo) hand a water bottle down the line
-        F("kid1", "kid", [{ at: 0, x: 380, y: 540, rot: -10, pose: "reachForward", motion: "float", expr: "happy", grip: { F: { prop: "bottle" } }, hang: false }, { at: "L2:bottles+0.1", grip: null, pose: "float" }]),
-        F("kid2", "kid", [{ at: 0, x: 620, y: 500, rot: 6, pose: "float", motion: "float", expr: "happy" }, { at: "L2:bottles-0.3", pose: "reachForward", grip: { F: { prop: "bottle" } }, hang: false }, { at: "L2:chain+0.1", grip: null, pose: "float" }], { outfit: { top: "hoodie", topColor: "#2F8F86", bottom: "shorts", bottomColor: "#1A1930", shoes: "#E8DFCF", longSleeves: true } }),
-        F("theo", "theo", [{ at: 0, x: 860, y: 430, rot: 6, pose: "float", motion: "float", expr: "calm", facing: -1 }, { at: "L2:chain-0.3", pose: "reachForward", grip: { F: { prop: "bottle" } }, hang: false }, { at: "L2:hands+0.3", grip: null, pose: "float" }, { at: "L3", expr: "happy", pose: "celebrate" }]),
-        F("pip", "pip", [{ at: 0, x: 1100, y: 520, rot: -8, pose: "float", motion: "float", expr: "calm", facing: -1 }, { at: "L2:hands-0.2", pose: "reachForward", grip: { F: { prop: "bottle" } }, hang: false, expr: "happy" }, { at: "L3", pose: "celebrate", grip: null }]),
+        F("okafor", "neighbor", [
+          { at: 0, x: 1217, y: 405, pose: "workHigh", motion: "float", expr: "determined", facing: 1, grip: { F: { prop: "roll" } } },
+          { at: "L1:taping-0.2", x: 1217, y: 405 },
+          { at: "L1:windows+0.4", x: 1681, y: 405 },
+          { at: "L1:windows+0.5", x: 1681, y: 405 },
+          { at: "L1:stuffing+0.6", x: 1681, y: 749 },
+        ]),
+        // Mr. Lee shoves a towel into the gap under the door, push after push (his body follows the towel)
+        F("lee", "office", [
+          { at: 0, x: 494, y: 943, pose: "workLow", motion: "float", expr: "determined", facing: -1, grip: { F: { prop: "towel", dx: -25, dy: -20 }, B: { prop: "towel", dx: 20, dy: -20 } } },
+          { at: "L1:stuffing", x: 494, y: 943 },
+          { at: "L1:stuffing+0.45", x: 404, y: 947 },
+          { at: "L1:stuffing+0.8", x: 439, y: 945 },
+          { at: "L1:stuffing+1.25", x: 374, y: 949 },
+          { at: "L1:stuffing+1.6", x: 409, y: 947 },
+          { at: "L1:stuffing+2.05", x: 359, y: 951 },
+        ]),
+        // the kids (and Theo) pass a water bottle down the line: catch, hold, a gentle push on to the next
+        F("kid1", "kid", [
+          { at: 0, x: 380, y: 540, rot: -10, pose: "reachForward", motion: "float", expr: "happy", facing: 1, grip: { F: { prop: "bottle" } }, hang: false },
+          { at: "L2:pass", grip: null },
+          { at: "L2:pass+0.6", pose: "float" },
+        ]),
+        F("kid2", "kid", [
+          { at: 0, x: 620, y: 520, rot: 6, pose: "float", motion: "float", expr: "happy", facing: -1 },
+          { at: "L2:bottles-0.8", pose: "reachForward" },
+          { at: "L2:bottles", grip: { F: { prop: "bottle" } }, hang: false },
+          { at: "L2:chain-0.2", grip: null },
+          { at: "L2:chain+0.4", pose: "float" },
+        ], { outfit: { top: "hoodie", topColor: "#2F8F86", bottom: "shorts", bottomColor: "#1A1930", shoes: "#E8DFCF", longSleeves: true } }),
+        F("theo", "theo", [
+          { at: 0, x: 860, y: 460, rot: 6, pose: "float", motion: "float", expr: "calm", facing: -1 },
+          { at: "L2:of-0.8", pose: "reachForward" },
+          { at: "L2:of", grip: { F: { prop: "bottle" } }, hang: false },
+          { at: "L2:hands+0.3", grip: null },
+          { at: "L2:hands+0.9", pose: "float" },
+          { at: "L3", expr: "happy" },
+          { at: "L3:spaceship", pose: "celebrate" },
+        ]),
+        F("pip", "pip", [
+          { at: 0, x: 1110, y: 540, rot: -8, pose: "float", motion: "float", expr: "calm", facing: -1 },
+          { at: "L2.end-0.6", pose: "reachForward", expr: "happy" },
+          { at: "L2.end+0.2", grip: { F: { prop: "bottle" } }, hang: false },
+          { at: "L3:spaceship", pose: "celebrate", grip: null },
+        ]),
       ],
       props: [
         P("door", [{ at: 0, x: 190, y: 990, scale: 1.8, v: 0 }], { layer: "back" }),
@@ -1071,10 +1131,21 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L1:stuffing+1.6", x: 255, y: 988, v: 0.6 },
           { at: "L1:stuffing+2.05", x: 205, y: 992, v: 0.9 },
         ], { id: "towel" }),
-        P("tapeStrip", [{ at: 0, x: 1300, y: 172, scale: 1.55, v: 0 }, { at: "L1:taping", v: 0 }, { at: "L1:windows+0.8", v: 1, ease: "linear" }]),
-        P("tapeStrip", [{ at: 0, x: 1764, y: 172, rot: 90, scale: 1.15, v: 0 }, { at: "L1:windows+0.8", v: 0 }, { at: "L1:Lee", v: 1, ease: "linear" }]),
-        P("tapeRoll", [{ at: 0, x: 1300, y: 176, scale: 1.5 }, { at: "L1:taping", x: 1300, y: 176 }, { at: "L1:windows+0.8", x: 1764, y: 176, ease: "linear" }, { at: "L1:Lee", x: 1764, y: 520, ease: "linear" }], { id: "roll" }),
-        P("water", [{ at: 0, x: 450, y: 470, scale: 1.5 }, { at: "L2:pass", x: 450, y: 470 }, { at: "L2:bottles", x: 610, y: 440 }, { at: "L2:chain", x: 790, y: 420 }, { at: "L2:hands", x: 950, y: 470 }, { at: "L2.end+0.4", x: 990, y: 490 }], { id: "bottle" }),
+        P("tapeStrip", [{ at: 0, x: 1300, y: 172, scale: 1.55, v: 0 }, { at: "L1:taping-0.2", v: 0 }, { at: "L1:windows+0.4", v: 1 }]),
+        P("tapeStrip", [{ at: 0, x: 1764, y: 172, rot: 90, scale: 1.15, v: 0 }, { at: "L1:windows+0.5", v: 0 }, { at: "L1:stuffing+0.6", v: 1 }]),
+        P("tapeRoll", [{ at: 0, x: 1300, y: 176, scale: 1.5 }, { at: "L1:taping-0.2", x: 1300, y: 176 }, { at: "L1:windows+0.4", x: 1764, y: 176 }, { at: "L1:windows+0.5", x: 1764, y: 176 }, { at: "L1:stuffing+0.6", x: 1764, y: 520 }], { id: "roll" }),
+        // caught, held, pushed gently on: it glides in a straight line between hands
+        P("water", [
+          { at: 0, x: 450, y: 470, scale: 1.5, rot: 0 },
+          { at: "L2:pass", x: 450, y: 470, rot: 0 },
+          { at: "L2:bottles", x: 552, y: 457, rot: 40, ease: "linear" },
+          { at: "L2:chain-0.2", x: 556, y: 455, rot: 40 },
+          { at: "L2:of", x: 745, y: 382, rot: 90, ease: "linear" },
+          { at: "L2:hands+0.3", x: 748, y: 380, rot: 90 },
+          { at: "L2.end+0.2", x: 989, y: 489, rot: 140, ease: "linear" },
+          { at: "L3:spaceship", x: 992, y: 487 },
+          { at: "end", x: 1030, y: 470, rot: 170 },
+        ], { id: "bottle" }),
         P("water", [{ at: 0, x: 540, y: 330, scale: 0.7 }, { at: "end", x: 600, y: 300 }], { drift: true }),
       ],
       overlays: [
@@ -1109,14 +1180,14 @@ export const gravityOff24h: EpisodeSpec = {
         F("pip", "pip", [
           { at: 0, x: 560, y: 520, rot: 0, pose: "float", motion: "float", expr: "worried", facing: -1 },
           { at: "L3:sits-0.6", x: 560, y: 520 },
-          { at: "L3:sits+0.6", x: 860, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
+          { at: "L3:sits+0.6", x: 935, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
           { at: "L3:holds", expr: "calm", grip: { F: { actor: "theo", hand: "B" } }, hang: false },
           { at: "L3:waits", expr: "worried" },
         ]),
         F("theo", "theo", [
           { at: 0, x: 380, y: 560, rot: 8, pose: "float", motion: "float", expr: "sad", facing: 1 },
           { at: "L3:sits-0.5", x: 380, y: 560 },
-          { at: "L3:sits+0.7", x: 1070, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
+          { at: "L3:sits+0.7", x: 1090, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
           { at: "L3:holds-0.1", expr: "determined", grip: { F: { x: 1192, y: 880 } }, hang: false },
           { at: "L3:waits", expr: "calm" },
         ]),
@@ -1145,8 +1216,9 @@ export const gravityOff24h: EpisodeSpec = {
         { at: "end", x: 960, y: 700, zoom: 1.35, ease: "in" },
       ],
       actors: [
-        F("pip", "pip", [{ at: 0, x: 820, y: 975, pose: "floorSit", motion: "none", expr: "worried", facing: 1 }, { at: "L1", x: 820, y: 975 }, { at: "end", x: 820, y: 780, rot: -6, ease: "in" }, { at: "L2", expr: "scared" }]),
-        F("theo", "theo", [{ at: 0, x: 1080, y: 975, pose: "floorSit", motion: "none", expr: "determined", facing: 1 }, { at: "L1", x: 1080, y: 975 }, { at: "end", x: 1080, y: 790, rot: 5, ease: "in" }]),
+        // hovering, tucked, about a meter above the floor: bracing for the drop
+        F("pip", "pip", [{ at: 0, x: 820, y: 650, rot: -4, pose: "crouchFloat", motion: "float", expr: "worried", facing: 1 }, { at: "L2", expr: "scared" }, { at: "end", x: 822, y: 640, rot: -6 }]),
+        F("theo", "theo", [{ at: 0, x: 1080, y: 655, rot: 4, pose: "crouchFloat", motion: "float", expr: "determined", facing: 1 }, { at: "end", x: 1078, y: 645, rot: 5 }]),
       ],
       props: [P("coffeeBlob", [{ at: 0, x: 820, y: 470, scale: 2 }, { at: "end", x: 820, y: 470 }], { drift: true })],
       overlays: [{ type: "countdown", at: 0.1, until: "end", label: "Gravity returns in", from: 10, to: 0, unit: "seconds", x: 1560, y: 330, size: 0.62 }],
@@ -1180,11 +1252,14 @@ export const gravityOff24h: EpisodeSpec = {
         { at: "L3", x: 960, y: 620, zoom: 1.05 },
       ],
       actors: [
-        // still sitting in the air where the countdown left them ... drop onto the floor, on their bums
+        // hovering where the countdown left them ... gravity grabs them: limbs flare, they fall a meter,
+        // land in a crouch, and Pip sits down hard on the floor
         A("pip", "pip", [
-          { at: 0, x: 820, y: 770, rot: -6, pose: "floorSit", expr: "shocked", motion: "none" },
-          { at: "L0:back", x: 820, y: 770, rot: -6 },
-          { at: "L0:back+0.42", x: 820, y: 990, rot: 0, ease: "drop" },
+          { at: 0, x: 822, y: 705, rot: -6, pose: "crouchFloat", expr: "shocked", motion: "float" },
+          { at: "L0:back", x: 822, y: 705, rot: -6, pose: "starfish", motion: "none" },
+          { at: "L0:back+0.34", pose: "landCrouch" },
+          { at: "L0:back+0.42", x: 822, y: 990, rot: 0, ease: "drop" },
+          { at: "L1:drops", pose: "floorSit" },
           { at: "L1", expr: "worried" },
           { at: "L2:head", expr: "hurt" },
           { at: "L2:head+0.6", expr: "sad" },
@@ -1192,9 +1267,10 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L3:amazing+0.6", expr: "happy" },
         ], { ripples: ["L0:back+0.42"] }),
         A("theo", "theo", [
-          { at: 0, x: 1080, y: 780, rot: 5, pose: "floorSit", expr: "shocked", motion: "none" },
-          { at: "L0:back", x: 1080, y: 780, rot: 5, pose: "starfish" },
-          { at: "L0:back+0.45", x: 1080, y: 990, rot: 0, ease: "drop", pose: "landCrouch" },
+          { at: 0, x: 1078, y: 724, rot: 5, pose: "crouchFloat", expr: "shocked", motion: "float" },
+          { at: "L0:back", x: 1078, y: 724, rot: 5, pose: "starfish", motion: "none" },
+          { at: "L0:back+0.36", pose: "landCrouch" },
+          { at: "L0:back+0.45", x: 1080, y: 990, rot: 0, ease: "drop" },
           { at: "L1:floor", pose: "stand", motion: "idle" },
           { at: "L2:head+0.3", expr: "smug" },
           { at: "L3:amazing+0.2", expr: "happy", pose: "celebrate" },

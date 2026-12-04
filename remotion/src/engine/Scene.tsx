@@ -131,6 +131,18 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
     cam.y += (st.y + (f.dy ?? 0) - cam.y) * k;
   }
 
+  // never show past the edge of a set: below the floor or beyond its sides there is nothing drawn
+  // (open backdrops like orbit and void are endless and exempt)
+  const keepInSet = () => {
+    if (spec.set === "orbit" || spec.set === "void") return;
+    cam.zoom = Math.max(cam.zoom, 1920 / set.w, 1080 / set.h);
+    const hw = 960 / cam.zoom;
+    const hh = 540 / cam.zoom;
+    cam.x = Math.min(set.w - hw, Math.max(hw, cam.x));
+    cam.y = Math.min(set.h - hh, Math.max(hh, cam.y));
+  };
+  keepInSet();
+
   // hooks that move the camera / screen
   let shakeX = 0;
   let shakeY = 0;
@@ -188,6 +200,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
         break;
     }
   }
+  keepInSet();
   if (glitch > 0) {
     const fi = Math.floor(tReal * 30);
     shakeX += (random(`glx${fi}`) - 0.5) * 40 * glitch;

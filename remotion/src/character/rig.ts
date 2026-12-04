@@ -189,12 +189,15 @@ export const motionLayer = (
       };
     }
     case "flail": {
-      const a = Math.sin(ph / 0.42 + s);
-      const b = Math.sin(ph / 0.37 + s + 1.3);
+      // panicked paddling in the air: big but readable (≈0.8 s per stroke), two slightly detuned
+      // arms so it never looks mechanical
+      const a = Math.sin(ph / 0.85 + s);
+      const b = Math.sin(ph / 0.74 + s + 1.3);
+      const c = Math.sin(ph / 1.9 + s * 0.7);
       return {
-        d: { sB: a * 55, sF: -b * 55, eB: b * 35, eF: a * 35, hB: b * 25, hF: -a * 25, kB: -Math.abs(a) * 30, kF: -Math.abs(b) * 30, head: a * 6 },
-        bob: Math.sin(ph / 0.5) * 4,
-        spin: Math.sin(ph / 3 + s) * 10,
+        d: { sB: a * 40 + c * 8, sF: -b * 40 - c * 6, eB: b * 26, eF: a * 26, hB: b * 18, hF: -a * 18, kB: -Math.abs(a) * 22, kF: -Math.abs(b) * 22, head: a * 4 },
+        bob: Math.sin(ph / 0.9) * 4,
+        spin: Math.sin(ph / 3 + s) * 8,
       };
     }
     case "swim": {

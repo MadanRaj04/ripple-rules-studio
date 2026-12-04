@@ -25,7 +25,7 @@ The episode file must keep **type-only imports** (`import type ...`) so `scripts
 | `"L2.end"` | when line 2 finishes |
 | `"L2:phone"` | when the word "phone" is spoken in line 2 (first match, case-insensitive, punctuation ignored) |
 | `"L1:next#2"` | the 2nd "next" in line 1 |
-| `"L2:Together+0.3"` | offset from a word (one offset only) |
+| `"L2:Together+0.3"` | offset from a word (several offsets are summed: `"L2:pull+0.5-0.1"`) |
 | `"end"`, `"end-1"` | scene end |
 | `"start+1"` | same as `1` |
 
@@ -34,6 +34,7 @@ Always prefer line anchors: scene length comes from the real VO, so seconds drif
 hear it. Word times come from VO word timings (`words` in the manifest) when present, otherwise they are
 estimated from character counts plus pauses after punctuation. A misspelt word throws at render time,
 and `node scripts/retention.mjs <episode>` resolves every anchor, so run it after editing.
+`node scripts/words.mjs <episode> <scene>` prints the time of every word.
 
 ## SceneSpec
 
@@ -94,7 +95,13 @@ grip: null                                                             // let go
 ```
 
 - Give the prop an `id` to grip it. Grips follow moving/drifting props.
-- Grips blend in over 0.3 s; gripping hands are drawn as fists.
+- A grip starts at its key (before it the hand is free); a grip keyed at 0 is already closed on frame 0.
+- Hands close over 0.45 s; gripping hands are drawn as fists. A hanging body is hauled onto a new grip
+  at ~420 px/s (0.5–1.6 s) and drifts back to its keyed path just as gently when it lets go, so nothing
+  jumps. Still, **key the body where it actually hangs**: `node scripts/motion-audit.mjs <ep> --grips`
+  prints the exact x/y for every hanging grip, and `node scripts/probe.mjs <scene> <actor> <t>...`
+  shows the solved body, shoulder, hands, foot and reach at any moment.
+- `hang: false` grips only reach: put the body within arm's length (the audit reports `no-reach`).
 - `hang` can also be set per key (`hang: false` = just reach, the body stays put; `true` = hang from it),
   e.g. reaching for an alarm from bed, passing a bottle along a line.
 - `hang` (actor option) defaults to true when floating, false when grounded (grounded actors only reach).
@@ -105,6 +112,12 @@ grip: null                                                             // let go
   `pose: "chainLink", facing: -1, rot: -45`; floating up above something you hold: `rot` ≈ 110–150.
 
 Ease `drop` = a fall under gravity that lands and bounces twice (use it for landings).
+Ease `push` = a push-off in zero-g: speed builds over the first 15%, then a steady coast. Use it for
+anything shoved or launched (gliding off a wall, a tossed bottle, popping toast); `out` starts at ~3× the
+average speed and reads as a jump for long moves. `ricochet()` in the episode file builds constant-speed
+bounces with a burst on each contact.
+`facing` changes play as a quick turn (0.35 s) and `motion` changes cross-fade (0.8 s); pose springs are
+slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.6 s unless it's an impact.
 
 ### Action poses
 

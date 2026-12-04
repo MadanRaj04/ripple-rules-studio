@@ -58,6 +58,23 @@
       Mrs. Okafor taping the window, Mr. Lee stuffing a towel under the door, bottles passed hand to
       hand, floor sitting at hour 24, landing on the floor when gravity returns, updraft at the end.
 
+  - Smoothness pass (after review of the action reel): engine fixes for everything that read as
+    teleporting or snappy:
+    - hang pulls blend in and out over distance (no body jumps when grabbing or letting go);
+    - grips start at their key (they were active from frame 0);
+    - softer pose springs, slower for bigger moves; motion changes cross-fade; facing changes turn;
+    - flail is a readable 0.8 s paddle, not a 0.4 s blur; `out` ease softened; new `push` ease;
+    - the camera never shows past the edge of a set (the grey band / mirrored ground at zoom < 1).
+  - Motion audit (`scripts/motion-audit.mjs`): steps every actor through the real engine at 30 fps and
+    reports teleports, jerks, spins, arm snaps, elbow flips, out-of-reach grips, sitting in mid-air and
+    walking in mid-air. EP02 went from 651 findings to 0 apart from deliberate hauls.
+    Also `scripts/words.mjs` (word times) and `scripts/probe.mjs` (solved rig at a moment).
+  - EP02 restaged again for physical sense: wake reach on his side, door push-off glide, pot reach,
+    cat wall push, kids ricocheting between two lamp posts, chain members drifting into place one by
+    one, Pip pushing off the post to the phone, Theo anchored at the roof hut hauling Pip in and through
+    the door, bottles tossed hand to hand, hovering (not sitting) at the countdown, a real fall and
+    landing, Pip swinging round his grip in the updraft.
+
 ## Next steps
 1. **Voice-over for EP02.** The episode still says `voice: { provider: "sapi" }`.
    - On Windows: `npm run voice -- gravity-off-24h` (uses the built-in voice).

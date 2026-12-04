@@ -22,7 +22,7 @@ import type { ScarfMode } from "../character/StickFigure";
 
 export type At = number | string;
 /** drop = fall under gravity, land, two small bounces */
-export type Ease = "smooth" | "linear" | "snap" | "out" | "in" | "spring" | "drop";
+export type Ease = "smooth" | "linear" | "snap" | "out" | "in" | "spring" | "drop" | "push";
 
 export type SetName = "bedroom" | "street" | "sky" | "void" | "rooftop" | "kitchen" | "park" | "ocean" | "orbit";
 export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
