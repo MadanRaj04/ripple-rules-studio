@@ -1,0 +1,265 @@
+/**
+ * EPISODE FORMAT — the contract between a script and the renderer.
+ *
+ * An episode is plain data: scenes -> narration lines -> what happens on screen.
+ * Everything time-based uses an `At` anchor so visuals stay locked to the
+ * voice-over even when VO durations change:
+ *
+ *   2.5            seconds from scene start
+ *   "L1"           start of narration line 1 (0-based)
+ *   "L1+0.4"       0.4s after line 1 starts
+ *   "L2.end-0.2"   0.2s before line 2 ends
+ *   "end-1"        1s before the scene ends
+ *
+ * This file must stay type-only (no runtime imports) so Node scripts can load
+ * episode files directly.
+ */
+
+import type { PoseName, Motion } from "../character/rig";
+import type { ExpressionName } from "../character/expressions";
+import type { Hair, LookName, Outfit } from "../character/looks";
+import type { ScarfMode } from "../character/StickFigure";
+
+export type At = number | string;
+export type Ease = "smooth" | "linear" | "snap" | "out" | "in" | "spring";
+
+export type SetName = "bedroom" | "street" | "sky" | "void" | "rooftop" | "kitchen" | "park" | "ocean" | "orbit";
+export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
+
+export type CameraKey = {
+  at: At;
+  /** world point at the centre of the frame */
+  x: number;
+  y: number;
+  zoom?: number;
+  /** degrees, tiny dutch-angle for drama */
+  roll?: number;
+  ease?: Ease;
+};
+
+export type ActorKey = {
+  at: At;
+  x?: number;
+  y?: number;
+  scale?: number;
+  rot?: number;
+  facing?: 1 | -1;
+  pose?: PoseName;
+  expr?: ExpressionName;
+  motion?: Motion;
+  scarf?: ScarfMode;
+  opacity?: number;
+  ease?: Ease;
+};
+
+export type ActorSpec = {
+  id: string;
+  look: LookName;
+  /** false = floating: (x,y) is the hip, figure can spin. default true: (x,y) is the feet */
+  grounded?: boolean;
+  /** world y of the floor for the contact shadow (null hides it) */
+  shadowY?: number | null;
+  /** clothes override: an Outfit, or a number = deterministic random outfit (crowds) */
+  outfit?: Outfit | number;
+  hair?: Hair;
+  /** false = no rim light on this actor */
+  lit?: boolean;
+  /** draw order: back actors sit behind props, front actors in front of everything */
+  layer?: "back" | "mid" | "front";
+  keys: ActorKey[];
+  /** trademark mint ripple rings around the actor at these moments */
+  ripples?: At[];
+};
+
+export type PropKind =
+  | "mug"
+  | "coffeeBlob"
+  | "book"
+  | "pillow"
+  | "alarm"
+  | "car"
+  | "ball"
+  | "plant"
+  | "bird"
+  | "phone"
+  | "lampPost"
+  | "bench"
+  | "bike"
+  | "water"
+  | "cat"
+  | "plane"
+  | "tree"
+  | "dog"
+  | "fish"
+  | "flame"
+  | "toast"
+  | "cereal"
+  | "bus"
+  | "umbrella"
+  | "balloon"
+  | "chair"
+  | "table"
+  | "cloud"
+  | "moon"
+  | "earth"
+  | "satellite"
+  | "boat"
+  | "leaf"
+  | "rope"
+  | "kettle"
+  | "fridge"
+  | "rock"
+  | "wave";
+
+export type PropKey = { at: At; x?: number; y?: number; rot?: number; scale?: number; opacity?: number; ease?: Ease };
+/** rope prop: endpoints follow actors or fixed points */
+export type RopeEnd = { actor: string; hand?: boolean } | { x: number; y: number };
+
+export type PropSpec = {
+  kind: PropKind;
+  keys: PropKey[];
+  /** adds a lazy zero-g bob + spin on top of the keys. true = from scene start, or an At anchor = from then */
+  drift?: boolean | At;
+  layer?: "back" | "mid" | "front";
+  seed?: number;
+  /** drift spin speed in degrees/second (default ~10–25) */
+  spin?: number;
+  /** horizontal flip */
+  flip?: boolean;
+  /** rope only */
+  from?: RopeEnd;
+  to?: RopeEnd;
+  /** tint for props that take one (balloon, umbrella, boat) */
+  color?: string;
+};
+
+export type HudSpec = {
+  /** e.g. "HOUR 0 / 24" — big */
+  primary: string;
+  /** e.g. "7:00 AM" — inline small tag after primary */
+  tag?: string;
+  /** second line, may contain {n} which is replaced by an animated counter */
+  secondary?: string;
+  /** animated {n}: either from/to over at..until, or explicit keys for multi-stage counts */
+  count?: { from: number; to: number; at?: At; until?: At; decimals?: number; ease?: Ease; keys?: { at: At; v: number; ease?: Ease }[] };
+};
+
+export type OverlaySpec =
+  | { type: "title"; at: At; until?: At; kicker: string; line: string; highlight?: string }
+  | { type: "nameTag"; at: At; until?: At; actor: string; name: string; role?: string; dx?: number; dy?: number }
+  | { type: "stat"; at: At; until?: At; label: string; from: number; to: number; unit?: string; verdict?: string; sub?: string; max?: number }
+  | { type: "bigWord"; at: At; until?: At; text: string; sub?: string; y?: number }
+  | { type: "ruleCard"; at: At; until?: At; rule: string; oldValue: string; newValue: string; number?: number }
+  | { type: "diagram"; at: At; until?: At; name: "earthSpin"; tangentAt?: At; departAt?: At }
+  | { type: "report"; at: At; until?: At; fact: string; source?: string; question: string; options: string[] }
+  | { type: "endCard"; at: At; until?: At; nextRule: string }
+  | { type: "logoSting"; at: At }
+  /** chapter card: big number + title, full-screen wipe */
+  | { type: "chapter"; at: At; until?: At; number: number; title: string; sub?: string }
+  /** retention teaser: "BUT THAT'S NOT THE WORST PART" */
+  | { type: "teaser"; at: At; until?: At; text: string; sub?: string }
+  /** rubber stamp slammed on screen */
+  | { type: "stamp"; at: At; until?: At; text: string; x?: number; y?: number; rot?: number; color?: "mint" | "cream" | "alert" }
+  /** side-by-side comparison panel */
+  | { type: "compare"; at: At; until?: At; title?: string; left: { label: string; value: string }; right: { label: string; value: string }; winner?: "left" | "right" }
+  /** big centre countdown / clock */
+  | { type: "countdown"; at: At; until?: At; label: string; from: number; to: number; unit?: string; decimals?: number }
+  /** arrow + label pointing at an actor or a world point */
+  | { type: "callout"; at: At; until?: At; text: string; actor?: string; x?: number; y?: number; side?: "left" | "right"; dy?: number }
+  /** numbered list that builds up (top-N style) */
+  | { type: "list"; at: At; until?: At; title: string; items: string[]; step?: number }
+  /** a full-width fact banner with an icon dot */
+  | { type: "fact"; at: At; until?: At; text: string; label?: string }
+  /** one-line question to the viewer ("Would YOU let go?") */
+  | { type: "question"; at: At; until?: At; text: string };
+
+/**
+ * HOOKS — camera/edit-level punctuation. These are the "visual hooks" that reset attention:
+ * punch-in zooms, shakes, flashes, letterbox bars, freeze frames with labels, speed lines.
+ */
+export type HookSpec =
+  | { type: "punch"; at: At; zoom?: number; dur?: number; x?: number; y?: number }
+  | { type: "shake"; at: At; dur?: number; amp?: number }
+  | { type: "flash"; at: At; color?: string; dur?: number }
+  | { type: "letterbox"; at: At; until?: At }
+  | { type: "freeze"; at: At; dur?: number; label?: string; sub?: string }
+  | { type: "speedlines"; at: At; until?: At }
+  | { type: "glitch"; at: At; dur?: number };
+
+export type SfxSpec = { at: At; src: string; volume?: number };
+
+export type SceneSpec = {
+  id: string;
+  set: SetName;
+  /** static set options, e.g. { tod: "dawn", rain: true } */
+  setProps?: Record<string, number | string | boolean>;
+  /** animated numeric set options, e.g. [{ at: 0, altitude: 0 }, { at: "end", altitude: 1 }] */
+  setKeys?: ({ at: At } & Record<string, number | string>)[];
+  hud?: HudSpec;
+  /** narration, one short sentence per line. Second person, present tense. */
+  lines: string[];
+  camera?: CameraKey[];
+  /** camera tracks an actor between at/until (blends in and out over ~0.8s), overriding camera x/y */
+  follow?: { actor: string; at: At; until?: At; dx?: number; dy?: number }[];
+  actors?: ActorSpec[];
+  props?: PropSpec[];
+  overlays?: OverlaySpec[];
+  /** world-space ripple bursts (not tied to an actor) */
+  ripples?: { at: At; x: number; y: number; scale?: number; flat?: boolean }[];
+  fx?: { rain?: boolean; dust?: boolean; stars?: boolean; floaters?: boolean; rays?: boolean; bokeh?: boolean; leaves?: boolean; snow?: boolean; bubbles?: boolean };
+  /** key light for rim-lighting characters. side = where the light comes from on screen. false = flat */
+  light?: { side: "left" | "right"; color?: string; strength?: number } | false;
+  /** colour grade over the whole frame */
+  grade?: "none" | "warm" | "cool" | "alarm" | "night" | "dream";
+  hooks?: HookSpec[];
+  /** marks the first scene of a chapter (drives the progress bar) */
+  chapter?: string;
+  /** hide the progress bar + HUD chrome (stings, end card) */
+  chrome?: boolean;
+  /** cold-open teaser: plays short muted slices of other scenes */
+  montage?: { scene: string; at?: At; seconds: number; label?: string }[];
+  sfx?: SfxSpec[];
+  /** how this scene enters. default "cut" */
+  enter?: "cut" | "ripple" | "fade" | "whip";
+  /** minimum scene length in seconds (for silent beats) */
+  minSeconds?: number;
+  /** extra seconds after the last line */
+  hold?: number;
+};
+
+export type VoiceConfig = {
+  provider: "sapi" | "elevenlabs" | "none";
+  voice?: string;
+  /** SAPI: -10..10. ElevenLabs: ignored */
+  rate?: number;
+};
+
+export type EpisodeSpec = {
+  id: string;
+  /** "What If Gravity Switched Off?" */
+  title: string;
+  voice: VoiceConfig;
+  music?: { src: string; volume?: number };
+  captions?: boolean;
+  /** show the chapter progress bar */
+  progress?: boolean;
+  scenes: SceneSpec[];
+};
+
+/* ---------- resolved timing (produced by engine/timing.ts) ---------- */
+
+export type TimedLine = { text: string; start: number; dur: number; audio?: string };
+export type TimedScene = {
+  id: string;
+  seconds: number;
+  lines: TimedLine[];
+  /** absolute first frame of the scene in the episode (after transition overlaps) */
+  startFrame?: number;
+  frames?: number;
+};
+export type EpisodeTiming = { scenes: TimedScene[]; transitionSeconds: number };
+
+export type VoManifest = {
+  voice: string;
+  lines: Record<string, { file: string; seconds: number; text: string }>;
+};

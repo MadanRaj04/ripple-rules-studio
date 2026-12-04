@@ -1,0 +1,59 @@
+# Writing guide
+
+## Voice
+
+- **Second person, present tense.** "You wake up. Your blanket is on the ceiling."
+- One sentence per line, 6–16 words. A line is one VO clip and one caption.
+- Concrete before abstract: show the coffee floating before explaining inertia.
+- Calm, curious narrator. Let the visuals be funny; the voice stays dry.
+- Numbers are spoken in words in `lines` ("one thousand six hundred and seventy") and written
+  as digits in overlays ("1,670 KM/H"). TTS reads digits inconsistently.
+
+## Episode structure (9 beats)
+
+| # | Beat | Length (full ep) | Purpose |
+|---|---|---|---|
+| 1 | **Cold open** | 15–25 s | Pip mid-situation, the rule visibly broken within 5 s; title card over the action |
+| 2 | **Sting** | 2.5 s | logo ripple |
+| 3 | **The rule** | 15–30 s | Rule Card strike + stamp; one stat that makes it concrete |
+| 4 | **Funny ripples** | 60–120 s | everyday life breaking in small, visual ways (3–6 gags) |
+| 5 | **Big ripples** | 60–120 s | society, nature, economy, infrastructure |
+| 6 | **The science** | 30–60 s | one clear mechanism, one diagram |
+| 7 | **The stakes** | 30–60 s | what happens if it keeps going (HUD counter escalates) |
+| 8 | **The twist** | 30–60 s | a human moment nobody expected; usually a second character |
+| 9 | **Ripple Report + end card** | 30–40 s | one true fact, a 3-option vote, tease the next rule |
+
+The pilot (`gravity-off`) is a compressed 2-minute version of this structure.
+For Shorts (vertical): beats 1, 3, one gag from 4, 6 or 7, and a one-line Report.
+
+## The HUD is the story clock
+
+Pick one clock per episode and keep it: `MINUTE n / 1,440` (24 h), `DAY n / 365`, `YEAR n`.
+Jumps in the clock are how the story moves forward. Second line = the stat that is escalating
+(`ALTITUDE {n} M`, `HOURS AWAKE {n}`).
+
+## Ripple Report honesty
+
+- The fact must be true and checkable. Put the source or the calculation in the episode file's header comment.
+- Say what is real and what is the "what if". Hedge projections ("about", "would").
+- The question has 3 options, all defensible, so the comments argue.
+
+## Titles, thumbnails, description
+
+- Title: `What If [Rule Changed]?`, under 60 characters.
+- Thumbnail: max 4 words, one word in mint, Pip on the right with a peak expression (shocked/scared/awe), ripples behind.
+- Pinned comment: "Which rule should we change next? Vote below."
+- Add chapters in the description using the scene start times printed by `scripts/storyboard.mjs`.
+
+## Idea bank (from the starter kit)
+
+1. Gravity switched off for 24 hours ✅ (EP01 pilot)
+2. Nobody ever needed sleep
+3. You remembered everything perfectly
+4. Your age ran backwards
+5. The Moon disappeared tonight
+6. Everyone could hear your thoughts for one hour
+7. Money disappeared for a week
+8. The internet went dark for 30 days
+9. You could pause time, but only for 5 seconds a day
+10. Animals could suddenly talk

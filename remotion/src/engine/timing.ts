@@ -1,0 +1,115 @@
+import { Easing } from "remotion";
+import { motion } from "../brand/tokens";
+import type { At, Ease, EpisodeSpec, EpisodeTiming, TimedLine, TimedScene, VoManifest } from "./types";
+
+export const lineKey = (sceneId: string, i: number) => `${sceneId}:${i}`;
+
+const estimate = (text: string) => {
+  const words = text.trim().split(/\s+/).length;
+  const pauses = (text.match(/[.,;:!?]/g) ?? []).length * 0.12;
+  return Math.max(1.1, words * motion.secondsPerWord + pauses + 0.2);
+};
+
+/** Lay out every VO line on the scene timeline. Uses real audio durations when a manifest exists. */
+export const resolveTiming = (ep: EpisodeSpec, manifest: VoManifest | null): EpisodeTiming => {
+  const scenes: TimedScene[] = ep.scenes.map((s) => {
+    let cursor = motion.sceneHead;
+    const lines: TimedLine[] = s.lines.map((text, i) => {
+      const m = manifest?.lines[lineKey(s.id, i)];
+      const dur = m && m.text === text ? m.seconds : estimate(text);
+      const line: TimedLine = { text, start: cursor, dur, audio: m && m.text === text ? m.file : undefined };
+      cursor += dur + motion.lineGap;
+      return line;
+    });
+    const natural = cursor - motion.lineGap + motion.sceneTail + (s.hold ?? 0);
+    const montage = (s.montage ?? []).reduce((sum, m) => sum + m.seconds, 0);
+    return { id: s.id, lines, seconds: Math.max(natural, s.minSeconds ?? 0, montage) };
+  });
+  return { scenes, transitionSeconds: motion.transitionSeconds };
+};
+
+/** Resolve an `At` anchor to seconds from scene start. */
+export const resolveAt = (at: At | undefined, scene: TimedScene, fallback = 0): number => {
+  if (at === undefined) return fallback;
+  if (typeof at === "number") return at;
+  const m = at.trim().match(/^(?:L(\d+)(\.end)?|(end)|(start))\s*([+-]\s*\d*\.?\d+)?$/);
+  if (!m) throw new Error(`Bad time anchor "${at}" in scene ${scene.id}`);
+  const off = m[5] ? parseFloat(m[5].replace(/\s/g, "")) : 0;
+  if (m[3]) return scene.seconds + off;
+  if (m[4]) return off;
+  const idx = parseInt(m[1], 10);
+  const line = scene.lines[Math.min(idx, scene.lines.length - 1)];
+  if (!line) return off;
+  return (m[2] ? line.start + line.dur : line.start) + off;
+};
+
+export const easeFn = (e: Ease | undefined): ((t: number) => number) => {
+  switch (e) {
+    case "linear":
+      return (t) => t;
+    case "snap":
+      return Easing.bezier(0.7, 0, 0.2, 1);
+    case "out":
+      return Easing.bezier(0.16, 1, 0.3, 1);
+    case "in":
+      return Easing.bezier(0.5, 0, 0.9, 0.4);
+    case "spring":
+      return Easing.bezier(0.34, 1.56, 0.64, 1); // gentle overshoot
+    default:
+      return Easing.bezier(0.45, 0, 0.25, 1);
+  }
+};
+
+type Keyed = { at: At; ease?: Ease } & Record<string, unknown>;
+
+/**
+ * Sample a numeric property across keyframes. Keys that omit the property are
+ * skipped, so you can animate x on some keys and pose on others.
+ */
+export const sampleNumber = <K extends Keyed>(keys: K[], prop: keyof K, t: number, scene: TimedScene, dflt: number): number => {
+  const pts = keys
+    .filter((k) => typeof k[prop] === "number")
+    .map((k) => ({ t: resolveAt(k.at, scene), v: k[prop] as number, ease: k.ease }))
+    .sort((a, b) => a.t - b.t);
+  if (pts.length === 0) return dflt;
+  if (t <= pts[0].t) return pts[0].v;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    if (t <= b.t) {
+      const span = Math.max(1e-6, b.t - a.t);
+      const p = easeFn(b.ease)((t - a.t) / span);
+      return a.v + (b.v - a.v) * p;
+    }
+  }
+  return pts[pts.length - 1].v;
+};
+
+/** Sample a discrete property: returns the latest value and when it was set (for blending). */
+export const sampleStep = <K extends Keyed, V>(keys: K[], prop: keyof K, t: number, scene: TimedScene, dflt: V): { value: V; prev: V; since: number } => {
+  const pts = keys
+    .filter((k) => k[prop] !== undefined)
+    .map((k) => ({ t: resolveAt(k.at, scene), v: k[prop] as V }))
+    .sort((a, b) => a.t - b.t);
+  let value = dflt;
+  let prev = dflt;
+  let since = -1e9;
+  for (const p of pts) {
+    if (p.t <= t) {
+      prev = value;
+      value = p.v;
+      since = p.t;
+    }
+  }
+  if (pts.length && t < pts[0].t) {
+    value = pts[0].v;
+    prev = pts[0].v;
+  }
+  return { value, prev, since };
+};
+
+/** 0→1→0 envelope for overlays: in over `fade`s at `a`, out at `b`. */
+export const envelope = (t: number, a: number, b: number, fade = 0.35) => {
+  if (t < a || t > b) return 0;
+  return Math.min(1, (t - a) / fade, (b - t) / fade);
+};

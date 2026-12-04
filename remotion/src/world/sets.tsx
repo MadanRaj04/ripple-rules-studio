@@ -1,0 +1,748 @@
+import React from "react";
+import { random } from "remotion";
+import { shade, tint } from "../brand/color";
+import { palette as c, wardrobe as w } from "../brand/tokens";
+import { Layer, useScene } from "../engine/SceneContext";
+import type { SetName, TimeOfDay } from "../engine/types";
+import { Dust, Stars } from "./fx";
+import { PropShape } from "./props";
+
+/**
+ * SETS — flat, layered, slightly blurred backgrounds in the indigo family.
+ * Depth recipe (the "cinematic flat" look):
+ *   depth 0.1–0.2  sky   : gradient + sun/moon glow
+ *   depth 0.2–0.4  far   : blur 3–5, low contrast, atmospheric haze
+ *   depth 0.6–0.8  mid   : blur 1–2
+ *   depth 1        actors: sharp
+ *   depth 1.2+     fg    : blur 6+, darkest values (Front)
+ * Windows glow cream; mint appears only as small accents. Every set declares a key
+ * light (side + colour) that rim-lights the characters.
+ */
+
+export const SKY: Record<TimeOfDay, [string, string, string]> = {
+  night: [c.indigo900, c.indigo800, c.indigo700],
+  dawn: [c.indigo600, "#8C7DB8", "#F2C9A8"],
+  day: ["#5B58B0", "#8F8CD6", "#CFCBF2"],
+  dusk: [c.indigo800, c.indigo500, "#E8A99A"],
+};
+
+const SUN: Record<TimeOfDay, { x: number; y: number; r: number; color: string; glow: number } | null> = {
+  dawn: { x: 0.22, y: 0.62, r: 70, color: c.sun, glow: 0.55 },
+  day: { x: 0.78, y: 0.16, r: 54, color: "#FFF1D6", glow: 0.35 },
+  dusk: { x: 0.8, y: 0.58, r: 80, color: "#FFC29A", glow: 0.6 },
+  night: null,
+};
+
+const Sky: React.FC<{ w: number; h: number; tod: TimeOfDay; id: string; sun?: boolean }> = ({ w: sw, h, tod, id, sun = true }) => {
+  const [a, b, d] = SKY[tod];
+  const s = SUN[tod];
+  const { t } = useScene();
+  return (
+    <>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={a} />
+          <stop offset="62%" stopColor={b} />
+          <stop offset="100%" stopColor={d} />
+        </linearGradient>
+        <radialGradient id={`${id}sun`}>
+          <stop offset="0%" stopColor={s?.color ?? c.cream} stopOpacity={0.9} />
+          <stop offset="25%" stopColor={s?.color ?? c.cream} stopOpacity={0.35} />
+          <stop offset="100%" stopColor={s?.color ?? c.cream} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <rect x={-2000} y={-2000} width={sw + 4000} height={h + 4000} fill={`url(#${id})`} />
+      {tod === "night" ? (
+        <>
+          <Stars t={t} count={70} height={h * 0.7} />
+          <g transform={`translate(${sw * 0.76} ${h * 0.2}) scale(0.7)`}>
+            <PropShape kind="moon" t={t} />
+          </g>
+        </>
+      ) : null}
+      {sun && s ? (
+        <g>
+          <circle cx={sw * s.x} cy={h * s.y} r={s.r * 9} fill={`url(#${id}sun)`} opacity={s.glow} />
+          <circle cx={sw * s.x} cy={h * s.y} r={s.r} fill={s.color} />
+          <circle cx={sw * s.x} cy={h * s.y} r={s.r * 0.7} fill={c.cream} opacity={0.5} />
+        </g>
+      ) : null}
+    </>
+  );
+};
+
+/** slow drifting cloud band (use inside a Layer) */
+const Clouds: React.FC<{ w: number; y: number; count?: number; seed: string; opacity?: number; speed?: number; color?: string }> = ({
+  w: cw,
+  y,
+  count = 6,
+  seed,
+  opacity = 0.55,
+  speed = 6,
+  color,
+}) => {
+  const { t } = useScene();
+  return (
+    <g opacity={opacity}>
+      {Array.from({ length: count }).map((_, i) => {
+        const span = cw + 1200;
+        const x = ((random(`${seed}x${i}`) * span + t * speed * (0.6 + random(`${seed}v${i}`))) % span) - 600;
+        const yy = y + random(`${seed}y${i}`) * 160;
+        const s = 0.5 + random(`${seed}s${i}`) * 0.8;
+        return (
+          <g key={i} transform={`translate(${x} ${yy}) scale(${s})`}>
+            <PropShape kind="cloud" t={t} color={color} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+const windowLit = (key: string, tod: TimeOfDay) => random(key) < (tod === "day" ? 0.12 : tod === "night" ? 0.55 : 0.4);
+
+/** A building facade with framed windows, a shaded side, and roof clutter. */
+const Building: React.FC<{ x: number; y: number; w: number; h: number; fill: string; tod: TimeOfDay; seed: string; win?: string; detail?: boolean }> = ({
+  x,
+  y,
+  w: bw,
+  h,
+  fill,
+  tod,
+  seed,
+  win,
+  detail = true,
+}) => {
+  const cols = Math.max(2, Math.floor(bw / 70));
+  const rows = Math.max(2, Math.floor(h / 95));
+  const ww = (bw / cols) * 0.5;
+  const wh = 46;
+  const winCol = win ?? shade(fill, 0.25);
+  const roof = random(`${seed}roof`);
+  return (
+    <g>
+      <rect x={x} y={y} width={bw} height={h} fill={fill} />
+      <rect x={x + bw * 0.82} y={y} width={bw * 0.18} height={h} fill="#12112A" opacity={0.14} />
+      {detail ? (
+        <>
+          <rect x={x - 8} y={y - 14} width={bw + 16} height={16} fill={tint(fill, 0.08)} />
+          {roof < 0.4 ? <rect x={x + bw * 0.15} y={y - 54} width={bw * 0.24} height={40} rx={4} fill={fill} /> : null}
+          {roof > 0.6 ? <rect x={x + bw * 0.7} y={y - 90} width={5} height={76} fill={fill} /> : null}
+          {roof > 0.8 ? <circle cx={x + bw * 0.7 + 2} cy={y - 92} r={5} fill={c.coralLight} opacity={0.0} /> : null}
+        </>
+      ) : null}
+      {Array.from({ length: cols * rows }).map((_, i) => {
+        const cx = i % cols;
+        const ry = Math.floor(i / cols);
+        const wx = x + (cx + 0.25) * (bw / cols);
+        const wy = y + 40 + ry * 95;
+        if (wy + wh > y + h - 30) return null;
+        const lit = windowLit(`${seed}${i}`, tod);
+        return (
+          <g key={i}>
+            {lit && tod !== "day" ? <rect x={wx - 8} y={wy - 8} width={ww + 16} height={wh + 16} rx={8} fill={c.creamGlow} opacity={0.12} /> : null}
+            <rect x={wx} y={wy} width={ww} height={wh} rx={3} fill={lit ? c.creamGlow : winCol} opacity={lit ? 0.85 : 1} />
+            {detail ? <rect x={wx - 3} y={wy + wh} width={ww + 6} height={5} rx={2} fill={tint(fill, 0.12)} /> : null}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+const Skyline: React.FC<{ w: number; base: number; tod: TimeOfDay; fill: string; seed: string; scale?: number }> = ({ w: sw, base, tod, fill, seed, scale = 1 }) => {
+  const items: React.ReactNode[] = [];
+  let x = -600;
+  let i = 0;
+  while (x < sw + 600) {
+    const bw = (120 + random(`${seed}w${i}`) * 180) * scale;
+    const bh = (180 + random(`${seed}h${i}`) * 420) * scale;
+    items.push(<Building key={i} x={x} y={base - bh} w={bw} h={bh + 400} fill={fill} tod={tod} seed={`${seed}${i}`} win={fill} detail={false} />);
+    x += bw + 10 * scale;
+    i++;
+  }
+  return <g>{items}</g>;
+};
+
+/** atmospheric haze band (sits between depth layers) */
+const Haze: React.FC<{ y: number; h: number; color: string; opacity?: number; w?: number }> = ({ y, h, color, opacity = 0.35, w: hw = 6000 }) => (
+  <>
+    <defs>
+      <linearGradient id={`haze${y}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={color} stopOpacity={0} />
+        <stop offset="100%" stopColor={color} stopOpacity={opacity} />
+      </linearGradient>
+    </defs>
+    <rect x={-2000} y={y} width={hw} height={h} fill={`url(#haze${y})`} />
+  </>
+);
+
+/* ------------------------------ BEDROOM ------------------------------ */
+
+const BedroomBack: React.FC = () => {
+  const { setValues, t } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "dawn";
+  const zeroG = Boolean(setValues.zeroG);
+  const floatY = (i: number) => (zeroG ? Math.sin(t * 0.8 + i) * 8 - 40 : 0);
+  return (
+    <>
+      {/* view through window */}
+      <Layer depth={0.3} blur={3}>
+        <Sky w={1920} h={1080} tod={tod} id="bedSky" />
+        <Skyline w={1920} base={760} tod={tod} fill={c.indigo600} seed="bedsky" scale={0.8} />
+      </Layer>
+      <Layer depth={1}>
+        <defs>
+          <linearGradient id="bedWall" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={c.indigo600} />
+            <stop offset="45%" stopColor={c.indigo700} />
+            <stop offset="100%" stopColor={c.indigo800} />
+          </linearGradient>
+          <linearGradient id="bedBeam" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={c.sun} stopOpacity={0.28} />
+            <stop offset="100%" stopColor={c.sun} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        {/* wall with window cut-out (evenodd) */}
+        <path d={`M -400 -300 H 2320 V 1400 H -400 Z M 220 190 H 760 V 640 H 220 Z`} fillRule="evenodd" fill="url(#bedWall)" />
+        {/* wallpaper stripes */}
+        {Array.from({ length: 22 }).map((_, i) => (
+          <rect key={`wp${i}`} x={-300 + i * 120} y={-300} width={2} height={1000} fill={c.indigo500} opacity={0.18} />
+        ))}
+        {Array.from({ length: 9 }).map((_, i) => (
+          <rect key={i} x={-200 + i * 300} y={720} width={6} height={180} fill={c.indigo800} opacity={0.6} />
+        ))}
+        <rect x={-400} y={700} width={2720} height={14} fill={c.indigo600} />
+        {/* window frame */}
+        <rect x={210} y={180} width={560} height={470} fill="none" stroke={c.indigo500} strokeWidth={20} rx={6} />
+        <rect x={482} y={190} width={16} height={450} fill={c.indigo500} />
+        <rect x={180} y={640} width={620} height={26} rx={6} fill={c.indigo500} />
+        {/* sunbeam through the window onto the floor */}
+        {tod === "dawn" || tod === "day" ? <path d="M 220 190 L 760 190 L 1500 1000 L 700 1000 Z" fill="url(#bedBeam)" /> : null}
+        {/* curtains */}
+        <path d="M 150 150 Q 190 400 160 690 L 250 690 Q 230 400 250 150 Z" fill={c.indigo500} />
+        <path d="M 170 150 Q 200 400 180 690 L 196 690 Q 214 400 196 150 Z" fill={c.indigo400} opacity={0.6} />
+        <path d="M 730 150 Q 750 400 720 690 L 820 690 Q 790 400 830 150 Z" fill={c.indigo500} />
+        <rect x={130} y={140} width={720} height={16} rx={8} fill={c.indigo400} />
+        {/* poster: the ripple logo, an easter egg */}
+        <g transform="translate(1560 330)">
+          <rect x={-110} y={-140} width={220} height={280} rx={8} fill={c.midnight} />
+          <circle r={70} fill="none" stroke={c.mint} strokeWidth={6} opacity={0.5} />
+          <circle r={44} fill="none" stroke={c.mint} strokeWidth={6} />
+          <circle r={18} fill={c.coral} />
+        </g>
+        {/* string lights */}
+        <path d="M 900 120 Q 1200 200 1500 130 Q 1700 90 1900 150" stroke={c.indigo800} strokeWidth={3} fill="none" />
+        {Array.from({ length: 12 }).map((_, i) => {
+          const x = 920 + i * 82;
+          const y = 140 + Math.sin((i / 11) * Math.PI * 2) * 30 + 20;
+          const on = 0.6 + 0.4 * Math.sin(t * 2 + i * 1.3);
+          return (
+            <g key={`sl${i}`}>
+              <circle cx={x} cy={y} r={20} fill={c.creamGlow} opacity={0.12 * on} />
+              <circle cx={x} cy={y} r={6} fill={c.creamGlow} opacity={on} />
+            </g>
+          );
+        })}
+        {/* shelf with stuff that floats in zero-g */}
+        <rect x={1060} y={420} width={300} height={14} rx={4} fill={c.indigo500} />
+        <g transform={`translate(1110 ${392 + floatY(1)}) rotate(${zeroG ? t * 12 : 0})`}>
+          <PropShape kind="book" t={t} seed={1} />
+        </g>
+        <g transform={`translate(1190 ${392 + floatY(2)}) rotate(${zeroG ? -t * 9 : 0})`}>
+          <PropShape kind="book" t={t} seed={2} />
+        </g>
+        <g transform={`translate(1300 ${380 + floatY(3)}) rotate(${zeroG ? t * 6 : 0}) scale(0.6)`}>
+          <PropShape kind="plant" t={t} seed={3} />
+        </g>
+        {/* floor + rug */}
+        <rect x={-400} y={900} width={2720} height={500} fill={c.indigo800} />
+        {Array.from({ length: 14 }).map((_, i) => (
+          <rect key={`fb${i}`} x={-400 + i * 200} y={900} width={3} height={500} fill={c.indigo900} opacity={0.5} />
+        ))}
+        <ellipse cx={1000} cy={985} rx={520} ry={60} fill={c.indigo600} opacity={0.7} />
+        <ellipse cx={1000} cy={985} rx={440} ry={44} fill="none" stroke={c.indigo500} strokeWidth={6} opacity={0.6} />
+        {/* bed */}
+        <rect x={1180} y={640} width={26} height={280} rx={8} fill={c.indigo500} />
+        <rect x={1180} y={760} width={620} height={110} rx={14} fill={c.indigo500} />
+        <rect x={1180} y={830} width={620} height={40} rx={10} fill={c.indigo600} opacity={0.6} />
+        <rect x={1194} y={720} width={600} height={60} rx={20} fill={c.creamDim} />
+        <rect x={1780} y={700} width={26} height={220} rx={8} fill={c.indigo500} />
+        {/* nightstand + lamp */}
+        <rect x={900} y={760} width={180} height={150} rx={8} fill={c.indigo600} />
+        <rect x={920} y={800} width={140} height={10} rx={4} fill={c.indigo500} />
+        <rect x={980} y={690} width={10} height={70} fill={c.indigo500} />
+        <circle cx={985} cy={670} r={120} fill={c.creamGlow} opacity={0.08} />
+        <path d="M 940 640 L 1030 640 L 1050 700 L 920 700 Z" fill={c.creamGlow} opacity={0.9} />
+        <ellipse cx={985} cy={760} rx={120} ry={18} fill={c.creamGlow} opacity={0.12} />
+        <BedLinen />
+      </Layer>
+    </>
+  );
+};
+
+/** bed blanket + pillow are separate so they can drift in zero-g (setKeys: blanketLift 0..1) */
+const BedLinen: React.FC = () => {
+  const { setValues, t } = useScene();
+  const lift = Number(setValues.blanketLift ?? 0);
+  return (
+    <g>
+      <g transform={`translate(${1370 - lift * 80} ${700 - lift * 260}) rotate(${-lift * 14})`}>
+        <PropShape kind="pillow" t={t} />
+      </g>
+      <g transform={`translate(${lift * 160} ${-lift * 560}) rotate(${lift * 10} 1500 740)`}>
+        <path d="M 1300 720 Q 1500 690 1790 712 L 1800 800 Q 1500 830 1290 800 Z" fill={c.indigo400} />
+        <path d="M 1310 750 Q 1500 728 1792 748" stroke={c.indigo300} strokeWidth={8} fill="none" />
+        <path d="M 1300 790 Q 1500 818 1798 792" stroke={c.indigo500} strokeWidth={8} fill="none" opacity={0.6} />
+      </g>
+    </g>
+  );
+};
+
+/* ------------------------------ KITCHEN ------------------------------ */
+
+const KitchenBack: React.FC = () => {
+  const { setValues, t } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "day";
+  const zeroG = Boolean(setValues.zeroG);
+  const fy = (i: number) => (zeroG ? Math.sin(t * 0.9 + i * 1.7) * 10 - 30 - i * 4 : 0);
+  const fr = (i: number) => (zeroG ? Math.sin(t * 0.5 + i) * 18 + t * (i % 2 ? 6 : -6) : 0);
+  return (
+    <>
+      <Layer depth={0.3} blur={3}>
+        <Sky w={1920} h={1080} tod={tod} id="kSky" />
+        <Skyline w={1920} base={700} tod={tod} fill={c.indigo500} seed="ksky" scale={0.7} />
+      </Layer>
+      <Layer depth={1}>
+        <defs>
+          <linearGradient id="kWall" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={c.indigo500} />
+            <stop offset="100%" stopColor={c.indigo700} />
+          </linearGradient>
+          <pattern id="kTile" width={60} height={60} patternUnits="userSpaceOnUse">
+            <rect width={60} height={60} fill={c.indigo300} />
+            <rect width={58} height={58} fill={c.indigo200} opacity={0.55} />
+          </pattern>
+          <linearGradient id="kBeam" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0%" stopColor={c.sun} stopOpacity={0.25} />
+            <stop offset="100%" stopColor={c.sun} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <path d="M -400 -300 H 2320 V 1400 H -400 Z M 1300 170 H 1760 V 520 H 1300 Z" fillRule="evenodd" fill="url(#kWall)" />
+        {/* window */}
+        <rect x={1290} y={160} width={480} height={370} fill="none" stroke={c.indigo300} strokeWidth={18} rx={6} />
+        <rect x={1522} y={170} width={14} height={350} fill={c.indigo300} />
+        <path d="M 1300 170 L 1760 170 L 1500 980 L 900 980 Z" fill="url(#kBeam)" />
+        {/* tiles backsplash */}
+        <rect x={-400} y={540} width={1640} height={180} fill="url(#kTile)" />
+        {/* upper cabinets */}
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <rect x={60 + i * 270} y={170} width={250} height={250} rx={10} fill={c.indigo400} />
+            <rect x={60 + i * 270} y={170} width={250} height={20} rx={8} fill={c.indigo300} opacity={0.5} />
+            <rect x={60 + i * 270 + (i % 2 ? 26 : 210)} y={360} width={14} height={40} rx={6} fill={c.indigo200} />
+          </g>
+        ))}
+        {/* counter */}
+        <rect x={-400} y={720} width={1640} height={24} rx={6} fill={c.indigo200} />
+        <rect x={-400} y={744} width={1640} height={240} fill={c.indigo500} />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <rect key={i} x={-380 + i * 320} y={770} width={300} height={190} rx={8} fill={c.indigo400} />
+        ))}
+        {/* floor */}
+        <rect x={-400} y={980} width={2720} height={400} fill={c.indigo800} />
+        <rect x={-400} y={980} width={2720} height={10} fill={c.indigo600} />
+        {/* fridge */}
+        <g transform="translate(1440 980)">
+          <PropShape kind="fridge" t={t} />
+        </g>
+        {/* things on the counter (float in zero-g) */}
+        <g transform={`translate(240 ${690 + fy(1)}) rotate(${fr(1)})`}>
+          <PropShape kind="kettle" t={t} />
+        </g>
+        <g transform={`translate(480 ${694 + fy(2)}) rotate(${fr(2)})`}>
+          <PropShape kind="mug" t={t} color={c.mint} />
+        </g>
+        <g transform={`translate(640 ${680 + fy(3)}) rotate(${fr(3)}) scale(0.8)`}>
+          <PropShape kind="toast" t={t} />
+        </g>
+        <g transform={`translate(880 ${640 + fy(4)}) rotate(${fr(4)}) scale(0.9)`}>
+          <PropShape kind="plant" t={t} seed={4} />
+        </g>
+        {/* hanging lamp */}
+        <rect x={1060} y={-200} width={4} height={380} fill={c.indigo800} />
+        <circle cx={1062} cy={220} r={160} fill={c.creamGlow} opacity={0.08} />
+        <path d="M 1010 180 L 1114 180 L 1094 220 L 1030 220 Z" fill={c.indigo800} />
+        <ellipse cx={1062} cy={222} rx={30} ry={6} fill={c.creamGlow} />
+      </Layer>
+    </>
+  );
+};
+
+/* ------------------------------ STREET ------------------------------ */
+
+const StreetBack: React.FC = () => {
+  const { setValues, setW, t } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "day";
+  const trees = setValues.trees !== false;
+  return (
+    <>
+      <Layer depth={0.12}>
+        <Sky w={setW} h={1080} tod={tod} id="stSky" />
+      </Layer>
+      <Layer depth={0.2} blur={3}>
+        <Clouds w={setW} y={60} seed="stc" count={7} opacity={tod === "night" ? 0.15 : 0.5} />
+      </Layer>
+      <Layer depth={0.35} blur={4}>
+        <Skyline w={setW} base={640} tod={tod} fill={c.indigo500} seed="far" scale={1.1} />
+        <Haze y={380} h={300} color={SKY[tod][2]} opacity={0.4} />
+      </Layer>
+      <Layer depth={0.7} blur={1.5}>
+        {Array.from({ length: Math.ceil(setW / 520) + 2 }).map((_, i) => {
+          const x = -400 + i * 520;
+          const h = 520 + random(`mb${i}`) * 260;
+          const cols = [c.indigo600, c.indigo700, "#3E3A78", "#2F2D66"];
+          return <Building key={i} x={x} y={820 - h} w={480} h={h + 200} fill={cols[i % cols.length]} tod={tod} seed={`mid${i}`} />;
+        })}
+        {/* awnings on a few shopfronts */}
+        {Array.from({ length: Math.ceil(setW / 1040) + 1 }).map((_, i) => {
+          const x = -340 + i * 1040;
+          const col = [w.teal, w.plum, w.mustard][i % 3];
+          return (
+            <g key={`aw${i}`}>
+              <path d={`M ${x} 700 L ${x + 360} 700 L ${x + 380} 750 L ${x - 20} 750 Z`} fill={col} />
+              {Array.from({ length: 8 }).map((_, k) => (
+                <path key={k} d={`M ${x - 20 + k * 50} 750 q 25 18 50 0`} fill={shade(col, 0.2)} />
+              ))}
+              <rect x={x + 20} y={760} width={320} height={60} fill={c.creamGlow} opacity={tod === "day" ? 0.25 : 0.6} />
+            </g>
+          );
+        })}
+      </Layer>
+      <Layer depth={1}>
+        {/* sidewalk + kerb + road */}
+        <rect x={-800} y={800} width={setW + 1600} height={110} fill={c.indigo600} />
+        {Array.from({ length: Math.ceil(setW / 160) + 10 }).map((_, i) => (
+          <rect key={i} x={-800 + i * 160} y={800} width={4} height={110} fill={c.indigo700} />
+        ))}
+        <rect x={-800} y={906} width={setW + 1600} height={16} fill={c.indigo400} />
+        <rect x={-800} y={922} width={setW + 1600} height={400} fill={c.indigo800} />
+        {Array.from({ length: Math.ceil(setW / 260) + 10 }).map((_, i) => (
+          <rect key={i} x={-800 + i * 260} y={1010} width={130} height={10} rx={5} fill={c.indigo500} />
+        ))}
+        {trees
+          ? Array.from({ length: Math.ceil(setW / 900) + 1 }).map((_, i) => (
+              <g key={`tr${i}`} transform={`translate(${-200 + i * 900} 806) scale(0.85)`}>
+                <PropShape kind="tree" t={t} seed={i} />
+              </g>
+            ))
+          : null}
+      </Layer>
+    </>
+  );
+};
+
+/* ------------------------------ PARK ------------------------------ */
+
+const ParkBack: React.FC = () => {
+  const { setValues, setW, t } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "day";
+  const uproot = Number(setValues.uproot ?? 0); // 0..1 trees + pond lift
+  return (
+    <>
+      <Layer depth={0.12}>
+        <Sky w={setW} h={1080} tod={tod} id="pkSky" />
+      </Layer>
+      <Layer depth={0.2} blur={3}>
+        <Clouds w={setW} y={40} seed="pkc" count={8} opacity={0.55} />
+      </Layer>
+      <Layer depth={0.3} blur={4}>
+        <Skyline w={setW} base={560} tod={tod} fill={c.indigo400} seed="pkcity" scale={0.75} />
+        <Haze y={340} h={260} color={SKY[tod][2]} opacity={0.5} />
+      </Layer>
+      <Layer depth={0.55} blur={2}>
+        <path d={`M -1200 640 Q ${setW * 0.25} 470 ${setW * 0.55} 600 Q ${setW * 0.8} 690 ${setW + 1200} 560 L ${setW + 1200} 1400 L -1200 1400 Z`} fill={c.mintDeep} opacity={0.55} />
+        <path d={`M -1200 640 Q ${setW * 0.25} 470 ${setW * 0.55} 600 Q ${setW * 0.8} 690 ${setW + 1200} 560 L ${setW + 1200} 1400 L -1200 1400 Z`} fill={c.indigo600} opacity={0.55} />
+        {Array.from({ length: 9 }).map((_, i) => (
+          <g key={i} transform={`translate(${-300 + i * 520 + random(`pt${i}`) * 200} ${640 - uproot * (200 + random(`pu${i}`) * 300)}) scale(0.6) rotate(${uproot * (random(`pr${i}`) - 0.5) * 60})`}>
+            <PropShape kind="tree" t={t} seed={i} color={i % 2 ? c.mintDeep : "#2FA585"} />
+          </g>
+        ))}
+      </Layer>
+      <Layer depth={1}>
+        <rect x={-1200} y={800} width={setW + 2400} height={600} fill="#2C5E66" />
+        <rect x={-1200} y={800} width={setW + 2400} height={600} fill={c.indigo700} opacity={0.55} />
+        {Array.from({ length: Math.ceil(setW / 40) + 60 }).map((_, i) => {
+          const x = -1200 + i * 40 + random(`g${i}`) * 20;
+          const sway = Math.sin(t * 1.5 + i * 0.7) * 4;
+          return <path key={i} d={`M ${x} 806 q ${2 + sway} -14 ${4 + sway * 1.5} -24`} stroke={c.mintDeep} strokeWidth={4} fill="none" opacity={0.55} strokeLinecap="round" />;
+        })}
+        {/* path */}
+        <path d={`M -1200 900 Q ${setW * 0.5} 860 ${setW + 1200} 910 L ${setW + 1200} 960 Q ${setW * 0.5} 910 -1200 950 Z`} fill={w.sand} opacity={0.5} />
+        {/* pond */}
+        <g transform={`translate(${setW * 0.72} 1000)`}>
+          <ellipse rx={420} ry={60} fill={c.indigo400} />
+          <ellipse rx={380} ry={44} fill={c.indigo300} opacity={0.6} />
+          <ellipse cx={-120} cy={-10} rx={120} ry={8} fill={c.cream} opacity={0.35} />
+        </g>
+      </Layer>
+    </>
+  );
+};
+
+/* ------------------------------ OCEAN ------------------------------ */
+
+const OceanBack: React.FC = () => {
+  const { setValues, setW, t } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "day";
+  const lift = Number(setValues.lift ?? 0); // 0..1 water rising into floating blobs
+  const horizon = 600;
+  return (
+    <>
+      <Layer depth={0.1}>
+        <Sky w={setW} h={1080} tod={tod} id="ocSky" />
+      </Layer>
+      <Layer depth={0.2} blur={3}>
+        <Clouds w={setW} y={80} seed="occ" count={6} opacity={0.5} />
+      </Layer>
+      <Layer depth={0.4} blur={2}>
+        <rect x={-2000} y={horizon} width={setW + 4000} height={900} fill={c.indigo500} />
+        <rect x={-2000} y={horizon} width={setW + 4000} height={6} fill={tint(SKY[tod][2], 0.2)} opacity={0.7} />
+        {/* sun glitter */}
+        {Array.from({ length: 30 }).map((_, i) => (
+          <rect key={i} x={setW * 0.7 - 120 + random(`gl${i}`) * 240} y={horizon + 10 + i * 8} width={40 + random(`gw${i}`) * 80} height={3} rx={2} fill={c.cream} opacity={(0.2 + 0.3 * Math.sin(t * 3 + i)) * (1 - i / 30)} />
+        ))}
+      </Layer>
+      <Layer depth={0.7} blur={1}>
+        {Array.from({ length: 4 }).map((_, row) => (
+          <g key={row} transform={`translate(${(t * 20 * (row % 2 ? 1 : -1)) % 100} ${horizon + 80 + row * 70})`}>
+            {Array.from({ length: Math.ceil(setW / 600) + 6 }).map((_, i) => (
+              <g key={i} transform={`translate(${-1200 + i * 600} 0)`}>
+                <PropShape kind="wave" t={t} seed={row * 10 + i} color={[c.indigo400, "#4E4C9C", c.indigo500, "#403E86"][row]} />
+              </g>
+            ))}
+          </g>
+        ))}
+      </Layer>
+      {/* lifted water blobs */}
+      {lift > 0 ? (
+        <Layer depth={0.85}>
+          {Array.from({ length: 26 }).map((_, i) => {
+            const bx = random(`wbx${i}`) * (setW + 600) - 300;
+            const by = 820 - lift * (200 + random(`wby${i}`) * 700) + Math.sin(t * 0.8 + i) * 12;
+            const r = 20 + random(`wbr${i}`) * 60;
+            return (
+              <g key={i} opacity={Math.min(1, lift * 2)}>
+                <circle cx={bx} cy={by} r={r} fill={c.indigo300} opacity={0.75} />
+                <circle cx={bx + r * 0.2} cy={by + r * 0.25} r={r * 0.65} fill={c.indigo400} opacity={0.5} />
+                <circle cx={bx - r * 0.35} cy={by - r * 0.35} r={r * 0.22} fill={c.cream} opacity={0.6} />
+              </g>
+            );
+          })}
+        </Layer>
+      ) : null}
+      <Layer depth={1}>
+        <rect x={-2000} y={900} width={setW + 4000} height={500} fill={c.indigo600} />
+        <g transform={`translate(0 900)`}>
+          {Array.from({ length: Math.ceil(setW / 600) + 6 }).map((_, i) => (
+            <g key={i} transform={`translate(${-1200 + i * 600 + ((t * 30) % 600)} 0)`}>
+              <PropShape kind="wave" t={t} seed={i} color={c.indigo600} />
+            </g>
+          ))}
+        </g>
+      </Layer>
+    </>
+  );
+};
+
+/* ------------------------------ SKY (high above the city) ------------------------------ */
+
+const SkyBack: React.FC = () => {
+  const { setValues, t } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "day";
+  const alt = Number(setValues.altitude ?? 0); // 0 = rooftops, 1 = edge of space
+  const cityScale = 1 - alt * 0.85;
+  const space = Math.max(0, (alt - 0.5) * 2);
+  return (
+    <>
+      <Layer depth={0.1}>
+        <Sky w={1920} h={1080} tod={tod} id="skySky" sun={space < 0.6} />
+        <rect x={-500} y={-500} width={3000} height={2200} fill={c.ink} opacity={space * 0.9} />
+        <Stars t={t} opacity={space} />
+      </Layer>
+      {/* ground far below: gets smaller and curves as you rise */}
+      <Layer depth={0.3} blur={2 + alt * 3}>
+        <g transform={`translate(960 ${900 + 260 * alt}) scale(${cityScale})`}>
+          {space > 0 ? <ellipse cx={0} cy={300 + 2300 * alt} rx={2680} ry={340 + 2300 * alt} fill={c.mint} opacity={space * 0.22} /> : null}
+          {space > 0 ? <ellipse cx={0} cy={300 + 2300 * alt} rx={2640} ry={320 + 2300 * alt} fill={c.skyGlow} opacity={space * 0.35} /> : null}
+          <ellipse cx={0} cy={300 + 2300 * alt} rx={2600} ry={300 + 2300 * alt} fill={c.indigo600} />
+          <g opacity={1 - space}>
+            <g transform="translate(-1500 0)">
+              <Skyline w={3000} base={30} tod={tod} fill={c.indigo500} seed="skyc" scale={0.55} />
+            </g>
+          </g>
+        </g>
+      </Layer>
+      {/* clouds drifting past (parallax gives the sense of rising) */}
+      <Layer depth={0.6} blur={2}>
+        {Array.from({ length: 8 }).map((_, i) => {
+          const x = ((random(`cx${i}`) * 2400 + t * 12) % 2600) - 340;
+          const y = ((random(`cy${i}`) * 1400 + alt * 2600 + t * 40) % 1600) - 300;
+          const s = 0.6 + random(`cs${i}`) * 0.9;
+          return (
+            <g key={i} transform={`translate(${x} ${y}) scale(${s})`} opacity={0.8 * (1 - space)}>
+              <PropShape kind="cloud" t={t} />
+            </g>
+          );
+        })}
+      </Layer>
+    </>
+  );
+};
+
+/* ------------------------------ ORBIT (space, Earth below) ------------------------------ */
+
+const OrbitBack: React.FC = () => {
+  const { setValues, t } = useScene();
+  const ex = Number(setValues.earthX ?? 960);
+  const ey = Number(setValues.earthY ?? 1500);
+  const er = Number(setValues.earthR ?? 2.6); // scale of the 200px earth prop
+  const moon = setValues.moon !== false;
+  const mx = Number(setValues.moonX ?? 1600);
+  const my = Number(setValues.moonY ?? 220);
+  return (
+    <>
+      <Layer depth={0.05}>
+        <rect x={-1000} y={-1000} width={4000} height={3000} fill={c.ink} />
+        <defs>
+          <radialGradient id="neb" cx="30%" cy="30%" r="60%">
+            <stop offset="0%" stopColor={c.indigo500} stopOpacity={0.45} />
+            <stop offset="100%" stopColor={c.indigo500} stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <rect x={-1000} y={-1000} width={4000} height={3000} fill="url(#neb)" />
+        <Stars t={t} count={160} />
+      </Layer>
+      <Layer depth={0.2}>
+        {moon ? (
+          <g transform={`translate(${mx} ${my}) scale(0.9)`}>
+            <PropShape kind="moon" t={t} />
+          </g>
+        ) : null}
+      </Layer>
+      <Layer depth={0.4}>
+        <g transform={`translate(${ex} ${ey}) scale(${er})`}>
+          <PropShape kind="earth" t={t} seed={3} />
+        </g>
+      </Layer>
+      <Dust t={t} count={18} color={c.indigo200} />
+    </>
+  );
+};
+
+/* ------------------------------ ROOFTOP ------------------------------ */
+
+const RooftopBack: React.FC = () => {
+  const { setValues, t } = useScene();
+  const tod = (setValues.tod as TimeOfDay) ?? "dusk";
+  return (
+    <>
+      <Layer depth={0.15}>
+        <Sky w={1920} h={1080} tod={tod} id="rfSky" />
+      </Layer>
+      <Layer depth={0.22} blur={3}>
+        <Clouds w={1920} y={120} seed="rfc" count={5} opacity={0.4} />
+      </Layer>
+      <Layer depth={0.4} blur={3}>
+        <Skyline w={1920} base={820} tod={tod} fill={c.indigo600} seed="rf" scale={0.9} />
+        <Haze y={600} h={260} color={SKY[tod][2]} opacity={0.35} />
+      </Layer>
+      <Layer depth={1}>
+        <rect x={-600} y={880} width={3200} height={400} fill={c.indigo800} />
+        <rect x={-600} y={860} width={3200} height={24} fill={c.indigo600} />
+        {Array.from({ length: 30 }).map((_, i) => (
+          <rect key={i} x={-600 + i * 110} y={760} width={8} height={100} fill={c.indigo600} />
+        ))}
+        <rect x={-600} y={756} width={3200} height={10} rx={5} fill={c.indigo500} />
+        {/* water tank */}
+        <g transform="translate(1600 880)">
+          <rect x={-90} y={-330} width={180} height={220} rx={16} fill={c.indigo700} />
+          <rect x={-90} y={-330} width={50} height={220} rx={14} fill={c.indigo600} opacity={0.6} />
+          <path d="M -100 -330 L 0 -400 L 100 -330 Z" fill={c.indigo700} />
+          <rect x={-70} y={-110} width={12} height={110} fill={c.indigo700} />
+          <rect x={58} y={-110} width={12} height={110} fill={c.indigo700} />
+        </g>
+        {/* AC unit + antenna */}
+        <g transform="translate(300 880)">
+          <rect x={-80} y={-110} width={160} height={110} rx={8} fill={c.indigo600} />
+          <circle cx={0} cy={-55} r={36} fill={c.indigo700} />
+          <g transform={`rotate(${t * 200} 0 -55)`}>
+            <rect x={-30} y={-58} width={60} height={6} fill={c.indigo500} />
+            <rect x={-3} y={-85} width={6} height={60} fill={c.indigo500} />
+          </g>
+        </g>
+      </Layer>
+    </>
+  );
+};
+
+/* ------------------------------ VOID (infographic backdrop) ------------------------------ */
+
+const VoidBack: React.FC = () => {
+  const { t, setValues } = useScene();
+  const tone = String(setValues.tone ?? "midnight");
+  const base = tone === "indigo" ? c.indigo600 : tone === "alert" ? "#2A1838" : c.midnight;
+  const inner = tone === "indigo" ? c.indigo500 : tone === "alert" ? "#4A2A50" : c.indigo700;
+  const rings = setValues.rings !== false;
+  const grid = setValues.grid !== false;
+  return (
+    <>
+      <defs>
+        <radialGradient id="voidG" cx="50%" cy="45%" r="70%">
+          <stop offset="0%" stopColor={inner} />
+          <stop offset="100%" stopColor={base} />
+        </radialGradient>
+        <pattern id="voidGrid" width={80} height={80} patternUnits="userSpaceOnUse">
+          <path d="M 80 0 L 0 0 0 80" fill="none" stroke={c.indigo300} strokeWidth={1} />
+        </pattern>
+        <radialGradient id="voidGridMask" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stopColor="#fff" stopOpacity={1} />
+          <stop offset="100%" stopColor="#fff" stopOpacity={0} />
+        </radialGradient>
+        <mask id="voidMask">
+          <rect width={1920} height={1080} fill="url(#voidGridMask)" />
+        </mask>
+      </defs>
+      <rect width={1920} height={1080} fill="url(#voidG)" />
+      {grid ? (
+        <g mask="url(#voidMask)" opacity={0.1}>
+          <rect x={-80 + ((t * 10) % 80)} y={-80} width={2100} height={1240} fill="url(#voidGrid)" />
+        </g>
+      ) : null}
+      {rings
+        ? Array.from({ length: 6 }).map((_, i) => {
+            const r = ((t * 40 + i * 180) % 1080) + 40;
+            return <circle key={i} cx={960} cy={540} r={r} fill="none" stroke={c.mint} strokeWidth={3} opacity={0.12 * (1 - r / 1120)} />;
+          })
+        : null}
+      <Dust t={t} count={26} rings color={c.indigo300} />
+    </>
+  );
+};
+
+/* ------------------------------ registry ------------------------------ */
+
+export type SetLight = { side: "left" | "right"; color?: string; strength?: number };
+export type SetDef = { w: number; h: number; Back: React.FC; Front?: React.FC; light?: SetLight; grade?: "none" | "warm" | "cool" | "alarm" | "night" | "dream" };
+
+export const SETS: Record<SetName, SetDef> = {
+  bedroom: { w: 1920, h: 1080, Back: BedroomBack, light: { side: "left", color: c.sun, strength: 0.8 }, grade: "warm" },
+  kitchen: { w: 1920, h: 1080, Back: KitchenBack, light: { side: "right", color: c.sun, strength: 0.8 }, grade: "warm" },
+  street: { w: 3600, h: 1080, Back: StreetBack, light: { side: "right", color: c.sun, strength: 0.75 } },
+  park: { w: 3200, h: 1080, Back: ParkBack, light: { side: "right", color: c.sun, strength: 0.75 } },
+  ocean: { w: 2400, h: 1080, Back: OceanBack, light: { side: "right", color: c.sun, strength: 0.8 } },
+  sky: { w: 1920, h: 1080, Back: SkyBack, light: { side: "right", color: c.sun, strength: 0.8 } },
+  orbit: { w: 1920, h: 1080, Back: OrbitBack, light: { side: "right", color: c.cream, strength: 0.9 }, grade: "cool" },
+  rooftop: { w: 1920, h: 1080, Back: RooftopBack, light: { side: "right", color: "#FFC29A", strength: 0.9 }, grade: "warm" },
+  void: { w: 1920, h: 1080, Back: VoidBack, light: { side: "right", color: c.mint, strength: 0.55 } },
+};

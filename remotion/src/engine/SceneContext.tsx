@@ -1,0 +1,77 @@
+import React, { createContext, useContext } from "react";
+import type { SceneSpec, TimedScene } from "./types";
+
+export type Cam = { x: number; y: number; zoom: number; roll: number };
+
+export type SceneCtxValue = {
+  spec: SceneSpec;
+  scene: TimedScene;
+  /** seconds since scene start */
+  t: number;
+  cam: Cam;
+  setW: number;
+  setH: number;
+  /** resolved set options (static setProps merged with animated setKeys) */
+  setValues: Record<string, number | string | boolean>;
+};
+
+const Ctx = createContext<SceneCtxValue | null>(null);
+
+export const SceneProvider: React.FC<{ value: SceneCtxValue; children: React.ReactNode }> = ({ value, children }) => (
+  <Ctx.Provider value={value}>{children}</Ctx.Provider>
+);
+
+export const useScene = (): SceneCtxValue => {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useScene() must be used inside a scene");
+  return v;
+};
+
+export const SCREEN = { w: 1920, h: 1080 };
+
+/** SVG transform for a parallax layer. depth 1 = the plane actors live on, <1 farther, >1 closer. */
+export const layerTransform = (cam: Cam, setW: number, setH: number, depth: number) => {
+  const cx = setW / 2;
+  const cy = setH / 2;
+  const ox = cx + (cam.x - cx) * depth;
+  const oy = cy + (cam.y - cy) * depth;
+  const z = 1 + (cam.zoom - 1) * depth;
+  return `translate(${SCREEN.w / 2} ${SCREEN.h / 2}) rotate(${cam.roll}) scale(${z}) translate(${-ox} ${-oy})`;
+};
+
+/** Convert a world point on the actor plane (depth 1) to screen pixels — used by overlays like name tags. */
+export const worldToScreen = (cam: Cam, x: number, y: number) => {
+  const dx = (x - cam.x) * cam.zoom;
+  const dy = (y - cam.y) * cam.zoom;
+  const r = (cam.roll * Math.PI) / 180;
+  return {
+    x: SCREEN.w / 2 + dx * Math.cos(r) - dy * Math.sin(r),
+    y: SCREEN.h / 2 + dx * Math.sin(r) + dy * Math.cos(r),
+  };
+};
+
+export const Layer: React.FC<{ depth: number; blur?: number; opacity?: number; children: React.ReactNode }> = ({
+  depth,
+  blur = 0,
+  opacity = 1,
+  children,
+}) => {
+  const { cam, setW, setH } = useScene();
+  const id = `blur${String(blur).replace(".", "_")}`;
+  return (
+    <g transform={layerTransform(cam, setW, setH, depth)} opacity={opacity}>
+      {blur > 0 ? (
+        <>
+          <defs>
+            <filter id={id} x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation={blur} />
+            </filter>
+          </defs>
+          <g filter={`url(#${id})`}>{children}</g>
+        </>
+      ) : (
+        children
+      )}
+    </g>
+  );
+};

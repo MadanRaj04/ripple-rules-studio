@@ -1,0 +1,1084 @@
+import type { ActorKey, ActorSpec, EpisodeSpec, PropKind, PropSpec, SceneSpec } from "../engine/types";
+import type { LookName } from "../character/looks";
+
+/**
+ * EP 02 (long form, ~11 min) — What If Earth's Gravity Switched Off for 24 Hours?
+ *
+ * Structure: cold open -> teaser montage -> sting -> rule -> 6 chapters with an escalation
+ * curve (funny -> strange -> big -> deadly -> resolution) -> Ripple Report -> end card.
+ * Retention devices used: montage cold open, chapter cards + progress bar, a teaser card
+ * before each escalation, freeze frames, stamps, compare panels, a live countdown,
+ * viewer questions, and a callback (Theo's hand) promised in the first 30 seconds.
+ *
+ * Physics notes (keep the Ripple Report honest). Only EARTH's gravity is off; the Sun and
+ * Moon still pull, so Earth keeps orbiting the Sun.
+ *  - Equator ground speed ~465 m/s (~1,670 km/h). Oslo (60°N) ~835 km/h.
+ *  - Height above the curving ground on a tangent: sqrt(R^2 + (vt)^2) - R
+ *      8 s -> ~1 m, 1 min -> ~60 m, 10 min -> ~6 km, 1 h -> ~215 km, 12 h -> ~14,700 km.
+ *  - Staying on the spinning equator needs only w^2 R = 0.034 m/s^2, ~0.35% of g.
+ *  - ISS: 7.66 km/s at 400 km. After 1 h ~22,000 km up; 24 h ~660,000 km (> Moon, 384,400 km).
+ *    Escape speed at that distance ~1.1 km/s, so it is not recaptured when gravity returns.
+ *  - Moon: ~1.02 km/s, tangent for 24 h = ~88,000 km travelled, only ~10,000 km farther away.
+ *  - Atmosphere: hedged ("scientists can only estimate"). Free expansion; rough model gives
+ *    surface pressure of a few % within ~10 min and Mars-like (<1%) within ~1 h.
+ *  - Deep-rock rebound: hedged ("nobody knows exactly how violent").
+ */
+
+/* ------------------------------------------------------------------ helpers */
+
+const rnd = (n: number) => {
+  const x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453;
+  return x - Math.floor(x);
+};
+const A = (id: string, look: LookName, keys: ActorKey[], o: Partial<ActorSpec> = {}): ActorSpec => ({ id, look, keys, ...o });
+/** floating actor: (x,y) is the hip */
+const F = (id: string, look: LookName, keys: ActorKey[], o: Partial<ActorSpec> = {}): ActorSpec => ({ id, look, keys, grounded: false, shadowY: null, ...o });
+const P = (kind: PropKind, keys: PropSpec["keys"], o: Partial<PropSpec> = {}): PropSpec => ({ kind, keys, ...o });
+/** n drifting props scattered in a box, drifting by (dx,dy) over the scene */
+const swarm = (kind: PropKind, n: number, seed: number, box: number[], d: number[], o: Partial<PropSpec> = {}): PropSpec[] =>
+  Array.from({ length: n }, (_, i) => {
+    const x = box[0] + rnd(seed + i * 3.1) * box[2];
+    const y = box[1] + rnd(seed + i * 7.7) * box[3];
+    const s = (o.keys?.[0]?.scale ?? 1) * (0.6 + rnd(seed + i * 1.3) * 0.7);
+    return {
+      kind,
+      drift: true,
+      seed: seed + i,
+      ...o,
+      keys: [
+        { at: 0, x, y, scale: s },
+        { at: "end", x: x + d[0] * (0.6 + rnd(seed + i) * 0.8), y: y + d[1] * (0.6 + rnd(seed + i * 2) * 0.8) },
+      ],
+    };
+  });
+const chapter = (id: string, n: number, title: string, sub: string): SceneSpec => ({
+  id,
+  set: "void",
+  setProps: { rings: false },
+  enter: "ripple",
+  chapter: title,
+  lines: [],
+  minSeconds: 3.4,
+  overlays: [{ type: "chapter", at: 0, until: "end", number: n, title, sub }],
+  sfx: [
+    { at: 0.05, src: "sfx/whoosh.wav", volume: 0.5 },
+    { at: 0.35, src: "sfx/impact.wav", volume: 0.5 },
+  ],
+});
+const hud = (primary: string, tag?: string) => ({ primary, tag });
+
+/* ------------------------------------------------------------------ the episode */
+
+export const gravityOff24h: EpisodeSpec = {
+  id: "gravity-off-24h",
+  title: "What If Earth's Gravity Switched Off for 24 Hours?",
+  voice: { provider: "sapi", voice: "Microsoft David Desktop", rate: 0 },
+  music: { src: "music/pad.wav", volume: 0.1 },
+  captions: true,
+  progress: true,
+  scenes: [
+    /* =============================================================== COLD OPEN */
+    {
+      id: "wake",
+      set: "bedroom",
+      setProps: { tod: "dawn", zeroG: true },
+      setKeys: [
+        { at: "L1+0.6", blanketLift: 0 },
+        { at: "L2.end", blanketLift: 1 },
+      ],
+      fx: { rays: true, dust: true },
+      hud: hud("HOUR 0 / 24", "7:00 AM"),
+      lines: [
+        "Seven a.m. Your alarm goes off, and something feels wrong.",
+        "You reach for it, and your whole body peels off the mattress.",
+        "Your pillow drifts past your face. Your phone is floating near the ceiling.",
+        "Overnight, the planet *let* *go* of you.",
+      ],
+      hold: 1.6,
+      camera: [
+        { at: 0, x: 1450, y: 640, zoom: 1.6 },
+        { at: "L1", x: 1400, y: 610, zoom: 1.35 },
+        { at: "L2", x: 1260, y: 520, zoom: 1.1 },
+        { at: "L3", x: 980, y: 540, zoom: 1 },
+      ],
+      actors: [
+        F("pip", "pip", [
+          { at: 0, x: 1530, y: 706, rot: -90, pose: "lie", expr: "sleep", motion: "idle" },
+          { at: "L0+1.6", expr: "calm" },
+          { at: "L1", pose: "reachForward" },
+          { at: "L1+0.8", x: 1530, y: 706, rot: -90 },
+          { at: "L1+1.6", expr: "shocked", pose: "starfish", motion: "flail" },
+          { at: "L2", x: 1450, y: 560, rot: -70, ease: "in" },
+          { at: "L2+0.6", expr: "scared" },
+          { at: "L3", x: 1330, y: 400, rot: -30, pose: "float", motion: "float", expr: "awe" },
+          { at: "end", x: 1290, y: 370, rot: -12 },
+        ], { ripples: ["L3+0.2"] }),
+      ],
+      props: [
+        P("alarm", [{ at: 0, x: 1050, y: 728, scale: 0.7 }, { at: "L1+0.8", x: 1050, y: 728 }, { at: "end", x: 880, y: 380 }], { drift: "L1+0.8" }),
+        P("phone", [{ at: 0, x: 760, y: 300, rot: 40, scale: 0.8 }, { at: "end", x: 700, y: 260 }], { drift: true }),
+        ...swarm("water", 3, 11, [600, 300, 300, 200], [-60, -60], { keys: [{ at: 0, scale: 0.6 }] }),
+      ],
+      hooks: [{ type: "punch", at: "L1+1.6", zoom: 1.25, dur: 0.8 }],
+      overlays: [{ type: "title", at: "L3+0.2", until: "end", kicker: "What if, for 24 hours,", line: "Gravity switched off?", highlight: "GRAVITY" }],
+      sfx: [
+        { at: "L0", src: "sfx/alarm.wav", volume: 0.35 },
+        { at: "L1+1.6", src: "sfx/impact.wav", volume: 0.5 },
+        { at: "L3+0.2", src: "sfx/ripple.wav", volume: 0.7 },
+      ],
+    },
+
+    /* --------------------------------------------------------------- TEASER MONTAGE */
+    {
+      id: "teaser",
+      set: "void",
+      enter: "cut",
+      lines: [
+        "In the next twenty-four hours, the *oceans* will lift off the seafloor.",
+        "The space station will fly farther away than the *Moon*.",
+        "The sky itself will start to *leave*.",
+        "And one hand will decide whether you are still here when gravity comes back.",
+      ],
+      montage: [
+        { scene: "ocean-lift", at: "L3", seconds: 4.2, label: "Hour 12" },
+        { scene: "iss", at: "L2+1", seconds: 3.6, label: "Hour 1" },
+        { scene: "air-leaves", at: "L3", seconds: 3.4, label: "Minute 10" },
+        { scene: "anchor", at: "L0+1", seconds: 4.6, label: "Minute 2" },
+      ],
+      sfx: [
+        { at: 0, src: "sfx/glitch.wav", volume: 0.4 },
+        { at: 4.2, src: "sfx/glitch.wav", volume: 0.4 },
+        { at: 7.8, src: "sfx/glitch.wav", volume: 0.4 },
+        { at: 11.2, src: "sfx/riser.wav", volume: 0.5 },
+      ],
+    },
+
+    /* --------------------------------------------------------------- STING */
+    {
+      id: "sting",
+      set: "void",
+      setProps: { rings: false },
+      enter: "ripple",
+      chrome: false,
+      lines: [],
+      minSeconds: 2.5,
+      overlays: [{ type: "logoSting", at: 0 }],
+      sfx: [{ at: 0.3, src: "sfx/ripple.wav", volume: 0.5 }],
+    },
+
+    /* --------------------------------------------------------------- THE RULE */
+    {
+      id: "rule",
+      set: "void",
+      enter: "ripple",
+      hud: hud("HOUR 0 / 24", "7:00 AM"),
+      lines: [
+        "Here is the rule. For twenty-four hours, *Earth's* gravity is switched off.",
+        "Only Earth's. The Sun still pulls on us, and so does the Moon.",
+        "You still have mass. You just *weigh* nothing at all.",
+        "So the tiniest push sends you floating, and nothing pulls you back down.",
+      ],
+      actors: [
+        F("pip", "pip", [
+          { at: 0, x: 960, y: 800, scale: 1.15, opacity: 0, pose: "float", motion: "float", expr: "neutral" },
+          { at: "L2", opacity: 0 },
+          { at: "L2+0.4", opacity: 1 },
+          { at: "L2+1.4", expr: "think" },
+          { at: "L3", pose: "reachForward", expr: "happy" },
+          { at: "L3+1.2", x: 960, rot: 0 },
+          { at: "end", x: 720, rot: -25, pose: "float", ease: "out" },
+        ]),
+      ],
+      props: [P("ball", [{ at: 0, x: 1150, y: 740, opacity: 0 }, { at: "L2", opacity: 0 }, { at: "L2+0.4", opacity: 1 }, { at: "L3+1.2", x: 1150, y: 740 }, { at: "end", x: 2100, y: 640, ease: "out" }], { drift: "L3+1.2" })],
+      ripples: [{ at: "L3+1.2", x: 1140, y: 740, scale: 0.5, flat: false }],
+      overlays: [
+        { type: "ruleCard", at: 0.15, until: "L1.end+0.3", rule: "Earth's gravity:", oldValue: "ON", newValue: "OFF", number: 1 },
+        { type: "stat", at: "L2+0.2", until: "L3.end", label: "Your weight", from: 62, to: 0, unit: "KG", verdict: "Weightless", sub: "Your mass: still 62 kg" },
+      ],
+      sfx: [
+        { at: 1.5, src: "sfx/impact.wav", volume: 0.5 },
+        { at: "L3+1.2", src: "sfx/pop.wav", volume: 0.5 },
+      ],
+    },
+
+    /* =============================================================== PART 1 · THE FIRST MINUTE */
+    chapter("ch1", 1, "The First Minute", "Your home stops making sense"),
+    {
+      id: "kitchen",
+      set: "kitchen",
+      setProps: { tod: "day", zeroG: true },
+      fx: { rays: true, dust: true },
+      hud: hud("HOUR 0 / 24", "7:00 AM"),
+      lines: [
+        "You drift into the kitchen, pushing off the door frame like a swimmer.",
+        "You try to pour coffee. It leaves the pot as one big, wobbling *bubble*.",
+        "The toast pops up, and keeps going.",
+        "Your cereal spreads out into a slowly spinning galaxy.",
+      ],
+      camera: [
+        { at: 0, x: 760, y: 520, zoom: 1.05 },
+        { at: "L1", x: 640, y: 470, zoom: 1.3 },
+        { at: "L2", x: 700, y: 440, zoom: 1.2 },
+        { at: "L3", x: 820, y: 470, zoom: 1.1 },
+      ],
+      actors: [
+        F("pip", "pip", [
+          { at: 0, x: -120, y: 470, rot: -60, pose: "float", motion: "swim", expr: "determined", facing: 1 },
+          { at: "L0.end", x: 500, y: 470, rot: -10, motion: "float", expr: "happy", ease: "out" },
+          { at: "L1", pose: "reachForward", expr: "neutral" },
+          { at: "L1+1", expr: "shocked" },
+          { at: "L2", expr: "awe", pose: "float" },
+          { at: "L3", expr: "happy", rot: 10 },
+          { at: "end", x: 560, y: 440 },
+        ]),
+      ],
+      props: [
+        P("coffeeBlob", [{ at: 0, x: 640, y: 690, opacity: 0, scale: 2.4 }, { at: "L1+0.5", x: 640, y: 690, opacity: 0 }, { at: "L1+0.7", opacity: 1 }, { at: "end", x: 720, y: 520 }], { drift: "L1+0.7" }),
+        P("toast", [{ at: 0, x: 640, y: 690, scale: 0.8 }, { at: "L2", x: 640, y: 690 }, { at: "L2+1.2", x: 650, y: 360, ease: "out" }, { at: "end", x: 670, y: 160 }], { drift: "L2+1.2", spin: 30 }),
+        P("cereal", [{ at: 0, x: 900, y: 600, opacity: 0, scale: 0.4 }, { at: "L3", opacity: 0, scale: 0.4 }, { at: "L3+0.4", opacity: 1 }, { at: "end", x: 940, y: 520, scale: 2.2 }]),
+      ],
+      ripples: [{ at: "L1+0.7", x: 640, y: 640, scale: 0.5, flat: false }],
+      hooks: [{ type: "punch", at: "L1+0.7", zoom: 1.2, dur: 1.2 }],
+      overlays: [{ type: "callout", at: "L2+0.4", until: "L2.end+0.6", text: "Nothing stops it", x: 650, y: 380, side: "right" }],
+      sfx: [
+        { at: "L1+0.7", src: "sfx/pop.wav", volume: 0.6 },
+        { at: "L2+0.2", src: "sfx/pop.wav", volume: 0.5 },
+      ],
+    },
+    {
+      id: "flame",
+      set: "kitchen",
+      setProps: { tod: "night", zeroG: true },
+      grade: "night",
+      hud: hud("HOUR 0 / 24", "7:01 AM"),
+      lines: [
+        "Even fire changes. Your birthday candle burns as a little, glowing *ball*.",
+        "Normally, hot air rises and stretches a flame into a teardrop.",
+        "With no weight, hot air doesn't rise. So the flame just sits there, round and dim.",
+      ],
+      camera: [
+        { at: 0, x: 900, y: 560, zoom: 1.8 },
+        { at: "L1", x: 900, y: 560, zoom: 2.2 },
+        { at: "end", x: 900, y: 560, zoom: 1.9 },
+      ],
+      actors: [F("pip", "pip", [{ at: 0, x: 1130, y: 600, rot: -12, pose: "think", motion: "float", expr: "awe", facing: -1 }, { at: "L2", expr: "think" }])],
+      props: [P("flame", [{ at: 0, x: 860, y: 560, scale: 1 }, { at: "end", x: 860, y: 552, scale: 1.05 }])],
+      overlays: [
+        { type: "compare", at: "L1+0.3", until: "L2.end", title: "Same candle", left: { label: "With gravity", value: "Teardrop" }, right: { label: "Without", value: "Sphere" }, winner: "right" },
+      ],
+    },
+    {
+      id: "cat",
+      set: "bedroom",
+      setProps: { tod: "day", zeroG: true },
+      fx: { dust: true },
+      hud: hud("HOUR 0 / 24", "7:01 AM"),
+      lines: [
+        "Your cat is *not* impressed.",
+        "Every jump sends it sailing across the room in a perfectly straight line.",
+        "Nothing curves anymore. Whatever direction you push, you go, until you hit something.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 560, zoom: 1.15 },
+        { at: "end", x: 1100, y: 520, zoom: 1.05 },
+      ],
+      actors: [F("pip", "pip", [{ at: 0, x: 1350, y: 520, rot: 10, pose: "shrug", motion: "float", expr: "smug", facing: -1 }, { at: "L1", expr: "happy" }, { at: "L2", pose: "point", expr: "neutral" }])],
+      props: [
+        P("cat", [{ at: 0, x: 420, y: 880, rot: 0 }, { at: "L1", x: 420, y: 880, rot: 0 }, { at: "L1+0.4", x: 520, y: 760, rot: -20 }, { at: "L2+1", x: 1600, y: 240, rot: -30, ease: "linear" }, { at: "end", x: 1660, y: 210, rot: 160 }], { spin: 0 }),
+        P("book", [{ at: 0, x: 1480, y: 330 }, { at: "end", x: 1520, y: 300 }], { drift: true }),
+      ],
+      hooks: [{ type: "freeze", at: "L1+1.6", dur: 1.6, label: "Zero regrets", sub: "a cat, currently in orbit around your lamp" }],
+      sfx: [{ at: "L1+0.4", src: "sfx/whoosh.wav", volume: 0.5 }],
+    },
+    {
+      id: "mass",
+      set: "kitchen",
+      setProps: { tod: "day", zeroG: true },
+      hud: hud("HOUR 0 / 24", "7:02 AM"),
+      lines: [
+        "And when you do hit something, it still *hurts*.",
+        "You have no weight, but you still have mass. Stopping takes just as much force as before.",
+        "A fridge drifting toward you is still a fridge.",
+      ],
+      camera: [
+        { at: 0, x: 1100, y: 540, zoom: 1 },
+        { at: "L2", x: 1250, y: 560, zoom: 1.25 },
+      ],
+      actors: [
+        F("pip", "pip", [
+          { at: 0, x: 900, y: 560, pose: "float", motion: "float", expr: "neutral", facing: 1 },
+          { at: "L2", expr: "worried", pose: "shock" },
+          { at: "L2+1.2", expr: "scared", motion: "tremble" },
+        ]),
+      ],
+      props: [P("fridge", [{ at: 0, x: 1540, y: 980, rot: 0 }, { at: "L2", x: 1540, y: 980, rot: 0 }, { at: "end", x: 1380, y: 900, rot: -8, ease: "in" }])],
+      overlays: [
+        { type: "compare", at: "L1", until: "L1.end+0.3", title: "You, right now", left: { label: "Weight", value: "0 kg" }, right: { label: "Mass", value: "62 kg" }, winner: "right" },
+        { type: "stamp", at: "L2+0.8", until: "end", text: "Still heavy", x: 1260, y: 300, color: "alert" },
+      ],
+      hooks: [{ type: "shake", at: "L2+0.8", dur: 0.5, amp: 14 }],
+      sfx: [{ at: "L2+0.8", src: "sfx/impact.wav", volume: 0.6 }],
+    },
+
+    /* =============================================================== PART 2 · THE STREET */
+    chapter("ch2", 2, "The Street", "Everyone is holding on to something"),
+    {
+      id: "street",
+      set: "street",
+      setProps: { tod: "day" },
+      fx: { rays: true, bokeh: true },
+      hud: hud("HOUR 0 / 24", "7:04 AM"),
+      lines: [
+        "Outside, your whole street is holding on to something.",
+        "Mrs. Okafor from next door is wrapped around a lamp post like a flag in the wind.",
+        "Mr. Lee is clinging to his car door, still in his work clothes.",
+        "And the kids are bouncing off the walls, having the best morning of their lives.",
+      ],
+      camera: [
+        { at: 0, x: 1100, y: 540, zoom: 0.95 },
+        { at: "L1", x: 1520, y: 500, zoom: 1.2 },
+        { at: "L2", x: 2250, y: 560, zoom: 1.15 },
+        { at: "L3", x: 2700, y: 480, zoom: 1.05 },
+      ],
+      props: [
+        P("lampPost", [{ at: 0, x: 1500, y: 850 }], { layer: "back" }),
+        P("lampPost", [{ at: 0, x: 3100, y: 850 }], { layer: "back" }),
+        P("car", [{ at: 0, x: 2200, y: 968 }, { at: "end", x: 2220, y: 930, rot: -3 }], { drift: "L2", spin: 0.8, color: "#4A5578" }),
+        P("dog", [{ at: 0, x: 1880, y: 760, rot: -10 }, { at: "end", x: 1960, y: 640, rot: 20 }], { drift: true }),
+        ...swarm("leaf", 8, 21, [1200, 200, 1800, 500], [120, -140]),
+      ],
+      actors: [
+        F("pip", "pip", [{ at: 0, x: 880, y: 600, rot: -12, pose: "float", motion: "float", expr: "awe" }, { at: "L3", expr: "happy" }, { at: "end", x: 1000, y: 560 }], { shadowY: 860 }),
+        F("okafor", "neighbor", [{ at: 0, x: 1657, y: 600, rot: -90, pose: "holdOn", motion: "float", expr: "scared" }, { at: "L1.end", expr: "worried" }], { shadowY: 860 }),
+        F("lee", "office", [{ at: 0, x: 2040, y: 720, rot: 70, pose: "holdOn", motion: "float", expr: "worried", facing: -1 }, { at: "L2+1", expr: "smug" }], { shadowY: 860 }),
+        F("kid1", "kid", [{ at: 0, x: 2600, y: 640, rot: -20, pose: "celebrate", motion: "float", expr: "happy" }, { at: "end", x: 2680, y: 520, rot: 40 }], { shadowY: 860 }),
+        F("kid2", "kid", [{ at: 0, x: 2860, y: 520, rot: 30, pose: "starfish", motion: "flail", expr: "happy" }, { at: "end", x: 2780, y: 430, rot: -20 }], { shadowY: 860, outfit: { top: "hoodie", topColor: "#2F8F86", bottom: "shorts", bottomColor: "#1A1930", shoes: "#E8DFCF", longSleeves: true } }),
+      ],
+      overlays: [
+        { type: "nameTag", at: "L1+0.3", until: "L1.end+0.3", actor: "okafor", name: "Mrs. Okafor", role: "Neighbor", dx: -120, dy: 40 },
+        { type: "nameTag", at: "L2+0.2", until: "L2.end+0.2", actor: "lee", name: "Mr. Lee", role: "Running late", dx: 60, dy: 30 },
+      ],
+    },
+    {
+      id: "cars",
+      set: "street",
+      setProps: { tod: "day", trees: false },
+      fx: { bokeh: true },
+      hud: hud("HOUR 0 / 24", "7:05 AM"),
+      lines: [
+        "The cars are a different story.",
+        "Tires only grip the road because the car's weight presses them down. No weight, *no* *grip*.",
+        "So a car that was moving keeps moving. It can't brake. It can't turn.",
+        "A city bus glides through the intersection in total silence, its driver stamping on a brake that does nothing.",
+      ],
+      camera: [
+        { at: 0, x: 1200, y: 600, zoom: 1.1 },
+        { at: "L2", x: 1700, y: 600, zoom: 1 },
+        { at: "L3", x: 2100, y: 640, zoom: 0.9 },
+        { at: "end", x: 2500, y: 640, zoom: 0.95 },
+      ],
+      props: [
+        P("car", [{ at: 0, x: 700, y: 968 }, { at: "L1", x: 1000, y: 968 }, { at: "L2.end", x: 2100, y: 940, rot: -2, ease: "linear" }, { at: "end", x: 3000, y: 910, rot: -4, ease: "linear" }], { color: "#7A5A8C" }),
+        P("bus", [{ at: 0, x: -600, y: 990, scale: 0.9 }, { at: "L3", x: -200, y: 990, scale: 0.9 }, { at: "end", x: 3100, y: 970, rot: -1, ease: "linear" }]),
+        P("lampPost", [{ at: 0, x: 1400, y: 850 }], { layer: "back" }),
+      ],
+      actors: [
+        F("pip", "pip", [{ at: 0, x: 1400, y: 560, rot: -90, pose: "holdOn", motion: "float", expr: "worried", facing: 1 }, { at: "L3", expr: "shocked" }], { shadowY: 860 }),
+      ],
+      overlays: [
+        { type: "stamp", at: "L1+2.6", until: "L1.end+0.5", text: "No grip", x: 1300, y: 330, rot: -6, color: "alert" },
+        { type: "callout", at: "L3+1.2", until: "end", text: "Brakes: useless", x: 1700, y: 830, side: "right" },
+      ],
+      hooks: [
+        { type: "speedlines", at: "L3+0.4", until: "L3+2.4" },
+        { type: "punch", at: "L1+2.6", zoom: 1.15, dur: 0.8 },
+      ],
+      sfx: [
+        { at: "L1+2.6", src: "sfx/impact.wav", volume: 0.5 },
+        { at: "L3+0.4", src: "sfx/whoosh.wav", volume: 0.6 },
+      ],
+    },
+    {
+      id: "chain",
+      set: "street",
+      setProps: { tod: "day" },
+      fx: { rays: true },
+      hud: hud("HOUR 0 / 24", "7:06 AM"),
+      lines: [
+        "So people do the only thing that works. They *hold* *hands*.",
+        "One neighbor grabs a railing. The next one grabs her. Then the next.",
+        "Within minutes, every street has human chains, tied to anything bolted to the ground.",
+      ],
+      camera: [
+        { at: 0, x: 900, y: 560, zoom: 1.2 },
+        { at: "L1", x: 1300, y: 520, zoom: 1 },
+        { at: "L2", x: 1500, y: 480, zoom: 0.78 },
+      ],
+      props: [
+        P("lampPost", [{ at: 0, x: 600, y: 850 }], { layer: "back" }),
+        P("bench", [{ at: 0, x: 2400, y: 860 }], { layer: "back" }),
+      ],
+      actors: [
+        F("n1", "grandpa", [{ at: 0, x: 757, y: 560, rot: -90, pose: "holdOn", motion: "float", expr: "determined" }], { shadowY: 860 }),
+        F("n2", "neighbor", [{ at: 0, x: 1024, y: 575, rot: -88, pose: "holdOn", motion: "float", expr: "worried" }, { at: "L1+0.6", expr: "determined" }], { shadowY: 860, outfit: 3 }),
+        F("n3", "neighbor", [{ at: 0, x: 1291, y: 555, rot: -92, pose: "holdOn", motion: "float", expr: "scared" }, { at: "L1+1.4", expr: "calm" }], { shadowY: 860, outfit: 7 }),
+        F("n4", "jogger", [{ at: 0, x: 1558, y: 570, rot: -89, pose: "holdOn", motion: "float", expr: "happy" }], { shadowY: 860 }),
+        F("n5", "neighbor", [{ at: 0, x: 1825, y: 560, rot: -91, pose: "holdOn", motion: "float", expr: "worried" }], { shadowY: 860, outfit: 12 }),
+        F("pip", "pip", [{ at: 0, x: 2092, y: 572, rot: -90, pose: "holdOn", motion: "float", expr: "determined" }, { at: "L2", expr: "happy" }], { shadowY: 860 }),
+        F("n6", "dad", [{ at: 0, x: 2359, y: 565, rot: -92, pose: "holdOn", motion: "float", expr: "calm" }], { shadowY: 860 }),
+        F("n7", "neighbor", [{ at: 0, x: 2626, y: 560, rot: -88, pose: "holdOn", motion: "float", expr: "happy" }], { shadowY: 860, outfit: 21 }),
+      ],
+      overlays: [{ type: "question", at: "L2.end+0.2", until: "end", text: "What would YOU grab first?" }],
+      hold: 2.6,
+      sfx: [{ at: "L2.end+0.2", src: "sfx/pop.wav", volume: 0.5 }],
+    },
+    {
+      id: "gps",
+      set: "orbit",
+      setProps: { earthY: 1260, earthR: 2.2, moon: false },
+      hud: hud("HOUR 0 / 24", "7:10 AM"),
+      lines: [
+        "You pull out your phone to check the news. The map spins, and gives up.",
+        "GPS satellites only stay in orbit because Earth's gravity keeps bending their path.",
+        "Now they are flying off in straight lines, and every map on Earth is slowly going *wrong*.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 560, zoom: 1.1 },
+        { at: "end", x: 960, y: 520, zoom: 0.9 },
+      ],
+      props: [
+        P("satellite", [{ at: 0, x: 420, y: 520, rot: -20, scale: 0.6 }, { at: "L1+1", x: 470, y: 470, rot: -20 }, { at: "end", x: -80, y: 160, rot: -30, ease: "in" }]),
+        P("satellite", [{ at: 0, x: 960, y: 300, rot: 0, scale: 0.6 }, { at: "L1+1", x: 960, y: 290 }, { at: "end", x: 1060, y: -100, rot: 10, ease: "in" }]),
+        P("satellite", [{ at: 0, x: 1500, y: 520, rot: 20, scale: 0.6 }, { at: "L1+1", x: 1450, y: 470, rot: 20 }, { at: "end", x: 2050, y: 200, rot: 30, ease: "in" }]),
+        P("phone", [{ at: 0, x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L0.end", x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L1", x: 960, y: 900, scale: 2, opacity: 0 }]),
+      ],
+      overlays: [{ type: "callout", at: "L1+0.6", until: "L1.end+0.4", text: "GPS satellite", x: 960, y: 290, side: "right" }],
+      hooks: [{ type: "glitch", at: "L0+2.4", dur: 0.6 }],
+      sfx: [{ at: "L0+2.4", src: "sfx/glitch.wav", volume: 0.5 }],
+    },
+    {
+      id: "planes",
+      set: "sky",
+      setProps: { tod: "day" },
+      setKeys: [
+        { at: 0, altitude: 0.18 },
+        { at: "end", altitude: 0.28 },
+      ],
+      hud: hud("HOUR 0 / 24", "7:12 AM"),
+      lines: [
+        "Up above, every plane in the sky suddenly *lurches* upward.",
+        "Their wings were built to fight weight, and now there is no weight to fight.",
+        "Pilots have to point the nose down, just to stay level.",
+        "And then you notice something strange. You are rising too. And you didn't push off anything.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 540, zoom: 1 },
+        { at: "L3", x: 960, y: 540, zoom: 1.1 },
+      ],
+      props: [
+        P("plane", [{ at: 0, x: 300, y: 620, rot: 0, scale: 0.9 }, { at: "L0+0.8", x: 520, y: 600, rot: 0 }, { at: "L1", x: 900, y: 380, rot: -14, ease: "out" }, { at: "L2+0.8", x: 1200, y: 360, rot: 8 }, { at: "end", x: 2300, y: 420, rot: 4 }]),
+      ],
+      actors: [F("pip", "pip", [{ at: 0, x: 960, y: 1400, opacity: 0, pose: "float", motion: "float", expr: "awe" }, { at: "L3", x: 960, y: 1300, opacity: 1 }, { at: "L3+1.4", expr: "shocked" }, { at: "end", x: 960, y: 820, pose: "starfish", motion: "flail", ease: "in" }])],
+      hooks: [
+        { type: "shake", at: "L0+0.8", dur: 0.6, amp: 12 },
+        { type: "punch", at: "L3+1.4", zoom: 1.2, dur: 1 },
+      ],
+      overlays: [{ type: "teaser", at: "end-2.3", until: "end", text: "But why are you rising?", sub: "It's not the wind" }],
+      sfx: [
+        { at: "L0+0.8", src: "sfx/whoosh.wav", volume: 0.6 },
+        { at: "end-2.6", src: "sfx/riser.wav", volume: 0.5 },
+        { at: "end-2.3", src: "sfx/impact.wav", volume: 0.6 },
+      ],
+      hold: 2.4,
+    },
+
+    /* =============================================================== PART 3 · WHY YOU RISE */
+    chapter("ch3", 3, "Why You Rise", "The planet is spinning out from under you"),
+    {
+      id: "spin",
+      set: "void",
+      hud: hud("HOUR 0 / 24", "7:13 AM"),
+      lines: [
+        "Here's why. Earth is spinning.",
+        "At the equator, the ground under you moves at about one thousand six hundred and seventy kilometers an hour.",
+        "Gravity was the thing bending your path into a circle around the planet.",
+        "Without it, you keep going in a *straight* line, and the round Earth curves away beneath you.",
+      ],
+      overlays: [
+        { type: "diagram", name: "earthSpin", at: 0.2, until: "end", tangentAt: "L2+0.5", departAt: "L3" },
+        { type: "bigWord", at: "L1+1.2", until: "L1.end+0.3", text: "1,670 KM/H", sub: "speed of the ground at the equator", y: 170 },
+      ],
+      hold: 1.2,
+      sfx: [{ at: "L3", src: "sfx/whoosh.wav", volume: 0.4 }],
+    },
+    {
+      id: "rise",
+      set: "sky",
+      setProps: { tod: "day" },
+      setKeys: [
+        { at: 0, altitude: 0 },
+        { at: "end", altitude: 0.85, ease: "in" },
+      ],
+      hud: {
+        primary: "IF NOBODY HOLDS ON",
+        secondary: "ALTITUDE {n} M",
+        count: {
+          from: 0,
+          to: 215000,
+          keys: [
+            { at: 0, v: 0 },
+            { at: "L0.end", v: 1, ease: "linear" },
+            { at: "L1.end", v: 60, ease: "in" },
+            { at: "L2.end", v: 6100, ease: "in" },
+            { at: "L3.end", v: 215000, ease: "in" },
+          ],
+        },
+      },
+      lines: [
+        "At first, you barely notice. After eight seconds, you're one meter up.",
+        "After a minute, sixty meters. Higher than most buildings.",
+        "After ten minutes, six kilometers. Higher than most *mountains*.",
+        "After an hour, more than two hundred kilometers. That is *space*.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 560, zoom: 1.2 },
+        { at: "end", x: 960, y: 520, zoom: 0.95 },
+      ],
+      actors: [
+        F("pip", "pip", [
+          { at: 0, x: 960, y: 600, rot: -8, pose: "float", motion: "float", expr: "awe" },
+          { at: "L2", expr: "worried", pose: "curl" },
+          { at: "L3", expr: "scared", pose: "starfish", motion: "flail" },
+          { at: "end", x: 960, y: 560, rot: 12 },
+        ]),
+      ],
+      overlays: [{ type: "bigWord", at: "L3+1", until: "end", text: "SPACE", sub: "about 215 km up after one hour", y: 230 }],
+      hooks: [{ type: "punch", at: "L3+1", zoom: 1.15, dur: 1.2 }],
+      sfx: [{ at: "L3+1", src: "sfx/impact.wav", volume: 0.5 }],
+      hold: 0.8,
+    },
+    {
+      id: "latitude",
+      set: "orbit",
+      setProps: { earthY: 560, earthR: 1.6, moon: false },
+      hud: hud("HOUR 0 / 24", "7:15 AM"),
+      lines: [
+        "Where you live matters. Near the poles, the ground barely moves, so people there drift away slowly.",
+        "Near the equator, you'd go fastest. Singapore would empty out long before Oslo.",
+        "So, how fast is *your* ground moving right now?",
+      ],
+      camera: [{ at: 0, x: 960, y: 540, zoom: 1 }],
+      overlays: [
+        { type: "compare", at: "L1", until: "L1.end+0.4", title: "Ground speed", left: { label: "Singapore", value: "1,670 km/h" }, right: { label: "Oslo", value: "835 km/h" }, winner: "left" },
+        { type: "question", at: "L2", until: "end", text: "Where are YOU watching from?" },
+      ],
+      hold: 1.6,
+    },
+
+    /* =============================================================== PART 4 · THE PLANET LETS GO */
+    chapter("ch4", 4, "The Planet Lets Go", "It isn't just people"),
+    {
+      id: "park",
+      set: "park",
+      setProps: { tod: "day" },
+      fx: { leaves: true, rays: true },
+      hud: hud("HOUR 0 / 24", "7:30 AM"),
+      lines: [
+        "And it isn't just people. Everything that isn't fixed down starts to drift.",
+        "Trees hold on with their roots, but every falling leaf goes *up* instead of down.",
+        "Rivers stop flowing. A river only runs downhill, and there is no downhill anymore.",
+      ],
+      camera: [
+        { at: 0, x: 1200, y: 540, zoom: 1 },
+        { at: "end", x: 2100, y: 480, zoom: 1.1 },
+      ],
+      props: [
+        P("tree", [{ at: 0, x: 900, y: 880 }], { layer: "back" }),
+        P("tree", [{ at: 0, x: 1700, y: 880, scale: 1.2 }], { layer: "back" }),
+        P("bench", [{ at: 0, x: 1300, y: 890 }], { layer: "back" }),
+        P("balloon", [{ at: 0, x: 1500, y: 620 }, { at: "end", x: 1600, y: 200 }], { color: "#3DDBB0" }),
+        P("ball", [{ at: 0, x: 2200, y: 840 }, { at: "end", x: 2260, y: 620 }], { drift: true }),
+      ],
+      actors: [
+        F("pip", "pip", [{ at: 0, x: 1100, y: 640, rot: 8, pose: "float", motion: "float", expr: "awe" }, { at: "end", x: 1500, y: 560, rot: -6 }], { shadowY: 890 }),
+        F("granny", "grandpa", [{ at: 0, x: 1257, y: 760, rot: -90, pose: "holdOn", motion: "float", expr: "worried" }], { shadowY: 890, outfit: { top: "coat", topColor: "#A79BD0", bottom: "none", bottomColor: "#A79BD0", shoes: "#1A1930", accent: "#E8DFCF", longSleeves: true }, hair: "bun" }),
+        F("jog", "jogger", [{ at: 0, x: 2400, y: 700, rot: 20, pose: "starfish", motion: "flail", expr: "shocked" }, { at: "end", x: 2500, y: 520, rot: 50 }], { shadowY: 890 }),
+      ],
+      overlays: [{ type: "stamp", at: "L2+1", until: "L2.end+0.6", text: "No downhill", x: 1300, y: 300, rot: 6, color: "mint" }],
+      sfx: [{ at: "L2+1", src: "sfx/impact.wav", volume: 0.4 }],
+    },
+    {
+      id: "ocean-lift",
+      set: "ocean",
+      setProps: { tod: "day" },
+      setKeys: [
+        { at: 0, lift: 0 },
+        { at: "L2", lift: 0.1 },
+        { at: "end", lift: 1, ease: "in" },
+      ],
+      hud: hud("HOUR 0 → 12 / 24"),
+      lines: [
+        "The oceans go next.",
+        "Ocean water was never attached to anything. Like you, it starts drifting off the spinning planet.",
+        "Deep down, water squeezed by kilometers of ocean above it starts to relax, and push upward.",
+        "By the end of the day, near the equator, the oceans would be lifting right off the *seafloor*.",
+      ],
+      camera: [
+        { at: 0, x: 1200, y: 620, zoom: 1 },
+        { at: "L3", x: 1200, y: 520, zoom: 0.9 },
+      ],
+      props: [
+        P("boat", [{ at: 0, x: 1400, y: 880 }, { at: "L2", x: 1420, y: 860, rot: 4 }, { at: "end", x: 1500, y: 460, rot: -14, ease: "in" }]),
+        ...swarm("fish", 5, 31, [600, 760, 1200, 200], [80, -360], { keys: [{ at: 0, scale: 1 }] }),
+      ],
+      hooks: [
+        { type: "punch", at: "L3+1.6", zoom: 1.2, dur: 1.4 },
+        { type: "letterbox", at: "L3" },
+      ],
+      sfx: [{ at: "L3", src: "sfx/riser.wav", volume: 0.4 }],
+    },
+    {
+      id: "iss",
+      set: "orbit",
+      setProps: { earthY: 1500, earthR: 2.6, moonX: 1700, moonY: 180 },
+      hud: hud("HOUR 1 / 24", "8:00 AM"),
+      lines: [
+        "Four hundred kilometers up, the astronauts on the space station feel nothing different.",
+        "They were already weightless. But the station only stayed in orbit because Earth's gravity kept bending its path.",
+        "Now it flies off in a straight line, at almost eight kilometers *every* *second*.",
+        "In twenty-four hours, it travels farther than the Moon.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 620, zoom: 1.2 },
+        { at: "L2", x: 960, y: 540, zoom: 1 },
+        { at: "end", x: 1100, y: 480, zoom: 0.9 },
+      ],
+      props: [P("satellite", [{ at: 0, x: 400, y: 860, rot: -6, scale: 0.9 }, { at: "L2", x: 640, y: 760, rot: -8 }, { at: "end", x: 1900, y: 260, rot: -14, scale: 0.4, ease: "in" }])],
+      actors: [F("astro", "astronaut", [{ at: 0, x: 520, y: 700, rot: 30, pose: "wave", motion: "float", expr: "happy", scale: 0.55 }, { at: "L1", expr: "think" }, { at: "L2", expr: "shocked", x: 760, y: 610 }, { at: "end", x: 1880, y: 160, scale: 0.25, ease: "in" }])],
+      overlays: [
+        { type: "callout", at: "L0+1.2", until: "L0.end+0.6", text: "ISS", actor: "astro", side: "right" },
+        { type: "stat", at: "L2+0.6", until: "L2.end+0.6", label: "Station speed", from: 0, to: 7.66, unit: "KM/S", verdict: "Straight line", max: 8 },
+        { type: "fact", at: "L3+0.4", until: "end", text: "After 24 hours: ~660,000 km away. The Moon is 384,400 km away.", label: "Real math" },
+      ],
+      hooks: [{ type: "speedlines", at: "L2+0.6", until: "L2.end" }],
+      sfx: [{ at: "L2+0.6", src: "sfx/whoosh.wav", volume: 0.5 }],
+    },
+    {
+      id: "moon",
+      set: "orbit",
+      setProps: { earthX: 520, earthY: 600, earthR: 1.2, moon: false },
+      hud: hud("HOUR 1 / 24", "8:01 AM"),
+      lines: [
+        "The Moon starts leaving too, but much more slowly.",
+        "It was orbiting at about one kilometer per second. In a whole day, it only gets about ten thousand kilometers farther away.",
+        "And Earth itself keeps circling the Sun. The Sun's gravity was never switched off.",
+      ],
+      camera: [{ at: 0, x: 960, y: 540, zoom: 1 }],
+      props: [P("moon", [{ at: 0, x: 1400, y: 420, scale: 0.9 }, { at: "end", x: 1560, y: 400, scale: 0.85 }])],
+      overlays: [
+        { type: "compare", at: "L1+0.6", until: "L1.end+0.3", title: "Moving away in 24 hours", left: { label: "Space station", value: "660,000 km" }, right: { label: "The Moon", value: "+10,000 km" }, winner: "left" },
+        { type: "stamp", at: "L2+1.4", until: "end", text: "Orbit: unchanged", x: 980, y: 820, rot: -4, color: "mint" },
+      ],
+      hold: 0.8,
+    },
+    {
+      id: "rock",
+      set: "void",
+      setProps: { tone: "alert", rings: false },
+      grade: "alarm",
+      hud: hud("HOUR 2 / 24", "9:00 AM"),
+      lines: [
+        "Even the ground under your feet is changing.",
+        "Deep rock has been squeezed by the weight above it for billions of years.",
+        "With that weight gone, it starts to spring back. Nobody knows exactly how violent that would be.",
+      ],
+      camera: [{ at: 0, x: 960, y: 540, zoom: 1 }, { at: "end", x: 960, y: 560, zoom: 1.15 }],
+      props: [P("earth", [{ at: 0, x: 960, y: 560, scale: 1.6 }, { at: "end", x: 960, y: 560, scale: 1.7 }])],
+      overlays: [{ type: "stamp", at: "L2+2.2", until: "end", text: "Unknown", x: 960, y: 880, rot: -5, color: "alert" }],
+      hooks: [
+        { type: "shake", at: "L2", dur: 1.4, amp: 10 },
+        { type: "shake", at: "L2+2.2", dur: 0.6, amp: 18 },
+      ],
+      sfx: [{ at: "L2+2.2", src: "sfx/impact.wav", volume: 0.6 }],
+      hold: 0.6,
+    },
+
+    /* =============================================================== PART 5 · THE REAL DANGER */
+    chapter("ch5", 5, "The Real Danger", "It's not the falling. It's the air."),
+    {
+      id: "air-leaves",
+      set: "street",
+      setProps: { tod: "dusk", trees: true },
+      fx: { leaves: true, dust: true },
+      grade: "cool",
+      hud: hud("HOUR 0 / 24", "MINUTE 10"),
+      lines: [
+        "But the most dangerous ripple is the one you can't see.",
+        "Air is held to Earth by gravity too. That's why it gets thinner as you climb a mountain.",
+        "Now the top of the atmosphere starts drifting into space, and the rest follows behind it.",
+        "A steady wind begins to blow. *Upward*.",
+      ],
+      camera: [
+        { at: 0, x: 1500, y: 560, zoom: 1 },
+        { at: "L3", x: 1500, y: 460, zoom: 1.1 },
+      ],
+      props: [
+        P("lampPost", [{ at: 0, x: 1200, y: 850 }], { layer: "back" }),
+        P("umbrella", [{ at: 0, x: 1700, y: 760, rot: 180 }, { at: "L3", x: 1720, y: 700, rot: 170 }, { at: "end", x: 1800, y: 120, rot: 140, ease: "in" }]),
+        ...swarm("leaf", 10, 41, [900, 500, 1200, 400], [40, -700]),
+      ],
+      actors: [
+        F("pip", "pip", [{ at: 0, x: 1357, y: 560, rot: -90, pose: "holdOn", motion: "float", expr: "worried" }, { at: "L3", expr: "scared", rot: -110 }], { shadowY: 860 }),
+      ],
+      hooks: [
+        { type: "shake", at: "L3", dur: 1.2, amp: 8 },
+        { type: "speedlines", at: "L3+0.2", until: "end" },
+      ],
+      sfx: [{ at: "L3", src: "sfx/whoosh.wav", volume: 0.7 }],
+      hold: 1.2,
+    },
+    {
+      id: "pressure",
+      set: "void",
+      setProps: { tone: "alert" },
+      grade: "alarm",
+      hud: hud("HOUR 0 → 1 / 24"),
+      lines: [
+        "Minute by minute, the air around you gets thinner.",
+        "Scientists can only estimate it, but within an hour, the air outside could be as thin as on *Mars*.",
+        "You can't breathe that. Nobody can.",
+      ],
+      overlays: [
+        { type: "countdown", at: 0.2, until: "L1.end+0.4", label: "Outdoor air", from: 100, to: 1, unit: "% of normal" },
+        { type: "teaser", at: "L2+0.2", until: "end", text: "The sky is leaving", sub: "find a sealed room" },
+      ],
+      sfx: [
+        { at: 0.4, src: "sfx/tick.wav", volume: 0.5 },
+        { at: 1.4, src: "sfx/tick.wav", volume: 0.5 },
+        { at: 2.4, src: "sfx/tick.wav", volume: 0.5 },
+        { at: "L2+0.2", src: "sfx/impact.wav", volume: 0.6 },
+      ],
+      hold: 1.4,
+    },
+    {
+      id: "drift",
+      set: "street",
+      setProps: { tod: "dusk" },
+      grade: "cool",
+      hud: { primary: "HOUR 0 / 24", tag: "MINUTE 2", secondary: "ALTITUDE {n} M", count: { from: 20, to: 70, ease: "linear" } },
+      lines: [
+        "Which means the safest place on Earth is suddenly a sealed room.",
+        "And you are not in one. You let go of the lamp post to grab your phone, and now you are drifting up the side of your building.",
+        "Fourth floor. Fifth. Sixth. The roof is coming up fast.",
+      ],
+      camera: [
+        { at: 0, x: 1800, y: 600, zoom: 1 },
+        { at: "end", x: 1800, y: 300, zoom: 1.1 },
+      ],
+      follow: [{ actor: "pip", at: "L1+1", dx: 0, dy: -40 }],
+      actors: [F("pip", "pip", [{ at: 0, x: 1800, y: 700, rot: 10, pose: "reachUp", motion: "float", expr: "worried" }, { at: "L1", expr: "scared", pose: "starfish", motion: "flail" }, { at: "end", x: 1820, y: 60, rot: -20, ease: "in" }])],
+      props: [P("phone", [{ at: 0, x: 1900, y: 600, rot: 20 }, { at: "end", x: 1960, y: 120 }], { drift: true })],
+      hooks: [{ type: "freeze", at: "L1+1.4", dur: 1.6, label: "That's you", sub: "about to miss the roof" }],
+      sfx: [{ at: "L2", src: "sfx/riser.wav", volume: 0.45 }],
+    },
+    {
+      id: "anchor",
+      set: "rooftop",
+      setProps: { tod: "dusk" },
+      fx: { rays: true },
+      hud: hud("HOUR 0 / 24", "MINUTE 2"),
+      lines: [
+        "And then, a hand grabs yours.",
+        "Theo. Your best friend. One hand on the railing, one hand on you.",
+        "He pulls. You pull. Together you tumble through the rooftop door, and slam it shut.",
+      ],
+      hold: 1,
+      camera: [
+        { at: 0, x: 960, y: 600, zoom: 1.05 },
+        { at: "L0+0.8", x: 920, y: 620, zoom: 1.35 },
+        { at: "L1", x: 900, y: 640, zoom: 1.4 },
+        { at: "L2", x: 960, y: 580, zoom: 1.05 },
+      ],
+      props: [P("chair", [{ at: 0, x: 1250, y: 880 }], { layer: "back", flip: true })],
+      actors: [
+        A("theo", "theo", [
+          { at: 0, x: 820, y: 880, pose: "anchor", expr: "determined", motion: "idle" },
+          { at: "L1", expr: "happy" },
+          { at: "L2", pose: "hug", expr: "determined" },
+          { at: "L2+1.6", x: 420, ease: "in" },
+        ], { layer: "back" }),
+        F("pip", "pip", [
+          { at: 0, x: 1150, y: 920, rot: 15, pose: "reachDown", motion: "float", expr: "scared", facing: -1 },
+          { at: "L0+0.8", x: 936, y: 624, rot: 0, motion: "idle", expr: "shocked", ease: "out" },
+          { at: "L1+0.5", expr: "happy" },
+          { at: "L2", expr: "determined", pose: "float" },
+          { at: "L2+1.6", x: 520, y: 700, rot: -20, ease: "in" },
+        ], { ripples: ["L0+0.8"] }),
+      ],
+      overlays: [
+        { type: "nameTag", at: "L1", until: "L1.end+0.4", actor: "theo", name: "Theo", role: "Best friend", dx: -230, dy: 60 },
+        { type: "stamp", at: "L2.end-0.2", until: "end", text: "Slam", x: 960, y: 420, rot: -8, color: "cream" },
+      ],
+      hooks: [
+        { type: "punch", at: "L0+0.8", zoom: 1.25, dur: 1.4 },
+        { type: "flash", at: "L0+0.8", dur: 0.35 },
+        { type: "shake", at: "L2.end-0.2", dur: 0.5, amp: 16 },
+      ],
+      sfx: [
+        { at: "L0+0.8", src: "sfx/ripple.wav", volume: 0.6 },
+        { at: "L2.end-0.2", src: "sfx/impact.wav", volume: 0.7 },
+      ],
+    },
+    {
+      id: "seal",
+      set: "kitchen",
+      setProps: { tod: "dusk", zeroG: true },
+      grade: "warm",
+      hud: hud("HOUR 1 / 24", "8:00 AM"),
+      lines: [
+        "Inside, the whole building is working together.",
+        "Mrs. Okafor is taping up the windows. Mr. Lee is stuffing towels under every door.",
+        "The kids pass floating water bottles down a chain of hands.",
+        "Your apartment has become a *spaceship*.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 540, zoom: 0.95 },
+        { at: "L1", x: 1400, y: 440, zoom: 1.15 },
+        { at: "L2", x: 700, y: 520, zoom: 1.1 },
+        { at: "L3", x: 960, y: 540, zoom: 0.95 },
+      ],
+      actors: [
+        F("okafor", "neighbor", [{ at: 0, x: 1530, y: 360, rot: -10, pose: "reachUp", motion: "float", expr: "determined", facing: -1 }]),
+        F("lee", "office", [{ at: 0, x: 1180, y: 840, rot: 70, pose: "reachForward", motion: "float", expr: "think" }]),
+        F("kid1", "kid", [{ at: 0, x: 400, y: 520, rot: -15, pose: "reachForward", motion: "float", expr: "happy" }]),
+        F("kid2", "kid", [{ at: 0, x: 640, y: 470, rot: 10, pose: "reachForward", motion: "float", expr: "happy", facing: -1 }], { outfit: { top: "hoodie", topColor: "#2F8F86", bottom: "shorts", bottomColor: "#1A1930", shoes: "#E8DFCF", longSleeves: true } }),
+        F("theo", "theo", [{ at: 0, x: 880, y: 400, rot: 6, pose: "float", motion: "float", expr: "calm" }, { at: "L3", expr: "happy", pose: "celebrate" }]),
+        F("pip", "pip", [{ at: 0, x: 1040, y: 500, rot: -8, pose: "float", motion: "float", expr: "calm", facing: -1 }, { at: "L3", expr: "happy", pose: "celebrate" }]),
+      ],
+      props: [
+        P("water", [{ at: 0, x: 420, y: 420 }, { at: "end", x: 660, y: 400 }]),
+        P("water", [{ at: 0, x: 540, y: 380, scale: 0.7 }, { at: "end", x: 600, y: 330 }], { drift: true }),
+      ],
+      overlays: [
+        { type: "nameTag", at: "L1+0.2", until: "L1+2.4", actor: "okafor", name: "Mrs. Okafor", dx: 0, dy: 40 },
+        { type: "stamp", at: "L3+0.8", until: "end", text: "Sealed", x: 1500, y: 760, rot: -6, color: "mint" },
+      ],
+      hold: 1,
+      sfx: [{ at: "L3+0.8", src: "sfx/impact.wav", volume: 0.5 }],
+    },
+    {
+      id: "hours",
+      set: "bedroom",
+      setProps: { tod: "night", zeroG: true },
+      grade: "night",
+      hud: hud("HOURS 1 → 23 / 24"),
+      lines: [
+        "The hours crawl past.",
+        "Hour six. Outside, the sky has turned a darker blue. There is less air left to scatter the sunlight.",
+        "Hour twelve. Near the equator, ocean water is now thousands of kilometers above the planet.",
+        "Hour twenty. Everyone sits down on the floor, holds on to something, and waits.",
+      ],
+      camera: [
+        { at: 0, x: 600, y: 480, zoom: 1.2 },
+        { at: "L3", x: 900, y: 600, zoom: 1 },
+      ],
+      actors: [
+        F("pip", "pip", [{ at: 0, x: 560, y: 520, rot: 0, pose: "float", motion: "float", expr: "worried", facing: -1 }, { at: "L3", x: 900, y: 780, rot: 0, pose: "sit", motion: "idle", expr: "calm", ease: "smooth" }]),
+        F("theo", "theo", [{ at: 0, x: 380, y: 560, rot: 8, pose: "float", motion: "float", expr: "sad", facing: 1 }, { at: "L3", x: 1100, y: 780, rot: 0, pose: "sit", motion: "idle", expr: "calm", facing: -1 }]),
+      ],
+      overlays: [
+        { type: "fact", at: "L1+0.6", until: "L1.end+0.4", text: "Fewer air molecules = less blue light scattered", label: "Hour 6" },
+        { type: "fact", at: "L2+0.6", until: "L2.end+0.4", text: "Equator, hour 12: roughly 14,000 km up", label: "Hour 12" },
+      ],
+      hold: 1,
+    },
+
+    /* =============================================================== PART 6 · HOUR 24 */
+    chapter("ch6", 6, "Hour 24", "What goes up..."),
+    {
+      id: "countdown",
+      set: "kitchen",
+      setProps: { tod: "night", zeroG: true },
+      grade: "night",
+      hud: hud("HOUR 23 / 24", "6:59 AM"),
+      lines: ["Ten seconds to go.", "Five.", "Three. Two. One."],
+      camera: [
+        { at: 0, x: 960, y: 640, zoom: 1.1 },
+        { at: "end", x: 960, y: 700, zoom: 1.35, ease: "in" },
+      ],
+      actors: [
+        F("pip", "pip", [{ at: 0, x: 900, y: 860, pose: "sit", motion: "idle", expr: "worried", facing: 1 }, { at: "L2", expr: "scared" }]),
+        F("theo", "theo", [{ at: 0, x: 1120, y: 860, pose: "sit", motion: "idle", expr: "determined", facing: -1 }]),
+      ],
+      props: [P("coffeeBlob", [{ at: 0, x: 900, y: 520, scale: 2 }, { at: "end", x: 910, y: 560 }], { drift: true })],
+      overlays: [{ type: "countdown", at: 0.1, until: "end", label: "Gravity returns in", from: 10, to: 0, unit: "seconds" }],
+      sfx: [
+        { at: "L0", src: "sfx/tick.wav", volume: 0.5 },
+        { at: "L1", src: "sfx/tick.wav", volume: 0.5 },
+        { at: "L2", src: "sfx/tick.wav", volume: 0.5 },
+        { at: "L2+0.8", src: "sfx/tick.wav", volume: 0.5 },
+        { at: "L2+1.6", src: "sfx/riser.wav", volume: 0.5 },
+      ],
+      hooks: [{ type: "letterbox", at: 0 }],
+    },
+    {
+      id: "drop",
+      set: "kitchen",
+      setProps: { tod: "dawn" },
+      fx: { rays: true },
+      grade: "warm",
+      hud: hud("HOUR 24 / 24", "7:00 AM"),
+      lines: [
+        "*Gravity* *is* *back*.",
+        "Everyone drops about a meter onto the floor, all at once.",
+        "Your floating coffee lands right on your head.",
+        "And for a second, it feels amazing to weigh sixty-two kilograms again.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 700, zoom: 1.3 },
+        { at: "L1", x: 960, y: 640, zoom: 1.05 },
+        { at: "L2", x: 900, y: 700, zoom: 1.4 },
+        { at: "L3", x: 960, y: 620, zoom: 1.05 },
+      ],
+      actors: [
+        A("pip", "pip", [
+          { at: 0, x: 900, y: 860, pose: "starfish", expr: "shocked", motion: "flail" },
+          { at: 0.5, x: 900, y: 980, pose: "sit", expr: "shocked", motion: "idle", ease: "in" },
+          { at: "L2+0.5", expr: "sad" },
+          { at: "L3", expr: "happy", pose: "celebrate" },
+        ], { ripples: [0.5] }),
+        A("theo", "theo", [{ at: 0, x: 1120, y: 860, pose: "starfish", expr: "shocked" }, { at: 0.55, x: 1120, y: 980, pose: "sit", motion: "idle", ease: "in" }, { at: "L2+0.6", expr: "smug" }, { at: "L3", expr: "happy", pose: "celebrate" }]),
+        A("kid1", "kid", [{ at: 0, x: 400, y: 760, pose: "starfish", expr: "shocked" }, { at: 0.6, x: 400, y: 980, pose: "celebrate", expr: "happy", ease: "in" }]),
+      ],
+      props: [
+        P("coffeeBlob", [{ at: 0, x: 900, y: 520, scale: 2 }, { at: "L2", x: 900, y: 520, scale: 2 }, { at: "L2+0.4", x: 900, y: 690, scale: 2.6, opacity: 1, ease: "in" }, { at: "L2+0.6", opacity: 0 }]),
+        P("toast", [{ at: 0, x: 640, y: 400, rot: 40, scale: 0.8 }, { at: 0.6, x: 640, y: 690, rot: 90, ease: "in" }]),
+      ],
+      overlays: [
+        { type: "stamp", at: 0.5, until: "L1", text: "Thud", x: 960, y: 360, rot: -6, color: "cream" },
+        { type: "stamp", at: "L2+0.45", until: "L2.end+0.3", text: "Splash", x: 1250, y: 340, rot: 6, color: "alert" },
+      ],
+      hooks: [
+        { type: "flash", at: 0.5, dur: 0.3 },
+        { type: "shake", at: 0.5, dur: 0.7, amp: 22 },
+        { type: "punch", at: "L2+0.4", zoom: 1.15, dur: 0.8 },
+      ],
+      sfx: [
+        { at: 0.5, src: "sfx/impact.wav", volume: 0.8 },
+        { at: "L2+0.45", src: "sfx/pop.wav", volume: 0.6 },
+      ],
+      hold: 0.6,
+    },
+    {
+      id: "fallback",
+      set: "ocean",
+      setProps: { tod: "dusk" },
+      setKeys: [
+        { at: 0, lift: 1 },
+        { at: "end", lift: 0.05, ease: "in" },
+      ],
+      grade: "alarm",
+      fx: { rain: true },
+      hud: hud("HOUR 24 / 24", "7:01 AM"),
+      lines: [
+        "Outside, it's a very different story.",
+        "Everything that drifted away all day now has to fall back.",
+        "The air rushes home first. Then the water. Rain made of ocean, falling from thousands of kilometers up.",
+        "It would hit harder than any storm in human history.",
+      ],
+      camera: [
+        { at: 0, x: 1200, y: 500, zoom: 0.9 },
+        { at: "end", x: 1200, y: 640, zoom: 1.1 },
+      ],
+      hooks: [
+        { type: "letterbox", at: 0 },
+        { type: "shake", at: "L3", dur: 2, amp: 12 },
+      ],
+      overlays: [{ type: "teaser", at: "L3.end", until: "end", text: "And the space station?", sub: "it's not coming back" }],
+      sfx: [{ at: "L3", src: "sfx/impact.wav", volume: 0.6 }],
+      hold: 2,
+    },
+    {
+      id: "iss-gone",
+      set: "orbit",
+      setProps: { earthX: 360, earthY: 820, earthR: 0.5, moonX: 980, moonY: 600 },
+      hud: hud("HOUR 24 / 24", "7:02 AM"),
+      lines: [
+        "By hour twenty-four, the space station is more than six hundred thousand kilometers out, moving far too fast for Earth to pull it back.",
+        "The Moon settles into a new, slightly stretched orbit.",
+        "And the tides on every beach will be a little different, forever.",
+      ],
+      camera: [{ at: 0, x: 960, y: 540, zoom: 1 }, { at: "end", x: 1100, y: 500, zoom: 1.1 }],
+      props: [P("satellite", [{ at: 0, x: 1500, y: 300, rot: -14, scale: 0.35 }, { at: "end", x: 1900, y: 180, rot: -20, scale: 0.25 }])],
+      overlays: [{ type: "callout", at: "L0+1", until: "L0.end", text: "Space station", x: 1560, y: 290, side: "left" }],
+      hold: 0.8,
+    },
+    {
+      id: "reflect",
+      set: "rooftop",
+      setProps: { tod: "dawn" },
+      fx: { rays: true, dust: true },
+      grade: "warm",
+      hud: hud("DAY 2", "7:30 AM"),
+      lines: [
+        "So if Earth's gravity switched off for a day, the planet itself would probably survive. The world you know would not.",
+        "Gravity isn't just what keeps you on the ground. It holds on to the air you breathe, the oceans, and everyone you love.",
+        "Today, it's holding on to you and Theo, sitting on the roof, watching a very strange sunrise.",
+      ],
+      camera: [
+        { at: 0, x: 960, y: 520, zoom: 0.95 },
+        { at: "end", x: 960, y: 640, zoom: 1.2 },
+      ],
+      actors: [
+        A("pip", "pip", [{ at: 0, x: 880, y: 880, pose: "sit", motion: "idle", expr: "calm", facing: 1 }, { at: "L2", expr: "happy" }]),
+        A("theo", "theo", [{ at: 0, x: 1060, y: 880, pose: "sit", motion: "idle", expr: "calm", facing: -1 }, { at: "L2", expr: "happy" }]),
+      ],
+      hooks: [{ type: "letterbox", at: "L1" }],
+      hold: 2,
+    },
+
+    /* =============================================================== RIPPLE REPORT */
+    {
+      id: "report",
+      set: "void",
+      enter: "ripple",
+      chapter: "Ripple Report",
+      lines: [
+        "Ripple Report. Here's the part that's real.",
+        "To stay on the spinning ground at the equator, you only need about a third of one percent of Earth's gravity.",
+        "The rest is what gives you weight, and what holds down the air and the oceans.",
+        "So which ripple scares you most? The air leaving, the oceans rising, or flying away with the space station?",
+        "Tell us in the comments.",
+      ],
+      hold: 1.2,
+      actors: [
+        F("pip", "pip", [
+          { at: 0, x: 1640, y: 640, scale: 1.1, pose: "float", motion: "float", expr: "think", facing: -1 },
+          { at: "L1", pose: "point", expr: "smug" },
+          { at: "L3", pose: "shrug", expr: "happy" },
+          { at: "L4", pose: "wave", motion: "wave", expr: "happy" },
+        ]),
+      ],
+      overlays: [
+        {
+          type: "report",
+          at: 0.2,
+          until: "end",
+          fact: "Staying on the spinning equator takes only ~0.35% of Earth's gravity. The other 99.65% is your weight.",
+          source: "Centripetal acceleration at the equator: ω²R ≈ 0.034 m/s² vs g ≈ 9.8 m/s²",
+          question: "Which ripple scares you most?",
+          options: ["The air", "The oceans", "The station"],
+        },
+      ],
+    },
+    {
+      id: "end",
+      set: "void",
+      enter: "ripple",
+      chrome: false,
+      lines: ["Next time on Ripple Rules: what if nobody ever needed to sleep?"],
+      hold: 3,
+      overlays: [{ type: "endCard", at: 0.1, until: "end", nextRule: "What if nobody ever needed to sleep?" }],
+    },
+  ],
+};

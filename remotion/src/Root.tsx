@@ -1,0 +1,57 @@
+import React from "react";
+import { Composition, Folder, Still } from "remotion";
+import { CastSheet, CharacterSheet } from "./compositions/CharacterSheet";
+import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandStills";
+import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
+
+/**
+ * Composition registry.
+ * To add an episode: create src/episodes/<id>.ts, register it in src/episodes/index.ts,
+ * then copy the EP01 block below with a new id + episodeId.
+ */
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Folder name="Episodes">
+        <Composition
+          id="EP01-GravityOff"
+          component={Episode}
+          durationInFrames={300}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={{ episodeId: "gravity-off", captions: true, timing: null }}
+          calculateMetadata={calculateEpisodeMetadata}
+        />
+        <Composition
+          id="EP02-GravityOff24h"
+          component={Episode}
+          durationInFrames={300}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={{ episodeId: "gravity-off-24h", captions: true, timing: null }}
+          calculateMetadata={calculateEpisodeMetadata}
+        />
+      </Folder>
+      <Folder name="Thumbnails">
+        <Still
+          id="Thumb-GravityOff"
+          component={Thumbnail}
+          width={1280}
+          height={720}
+          defaultProps={{ lines: ["No", "Gravity", "Today"], highlight: 1, expression: "shocked", pose: "starfish", bg: "midnight", tilt: -14 }}
+        />
+      </Folder>
+      <Folder name="Brand">
+        <Still id="Logo" component={LogoStill} width={800} height={800} />
+        <Still id="Banner" component={Banner} width={2560} height={1440} />
+        <Composition id="IntroSting" component={IntroSting} durationInFrames={75} fps={30} width={1920} height={1080} />
+      </Folder>
+      <Folder name="Dev">
+        <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
+        <Composition id="CastSheet" component={CastSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
+      </Folder>
+    </>
+  );
+};

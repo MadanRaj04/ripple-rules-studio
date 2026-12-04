@@ -1,0 +1,160 @@
+{
+  "voice": "sapi|Microsoft David Desktop|0",
+  "lines": {
+    "wake:0": {
+      "file": "episodes/gravity-off/vo/wake-0-eeaf145e.wav",
+      "seconds": 2.885,
+      "text": "Seven a.m. Your alarm goes off."
+    },
+    "wake:1": {
+      "file": "episodes/gravity-off/vo/wake-1-d1c0b69b.wav",
+      "seconds": 3.833,
+      "text": "You reach over to turn it off, and your whole body lifts off the bed."
+    },
+    "wake:2": {
+      "file": "episodes/gravity-off/vo/wake-2-b7083132.wav",
+      "seconds": 3.406,
+      "text": "Your blanket drifts up to the ceiling. So do you."
+    },
+    "wake:3": {
+      "file": "episodes/gravity-off/vo/wake-3-d3bbada3.wav",
+      "seconds": 2.588,
+      "text": "Overnight, one rule of the world changed."
+    },
+    "rule:0": {
+      "file": "episodes/gravity-off/vo/rule-0-2c2b061e.wav",
+      "seconds": 5.134,
+      "text": "Gravity is off. Everywhere on Earth. For twenty-four hours."
+    },
+    "rule:1": {
+      "file": "episodes/gravity-off/vo/rule-1-de66ad94.wav",
+      "seconds": 2.987,
+      "text": "You still have mass. You just weigh nothing."
+    },
+    "rule:2": {
+      "file": "episodes/gravity-off/vo/rule-2-6e0a62df.wav",
+      "seconds": 3.839,
+      "text": "So the smallest push sends you floating, and nothing slows you down."
+    },
+    "street:0": {
+      "file": "episodes/gravity-off/vo/street-0-864772ba.wav",
+      "seconds": 3.035,
+      "text": "Outside, the whole street is holding on to something."
+    },
+    "street:1": {
+      "file": "episodes/gravity-off/vo/street-1-15c96b96.wav",
+      "seconds": 2.823,
+      "text": "Your neighbor clings to a lamp post like a flag in the wind."
+    },
+    "street:2": {
+      "file": "episodes/gravity-off/vo/street-2-cf5ae5b6.wav",
+      "seconds": 2.103,
+      "text": "A parked car lifts gently off the road."
+    },
+    "street:3": {
+      "file": "episodes/gravity-off/vo/street-3-48a6aba5.wav",
+      "seconds": 2.969,
+      "text": "Every cup of coffee breaks into little floating bubbles."
+    },
+    "street:4": {
+      "file": "episodes/gravity-off/vo/street-4-9be0a791.wav",
+      "seconds": 4.286,
+      "text": "One push off the lamp post, and you glide down the street like an astronaut."
+    },
+    "spin:0": {
+      "file": "episodes/gravity-off/vo/spin-0-f7ed4e9a.wav",
+      "seconds": 3.344,
+      "text": "But here is the strange part. Earth is still spinning."
+    },
+    "spin:1": {
+      "file": "episodes/gravity-off/vo/spin-1-8b0b7a5a.wav",
+      "seconds": 5.986,
+      "text": "At the equator, the ground carries you at about one thousand six hundred and seventy kilometers an hour."
+    },
+    "spin:2": {
+      "file": "episodes/gravity-off/vo/spin-2-f3f815f9.wav",
+      "seconds": 3.816,
+      "text": "Gravity was the only thing bending your path into a circle around the planet."
+    },
+    "spin:3": {
+      "file": "episodes/gravity-off/vo/spin-3-ee130721.wav",
+      "seconds": 4.94,
+      "text": "Without it, you keep going in a straight line, while the ground curves away beneath you."
+    },
+    "rise:0": {
+      "file": "episodes/gravity-off/vo/rise-0-43323f62.wav",
+      "seconds": 3.489,
+      "text": "At first, you rise barely a meter every few seconds."
+    },
+    "rise:1": {
+      "file": "episodes/gravity-off/vo/rise-1-8a4834db.wav",
+      "seconds": 2.602,
+      "text": "After a minute, you are above the rooftops."
+    },
+    "rise:2": {
+      "file": "episodes/gravity-off/vo/rise-2-346821b4.wav",
+      "seconds": 4.663,
+      "text": "After ten minutes, you are six kilometers up, and the air is getting thin."
+    },
+    "rise:3": {
+      "file": "episodes/gravity-off/vo/rise-3-911cf5f3.wav",
+      "seconds": 2.298,
+      "text": "Within an hour, you would be in space."
+    },
+    "anchor:0": {
+      "file": "episodes/gravity-off/vo/anchor-0-0d49feda.wav",
+      "seconds": 1.927,
+      "text": "Except that is not what happens to you."
+    },
+    "anchor:1": {
+      "file": "episodes/gravity-off/vo/anchor-1-1d2376cc.wav",
+      "seconds": 4.635,
+      "text": "Because one minute in, as you drift past the roof, a hand grabs yours."
+    },
+    "anchor:2": {
+      "file": "episodes/gravity-off/vo/anchor-2-94978fdc.wav",
+      "seconds": 5.371,
+      "text": "Theo. Your best friend. One hand on the railing, one hand on you."
+    },
+    "anchor:3": {
+      "file": "episodes/gravity-off/vo/anchor-3-35dec9e8.wav",
+      "seconds": 4.787,
+      "text": "Anything tied to the ground stays with the ground. And now, so do you."
+    },
+    "anchor:4": {
+      "file": "episodes/gravity-off/vo/anchor-4-72ecb5e3.wav",
+      "seconds": 3.13,
+      "text": "You spend the next twenty-four hours holding on to each other."
+    },
+    "report:0": {
+      "file": "episodes/gravity-off/vo/report-0-e6761ce0.wav",
+      "seconds": 2.677,
+      "text": "Ripple Report. This part is real."
+    },
+    "report:1": {
+      "file": "episodes/gravity-off/vo/report-1-7df933e0.wav",
+      "seconds": 4.749,
+      "text": "Earth's surface spins at up to one thousand six hundred and seventy kilometers an hour."
+    },
+    "report:2": {
+      "file": "episodes/gravity-off/vo/report-2-6b3df8aa.wav",
+      "seconds": 2.757,
+      "text": "Gravity is what bends that straight line into a circle."
+    },
+    "report:3": {
+      "file": "episodes/gravity-off/vo/report-3-eb2fe63a.wav",
+      "seconds": 6.21,
+      "text": "So if gravity switched off, what would break first? The oceans, the air, or the buildings?"
+    },
+    "report:4": {
+      "file": "episodes/gravity-off/vo/report-4-685ad359.wav",
+      "seconds": 1.292,
+      "text": "Tell us in the comments."
+    },
+    "end:0": {
+      "file": "episodes/gravity-off/vo/end-0-194d3cd3.wav",
+      "seconds": 3.639,
+      "text": "Next time on Ripple Rules: what if nobody ever needed sleep?"
+    }
+  }
+}

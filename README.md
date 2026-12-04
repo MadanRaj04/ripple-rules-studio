@@ -1,0 +1,60 @@
+# Ripple Rules Studio
+
+Production kit for the **Ripple Rules** YouTube channel: what-if stories starring **Pip**,
+built with [Remotion](https://remotion.dev) (React → MP4). Episodes are plain data files;
+the engine handles the character rig, sets, camera, overlays, captions, voice timing and transitions.
+
+This folder is laid out so it can become a Claude Code skill as-is (see `SKILL.md`).
+
+## Quick start
+
+```powershell
+cd remotion
+npm install
+npm run sfx                      # synthesise sound effects + music bed (once)
+npm run voice -- gravity-off     # generate voice-over + timing manifest
+npm run dev                      # open Remotion Studio to preview / tweak
+npm run storyboard -- EP01-GravityOff   # contact sheet of every scene -> out/storyboard
+npm run render -- EP01-GravityOff out/EP01-GravityOff.mp4
+```
+
+Needs Node 22.18+ (scripts load the `.ts` episode files directly), ffmpeg on PATH, and Windows for
+the offline placeholder voice (`sapi`). For a real narrator, set the episode's
+`voice: { provider: "elevenlabs", voice: "<voice id>" }` and `ELEVENLABS_API_KEY`.
+
+## Compositions
+
+| Id | What |
+|---|---|
+| `EP01-GravityOff` | Pilot episode (~2:10) |
+| `Thumb-GravityOff` | 1280×720 thumbnail |
+| `Logo` | 800×800 channel avatar |
+| `Banner` | 2560×1440 channel art (safe-area aware) |
+| `IntroSting` | 2.5 s logo sting |
+| `CharacterSheet` | Pip model sheet: all poses, expressions, cast |
+
+## Making a new episode
+
+1. Copy `remotion/src/episodes/gravity-off.ts` to `<new-id>.ts` and write the scenes.
+2. Register it in `remotion/src/episodes/index.ts` and add a composition in `remotion/src/Root.tsx`.
+3. `npm run voice -- <new-id>` → `npm run storyboard -- <CompositionId>` → fix → render.
+
+Read `references/` first: style guide, character bible, episode format, writing guide.
+
+## Folder map
+
+```
+SKILL.md              workflow for Claude (skill entry point)
+references/           style guide, character bible, episode schema, writing guide, reference analysis
+remotion/
+  src/brand/          tokens.ts (colours, type, timing), fonts, Logo
+  src/character/      rig.ts (poses, motion cycles, kinematics), expressions, looks, StickFigure
+  src/world/          sets, props, fx
+  src/overlays/       HUD, title, name tag, stat, rule card, big word, diagram, report, end card, captions
+  src/engine/         types (episode schema), timing, Scene, Episode, transitions
+  src/episodes/       episode data files + registry
+  src/compositions/   thumbnails, brand stills, character sheet
+  scripts/            voice.mjs, sfx.mjs, storyboard.mjs, sapi.ps1
+  public/             generated VO, sfx, music
+  out/                renders (ignored by git)
+```

@@ -1,0 +1,60 @@
+# Character bible
+
+## Pip (host — "you")
+
+Pip is a stickman with a round coral head, a thick cream line body and a mint scarf.
+Pip *is the viewer*: the narration says "you" and Pip acts it out.
+
+| Part | Spec | Code |
+|---|---|---|
+| Head | Coral circle r=46, soft lower-right shade (`coralShade`), highlight arc top-left (`coralLight`) | `StickFigure.tsx` |
+| Face | Offset 9 px toward the facing direction (3/4 view). Dot eyes, eyebrows, simple mouth | `expressions.ts` |
+| Body | Torso 15 px, limbs 13 px, round caps, round hands (no fingers), no clothes | `rig.ts` `PROPORTIONS` |
+| Scarf | Mint band at the neck + tapered ribbon tail with notched end. Tail mode follows motion (`hang`, `flutter`, `trail`, `up`) | `StickFigure.tsx` |
+| Ripple | Mint rings at the feet (grounded) or around the body (floating) on rule changes | actor `ripples` |
+| Height | ~300 px at scale 1 (feet to head top) | — |
+
+**Upgrades over the original sketch:** eyebrows (emotion reads at thumbnail size), head shading,
+fabric scarf with physics, back limbs in a darker cream for depth, procedural motion cycles.
+
+## Cast (`looks.ts`)
+
+| Look | Who | Notes |
+|---|---|---|
+| `pip` | Pip | only coral character |
+| `theo` | best friend | lavender, mint cap |
+| `neighbor` | Mrs. Okafor | lavender, hair bun |
+| `kid` | child | small (0.72), hair tuft |
+| `scientist` | expert / explainer | glasses |
+| `crowd`, `crowdBeanie` | background people | darker indigo, low contrast |
+
+Add a recurring character by adding a look. Keep them lavender/indigo; give each one accessory
+(cap, bun, beanie, glasses, tuft, headphones) so they read in silhouette.
+
+## Poses (`POSES` in `rig.ts`)
+
+`stand relaxed wave shock think point reachUp reachDown reachForward celebrate sad shrug sit lie float starfish holdOn curl anchor hug`
+
+Angles are in degrees: 0 = limb down, +90 = forward, 180 = up; negative = backward.
+Arms raised straight up hide behind the big head, so raised poses spread arms forward/back (±100–150°).
+
+## Motion cycles (`motionLayer`)
+
+`none idle walk run float flail swim wave tremble` — layered on top of the current pose.
+Defaults: grounded actors `idle`, floating actors `float`.
+
+## Expressions (`EXPRESSIONS`)
+
+`neutral happy shocked scared think determined sad worried sleep smug awe calm`
+
+Emotion comes from eyes + brows + mouth only. Big white eyes (`shocked`, `scared`, `awe`) are for
+peaks — use them on thumbnails and at most once or twice per scene.
+Blinks are automatic (every ~3.4 s, seeded per actor).
+
+## Checking changes
+
+Render the model sheet after any rig change:
+
+```
+npx remotion still CharacterSheet out/sheet.png --frame=20
+```

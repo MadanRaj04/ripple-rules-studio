@@ -1,0 +1,494 @@
+import React, { useId } from "react";
+import { shade, tint } from "../brand/color";
+import { EXPRESSIONS, ExpressionName, Face } from "./expressions";
+import { Hair, LOOKS, Look, LookName, Outfit } from "./looks";
+import { Pose, PROPORTIONS, solve } from "./rig";
+
+export type ScarfMode = "hang" | "trail" | "up" | "flutter";
+
+/** Key light as seen in figure space: side -1 = light from the back, +1 = from the front. */
+export type FigureLight = { side: -1 | 1; color: string; strength?: number };
+
+export type StickFigureProps = {
+  pose: Pose;
+  expression: ExpressionName;
+  look: LookName | Look;
+  /** per-actor overrides (crowds) */
+  outfit?: Outfit | null;
+  hair?: Hair;
+  /** seconds — drives blink + scarf flutter */
+  t: number;
+  seed?: number;
+  grounded?: boolean;
+  scarf?: ScarfMode;
+  /** rim light on the lit edge of head, body, limbs and clothes */
+  light?: FigureLight | null;
+  /** force eyes closed (blink override) */
+  blink?: boolean;
+};
+
+const L = PROPORTIONS;
+type Pt = { x: number; y: number };
+
+const SCARF_BASE: Record<ScarfMode, { angle: number; amp: number; freq: number }> = {
+  hang: { angle: -40, amp: 7, freq: 0.5 },
+  trail: { angle: -96, amp: 16, freq: 2.2 },
+  up: { angle: -165, amp: 22, freq: 0.7 },
+  flutter: { angle: -70, amp: 26, freq: 1.4 },
+};
+
+const f2 = (n: number) => n.toFixed(2);
+const P = (pts: Pt[]) => pts.map((p, i) => `${i ? "L" : "M"} ${f2(p.x)} ${f2(p.y)}`).join(" ");
+const lerpPt = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const towards = (a: Pt, b: Pt, back: number): Pt => {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  return lerpPt(a, b, Math.max(0, (d - back) / d));
+};
+
+/** A stroked path with an optional rim-light crescent on the lit side. */
+const Stroke: React.FC<{ d: string; color: string; width: number; rim?: { dx: number; dy: number; color: string; op: number } | null }> = ({ d, color, width, rim }) => (
+  <>
+    {rim ? <path d={d} transform={`translate(${rim.dx} ${rim.dy})`} stroke={rim.color} strokeOpacity={rim.op} strokeWidth={width} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
+    <path d={d} stroke={color} strokeWidth={width} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+  </>
+);
+
+const LONG_TOPS = new Set(["dress", "coat", "labcoat"]);
+const TOP_EXT: Record<string, number> = { tee: 8, hoodie: 14, jacket: 14, sweater: 10, suit: 16, labcoat: 74, dress: 82, coat: 66, vest: 10, overalls: 18 };
+
+export const StickFigure: React.FC<StickFigureProps> = ({
+  pose,
+  expression,
+  look: lookIn,
+  outfit: outfitIn,
+  hair: hairIn,
+  t,
+  seed = 1,
+  grounded = true,
+  scarf = "hang",
+  light = null,
+  blink,
+}) => {
+  const uid = useId().replace(/:/g, "");
+  const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
+  const outfit = outfitIn === undefined ? look.outfit : outfitIn;
+  const hair = hairIn ?? look.hair;
+  const face: Face = EXPRESSIONS[expression] ?? EXPRESSIONS.neutral;
+  const sk = solve(pose, grounded);
+
+  const rim = light ? { dx: light.side * 3.4, dy: -1.6, color: light.color, op: light.strength ?? 0.9 } : null;
+  const rimBack = rim ? { ...rim, op: rim.op * 0.45 } : null;
+
+  // body axes
+  const ux = sk.neck.x - sk.hip.x;
+  const uy = sk.neck.y - sk.hip.y;
+  const ul = Math.hypot(ux, uy) || 1;
+  const u = { x: ux / ul, y: uy / ul }; // hip -> neck
+  const p = { x: -u.y, y: u.x }; // forward (perpendicular)
+
+  // deterministic blink every ~3.4s, 3 frames long
+  const blinkPeriod = 3.4 + (seed % 5) * 0.37;
+  const isBlink = blink ?? ((t + seed * 0.9) % blinkPeriod < 0.1);
+
+  /* ------------------------------------------------------------ scarf */
+  let scarfTail = "";
+  let scarfBand = "";
+  if (look.scarf) {
+    const n = sk.neck;
+    const a = { x: n.x - p.x * 17 + u.x * -6, y: n.y - p.y * 17 + u.y * -6 };
+    const b = { x: n.x + p.x * 15 + u.x * -2, y: n.y + p.y * 15 + u.y * -2 };
+    scarfBand = `M ${f2(a.x)} ${f2(a.y)} L ${f2(b.x)} ${f2(b.y)}`;
+    const cfg = SCARF_BASE[scarf];
+    let q = { x: a.x + p.x * 4, y: a.y + p.y * 4 };
+    const pts = [q];
+    const segs = scarf === "hang" ? 4 : 6;
+    const segLen = scarf === "hang" ? 12 : 15;
+    for (let i = 0; i < segs; i++) {
+      const wav = Math.sin(t * Math.PI * 2 * cfg.freq - i * 0.75 + seed) * cfg.amp * (0.35 + i / segs);
+      const ang = ((cfg.angle + wav) * Math.PI) / 180;
+      q = { x: q.x + Math.sin(ang) * segLen, y: q.y + Math.cos(ang) * segLen };
+      pts.push(q);
+    }
+    const left: string[] = [];
+    const right: string[] = [];
+    pts.forEach((c, i) => {
+      const nb = pts[Math.min(i + 1, pts.length - 1)];
+      const pv = pts[Math.max(i - 1, 0)];
+      const dx = nb.x - pv.x;
+      const dy = nb.y - pv.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const w = 11 - (i / (pts.length - 1)) * 3;
+      left.push(`${f2(c.x + (-dy / len) * w)} ${f2(c.y + (dx / len) * w)}`);
+      right.unshift(`${f2(c.x - (-dy / len) * w)} ${f2(c.y - (dx / len) * w)}`);
+    });
+    const end = pts[pts.length - 1];
+    const prev = pts[pts.length - 2];
+    const notch = lerpPt(end, prev, 0.45);
+    scarfTail = `M ${left.join(" L ")} L ${f2(notch.x)} ${f2(notch.y)} L ${right.join(" L ")} Z`;
+  }
+
+  /* ------------------------------------------------------------ clothes */
+  const o = outfit;
+  const sleeveW = 19;
+  const legW = 19;
+  const sleevePath = (sh: Pt, el: Pt, ha: Pt) => (o?.longSleeves ? P([sh, el, towards(el, ha, 9)]) : P([sh, lerpPt(sh, el, 0.55)]));
+  const pantsPath = (hip: Pt, kn: Pt, ft: Pt) => {
+    if (!o || o.bottom === "none" || o.bottom === "skirt") return null;
+    return o.bottom === "shorts" ? P([hip, lerpPt(hip, kn, 0.8)]) : P([hip, kn, towards(kn, ft, 9)]);
+  };
+  const shoe = (kn: Pt, ft: Pt, color: string, key: string) => {
+    const dx = ft.x - kn.x;
+    const dy = ft.y - kn.y;
+    const dl = Math.hypot(dx, dy) || 1;
+    const fw = { x: dy / dl, y: -dx / dl };
+    const c = { x: ft.x + fw.x * 6, y: ft.y + fw.y * 6 };
+    return <ellipse key={key} cx={c.x} cy={c.y} rx={12} ry={7.5} fill={color} transform={`rotate(${(Math.atan2(fw.y, fw.x) * 180) / Math.PI} ${c.x} ${c.y})`} />;
+  };
+
+  const torsoGarment = (() => {
+    if (!o) return null;
+    const ext = TOP_EXT[o.top] ?? 10;
+    const flare = o.top === "dress" ? 30 : o.top === "coat" || o.top === "labcoat" ? 14 : 0;
+    const top = { x: sk.neck.x - u.x * 2, y: sk.neck.y - u.y * 2 };
+    const bot = { x: sk.hip.x - u.x * ext, y: sk.hip.y - u.y * ext };
+    const hw = 21;
+    const bw = 17 + flare;
+    const tl = { x: top.x - p.x * hw, y: top.y - p.y * hw };
+    const tr = { x: top.x + p.x * hw, y: top.y + p.y * hw };
+    const br = { x: bot.x + p.x * bw, y: bot.y + p.y * bw };
+    const bl = { x: bot.x - p.x * bw, y: bot.y - p.y * bw };
+    const body = P([tl, tr, br, bl]) + " Z";
+    const shadeSide = light ? -light.side : -1;
+    const sh = shadeSide > 0 ? P([top, tr, br, bot]) + " Z" : P([top, tl, bl, bot]) + " Z";
+    const at = (k: number, s = 0): Pt => ({ x: top.x + (bot.x - top.x) * k + p.x * s, y: top.y + (bot.y - top.y) * k + p.y * s });
+    const acc = o.accent ?? tint(o.topColor, 0.5);
+    const details: React.ReactNode[] = [];
+    switch (o.top) {
+      case "hoodie":
+        details.push(<path key="str" d={`${P([at(0.05, 4), at(0.3, 5)])} ${P([at(0.05, 10), at(0.28, 11)])}`} stroke={acc} strokeWidth={2.5} strokeLinecap="round" />);
+        details.push(<path key="pk" d={P([at(0.62, -6), at(0.62, 14), at(0.82, 16), at(0.82, -8)]) + " Z"} fill={shade(o.topColor, 0.18)} />);
+        break;
+      case "jacket":
+      case "vest":
+        details.push(<path key="zip" d={P([at(0.02, 6), at(1, 6)])} stroke={acc} strokeWidth={3} strokeOpacity={0.8} />);
+        details.push(<path key="col" d={P([at(0, -12), at(0.14, 2), at(0, 10)])} stroke={shade(o.topColor, 0.25)} strokeWidth={5} fill="none" strokeLinejoin="round" />);
+        break;
+      case "suit":
+        details.push(<path key="shirt" d={P([at(0, -6), at(0.32, 4), at(0, 14)]) + " Z"} fill="#F1EADC" />);
+        details.push(<path key="tie" d={P([at(0.02, 3), at(0.02, 7), at(0.42, 7), at(0.48, 4.5), at(0.42, 2)]) + " Z"} fill={acc} />);
+        break;
+      case "labcoat":
+        details.push(<path key="lap" d={`${P([at(0, -10), at(0.3, 4)])} ${P([at(0, 14), at(0.3, 4)])}`} stroke={shade(o.topColor, 0.18)} strokeWidth={3.5} strokeLinecap="round" />);
+        details.push(<path key="slit" d={P([at(0.3, 4), at(1, 4)])} stroke={shade(o.topColor, 0.22)} strokeWidth={2.5} />);
+        details.push(<rect key="pen" x={at(0.32, 10).x - 1.5} y={at(0.32, 10).y - 8} width={3} height={10} fill={acc} transform={`rotate(0)`} />);
+        break;
+      case "sweater":
+        details.push(<path key="band" d={P([at(0.38, -16), at(0.38, 16), at(0.5, 16), at(0.5, -16)]) + " Z"} fill={acc} fillOpacity={0.55} />);
+        break;
+      case "dress":
+        details.push(<path key="belt" d={P([at(0.42, -15), at(0.42, 15), at(0.48, 16), at(0.48, -16)]) + " Z"} fill={acc} />);
+        break;
+      case "coat":
+        details.push(<circle key="b1" cx={at(0.3, 6).x} cy={at(0.3, 6).y} r={2.6} fill={acc} />);
+        details.push(<circle key="b2" cx={at(0.5, 6).x} cy={at(0.5, 6).y} r={2.6} fill={acc} />);
+        break;
+      case "overalls":
+        details.push(<path key="strap" d={`${P([at(0, -8), at(0.4, -6)])} ${P([at(0, 9), at(0.4, 8)])}`} stroke={shade(o.topColor, 0.2)} strokeWidth={3.5} />);
+        details.push(<rect key="patch" x={at(0.3, 2).x - 6} y={at(0.3, 2).y - 5} width={12} height={10} rx={2} fill={acc} />);
+        break;
+      default:
+        details.push(<path key="neck" d={`M ${f2(at(0, -7).x)} ${f2(at(0, -7).y)} Q ${f2(at(0.08, 3).x)} ${f2(at(0.08, 3).y)} ${f2(at(0, 12).x)} ${f2(at(0, 12).y)}`} stroke={shade(o.topColor, 0.25)} strokeWidth={3} fill="none" />);
+    }
+    const skirt =
+      o.bottom === "skirt" ? (
+        <path
+          d={P([
+            { x: sk.hip.x - p.x * 15 + u.x * 6, y: sk.hip.y - p.y * 15 + u.y * 6 },
+            { x: sk.hip.x + p.x * 15 + u.x * 6, y: sk.hip.y + p.y * 15 + u.y * 6 },
+            { x: sk.hip.x + p.x * 27 - u.x * 44, y: sk.hip.y + p.y * 27 - u.y * 44 },
+            { x: sk.hip.x - p.x * 27 - u.x * 44, y: sk.hip.y - p.y * 27 - u.y * 44 },
+          ]) + " Z"}
+          fill={o.bottomColor}
+          stroke={o.bottomColor}
+          strokeWidth={8}
+          strokeLinejoin="round"
+        />
+      ) : null;
+    const hood =
+      o.top === "hoodie" ? <ellipse cx={sk.neck.x - p.x * 12 + u.x * 2} cy={sk.neck.y - p.y * 12 + u.y * 2} rx={19} ry={13} fill={shade(o.topColor, 0.2)} /> : null;
+    return {
+      hood,
+      node: (
+        <g>
+          {skirt}
+          {rim ? <path d={body} transform={`translate(${rim.dx} ${rim.dy})`} fill={rim.color} fillOpacity={rim.op} stroke={rim.color} strokeOpacity={rim.op} strokeWidth={10} strokeLinejoin="round" /> : null}
+          <path d={body} fill={o.topColor} stroke={o.topColor} strokeWidth={10} strokeLinejoin="round" />
+          <path d={sh} fill="#12112A" fillOpacity={0.16} />
+          {details}
+        </g>
+      ),
+    };
+  })();
+
+  const longTop = o ? LONG_TOPS.has(o.top) : false;
+  const sleeveCol = o ? tint(o.topColor, 0.12) : look.limb;
+
+  const backLeg = (
+    <g>
+      <Stroke d={P([sk.hip, sk.kneeB, sk.footB])} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
+      {o && pantsPath(sk.hip, sk.kneeB, sk.footB) ? <Stroke d={pantsPath(sk.hip, sk.kneeB, sk.footB)!} color={shade(o.bottomColor, 0.2)} width={legW} rim={rimBack} /> : null}
+      {o ? shoe(sk.kneeB, sk.footB, shade(o.shoes, 0.2), "sb") : null}
+    </g>
+  );
+  const frontLeg = (
+    <g>
+      <Stroke d={P([sk.hip, sk.kneeF, sk.footF])} color={look.limb} width={L.limbWidth} rim={rim} />
+      {o && pantsPath(sk.hip, sk.kneeF, sk.footF) ? <Stroke d={pantsPath(sk.hip, sk.kneeF, sk.footF)!} color={o.bottomColor} width={legW} rim={rim} /> : null}
+      {o ? shoe(sk.kneeF, sk.footF, o.shoes, "sf") : null}
+    </g>
+  );
+  const backArm = (
+    <g>
+      <Stroke d={P([sk.shoulder, sk.elbowB, sk.handB])} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
+      {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowB, sk.handB)} color={shade(o.topColor, 0.25)} width={sleeveW} rim={rimBack} /> : null}
+      <circle cx={sk.handB.x} cy={sk.handB.y} r={8.5} fill={look.limbBack} />
+    </g>
+  );
+  const frontArm = (
+    <g>
+      <Stroke d={P([sk.shoulder, sk.elbowF, sk.handF])} color={look.limb} width={L.limbWidth} rim={rim} />
+      {o ? <path d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} stroke="#12112A" strokeOpacity={0.28} strokeWidth={sleeveW + 5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} color={sleeveCol} width={sleeveW} rim={rim} /> : null}
+      {rim ? <circle cx={sk.handF.x + rim.dx} cy={sk.handF.y + rim.dy} r={8.5} fill={rim.color} fillOpacity={rim.op} /> : null}
+      <circle cx={sk.handF.x} cy={sk.handF.y} r={8.5} fill={look.limb} />
+    </g>
+  );
+  const torso = o ? torsoGarment?.node : <Stroke d={`M ${f2(sk.hip.x)} ${f2(sk.hip.y)} L ${f2(sk.neck.x)} ${f2(sk.neck.y)}`} color={look.limb} width={L.torsoWidth} rim={rim} />;
+
+  /* ------------------------------------------------------------ face */
+  const fx = 9;
+  const eyeY = -4;
+  const eyes: [number, number][] = [
+    [fx - 14, eyeY],
+    [fx + 13, eyeY],
+  ];
+  const eyeType = isBlink && face.eyes !== "closed" ? "closed" : face.eyes;
+  const [lx, ly] = face.look;
+  const shine = "#FFF4E0";
+
+  const renderEye = ([ex, ey]: [number, number], i: number) => {
+    switch (eyeType) {
+      case "big":
+        return (
+          <g key={i}>
+            <circle cx={ex} cy={ey} r={12} fill="#FFF4E0" />
+            <circle cx={ex + lx * 0.8} cy={ey + ly * 0.8} r={5.5} fill={look.face} />
+            <circle cx={ex + lx * 0.8 + 2} cy={ey + ly * 0.8 - 2.2} r={1.8} fill={shine} />
+          </g>
+        );
+      case "closed":
+        return <path key={i} d={`M ${ex - 7} ${ey} Q ${ex} ${ey + 5} ${ex + 7} ${ey}`} stroke={look.face} strokeWidth={4} fill="none" strokeLinecap="round" />;
+      case "happy":
+        return <path key={i} d={`M ${ex - 7} ${ey + 3} Q ${ex} ${ey - 7} ${ex + 7} ${ey + 3}`} stroke={look.face} strokeWidth={4.5} fill="none" strokeLinecap="round" />;
+      case "half":
+        return (
+          <g key={i}>
+            <circle cx={ex + lx} cy={ey + 1 + ly} r={5.5} fill={look.face} />
+            <path d={`M ${ex - 8} ${ey - 2} L ${ex + 8} ${ey - 2}`} stroke={look.face} strokeWidth={4} strokeLinecap="round" />
+          </g>
+        );
+      default:
+        return (
+          <g key={i}>
+            <circle cx={ex + lx} cy={ey + ly} r={6.2} fill={look.face} />
+            <circle cx={ex + lx + 2} cy={ey + ly - 2.2} r={1.9} fill={shine} />
+          </g>
+        );
+    }
+  };
+
+  const renderBrow = ([ex, ey]: [number, number], i: number) => {
+    if (!face.brows) return null;
+    const [tilt, lift] = face.brows;
+    const by = ey - 19 + lift - (eyeType === "big" ? 5 : 0);
+    const rot = i === 0 ? tilt : -tilt;
+    return <line key={`b${i}`} x1={ex - 8} y1={by} x2={ex + 8} y2={by} stroke={look.face} strokeWidth={4.5} strokeLinecap="round" transform={`rotate(${rot} ${ex} ${by})`} />;
+  };
+
+  const mx = fx;
+  const my = 19;
+  const tongue = "#E9798A";
+  const mouth = (() => {
+    const s = { stroke: look.face, strokeWidth: 4.5, fill: "none", strokeLinecap: "round" as const };
+    switch (face.mouth) {
+      case "smile":
+        return <path d={`M ${mx - 8} ${my - 1} Q ${mx} ${my + 7} ${mx + 8} ${my - 1}`} {...s} />;
+      case "grin":
+        return (
+          <g>
+            <path d={`M ${mx - 12} ${my - 3} Q ${mx} ${my + 17} ${mx + 12} ${my - 3} Z`} fill={look.face} />
+            <ellipse cx={mx + 1} cy={my + 6} rx={5} ry={2.6} fill={tongue} />
+          </g>
+        );
+      case "open":
+        return (
+          <g>
+            <ellipse cx={mx} cy={my + 3} rx={8} ry={11} fill={look.face} />
+            <ellipse cx={mx} cy={my + 9} rx={5} ry={3.2} fill={tongue} />
+          </g>
+        );
+      case "o":
+        return <ellipse cx={mx} cy={my + 2} rx={5} ry={6.5} fill={look.face} />;
+      case "flat":
+        return <path d={`M ${mx - 8} ${my + 1} L ${mx + 8} ${my + 1}`} {...s} />;
+      case "frown":
+        return <path d={`M ${mx - 9} ${my + 5} Q ${mx} ${my - 3} ${mx + 9} ${my + 5}`} {...s} />;
+      case "wobble":
+        return <path d={`M ${mx - 10} ${my + 2} q 3.3 -4 6.6 0 q 3.3 4 6.6 0 q 3.3 -4 6.6 0`} {...s} />;
+      case "smirk":
+        return <path d={`M ${mx - 8} ${my + 2} Q ${mx + 2} ${my + 6} ${mx + 10} ${my - 3}`} {...s} />;
+      default:
+        return null;
+    }
+  })();
+
+  /* ------------------------------------------------------------ hair + accessories (head space) */
+  const R = L.headR;
+  const hc = look.hairColor;
+  const hairBack = (() => {
+    switch (hair) {
+      case "long":
+        return <path d={`M ${-R + 2} -6 Q ${-R - 6} 40 ${-R + 10} 62 L ${-10} 56 Q -20 20 -10 -10 Z`} fill={hc} />;
+      case "bun":
+        return <circle cx={-28} cy={-48} r={17} fill={hc} />;
+      case "bob":
+        return <path d={`M ${-R - 2} -8 Q ${-R - 6} 30 ${-R + 8} 40 L -14 38 Q -24 10 -18 -12 Z`} fill={hc} />;
+      default:
+        return null;
+    }
+  })();
+  const hairFront = (() => {
+    const dome = `M ${-R - 2} -2 A ${R + 2} ${R + 2} 0 0 1 ${R + 2} -6 Q ${R - 6} -26 ${R - 22} -26 Q ${8} -34 ${-8} -28 Q ${-26} -24 ${-R + 2} -12 Z`;
+    switch (hair) {
+      case "short":
+      case "bun":
+      case "long":
+      case "bob":
+        return <path d={dome} fill={hc} />;
+      case "spiky":
+        return (
+          <g fill={hc}>
+            <path d={dome} />
+            <path d={`M -30 -36 L -26 -58 L -14 -42 L -6 -64 L 4 -44 L 16 -60 L 22 -40 L 34 -50 L 34 -30 Z`} />
+          </g>
+        );
+      case "curly":
+        return (
+          <g fill={hc}>
+            {[-38, -24, -8, 8, 24, 36].map((x, i) => (
+              <circle key={i} cx={x} cy={-30 - Math.cos((x / R) * 1.4) * 14} r={14} />
+            ))}
+            <circle cx={-42} cy={-14} r={11} />
+          </g>
+        );
+      case "tuft":
+        return <path d="M -6 -44 q 4 -18 14 -14 q -8 2 -4 12" fill="none" stroke={hc} strokeWidth={5} strokeLinecap="round" />;
+      default:
+        return null;
+    }
+  })();
+  const accessory = (() => {
+    const c = look.accessoryColor;
+    switch (look.accessory) {
+      case "cap":
+      case "pilotCap":
+        return (
+          <g>
+            <path d={`M ${-R - 1} -12 A ${R + 1} ${R + 1} 0 0 1 ${R + 1} -12 Z`} fill={c} />
+            <rect x={18} y={-18} width={54} height={10} rx={5} fill={shade(c, 0.15)} />
+            {look.accessory === "pilotCap" ? <circle cx={6} cy={-30} r={6} fill="#C9B26B" /> : null}
+          </g>
+        );
+      case "beanie":
+        return (
+          <g>
+            <path d={`M ${-R - 2} -12 A ${R + 2} ${R + 2} 0 0 1 ${R + 2} -12 Z`} fill={c} />
+            <rect x={-R - 3} y={-20} width={R * 2 + 6} height={12} rx={6} fill={shade(c, 0.15)} />
+            <circle cx={0} cy={-R - 8} r={9} fill={c} />
+          </g>
+        );
+      case "glasses":
+        return (
+          <g stroke={c} strokeWidth={3.5} fill="none">
+            <circle cx={eyes[0][0]} cy={eyes[0][1]} r={11.5} />
+            <circle cx={eyes[1][0]} cy={eyes[1][1]} r={11.5} />
+            <line x1={eyes[0][0] + 11.5} y1={eyeY} x2={eyes[1][0] - 11.5} y2={eyeY} />
+          </g>
+        );
+      case "headphones":
+        return (
+          <g>
+            <path d={`M -40 -6 A 42 42 0 0 1 40 -22`} fill="none" stroke={c} strokeWidth={7} strokeLinecap="round" />
+            <rect x={-46} y={-14} width={16} height={26} rx={7} fill={c} />
+          </g>
+        );
+      case "helmet":
+        return (
+          <g>
+            <circle r={R + 16} fill="#FFFFFF" fillOpacity={0.1} stroke={c} strokeWidth={6} />
+            <path d={`M -30 -40 A 50 50 0 0 1 10 -56`} stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={6} fill="none" strokeLinecap="round" />
+          </g>
+        );
+      default:
+        return null;
+    }
+  })();
+
+  const { headC, headAngle } = sk;
+  const gid = `hg${uid}`;
+  const rimArc = light
+    ? light.side > 0
+      ? `M ${R * 0.15} ${-R * 0.99} A ${R} ${R} 0 0 1 ${R * 0.6} ${R * 0.8}`
+      : `M ${-R * 0.15} ${-R * 0.99} A ${R} ${R} 0 0 0 ${-R * 0.6} ${R * 0.8}`
+    : null;
+
+  return (
+    <g>
+      {backLeg}
+      {backArm}
+      {torsoGarment?.hood ?? null}
+      {look.scarf ? <path d={scarfTail} fill={shade(look.scarf, 0.12)} stroke={shade(look.scarf, 0.12)} strokeWidth={3} strokeLinejoin="round" /> : null}
+      {longTop ? frontLeg : null}
+      {torso}
+      {longTop ? null : frontLeg}
+      {look.scarf ? <path d={scarfBand} stroke={look.scarf} strokeWidth={17} strokeLinecap="round" /> : null}
+      {/* head */}
+      <g transform={`translate(${f2(headC.x)} ${f2(headC.y)}) rotate(${f2(headAngle)})`}>
+        <defs>
+          <radialGradient id={gid} cx="36%" cy="30%" r="78%">
+            <stop offset="0%" stopColor={look.headLight} />
+            <stop offset="42%" stopColor={look.head} />
+            <stop offset="100%" stopColor={look.headShade} />
+          </radialGradient>
+        </defs>
+        {hairBack}
+        {rim ? <circle cx={rim.dx * 1.2} cy={rim.dy} r={R} fill={rim.color} fillOpacity={rim.op} /> : null}
+        <circle r={R} fill={`url(#${gid})`} />
+        {rimArc ? <path d={rimArc} stroke={light!.color} strokeOpacity={(light!.strength ?? 0.9) * 0.9} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
+        {hairFront}
+        {look.blush ? (
+          <g fill={look.headShade} opacity={0.55}>
+            <ellipse cx={fx - 26} cy={10} rx={7} ry={4} />
+            <ellipse cx={fx + 25} cy={10} rx={7} ry={4} />
+          </g>
+        ) : null}
+        {eyes.map(renderEye)}
+        {eyes.map(renderBrow)}
+        {mouth}
+        {face.sweat ? <path d="M 40 -22 q 6 10 0 14 q -6 -4 0 -14 Z" fill="#BDEFFF" opacity={0.9} /> : null}
+        {accessory}
+      </g>
+      {frontArm}
+    </g>
+  );
+};

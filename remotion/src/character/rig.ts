@@ -1,0 +1,248 @@
+/**
+ * Stick-figure rig. A pose is a handful of joint angles (degrees); forward
+ * kinematics turns it into points. Angles:
+ *   0   = limb points straight down
+ *   +90 = limb points forward (the way the figure faces)
+ *   180 = straight up
+ * Elbow bends are added to the upper-arm angle (+ = forearm swings forward/up).
+ * Knee bends are added to the thigh angle (- = shin swings back, the natural way).
+ * "B" = back limb (drawn behind the body, slightly darker). "F" = front limb.
+ */
+
+export type Pose = {
+  lean: number; // torso lean, + = forward
+  head: number; // head tilt relative to torso, + = nod forward
+  sB: number;
+  eB: number;
+  sF: number;
+  eF: number;
+  hB: number;
+  kB: number;
+  hF: number;
+  kF: number;
+};
+
+export const PROPORTIONS = {
+  thigh: 52,
+  shin: 52,
+  torso: 92,
+  neck: 8,
+  headR: 46,
+  upperArm: 46,
+  foreArm: 44,
+  shoulderDrop: 20,
+  limbWidth: 13,
+  torsoWidth: 15,
+};
+
+const P = (p: Partial<Pose>): Pose => ({
+  lean: 0,
+  head: 0,
+  sB: 8,
+  eB: 10,
+  sF: -6,
+  eF: 12,
+  hB: 7,
+  kB: -5,
+  hF: -7,
+  kF: 0,
+  ...p,
+});
+
+/** The pose library. Add new poses here; they become available to every episode. */
+export const POSES = {
+  stand: P({}),
+  relaxed: P({ sB: 4, eB: 6, sF: -2, eF: 8, head: 4 }),
+  wave: P({ sF: 112, eF: 52, sB: 6, eB: 10, head: -4 }),
+  shock: P({ lean: -8, head: -8, sB: -104, eB: -42, sF: 104, eF: 42, hB: 12, kB: -6, hF: -12, kF: -4 }),
+  think: P({ head: 8, lean: 2, sF: 40, eF: 130, sB: 25, eB: 85 }),
+  point: P({ sF: 92, eF: 0, sB: 6, eB: 12, head: -2 }),
+  reachUp: P({ lean: 6, sF: 138, eF: 18, sB: -146, eB: -14, head: -14 }),
+  reachDown: P({ lean: 18, head: 22, sF: 18, eF: 2, sB: 30, eB: 40, hB: -20, kB: -30, hF: 10, kF: -20 }),
+  reachForward: P({ lean: 10, sF: 80, eF: 4, sB: 70, eB: 10 }),
+  celebrate: P({ sB: -118, eB: -26, sF: 118, eF: 26, head: -10, hB: 8, hF: -8 }),
+  sad: P({ lean: 12, head: 18, sB: 0, eB: 4, sF: -2, eF: 4 }),
+  shrug: P({ head: -6, sB: 35, eB: 105, sF: 30, eF: 110 }),
+  sit: P({ lean: -4, hB: 88, kB: -92, hF: 84, kF: -86, sF: 35, eF: 45, sB: 30, eB: 40 }),
+  lie: P({ sB: 6, eB: 4, sF: 2, eF: 4, hB: 2, kB: 0, hF: -2, kF: 0, head: -4 }),
+  float: P({ lean: 8, head: -6, sB: -64, eB: 24, sF: 104, eF: 24, hB: 26, kB: -42, hF: -18, kF: -30 }),
+  starfish: P({ lean: 0, head: -4, sB: -112, eB: 6, sF: 116, eF: 4, hB: 26, kB: -6, hF: -26, kF: -6 }),
+  holdOn: P({ lean: 4, head: -10, sB: -150, eB: -8, sF: 146, eF: 10, hB: 22, kB: -18, hF: 40, kF: -24 }),
+  curl: P({ lean: 30, head: 25, sB: 60, eB: 110, sF: 70, eF: 110, hB: 95, kB: -120, hF: 90, kF: -115 }),
+  anchor: P({ lean: -6, head: -16, sF: 150, eF: 8, sB: -40, eB: 10, hB: 12, kB: -4, hF: -14, kF: 0 }),
+  hug: P({ lean: 4, sB: 80, eB: 60, sF: 85, eF: 55, head: 6 }),
+} satisfies Record<string, Pose>;
+
+export type PoseName = keyof typeof POSES;
+
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export const lerpPose = (a: Pose, b: Pose, t: number): Pose => {
+  const out = {} as Pose;
+  (Object.keys(a) as (keyof Pose)[]).forEach((k) => {
+    out[k] = lerp(a[k], b[k], t);
+  });
+  return out;
+};
+
+export const addPose = (a: Pose, d: Partial<Pose>): Pose => {
+  const out = { ...a };
+  (Object.keys(d) as (keyof Pose)[]).forEach((k) => {
+    out[k] = a[k] + (d[k] ?? 0);
+  });
+  return out;
+};
+
+/** Procedural motion cycles layered on top of a pose. */
+export type Motion = "none" | "idle" | "walk" | "run" | "float" | "flail" | "wave" | "swim" | "tremble";
+
+/** Returns a pose delta + body offset for a motion at time t (seconds). */
+export const motionLayer = (
+  motion: Motion,
+  t: number,
+  seed: number,
+): { d: Partial<Pose>; bob: number; spin: number } => {
+  const ph = t * Math.PI * 2;
+  const s = seed * 1.7;
+  switch (motion) {
+    case "idle": {
+      const b = Math.sin(ph / 3.2 + s);
+      return { d: { lean: b * 1.2, sB: b * 2, sF: -b * 2, head: b * 1.5 }, bob: 0, spin: 0 };
+    }
+    case "walk": {
+      const w = Math.sin(ph / 0.95 + s);
+      const c = Math.cos(ph / 0.95 + s);
+      return {
+        d: {
+          lean: 4,
+          hF: w * 26,
+          hB: -w * 26,
+          kF: -Math.max(0, -c) * 38 - 4,
+          kB: -Math.max(0, c) * 38 - 4,
+          sF: -w * 22,
+          sB: w * 22,
+          eF: 14,
+          eB: 14,
+        },
+        bob: Math.abs(c) * -4,
+        spin: 0,
+      };
+    }
+    case "run": {
+      const w = Math.sin(ph / 0.56 + s);
+      const c = Math.cos(ph / 0.56 + s);
+      return {
+        d: {
+          lean: 16,
+          head: -10,
+          hF: w * 48,
+          hB: -w * 48,
+          kF: -Math.max(0, -c) * 85 - 10,
+          kB: -Math.max(0, c) * 85 - 10,
+          sF: -w * 55,
+          sB: w * 55,
+          eF: 85,
+          eB: 85,
+        },
+        bob: Math.abs(c) * -10,
+        spin: 0,
+      };
+    }
+    case "float": {
+      const a = Math.sin(ph / 3.4 + s);
+      const b = Math.sin(ph / 2.6 + s * 2);
+      return {
+        d: { sB: a * 10, sF: -b * 12, eB: b * 8, eF: a * 8, hB: b * 8, hF: -a * 8, kB: a * 10, kF: b * 10, head: a * 4 },
+        bob: Math.sin(ph / 4 + s) * 10,
+        spin: Math.sin(ph / 7 + s) * 6,
+      };
+    }
+    case "flail": {
+      const a = Math.sin(ph / 0.42 + s);
+      const b = Math.sin(ph / 0.37 + s + 1.3);
+      return {
+        d: { sB: a * 55, sF: -b * 55, eB: b * 35, eF: a * 35, hB: b * 25, hF: -a * 25, kB: -Math.abs(a) * 30, kF: -Math.abs(b) * 30, head: a * 6 },
+        bob: Math.sin(ph / 0.5) * 4,
+        spin: Math.sin(ph / 3 + s) * 10,
+      };
+    }
+    case "swim": {
+      const a = Math.sin(ph / 1.1 + s);
+      return {
+        d: { sF: a * 70 + 60, sB: -a * 70 + 60, eF: 20, eB: 20, hF: a * 18, hB: -a * 18 },
+        bob: a * 6,
+        spin: 0,
+      };
+    }
+    case "wave": {
+      const a = Math.sin(ph / 0.5);
+      return { d: { eF: a * 28, sF: a * 6 }, bob: 0, spin: 0 };
+    }
+    case "tremble": {
+      const a = Math.sin(ph / 0.09 + s);
+      return { d: { lean: a * 1.2, head: a * 2, sB: a * 2, sF: -a * 2 }, bob: a * 1, spin: 0 };
+    }
+    default:
+      return { d: {}, bob: 0, spin: 0 };
+  }
+};
+
+type Pt = { x: number; y: number };
+const dir = (deg: number): Pt => {
+  const r = (deg * Math.PI) / 180;
+  return { x: Math.sin(r), y: Math.cos(r) };
+};
+const add = (a: Pt, d: Pt, len: number): Pt => ({ x: a.x + d.x * len, y: a.y + d.y * len });
+
+export type Skeleton = {
+  hip: Pt;
+  neck: Pt;
+  shoulder: Pt;
+  headC: Pt;
+  headAngle: number;
+  elbowB: Pt;
+  handB: Pt;
+  elbowF: Pt;
+  handF: Pt;
+  kneeB: Pt;
+  footB: Pt;
+  kneeF: Pt;
+  footF: Pt;
+};
+
+/**
+ * Forward kinematics. Returns joint points in figure space.
+ * grounded=true  -> origin (0,0) is the ground point under the lowest foot.
+ * grounded=false -> origin (0,0) is the hip (good pivot for floating / spinning).
+ */
+export const solve = (p: Pose, grounded: boolean): Skeleton => {
+  const L = PROPORTIONS;
+  const hip: Pt = { x: 0, y: 0 };
+  const up = { x: Math.sin((p.lean * Math.PI) / 180), y: -Math.cos((p.lean * Math.PI) / 180) };
+  const neck = add(hip, up, L.torso);
+  const shoulder = add(neck, up, -L.shoulderDrop);
+  const headAngle = p.lean + p.head;
+  const hu = { x: Math.sin((headAngle * Math.PI) / 180), y: -Math.cos((headAngle * Math.PI) / 180) };
+  const headC = add(neck, hu, L.neck + L.headR);
+
+  const elbowB = add(shoulder, dir(p.lean + p.sB), L.upperArm);
+  const handB = add(elbowB, dir(p.lean + p.sB + p.eB), L.foreArm);
+  const elbowF = add(shoulder, dir(p.lean + p.sF), L.upperArm);
+  const handF = add(elbowF, dir(p.lean + p.sF + p.eF), L.foreArm);
+
+  const kneeB = add(hip, dir(p.hB), L.thigh);
+  const footB = add(kneeB, dir(p.hB + p.kB), L.shin);
+  const kneeF = add(hip, dir(p.hF), L.thigh);
+  const footF = add(kneeF, dir(p.hF + p.kF), L.shin);
+
+  const sk: Skeleton = { hip, neck, shoulder, headC, headAngle, elbowB, handB, elbowF, handF, kneeB, footB, kneeF, footF };
+  if (!grounded) return sk;
+
+  const lowest = Math.max(footB.y, footF.y);
+  const out = {} as Skeleton;
+  (Object.keys(sk) as (keyof Skeleton)[]).forEach((k) => {
+    const v = sk[k];
+    (out as Record<string, unknown>)[k] = typeof v === "number" ? v : { x: v.x, y: v.y - lowest };
+  });
+  return out;
+};
