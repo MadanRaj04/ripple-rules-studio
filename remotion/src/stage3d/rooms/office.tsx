@@ -2,7 +2,7 @@ import { mix } from "../../brand/color";
 import { fonts } from "../../brand/fonts";
 import { DISTANT_CITY, NATURAL_SKY } from "../../world/palettes";
 import type { Drawable, Item, V3 } from "../stage";
-import { box, drawOne, lit, quad } from "../stage";
+import { box, drawOne, fogBand, lit, quad } from "../stage";
 import { cityBand, item, num, shell, solid, str, type Room } from "./kit";
 
 /**
@@ -45,8 +45,13 @@ export const office: Room = (o, _t, u) => {
   const under: Drawable[] = [];
   // the city outside the left-wall windows (to -x), on floor 6
   const g = -2200;
-  under.push(...cityBand({ z0: -2000, z1: 9000, x0: -9000, x1: -2600, groundY: g, base: night ? DISTANT_CITY.night : DISTANT_CITY.day, hazeColor: sky[2], lit: night ? 1 : 0.1, seed: 21, n: 50 }).map((d) => d));
-  under.push(quad([-14000, g, -6000], [-W, g, -6000], [-W, g, 14000], [-14000, g, 14000], night ? "#2A2C33" : "#7C7E80", { normal: [0, 1, 0] }));
+  // the ground runs to the horizon; the blocks stand in rows along streets with their fronts to the office (+x),
+  // row after row: the far rows under the fog band, the nearer ones over it
+  under.push(quad([-90000, g, -40000], [-W, g, -40000], [-W, g, 50000], [-90000, g, 50000], night ? "#2A2C33" : "#7C7E80", { normal: [0, 1, 0] }));
+  const city = (x0: number, x1: number) => cityBand({ z0: -14000, z1: 18000, x0, x1, groundY: g, base: night ? DISTANT_CITY.night : DISTANT_CITY.day, hazeColor: sky[2], lit: night ? 1 : 0.1, seed: 21 - x1, facing: "+x", ref: 2600 });
+  under.push(...city(-2600 - 2600 * 12, -2600 - 2600 * 4));
+  under.push(fogBand({ color: sky[2], start: 7000, end: 40000, ground: g }, `of${u}`));
+  under.push(...city(-2600 - 2600 * 4, -2600));
   const wins: [number, number, number, number][] = [
     [200, 600, 150, 520],
     [760, 1160, 150, 520],

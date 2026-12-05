@@ -1,11 +1,11 @@
 import { mix } from "../../brand/color";
 import { fonts } from "../../brand/fonts";
-import { DISTANT_CITY, NATURAL_SKY } from "../../world/palettes";
+import { NATURAL_SKY } from "../../world/palettes";
 import { actorItem } from "../actor3d";
 import type { Basis, Drawable, Item, V3 } from "../stage";
 import { box, drawOne, floorEllipse, quad } from "../stage";
 import { decal } from "./decal";
-import { cityBand, item, num, rnd, solid, str, type Room } from "./kit";
+import { item, num, rnd, solid, str, type Room } from "./kit";
 import { starDome } from "./sky";
 
 /**
@@ -72,6 +72,10 @@ const LAMP_X = KERB + 60;
 const ARM = 260;
 const Z_NEAR = -6000;
 const Z_FAR = 16000;
+/** the building rows run on past both ends of the street, the same blocks facing the road, until the fog takes them
+ *  (a band of towers across the far end, facing the camera, read as a wall standing in the road) */
+const B_NEAR = -34000;
+const B_FAR = 52000;
 /** the road surface runs on far past the buildings, into the fog, both ways */
 const R_NEAR = -60000;
 const R_FAR = 70000;
@@ -85,7 +89,7 @@ const TRAM = { x0: 100, x1: 600, floor: 12, top: 640, len: 4400 };
 export const TRAM_ROWS = [-760, -1400, -1740, -2080, -2420, -3400, -3740, -4080];
 const TRAM_DOORS = [-1000, -3000];
 
-type Bld = { z0: number; z1: number; h: number; col: string; shop?: string; sub?: string; neon?: string; inside?: "gym" | "bakery" | "coffee" | "laundry" | "shop"; tall?: boolean };
+type Bld = { z0: number; z1: number; h: number; col: string; shop?: string; sub?: string; neon?: string; inside?: "gym" | "bakery" | "coffee" | "laundry" | "shop"; tall?: boolean; far?: boolean };
 const FACADES = ["#5B4A44", "#4E5A63", "#6B5E4F", "#3F4B57", "#5A5048", "#4F5B52", "#6A5446", "#465260"];
 
 const side = (s: -1 | 1): Bld[] => {
@@ -113,13 +117,26 @@ const side = (s: -1 | 1): Bld[] => {
           { z0: 5550, z1: 6450, h: 4200, col: FACADES[5] },
         ];
   const out = [...fixed];
+  // on up the street: shops as far as Z_FAR, then plain blocks (`far`) on into the fog
   let z = 6450;
   let i = 0;
-  while (z < Z_FAR) {
+  while (z < B_FAR) {
     const k = i + (s > 0 ? 40 : 80);
     const w = 1000 + rnd(k, 1) * 800;
-    out.push({ z0: z, z1: z + w, h: 2600 + rnd(k, 2) * 3600, col: FACADES[(i * 3 + (s > 0 ? 1 : 4)) % FACADES.length], shop: rnd(k, 3) > 0.5 ? "OPEN" : undefined, neon: ["#F3C77A", "#7FD1C4", "#FF9E5E"][i % 3], inside: "shop" });
+    const far = z >= Z_FAR;
+    out.push({ z0: z, z1: z + w, h: 2600 + rnd(k, 2) * 3600, col: FACADES[(i * 3 + (s > 0 ? 1 : 4)) % FACADES.length], shop: !far && rnd(k, 3) > 0.5 ? "OPEN" : undefined, neon: ["#F3C77A", "#7FD1C4", "#FF9E5E"][i % 3], inside: far ? undefined : "shop", far });
     z += w;
+    i++;
+  }
+  // and back down it, behind the default camera: shops to Z_NEAR, plain blocks beyond
+  z = -3600;
+  i = 0;
+  while (z > B_NEAR) {
+    const k = i + (s > 0 ? 140 : 180);
+    const w = 1000 + rnd(k, 1) * 800;
+    const far = z <= Z_NEAR;
+    out.push({ z0: z - w, z1: z, h: 2600 + rnd(k, 2) * 3600, col: FACADES[(i * 5 + (s > 0 ? 2 : 6)) % FACADES.length], shop: !far && rnd(k, 3) > 0.4 ? "OPEN" : undefined, neon: ["#F3C77A", "#7FD1C4", "#FF9E5E"][i % 3], inside: far ? undefined : "shop", far });
+    z -= w;
     i++;
   }
   return out;
@@ -202,7 +219,8 @@ export const street: Room = (o, t, u) => {
   const power0 = Math.max(0, Math.min(1, num(o, "power", 1)));
   // the blackout can roll down the street as a wave: lights beyond darkZ are off
   const darkZ = num(o, "darkZ", 1e9);
-  const pwr = (z: number) => (z > darkZ ? 0 : power0);
+  // (once the wave has reached the near end, the blocks behind it are dark too)
+  const pwr = (z: number) => (z > darkZ || darkZ <= Z_NEAR ? 0 : power0);
   // the street's overall light (how much of it is still lit), for the sky and the general darkness
   const power = power0 * Math.max(0, Math.min(1, (darkZ - Z_NEAR) / (Z_FAR - Z_NEAR)));
   const flick = num(o, "flicker", 0);
@@ -223,8 +241,6 @@ export const street: Room = (o, t, u) => {
   const homes = num(o, "homes", 1);
 
   const under: Drawable[] = [];
-  // the city past the end of the street
-  const skyline = cityBand({ z0: Z_FAR + 400, z1: Z_FAR + 9000, x0: -11000, x1: 9000, groundY: 0, base: day > 0.5 ? DISTANT_CITY.day : DISTANT_CITY.night, hazeColor: sky[2], lit: 0.9 * pwr(Z_FAR) * (1 - day), seed: 33, n: 46 });
   // stars (only where the sky is dark): fixed directions, drawn at infinity
   const stars = num(o, "stars", 0);
   if (stars > 0) under.push(starDome(t, stars, num(o, "milky", 0)));
@@ -233,9 +249,9 @@ export const street: Room = (o, t, u) => {
   under.push(quad([-KERB, 0.5, R_NEAR], [KERB, 0.5, R_NEAR], [KERB, 0.5, R_FAR], [-KERB, 0.5, R_FAR], night("#2B2E36"), { normal: [0, 1, 0] }));
   for (const s of [-1, 1]) {
     under.push(quad([s * KERB, 0.8, R_NEAR], [s * (KERB + 30), 0.8, R_NEAR], [s * (KERB + 30), 0.8, R_FAR], [s * KERB, 0.8, R_FAR], night("#8A8C92"), { normal: [0, 1, 0] }));
-    for (let z = Z_NEAR - 6000; z < Z_FAR + 9000; z += 300) under.push({ kind: "line", a: [s * (KERB + 30), 0.9, z], b: [s * FRONT, 0.9, z], stroke: night("#33363D"), width: 3, opacity: 0.5 });
+    for (let z = B_NEAR; z < B_FAR; z += 300) under.push({ kind: "line", a: [s * (KERB + 30), 0.9, z], b: [s * FRONT, 0.9, z], stroke: night("#33363D"), width: 3, opacity: 0.5 });
   }
-  for (let z = Z_NEAR - 9000 + 100; z < Z_FAR + 12000; z += 600) under.push(quad([-12, 0.9, z], [12, 0.9, z], [12, 0.9, z + 300], [-12, 0.9, z + 300], night("#C9C4B4", 0.3), { normal: [0, 1, 0] }));
+  for (let z = B_NEAR + 100; z < B_FAR; z += 600) under.push(quad([-12, 0.9, z], [12, 0.9, z], [12, 0.9, z + 300], [-12, 0.9, z + 300], night("#C9C4B4", 0.3), { normal: [0, 1, 0] }));
   // pools of lamplight on the ground (soft: a radial gradient over each pool)
   const lampZs = Array.from({ length: 13 }, (_, i) => -3200 + i * 1600);
   for (const z of lampZs) {
@@ -259,7 +275,11 @@ export const street: Room = (o, t, u) => {
       const power = pwr((b.z0 + b.z1) / 2);
       const xf = s * FRONT;
       const xb = s * (FRONT + 1600);
-      const draw: Drawable[] = [...box([Math.min(xf, xb), 0, b.z0], [Math.max(xf, xb), b.h, b.z1], night(b.col))];
+      // past the ends of the street the blocks fade toward the horizon colour, the further the more (the fog
+      // band then takes them at the horizon); their windows thin out with the distance
+      const dz = b.far ? Math.max(b.z0 - Z_FAR, Z_NEAR - b.z1, 0) : 0;
+      const fade = (c: string) => (dz > 0 ? mix(c, sky[2], Math.min(0.8, dz / 28000)) : c);
+      const draw: Drawable[] = [...box([Math.min(xf, xb), 0, b.z0], [Math.max(xf, xb), b.h, b.z1], fade(night(b.col)))];
       const n: V3 = [-s, 0, 0];
       const xw = xf - s * 2; // just in front of the wall
       const at = (z: number, y: number): V3 => [xw, y, z];
@@ -276,7 +296,8 @@ export const street: Room = (o, t, u) => {
           const y0 = 820 + r * STOREY;
           const wi = bi * 131 + r * 17 + c + (s > 0 ? 7 : 0);
           const on = rnd(wi, 9) < 0.94 && rnd(wi, 10) < homes ? power : 0;
-          draw.push(quad(at(z0, y0), at(z1, y0), at(z1, y0 + 300), at(z0, y0 + 300), on > 0 ? mix(night(GLASS_OFF), "#FFD58A", 0.9 * on) : night(GLASS_OFF), { normal: n }));
+          if (dz > 0 && (on === 0 || rnd(wi, 11) < dz / 30000)) continue;
+          draw.push(quad(at(z0, y0), at(z1, y0), at(z1, y0 + 300), at(z0, y0 + 300), fade(on > 0 ? mix(night(GLASS_OFF), "#FFD58A", 0.9 * on) : night(GLASS_OFF)), { normal: n }));
         }
       if (b.tall) {
         // the big screen
@@ -839,7 +860,7 @@ export const street: Room = (o, t, u) => {
     under,
     items,
     // the road and the ground run on to the horizon; fog takes them before they end
-    fog: { color: sky[2], start: 15000, end: 45000, after: skyline },
+    fog: { color: sky[2], start: 15000, end: 45000 },
     lamp: { at: [LAMP_X - ARM, LAMP_H, 900], color: "#FFD9A0", strength: 0.55 * power * (1 - day) },
     defs: (
       <>

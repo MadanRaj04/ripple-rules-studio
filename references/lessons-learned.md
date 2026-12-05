@@ -369,6 +369,16 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     12th knock landing after "face"), motion audit and the sort scan. The sort also no longer depends on argument
     order when the camera sits on a seam between two boxes.
 
+### EP03 far buildings (the user, in Studio, 2026-12-06)
+
+80. **Far buildings are the same buildings, further away.** The distant city was a band of flat cards scattered
+    at random, all facing -z. Down the street it stood across the road as a wall of towers facing the camera;
+    out of the office windows (looking -x) it stood side-on. Now the street's own rows run on past both ends
+    (plain blocks past the shops) and haze into the fog, and `cityBand` builds solid blocks with roofs in rows
+    along streets, fronts toward the viewer (`facing`), far rows under the fog band. A blackout wave
+    (`darkZ`) now starts out in the fog so the far blocks go dark first. Also: an anchor like `L3:out-1` does
+    not parse (the word swallows "-1"): write `L3:out-1.0`.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

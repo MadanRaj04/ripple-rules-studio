@@ -798,6 +798,8 @@ export const noSleep: EpisodeSpec = {
         { at: "L1:hop-0.5", tramZ: 2900, ease: "out" },
         { at: "L1:twenty+0.4", tramZ: 2900 },
         { at: "L2-0.6", tramZ: 3557, ease: "in" },
+        // the dark comes down the street from the fog at one speed (22000 a second): the far blocks first
+        { at: "L3:out-1.0", darkZ: 38000 },
         { at: "L3:out", tramZ: 7957, ease: "linear", darkZ: 16000, stars: 0 },
         { at: "L3:out+1", darkZ: -6000, ease: "linear" },
         { at: "L3:dead", tramZ: 8324, ease: "out" },

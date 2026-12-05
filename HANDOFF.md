@@ -232,6 +232,14 @@ Status:
   faces on the bus front/back and tram front; dim unlit bus cabin; bench legs in the seat item.
 - Office: chair stem in the cushion item, post in the backrest item; desk legs and top one `table` item.
 
+### Far buildings (2026-12-06)
+
+- Street: the building rows run from `B_NEAR` (-34000) to `B_FAR` (52000), shops between `Z_NEAR` and `Z_FAR`,
+  plain `far` blocks beyond that fade toward the horizon colour and lose windows with distance; the skyline
+  across the far end is gone. Once `darkZ` reaches `Z_NEAR`, everything is dark.
+- `cityBand` (kit): solid blocks in rows along streets, `facing` "-z" or "+x", `ref` for the nearest row when
+  a city is split around the fog. Bedroom and office draw far rows, then `fogBand`, then near rows.
+
 ## Setup and finishing notes (EP02 steps 1–5 are done; kept as the recipe for the next episodes)
 1. **Narrator: designed voices on accelerated VoxCPM2** (`provider: "voxcpm"`). EP02 uses
    `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }` and `lineGap: 0.9`.

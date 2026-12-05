@@ -47,8 +47,12 @@ export const bedroom: Room = (o, t, u) => {
   out.push(quad([-90000, g, D], [90000, g, D], [90000, g, D + 90000], [-90000, g, D + 90000], night ? "#2A2C33" : "#6F7277", { normal: [0, 1, 0] }));
   // pavement and kerb, road markings
   out.push(quad([-90000, g + 0.5, D], [90000, g + 0.5, D], [90000, g + 0.5, D + 180], [-90000, g + 0.5, D + 180], night ? "#4A4A4C" : "#A7A49C"));
+  // the city: blocks in rows along streets, facing this one, row after row; the rows past the fog's start go
+  // under the fog band, the nearer ones over it, so the far end fades out gradually
+  const city = (z0: number, z1: number) => cityBand({ z0, z1, x0: -11000, x1: 10000, groundY: g, base: night ? DISTANT_CITY.night : DISTANT_CITY.day, hazeColor: sky[2], lit: night ? num(o, "cityLit", 1) : 0.15, seed: 11 + z0, ref: D + 2600 });
+  out.push(...city(D + 2600 + 2600 * 4, D + 2600 + 2600 * 12));
   out.push(fogBand({ color: sky[2], start: 6000, end: 40000, ground: g }, `bf${u}`));
-  out.push(...cityBand({ z0: D + 2600, z1: D + 12000, x0: -9000, x1: 8000, groundY: g, base: night ? DISTANT_CITY.night : DISTANT_CITY.day, hazeColor: sky[2], lit: night ? num(o, "cityLit", 1) : 0.15, seed: 11 }));
+  out.push(...city(D + 2600, D + 2600 + 2600 * 4));
   for (let x = -30000; x < 30000; x += 420) out.push(quad([x, g + 0.6, D + 470], [x + 200, g + 0.6, D + 470], [x + 200, g + 0.6, D + 490], [x, g + 0.6, D + 490], night ? "#B9A66A" : "#E6DDB8"));
   // the neighbour's lawn (mown stripes) and house
   const lawn0 = D + 900;

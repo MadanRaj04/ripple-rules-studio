@@ -5,7 +5,7 @@ of its first full render, and my recheck after fixing it, found the faults below
 building new scenes and a **guard**: an automatic check (`npm run preflight -- <episode>`) or a named item in the
 stills check at the end of this file. Read this before building or changing any 3D room, prop, vehicle or shot.
 
-Short history: lessons 62–78 in `lessons-learned.md`; engine notes in `HANDOFF.md`.
+Short history: lessons 62–80 in `lessons-learned.md`; engine notes in `HANDOFF.md`.
 
 ---
 
@@ -58,6 +58,7 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
 | 16 | Terrace houses were flat fronts with no interiors; the void showed behind | U | Facade-only buildings | Rooms behind windows (back, sides, floor, ceiling, curtains), door reveals, back walls and roofs, back rows of houses | Anything the camera can circle has a back; windows open onto rooms | S2 |
 | 17 | The street showed through the bus front and back from inside; the tram front too | M | One-sided panels (culled from inside) | Inside faces on every vehicle wall | Every wall of an enterable thing has two faces | S7 |
 | 18 | The bus cabin went black when the engine stopped | M | Unlit interior colour near-black, read as a hole | Dim grey (`#5C5852`) | Unlit interiors are dim, never black | S7 |
+| 37 | The far buildings faced the wrong way: a wall of towers stood across the end of the street, facing the camera; out of the office windows (looking -x) the city stood side-on | U | The distant city was `cityBand`: flat cards scattered at random, all facing -z, drawn over the fog | Street: the two building rows run on past both ends (plain blocks past the shops) until the fog takes them, hazing with distance; no skyline across the road. `cityBand` rebuilt: solid blocks with roofs in rows along streets, fronts toward the viewer (`facing`), far rows under the fog band and near rows over it | Distant buildings are the same kind of blocks as the near ones, lining streets, facing the street they stand on; fog hides the end, it never ends at a wall | S1, S2 |
 
 ### Vehicles
 
@@ -110,7 +111,9 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
 - **Vehicles** have six sides, windows along every stretch of wall, glass only in windows, trim cut at openings,
   wheels along the axle (inside the side-wall item), and bounds that cover every protruding part.
 - **The world never ends in shot:** long ground and roads plus `fog` in every outdoor room; buildings have
-  backs, roofs and rooms behind their windows.
+  backs, roofs and rooms behind their windows. **Far buildings are built like near ones** (solid blocks lining
+  streets, facing the street they stand on), haze with distance and go under the fog; never a band of flat
+  cards facing the camera.
 - **People:** crowds in file lines; sleepers show a body; anyone holding something grips it; real furniture heights.
 - **Keys** are written in time order per value (preflight enforces it).
 
@@ -121,7 +124,8 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
 Render stills of every shot (`frames.mjs` → `stills.mjs`, scale 0.25–0.33, grids of 12) and look for:
 
 - **S1 Edges of the world:** no void, no hard edge to the road, ground or skyline in any wide, high or low shot;
-  fog not a wall of colour.
+  fog not a wall of colour. Down a street, the building rows run on and fade into the fog; nothing stands
+  across the road at the end.
 - **S2 Buildings:** backs, roofs, rooms behind windows wherever the camera swings.
 - **S3 People:** feet on floors, hips on seats, heads on collars, both arms visible, sleepers with bodies, grips
   on handles.

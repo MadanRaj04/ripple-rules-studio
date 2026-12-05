@@ -153,6 +153,9 @@ not an episode.
 
 - **2026-12-06, guards:** all EP03 3D faults logged in `references/3d-qa-checklist.md`; `npm run preflight`
   (typecheck, anchors, key order, motion audit, sort scan) now gates every render.
+- **2026-12-06, far buildings:** in Studio the user saw the distant city standing across the end of the
+  street as a wall facing the camera. The street's rows now run on into the fog, and the window views are
+  real blocks in rows (checklist issue 37).
 
 ## 6. Next (agreed with the user)
 

@@ -1,7 +1,7 @@
-import type React from "react";
+import React from "react";
 import { mix } from "../../brand/color";
 import type { Basis, Drawable, Fog, Item, V3 } from "../stage";
-import { box, haze, lit, quad } from "../stage";
+import { box, drawOne, haze, lit, quad } from "../stage";
 
 /**
  * ROOM KIT: what every 3D room builder shares.
@@ -44,36 +44,71 @@ export const solid = (min: V3, max: V3, color: string, opts: Parameters<typeof b
   item([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], box(min, max, color, opts), extra);
 
 /**
- * The city seen from a window: tower blocks from z0 to z1 across a band of x, standing on ground at `groundY`,
- * with lit windows. `lit` 0..1 is the share of windows on (every one, at 3 a.m. in a world without sleep).
+ * The city seen from a window: real blocks (solids with sides and roofs, lit windows on their fronts) in rows
+ * along streets, fronts facing the viewer, row after row back to the horizon. They haze toward `hazeColor` with
+ * distance; put the rows beyond the fog's start BEFORE the room's fogBand and the nearer rows after it, so the fog
+ * takes the far end gradually.
+ *
+ * `facing` is the way the fronts look (toward the viewer): "-z" (default) for a viewer looking +z (rows run along
+ * x, one behind the other in z, z0 nearest); "+x" for a viewer looking -x (rows run along z, one behind the other
+ * toward -x, x1 nearest). `lit` 0..1 is the share of windows on.
+ *
+ * (It used to be flat cards scattered at random, all facing -z: from a window looking -x they stood side-on, and
+ * at the end of the street they read as a wall of towers standing across the road.)
  */
-export const cityBand = (opts: { z0: number; z1: number; x0: number; x1: number; groundY: number; base: string; hazeColor: string; lit: number; seed?: number; n?: number; keepOut?: (x: number, z: number, w: number) => boolean }): Drawable[] => {
-  const out: Drawable[] = [];
+export const cityBand = (opts: { z0: number; z1: number; x0: number; x1: number; groundY: number; base: string; hazeColor: string; lit: number; seed?: number; facing?: "-z" | "+x"; hazeStart?: number; hazeEnd?: number; ref?: number }): Drawable[] => {
   const seed = opts.seed ?? 3;
-  const n = opts.n ?? 60;
-  const blocks = Array.from({ length: n }, (_, i) => {
-    const z = opts.z0 + rnd(i + seed, 1) * (opts.z1 - opts.z0);
-    return { i, z, x: opts.x0 + rnd(i + seed, 2) * (opts.x1 - opts.x0), w: 420 + rnd(i + seed, 3) * 900, h: 700 + rnd(i + seed, 4) * 3400 };
-  }).sort((a, b) => b.z - a.z); // far first
-  for (const b of blocks) {
-    if (opts.keepOut?.(b.x, b.z, b.w)) continue;
-    const col = haze(opts.base, opts.hazeColor, b.z, 1500, 14000);
-    const y0 = opts.groundY;
-    out.push(quad([b.x, y0, b.z], [b.x + b.w, y0, b.z], [b.x + b.w, y0 + b.h, b.z], [b.x, y0 + b.h, b.z], col));
-    // a side face for the nearer blocks, so they read as solids
-    if (b.z < opts.z0 + (opts.z1 - opts.z0) * 0.35) out.push(quad([b.x + b.w, y0, b.z], [b.x + b.w, y0, b.z + 300], [b.x + b.w, y0 + b.h, b.z + 300], [b.x + b.w, y0 + b.h, b.z], mix(col, "#000000", 0.25)));
-    const cols = Math.max(2, Math.floor(b.w / 110));
-    const rows = Math.max(3, Math.floor(b.h / 150));
-    const win = mix("#FFD58A", col, Math.min(0.55, 0.15 + b.z / 30000));
-    for (let r = 0; r < rows; r++)
-      for (let c = 0; c < cols; c++) {
-        if (rnd(b.i * 97 + r * 13 + c, 7) > opts.lit) continue;
-        const wx = b.x + 40 + c * ((b.w - 80) / cols);
-        const wy = y0 + 90 + r * ((b.h - 140) / rows);
-        out.push(quad([wx, wy, b.z - 1], [wx + 46, wy, b.z - 1], [wx + 46, wy + 64, b.z - 1], [wx, wy + 64, b.z - 1], win));
-      }
+  const fx = opts.facing === "+x";
+  // depth d (away from the viewer) and position a along a row, in the band's own frame
+  const [d0, d1] = fx ? [-opts.x1, -opts.x0] : [opts.z0, opts.z1];
+  const [a0, a1] = fx ? [opts.z0, opts.z1] : [opts.x0, opts.x1];
+  const W = (a: number, y: number, d: number): V3 => (fx ? [-d, y, a] : [a, y, d]);
+  const nFront: V3 = fx ? [1, 0, 0] : [0, 0, -1];
+  const y0 = opts.groundY;
+  const ROW = 2600; // a block 1500 deep, then a street
+  const DEPTH = 1500;
+  type Blk = { c: V3; polys: Drawable[] };
+  const blocks: Blk[] = [];
+  let k = 0;
+  for (let rd = d0, ri = 0; rd < d1; rd += ROW, ri++) {
+    // the further the row, the wider the view takes in (so the rows don't end at the sides), and the fewer
+    // windows still read (they thin out: the fog and the haze have the rest)
+    const far = rd - (opts.ref ?? d0); // (ref: the nearest row of the whole city, when it is split around the fog)
+    const spread = far * 0.6;
+    const thin = Math.max(0.12, 1 - far / 16000);
+    for (let a = a0 - spread + rnd(seed + ri, 8) * 400; a < a1 + spread; k++) {
+      const i = seed * 1000 + k;
+      const w = 500 + rnd(i, 3) * 900;
+      // taller toward the middle distance: the centre of town
+      const h = 700 + rnd(i, 4) * (1800 + Math.min(2600, far * 0.25));
+      const col = haze(opts.base, opts.hazeColor, rd, opts.hazeStart ?? 1500, opts.hazeEnd ?? 22000);
+      const lo = W(a, y0, rd);
+      const hi = W(a + w, y0 + h, rd + DEPTH);
+      const polys: Drawable[] = box([Math.min(lo[0], hi[0]), y0, Math.min(lo[2], hi[2])], [Math.max(lo[0], hi[0]), y0 + h, Math.max(lo[2], hi[2])], col, { shadeK: 0.4 });
+      const cols = Math.max(2, Math.floor(w / 150));
+      const rows = Math.max(3, Math.floor(h / 190));
+      const win = mix("#FFD58A", col, Math.min(0.6, 0.15 + rd / 40000));
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          if (rnd(i * 97 + r * 13 + c, 7) > opts.lit * thin) continue;
+          const wa = a + 45 + c * ((w - 90) / cols);
+          const wy = y0 + 100 + r * ((h - 160) / rows);
+          const f = rd - 2;
+          polys.push(quad(W(wa, wy, f), W(wa + 62, wy, f), W(wa + 62, wy + 84, f), W(wa, wy + 84, f), win, { normal: nFront }));
+        }
+      blocks.push({ c: W(a + w / 2, y0 + h / 2, rd + DEPTH / 2), polys });
+      a += w + 60 + rnd(i, 5) * 160; // an alley between blocks
+    }
   }
-  return out;
+  // far to near from wherever the camera is, so nearer blocks cover the ones behind
+  return [{
+    kind: "custom",
+    render: (B: Basis) => {
+      const dist = (p: V3) => Math.hypot(p[0] - B.cam.x, p[1] - B.cam.y, p[2] - B.cam.z);
+      const order = [...blocks].sort((p, q) => dist(q.c) - dist(p.c));
+      return React.createElement("g", null, order.flatMap((bk, bi) => bk.polys.map((p, pi) => drawOne(B, p, `cb${seed}-${bi}-${pi}`))));
+    },
+  }];
 };
 
 /**

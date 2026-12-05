@@ -194,7 +194,8 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   render ETA, and stills of every changed scene before calling it fixed.
 - **Looping music** needs `loopVolumeCurveBehavior="extend"` and an integer frame index in the volume callback.
 - **3D worlds never end in the void (EP03 review).** Ground and roads run far past any shot, and a fog band hides
-  the edge. Every building and vehicle the camera can circle has a back, a roof, rooms behind its windows and
+  the edge. Far buildings are the same blocks as the near ones, lining streets and facing them, fading into
+  the fog: never a band of towers facing the camera across the end of a road. Every building and vehicle the camera can circle has a back, a roof, rooms behind its windows and
   wheels that turn along the axle.
 - **3D things that touch draw as one.** A laptop on a desk, books on a shelf, a mower's wheels: one custom item
   ordered by camera (`drawOne`), or they flicker. Seats carry `seat` so sitters stay on them.

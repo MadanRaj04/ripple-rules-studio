@@ -97,6 +97,9 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
 
 12. **Guards (2026-12-06):** `references/3d-qa-checklist.md` logs all 36 issues with rules and guards;
     `npm run preflight -- <episode>` must pass before any render.
+13. **Far buildings (2026-12-06):** the user saw a wall of towers across the end of the street. Street rows
+    now run on into the fog; window views (bedroom, office) are solid blocks in rows facing the viewer, under
+    the fog. Checklist issue 37, lesson 80.
 
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:
