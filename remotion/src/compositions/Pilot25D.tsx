@@ -142,17 +142,17 @@ const furniture = (t: number, u: string): Item[] => {
   const sx1 = 100;
   // seat top at 80: a sitter's lower leg (~75) reaches the floor from there. Sorted from its backrest, so
   // anyone sitting on it draws in front of it
-  items.push({ at: [(sx0 + sx1) / 2, 120, 1245], draw: [...box([sx0, 14, 1130], [sx1, 74, 1250], C.sofa, { top: tint(C.sofa, 0.12) }), ...box([sx0, 74, 1210], [sx1, 236, 1260], shade(C.sofa, 0.05))] });
+  items.push({ at: [(sx0 + sx1) / 2, 120, 1245], draw: [...box([sx0, 14, 1130], [sx1, 84, 1250], C.sofa, { top: tint(C.sofa, 0.12) }), ...box([sx0, 84, 1210], [sx1, 236, 1260], shade(C.sofa, 0.05))] });
   items.push({ at: [sx0 - 20, 70, 1190], draw: box([sx0 - 44, 0, 1120], [sx0, 160, 1262], shade(C.sofa, 0.08)) });
   items.push({ at: [sx1 + 20, 70, 1190], draw: box([sx1, 0, 1120], [sx1 + 44, 160, 1262], shade(C.sofa, 0.08)) });
   // seat cushions seam
-  items.push({ at: [-150, 81, 1240], draw: [{ kind: "line", a: [-150, 80.5, 1132], b: [-150, 80.5, 1210], stroke: shade(C.sofa, 0.3), width: 3 }] });
+  items.push({ at: [-150, 81, 1240], draw: [{ kind: "line", a: [-150, 84.5, 1132], b: [-150, 84.5, 1210], stroke: shade(C.sofa, 0.3), width: 3 }] });
   // coffee table
-  const table: Drawable[] = [...box([-360, 78, 820], [60, 94, 980], mat.walnut, { top: mat.oak })];
-  for (const [x, z] of [[-340, 840], [40, 840], [-340, 960], [40, 960]] as [number, number][]) table.push(...box([x - 8, 0, z - 8], [x + 8, 78, z + 8], mat.walnutDark));
+  const table: Drawable[] = [...box([-360, 56, 820], [60, 70, 980], mat.walnut, { top: mat.oak })];
+  for (const [x, z] of [[-340, 840], [40, 840], [-340, 960], [40, 960]] as [number, number][]) table.push(...box([x - 8, 0, z - 8], [x + 8, 56, z + 8], mat.walnutDark));
   items.push({ at: [-150, 50, 900], draw: table });
   // mugs + a plate on the table
-  items.push({ at: [-250, 100, 880], draw: [...box([-270, 94, 870], [-240, 128, 898], "#E9E4DA"), ...box([-90, 94, 900], [-60, 124, 926], "#5F7A64")] });
+  items.push({ at: [-250, 76, 880], draw: [...box([-270, 70, 870], [-240, 104, 898], "#E9E4DA"), ...box([-90, 70, 900], [-60, 100, 926], "#5F7A64")] });
   // cabinet on the left wall + lamp on it
   items.push({ at: [-960, 190, 600], draw: box([-1000, 0, 320], [-920, 380, 880], mat.walnut, { top: mat.oak }) });
   items.push({ at: [-960, 420, 760], draw: [...box([-980, 380, 740], [-940, 470, 780], "#E9DFCB"), ...box([-990, 470, 728], [-930, 520, 792], "#F2D9A4")] });

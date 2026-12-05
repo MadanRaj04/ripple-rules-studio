@@ -44,6 +44,9 @@ export type StickFigureProps = {
   /** joints already posed in 3D and projected by a real camera (figure units, hip-relative). When given they
    *  replace the rig's own 2D solve; `turn` then only sets the face and garment widths. */
   joints?: Joints;
+  /** a seated lap seen from the front: the thighs come toward the lens, so both legs are drawn over the torso
+   *  (and its hem) instead of behind it, and shoes are seen toe-on */
+  lap?: boolean;
 };
 
 export type Joints = Record<"hip" | "neck" | "shoulder" | "headC" | "elbowB" | "handB" | "elbowF" | "handF" | "kneeB" | "footB" | "kneeF" | "footF" | "shoulderB" | "shoulderF" | "hipB" | "hipF", { x: number; y: number }>;
@@ -125,6 +128,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   life,
   turn = 0,
   joints,
+  lap = false,
 }) => {
   const uid = useId().replace(/:/g, "");
   const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
@@ -240,6 +244,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     return P(cutPts(pts, o.bottom === "shorts" ? Math.hypot(kn.x - hip.x, kn.y - hip.y) * 0.8 : ptsLen(pts) - 9));
   };
   const shoe = (kn: Pt, ft: Pt, color: string, key: string) => {
+    if (lap) return <ellipse key={key} cx={ft.x} cy={ft.y + 2} rx={11} ry={7.5} fill={color} />;
     const dx = ft.x - kn.x;
     const dy = ft.y - kn.y;
     const dl = Math.hypot(dx, dy) || 1;
@@ -253,7 +258,8 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     // physics: long hems billow up and out when weightless and swing with the air flowing past
     const long = LONG_TOPS.has(o.top) || o.top === "labcoat";
     const float = long && physics ? 1 - Math.max(0, Math.min(1, physics.g)) : 0;
-    const ext = (TOP_EXT[o.top] ?? 10) * (1 - 0.28 * float);
+    // on a seated lap the hem lies on the thighs: short tops stop at the hip so the thighs come out of it
+    const ext = lap && !long ? 3 : (TOP_EXT[o.top] ?? 10) * (1 - 0.28 * float);
     const flare = (o.top === "dress" ? 30 : o.top === "coat" || o.top === "labcoat" ? 14 : 0) + float * (20 + Math.sin(t * 1.3 + seed) * 6);
     const top = { x: sk.neck.x - u.x * 2, y: sk.neck.y - u.y * 2 };
     const bot = { x: sk.hip.x - u.x * ext, y: sk.hip.y - u.y * ext };
@@ -575,14 +581,15 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   return (
     <g>
-      {backLeg}
+      {lap ? null : backLeg}
       {backArm}
       {armBehindHead ? frontArm : null}
       {torsoGarment?.hood ?? null}
       {look.scarf ? <path d={scarfTail} fill={shade(look.scarf, 0.12)} stroke={shade(look.scarf, 0.12)} strokeWidth={3} strokeLinejoin="round" /> : null}
-      {longTop ? frontLeg : null}
+      {longTop && !lap ? frontLeg : null}
       {torso}
-      {longTop ? null : frontLeg}
+      {lap ? backLeg : null}
+      {longTop && !lap ? null : frontLeg}
       {look.scarf ? <path d={scarfBand} stroke={look.scarf} strokeWidth={17} strokeLinecap="round" /> : null}
       {/* head */}
       <g transform={`translate(${f2(headC.x)} ${f2(headC.y)}) rotate(${f2(headAngle)}) scale(${f2(1 + (life?.pop ?? 0) * 0.07)} ${f2(1 + (life?.pop ?? 0) * 0.04)})`}>

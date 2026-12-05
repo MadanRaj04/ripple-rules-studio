@@ -8,9 +8,11 @@
   blurred). `stage3d/actor3d.tsx` poses the rig's skeleton in 3D (limbs get their side of the body, the body
   turns to the actor's yaw), stands it with feet on the floor or the hip on the seat, and projects every joint
   through the camera; StickFigure then draws from those projected `joints`. Sitting actors' x/z is the hip on
-  the seat; default seat height = the build's knee height (adult ~70) so feet rest flat; seated knees part
-  into a V so thighs don't vanish when they point at the lens (the old billboard sat in front of the sofa with
-  stub legs). Profile / 3/4 / front comes from the angle between its yaw and the camera's. Pilot:
+  the seat; seated pose (SIT3) slopes the thighs down to the knee, default seat height puts the feet flat
+  (adult ~86, a sofa cushion). Facing the lens the figure draws a `lap`: legs over the torso hem, hem cut at
+  the hip, knees a bit wider than the shoulders with feet tucked in, and each thigh "cheated" to at least 60%
+  of its length on screen (knee and foot slide down together) so the legs never shrink to stubs or read as
+  sideways bars. Profile / 3/4 / front comes from the angle between its yaw and the camera's. Pilot:
   `src/compositions/Pilot25D.tsx` (Dev folder, 24 s): fly-in from the street through a floor-3 window, wide push
   with drift, Theo walks in and sits, tilted 3/4 orbit, medium close-up with DOF, crane up. Output
   `out/Pilot25D.mp4` (renders in ~40 s). Not yet wired into episode SceneSpecs: next step is a `stage3d` scene

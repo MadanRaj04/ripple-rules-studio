@@ -29,9 +29,15 @@ export type Actor3 = {
   scale?: number;
   /** height of the hip joint when seated (the seat's top, sunk a little into the cushion). Sitting actors'
    *  x/z is where the hip rests on the seat, so it must be over the seat, not in front of it. Default: knee
-   *  height of the build (feet flat on the floor), so build seats at about 70 for adults. */
+   *  height of the build (feet flat on the floor), so build seats at about 86 for adults (a sofa cushion). */
   seatY?: number;
 };
+
+/** the seated pose on the 3D stage: thighs slope gently down to the knee (a person sinks into a sofa at the
+ *  hip), shins drop straight to the floor. Seen from the front the lap then shows as thighs coming toward the
+ *  lens and down, instead of flat stubs at hip height. */
+const SIT3 = { ...POSES.sit, hB: 72, kB: -76, hF: 70, kF: -73 };
+const poseOf = (n: PoseName) => (n === "sit" ? SIT3 : POSES[n]);
 
 const num = (keys: Actor3Key[], k: "x" | "z" | "yaw", t: number, dflt: number) => {
   const ks = keys.filter((q) => q[k] !== undefined).map((q) => [q.t, q[k] as number, q.ease] as [number, number, Ease?]);
@@ -75,7 +81,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   // pose changes blend over 0.5 s (stand -> sit is a sit-down, not a jump cut)
   const u = Math.max(0, Math.min(1, (t - pose.since) / 0.5));
   const k = u * u * (3 - 2 * u);
-  let p = lerpPose(POSES[pose.prev], POSES[pose.v], k);
+  let p = lerpPose(poseOf(pose.prev), poseOf(pose.v), k);
   p = addPose(p, motionLayer(motion, t, seed).d);
   p = addPose(p, breathing(t, seed, motion === "idle" ? 1 : 0.3));
   const sitK = pose.v === "sit" ? (pose.prev === "sit" ? 1 : k) : pose.prev === "sit" ? 1 - k : 0;
@@ -85,7 +91,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const sk = solve(p, false, L);
   const standHip = Math.max(sk.footB.y, sk.footF.y);
   // seated hip height: by default the height that puts the sitting feet flat on the floor (a seat at knee height)
-  const sitSk = solve(POSES.sit, false, L);
+  const sitSk = solve(SIT3, false, L);
   const seatHip = a.seatY ?? Math.max(sitSk.footB.y, sitSk.footF.y);
   const hipY = (standHip + (seatHip - standHip) * sitK) * s;
   const ry = (yaw * Math.PI) / 180;
@@ -108,9 +114,9 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             hipY - q.y * s,
             z + (f[1] * q.x + r[1] * lat * near) * s,
           ];
-          // a seated lap: the knees part as they come forward, so from the front the thighs read as a V
-          // instead of vanishing into the lens (the "tiny legs" look); feet stay just inside the knees
-          const kl = (q: { x: number; y: number }) => HW + Math.max(0, q.x) * (0.1 + 0.32 * sitK);
+          // a seated lap: knees a little wider than the shoulders and feet tucked a little inside them, so from
+          // the front each leg shows its knee angle; much wider and the thighs read as sideways bars
+          const kl = (q: { x: number; y: number }) => HW + Math.max(0, q.x) * (0.1 + 0.2 * sitK);
           const world: Record<keyof Joints, V3> = {
             hip: W(sk.hip, 0),
             neck: W(sk.neck, 0),
@@ -125,9 +131,9 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             hipF: W(sk.hip, HW),
             hipB: W(sk.hip, -HW),
             kneeF: W(sk.kneeF, kl(sk.kneeF)),
-            footF: W(sk.footF, kl(sk.kneeF) * (1 - 0.12 * sitK)),
+            footF: W(sk.footF, kl(sk.kneeF) * (1 - 0.2 * sitK)),
             kneeB: W(sk.kneeB, -kl(sk.kneeB)),
-            footB: W(sk.footB, -kl(sk.kneeB) * (1 - 0.12 * sitK)),
+            footB: W(sk.footB, -kl(sk.kneeB) * (1 - 0.2 * sitK)),
           };
           const hp = project(B, world.hip);
           if (!hp) return null;
@@ -145,6 +151,28 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             if (!q) return null;
             joints[key] = { x: (facing * (q.s[0] - hp.s[0])) / kk, y: (q.s[1] - hp.s[1]) / kk };
           }
+          // knees nearer the lens than the hip: the lap is in front of the body
+          const kz = project(B, world.kneeF);
+          const lap = sitK > 0.5 && !!kz && (kz.z + (project(B, world.kneeB)?.z ?? kz.z)) / 2 < hp.z - 25;
+          if (lap) {
+            // cheat the lap to the lens, as animators do: a thigh pointing at the camera is foreshortened to a
+            // stub, so show at least ~60% of its length, sliding knee and foot down the screen together (lower
+            // on screen = nearer on the floor, so the feet just read as set a little further forward)
+            const w = Math.min(1, (sitK - 0.5) * 2);
+            for (const [h, kn, ft] of [["hipF", "kneeF", "footF"], ["hipB", "kneeB", "footB"]] as const) {
+              const v = { x: joints[kn].x - joints[h].x, y: joints[kn].y - joints[h].y };
+              const len = Math.hypot(v.x, v.y);
+              const m = 0.6 * L.thigh;
+              if (len >= m) continue;
+              let d = len > 1 ? { x: v.x / len, y: v.y / len + 0.6 } : { x: 0, y: 1 };
+              const dl = Math.hypot(d.x, d.y);
+              d = { x: d.x / dl, y: d.y / dl };
+              const dx = (joints[h].x + d.x * m - joints[kn].x) * w;
+              const dy = (joints[h].y + d.y * m - joints[kn].y) * w;
+              joints[kn] = { x: joints[kn].x + dx, y: joints[kn].y + dy };
+              joints[ft] = { x: joints[ft].x + dx, y: joints[ft].y + dy };
+            }
+          }
           const side = light ? (((light.x > hp.s[0] ? 1 : -1) * facing) as 1 | -1) : null;
           return (
             <g transform={`translate(${hp.s[0].toFixed(1)} ${hp.s[1].toFixed(1)}) scale(${(kk * facing).toFixed(4)} ${kk.toFixed(4)})`}>
@@ -157,6 +185,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
                 grounded={false}
                 turn={turn}
                 joints={joints}
+                lap={lap}
                 light={light && side ? { side, color: light.color, strength: light.strength ?? 0.8 } : null}
                 life={{ blink: blinkAmount(t, seed), look: saccade(t, seed) }}
               />
