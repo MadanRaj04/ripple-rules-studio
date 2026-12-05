@@ -119,6 +119,10 @@ export type Item = {
    *  backrest's outward normal (from the sitter out through the back): in front of the sitter when the camera is on
    *  that side, behind otherwise. Without this the pair fell back to distance and swapped as the camera moved. */
   seat?: "base" | V3;
+  /** a table or desk top (with its legs) that a seated person's knees go under: their boxes always overlap, so the
+   *  sort can't tell. The table is drawn in front of the person when it stands between them and the camera, behind
+   *  otherwise. Without it the desk top went over the manager's laptop in a side shot. */
+  table?: boolean;
 };
 
 /** draws one drawable (also for a custom drawable that orders its own parts by the camera) */
@@ -239,13 +243,14 @@ const autoBounds = (it: Item): [V3, V3] | undefined => {
 
 /** +1: a is in front of b (drawn after it), -1: behind, 0: the boxes can't tell (they overlap) */
 const frontOf = (a: [V3, V3], b: [V3, V3], c: V3): number => {
-  // Boxes can be apart on more than one axis (a desk's modesty panel is below a chair seat AND nearer the lens).
-  // Each such axis gives a true answer for the pair, but they can disagree, and the answer also feeds the
-  // topological sort, so the wrong one drags a third item along: the seat drew over its sitter. Use the axis
-  // with the widest gap (the clearest separation); touching faces only decide when nothing else does.
+  // Boxes can be apart on more than one axis. Each separating plane is a true test: the box on the camera's side
+  // of it may hide the other, never the reverse. When two planes disagree, NEITHER box can hide the other, so the
+  // pair puts no constraint on the order (return 0). Picking one (the widest gap, as before) added a false edge
+  // that closed cycles: a bus floor, its seats and a building beside the camera, and the bus lost its roof.
+  // Touching faces (gap under EPS) only decide when no axis has a real gap.
   const EPS = 0.5;
-  let best = 0;
-  let bestGap = -Infinity;
+  let real = 0;
+  let touch = 0;
   for (let k = 0; k < 3; k++) {
     let r = 0;
     let gap = -Infinity;
@@ -258,12 +263,17 @@ const frontOf = (a: [V3, V3], b: [V3, V3], c: V3): number => {
       if (c[k] >= a[0][k]) r = 1;
       else if (c[k] <= b[1][k]) r = -1;
     }
-    if (r !== 0 && gap > bestGap) {
-      best = r;
-      bestGap = gap;
+    if (r === 0) continue;
+    if (gap > EPS) {
+      if (real && real !== r) return 0;
+      real = r;
+    } else {
+      if (touch && touch !== r) touch = 2;
+      else if (touch !== 2) touch = r;
     }
   }
-  return best;
+  if (real) return real;
+  return touch === 2 ? 0 : touch;
 };
 
 /** +1 / -1: seat part `s` (box sb) drawn in front of / behind the person `p`; 0: not a seat-and-sitter pair */
@@ -275,21 +285,98 @@ const seatOrder = (s: Item, sb: [V3, V3], p: Item, c: V3): number => {
   return (c[0] - m[0]) * n[0] + (c[1] - m[1]) * n[1] + (c[2] - m[2]) * n[2] > 0 ? 1 : -1;
 };
 
-/** screen rectangle of a box (null when part of it is behind the camera: treat as overlapping everything) */
+/** +1 / -1: table `t` drawn in front of / behind the person `p`; 0: not a table-and-person pair */
+const tableOrder = (t: Item, tb: [V3, V3], p: Item, pb: [V3, V3], c: V3): number => {
+  if (!t.table || !p.actor) return 0;
+  const tx = (tb[0][0] + tb[1][0]) / 2, tz = (tb[0][2] + tb[1][2]) / 2;
+  const px = (pb[0][0] + pb[1][0]) / 2, pz = (pb[0][2] + pb[1][2]) / 2;
+  const dx = tx - c[0], dz = tz - c[2];
+  const l = Math.hypot(dx, dz) || 1;
+  // how far the person is beyond the table's middle, seen from the camera
+  return ((px - tx) * dx + (pz - tz) * dz) / l > 30 ? 1 : -1;
+};
+
+/** the pair test the sort uses: +1 A in front of B, -1 behind, 0 no constraint */
+const pairOrder = (A: Item, ab: [V3, V3], Bi: Item, bb: [V3, V3], c: V3): number =>
+  frontOf(ab, bb, c) || seatOrder(A, ab, Bi, c) || -seatOrder(Bi, bb, A, c) || tableOrder(A, ab, Bi, bb, c) || -tableOrder(Bi, bb, A, ab, c);
+
+/**
+ * Screen outline of a box: the convex hull of its corners in front of the camera plus the points where its edges
+ * cross the near plane (the exact outline of the box clipped there). It used to give up (null: "overlaps
+ * everything") as soon as one corner was behind the camera, so every long piece passing the lens (a lamp arm
+ * over a bus, a kerb) took part in every overlap test, and those false constraints closed sort cycles.
+ */
+const screenHull = (B: Basis, bx: [V3, V3]): [number, number][] | null => {
+  const cs: V3[] = [];
+  for (let i = 0; i < 8; i++) cs.push(toCam(B, [bx[i & 1][0], bx[(i >> 1) & 1][1], bx[(i >> 2) & 1][2]]));
+  const pts: [number, number][] = [];
+  for (const c of cs) if (c[2] >= NEAR) pts.push(toScreen(B, c));
+  for (let i = 0; i < 8; i++)
+    for (const bit of [1, 2, 4]) {
+      const j = i | bit;
+      if (j === i) continue;
+      const a = cs[i];
+      const b = cs[j];
+      if ((a[2] - NEAR) * (b[2] - NEAR) >= 0) continue;
+      const k = (NEAR - a[2]) / (b[2] - a[2]);
+      pts.push(toScreen(B, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, NEAR]));
+    }
+  if (pts.length < 3) return null;
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo: [number, number][] = [];
+  for (const p of pts) {
+    while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();
+    lo.push(p);
+  }
+  const hi: [number, number][] = [];
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop();
+    hi.push(p);
+  }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+};
+
+/** do two convex screen outlines overlap? (separating axis test; a margin of 1 px counts as touching) */
+const hullsOverlap = (a: [number, number][], b: [number, number][]) => {
+  for (const P of [a, b])
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      const q = P[(i + 1) % P.length];
+      const nx = q[1] - p[1];
+      const ny = p[0] - q[0];
+      const len = Math.hypot(nx, ny) || 1;
+      let amin = Infinity, amax = -Infinity, bmin = Infinity, bmax = -Infinity;
+      for (const v of a) {
+        const d = (v[0] * nx + v[1] * ny) / len;
+        amin = Math.min(amin, d);
+        amax = Math.max(amax, d);
+      }
+      for (const v of b) {
+        const d = (v[0] * nx + v[1] * ny) / len;
+        bmin = Math.min(bmin, d);
+        bmax = Math.max(bmax, d);
+      }
+      if (amax < bmin - 1 || bmax < amin - 1) return false;
+    }
+  return true;
+};
+
+/** screen rectangle of a box (from its near-plane-clipped outline; null only when it has no outline) */
 const screenRect = (B: Basis, bx: [V3, V3]): [number, number, number, number] | null => {
+  const h = screenHull(B, bx);
+  if (!h) return null;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (let i = 0; i < 8; i++) {
-    const p = project(B, [bx[i & 1][0], bx[(i >> 1) & 1][1], bx[(i >> 2) & 1][2]]);
-    if (!p) return null;
-    x0 = Math.min(x0, p.s[0]);
-    y0 = Math.min(y0, p.s[1]);
-    x1 = Math.max(x1, p.s[0]);
-    y1 = Math.max(y1, p.s[1]);
+  for (const p of h) {
+    x0 = Math.min(x0, p[0]);
+    y0 = Math.min(y0, p[1]);
+    x1 = Math.max(x1, p[0]);
+    y1 = Math.max(y1, p[1]);
   }
   return [x0, y0, x1, y1];
 };
 
-/** painter's order from box separation, falling back to distance; cycles broken by distance */
 export const orderItems = (B: Basis, items: Item[]) => {
   const c: V3 = [B.cam.x, B.cam.y, B.cam.z];
   // Items wholly behind the camera can't be seen: drop them. Left in, an item straddling the lens has no screen
@@ -302,7 +389,7 @@ export const orderItems = (B: Basis, items: Item[]) => {
   const es = items
     .map((it) => {
       const b = autoBounds(it);
-      return { it, d: dist(B, it.at) - (it.bias ?? 0), b, rect: b ? screenRect(B, b) : null };
+      return { it, d: dist(B, it.at) - (it.bias ?? 0), b, rect: b ? screenRect(B, b) : null, hull: b ? screenHull(B, b) : null };
     })
     .filter((e) => !(e.b && behind(e.b)));
   const n = es.length;
@@ -314,8 +401,10 @@ export const orderItems = (B: Basis, items: Item[]) => {
       const Bj = es[j];
       if (!A.b || !Bj.b) continue;
       if (A.rect && Bj.rect && (A.rect[2] < Bj.rect[0] || Bj.rect[2] < A.rect[0] || A.rect[3] < Bj.rect[1] || Bj.rect[3] < A.rect[1])) continue;
-      let f = frontOf(A.b, Bj.b, c);
-      if (f === 0) f = seatOrder(A.it, A.b, Bj.it, c) || -seatOrder(Bj.it, Bj.b, A.it, c);
+      // boxes whose outlines don't meet on screen can't hide each other: no constraint (a bounding rectangle
+      // overlap made false edges between, say, a far lamp arm and a bus seat, and the false edges closed cycles)
+      if (A.hull && Bj.hull && !hullsOverlap(A.hull, Bj.hull)) continue;
+      const f = pairOrder(A.it, A.b, Bj.it, Bj.b, c);
       if (f > 0) {
         after[j].push(i);
         indeg[i]++;
@@ -441,3 +530,6 @@ export const track = (t: number, keys: [number, number, Ease?][]) => {
   }
   return keys[keys.length - 1][1];
 };
+
+/** for scripts/sort-debug.mjs: the sort's own tests, to list which pairs it could not honour */
+export const sortInternals = { pairOrder, autoBounds, hullsOverlap };

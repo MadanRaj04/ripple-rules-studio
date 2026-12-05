@@ -223,6 +223,15 @@ Status:
   rear, band and wheel fixes; bus wheels inside the side items.
 - `overlays/earth.tsx`: an orthographic globe from hand-drawn coastlines (used by `World.tsx`).
 
+### Vehicle recheck and the sort (2026-12-06)
+
+- `stage.tsx`: `frontOf` gives no constraint when separating axes disagree; `screenHull` clips boxes at the near
+  plane and the sort tests projected outlines (`hullsOverlap`); `Item.table` with `tableOrder`; one `pairOrder`
+  shared with `scripts/sort-debug.mjs` (`sortInternals`).
+- Street: tram and bus sides in panels between doors with lintels; tram windows spaced per wall stretch; inside
+  faces on the bus front/back and tram front; dim unlit bus cabin; bench legs in the seat item.
+- Office: chair stem in the cushion item, post in the backrest item; desk legs and top one `table` item.
+
 ## Setup and finishing notes (EP02 steps 1–5 are done; kept as the recipe for the next episodes)
 1. **Narrator: designed voices on accelerated VoxCPM2** (`provider: "voxcpm"`). EP02 uses
    `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }` and `lineGap: 0.9`.
@@ -283,6 +292,10 @@ Status:
 - `node scripts/check-anchors.mjs <episodeId> [--scene=id]`: resolves every `at`/`until`/`from` (montage
   slices against the scene they show); fails on misspelled words, missing lines, times past the scene end.
 - `node scripts/frames.mjs <episodeId> scene@anchor ...`: episode frame numbers for stills.mjs.
+
+- `node scripts/sort-debug.mjs <episodeId> --scan [--step=0.5] [--scene=id]`: samples every stage3d scene and lists
+  moments where the painter's sort had to break a cycle (something may draw in the wrong layer). With
+  `<scene>@<t>` instead of `--scan` it prints that moment's draw order, the broken pairs and the cycle behind each.
 
 ## Rendering on a cloud / offline machine
 Remotion normally downloads its own Chrome. If it can't, pass an installed one:

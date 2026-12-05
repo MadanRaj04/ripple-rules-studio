@@ -202,6 +202,9 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - **Real sizes and real holds.** Desks ~74 cm, a sleeper's body and arms show under the duvet, anyone pushing
   something holds its handle, and text on a prop is a decal on its face.
 
+- **Layering is checked, not eyeballed.** `scripts/sort-debug.mjs <episode> --scan` must come back clean (or every
+  moment it lists checked in a still) before a 3D render. Vehicles: walls in panels between doors, an inside face
+  on every wall, windows along every stretch of wall.
 ## 2.5D staging (from the reference study, Dec 2026)
 
 - Shoot a room like a film crew: an establishing wide (one-point, back wall square to the lens), then a tilted

@@ -151,6 +151,9 @@ with depth of field, a crane, and fly-ins through windows.
     vehicles need backs, wheels along the axle, and wide front/rear bounds. See lessons 62–73.
   - **Hold numeric keys before a turn.** A yaw set at 2 s and the next at 25 s eases across all 23 s: the
     actor drifts round mid-argument. Add a key with the old value just before every turn.
+- **Before rendering a 3D episode, run `node scripts/sort-debug.mjs <episode> --scan`.** Any moment it lists is a
+  frame where something may draw in the wrong layer; `<scene>@<t>` prints the cycle. Fix by splitting items
+  or merging supporting parts into one item, never with a big `bias`.
 - Before calling a 3D scene done, check stills of every shot and during camera moves. Look for:
   - feet on the floor and hips on seats;
   - heads on collars;

@@ -460,7 +460,8 @@ export const street: Room = (o, t, u) => {
     const body = "#2F5D62"; // the city's teal buses
     const band = "#E9E4D8";
     const glass = mix("#3A4048", "#FFE7B8", busOn);
-    const inside = mix("#2A2C30", "#D8CCB4", busOn);
+    // the cabin walls: lit cream, or with the engine off a dim grey lit from the street (near-black read as a hole)
+    const inside = mix("#5C5852", "#D8CCB4", busOn);
     const winY0 = floor + 280;
     const winY1 = top - 70;
     const DOOR0 = zf - 460;
@@ -503,14 +504,22 @@ export const street: Room = (o, t, u) => {
         return <g>{parts.map((d, i) => drawOne(B, d, `wh${i}`))}</g>;
       },
     });
-    // the kerb side (+x): seen from the inside through the road-side windows, and from the pavement outside
-    items.push(item([x1 + 4, (floor + top) / 2, (zf + zr) / 2], [
-      { kind: "poly", pts: [[x1, floor, zr], [x1, floor, zf], [x1, top, zf], [x1, top, zr]], holes: [...winHoles(x1), [[x1, floor + 30, DOOR1], [x1, floor + 30, DOOR0], [x1, winY1, DOOR0], [x1, winY1, DOOR1]]], fill: inside, normal: [-1, 0, 0] },
-      { kind: "poly", pts: [[x1 + 8, 30, zf], [x1 + 8, 30, zr], [x1 + 8, top, zr], [x1 + 8, top, zf]], holes: [...winHoles(x1 + 8), [[x1 + 8, floor + 30, DOOR1], [x1 + 8, floor + 30, DOOR0], [x1 + 8, winY1, DOOR0], [x1 + 8, winY1, DOOR1]]], fill: mix(body, "#FFFFFF", 0.06), normal: [1, 0, 0] },
+    // the kerb side (+x), seen from inside and from the pavement: a panel behind the door (windows, band, wheels), a
+    // short one in front of it and a lintel over it. Split at the door so whoever stands in the doorway is clear of
+    // every panel along z and the depth sort can place them.
+    const kerb = (a: number, b: number, y0: number, y1: number, holes: V3[][], extra: Drawable[], bx = 16): Item =>
+      item([x1 + 4, (y0 + y1) / 2, (a + b) / 2], [
+        { kind: "poly", pts: [[x1, y0, a], [x1, y0, b], [x1, y1, b], [x1, y1, a]], holes: holes.map((h) => h.map((q) => [x1, q[1], q[2]] as V3)), fill: inside, normal: [-1, 0, 0] },
+        { kind: "poly", pts: [[x1 + 8, y0, b], [x1 + 8, y0, a], [x1 + 8, y1, a], [x1 + 8, y1, b]], holes: holes.map((h) => h.map((q) => [x1 + 8, q[1], q[2]] as V3)), fill: mix(body, "#FFFFFF", 0.06), normal: [1, 0, 0] },
+        ...extra,
+      ], { bounds: [[x1, y0 < floor ? 0 : y0, a], [x1 + bx, y1, b]] });
+    items.push(kerb(zr, DOOR0, 30, top, winHoles(x1), [
       quad([x1 + 9, floor + 150, DOOR0 - 10], [x1 + 9, floor + 150, zr], [x1 + 9, floor + 190, zr], [x1 + 9, floor + 190, DOOR0 - 10], band, { normal: [1, 0, 0] }),
       ...winHoles(x1 + 9).map((h) => quad(h[1], h[0], h[3], h[2], mix(glass, "#9FB6C2", 0.25), { normal: [1, 0, 0], opacity: 0.55 })),
       wheels(x1 + 16, 1),
-    ], { bounds: [[x1, 0, zr], [x1 + 16, top, zf]] }));
+    ]));
+    items.push(kerb(DOOR1, zf, 30, top, [], [], 8));
+    items.push(kerb(DOOR0, DOOR1, winY1, top, [], [], 8));
     // the folding front door on the kerb side: two glass leaves that swing in on their outer hinges
     {
       const ang = busDoor * 80 * (Math.PI / 180);
@@ -577,6 +586,7 @@ export const street: Room = (o, t, u) => {
     items.push(
       item([(x0 + x1) / 2, (floor + top) / 2, zf], [
         { kind: "poly", pts: [[x0, 30, zf], [x1 + 8, 30, zf], [x1 + 8, top, zf], [x0, top, zf]], holes: [[[x0 + 30, floor + 200, zf], [x1 - 22, floor + 200, zf], [x1 - 22, top - 110, zf], [x0 + 30, top - 110, zf]]], fill: body, normal: [0, 0, 1] },
+        { kind: "poly", pts: [[x1, floor, zf - 2], [x0, floor, zf - 2], [x0, top, zf - 2], [x1, top, zf - 2]], holes: [[[x1 - 22, floor + 200, zf - 2], [x0 + 30, floor + 200, zf - 2], [x0 + 30, top - 110, zf - 2], [x1 - 22, top - 110, zf - 2]]], fill: inside, normal: [0, 0, -1] },
         quad([x0 + 40, top - 100, zf + 1], [x1 - 30, top - 100, zf + 1], [x1 - 30, top - 20, zf + 1], [x0 + 40, top - 20, zf + 1], "#1C1C20", { normal: [0, 0, 1] }),
         decal(`${u}bus${bi}`, [x1 - 30, top - 100, zf + 2], [-1, 0, 0], x1 - x0 - 70, 80, [0, 0, 1], (
           <text x={(x1 - x0 - 70) / 2} y={58} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={48} fill={mix("#3A3020", "#FFB347", busOn)} letterSpacing={3}>{bi === theoBus ? "N7 · LAST BUS" : `N${7 - Math.min(5, busN - 1 - bi)} · HOME`}</text>
@@ -585,18 +595,20 @@ export const street: Room = (o, t, u) => {
         { kind: "bill", at: [x1 - 60, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill={mix("#4A4A48", "#FFF3D6", busOn)} /> },
         amber(x0 + 30, floor + 150, zf + 3),
         amber(x1 - 20, floor + 150, zf + 3),
-      ], { bounds: [[x0 - 10, 0, zf], [x1 + 18, top, zf + 3]] }),
+      ], { bounds: [[x0 - 10, 0, zf - 2], [x1 + 18, top, zf + 3]] }),
     );
     // the back
     items.push(
       item([(x0 + x1) / 2, (floor + top) / 2, zr], [
-        quad([x1 + 8, 30, zr], [x0, 30, zr], [x0, top, zr], [x1 + 8, top, zr], mix(body, "#000000", 0.1), { normal: [0, 0, -1] }),
-        quad([x1 - 30, floor + 300, zr - 1], [x0 + 40, floor + 300, zr - 1], [x0 + 40, top - 60, zr - 1], [x1 - 30, top - 60, zr - 1], mix(glass, "#C9B18A", 0.3), { normal: [0, 0, -1] }),
+        // outside (the rear window cut out, with glass in it) and the lit rear wall inside
+        { kind: "poly", pts: [[x1 + 8, 30, zr], [x0, 30, zr], [x0, top, zr], [x1 + 8, top, zr]], holes: [[[x1 - 30, floor + 300, zr], [x0 + 40, floor + 300, zr], [x0 + 40, top - 60, zr], [x1 - 30, top - 60, zr]]], fill: mix(body, "#000000", 0.1), normal: [0, 0, -1] },
+        { kind: "poly", pts: [[x0, floor, zr + 2], [x1, floor, zr + 2], [x1, top, zr + 2], [x0, top, zr + 2]], holes: [[[x0 + 40, floor + 300, zr + 2], [x1 - 30, floor + 300, zr + 2], [x1 - 30, top - 60, zr + 2], [x0 + 40, top - 60, zr + 2]]], fill: inside, normal: [0, 0, 1] },
+        quad([x1 - 30, floor + 300, zr - 1], [x0 + 40, floor + 300, zr - 1], [x0 + 40, top - 60, zr - 1], [x1 - 30, top - 60, zr - 1], mix(glass, "#C9B18A", 0.3), { opacity: 0.55 }),
         { kind: "bill", at: [x0 + 70, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill={mix("#5A2420", "#E0483A", busOn)} /> },
         { kind: "bill", at: [x1 - 60, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill={mix("#5A2420", "#E0483A", busOn)} /> },
         amber(x0 + 30, floor + 170, zr - 3),
         amber(x1 - 20, floor + 170, zr - 3),
-      ], { bounds: [[x0 - 10, 0, zr - 3], [x1 + 18, top, zr]] }),
+      ], { bounds: [[x0 - 10, 0, zr - 3], [x1 + 18, top, zr + 2]] }),
     );
   }
 
@@ -647,9 +659,9 @@ export const street: Room = (o, t, u) => {
         const xb = sd * 1210;
         const lo = Math.min(xa, xb);
         const hi = Math.max(xa, xb);
-        items.push(solid([lo, 90, bz - 180], [hi, 106, bz + 180], night("#6B4E36"), {}, { seat: "base" })); // seat
+        // the seat with its legs (as items of their own the legs closed sort cycles with the sitter), and the back
+        items.push(item([(lo + hi) / 2, 53, bz], [...[bz - 160, bz + 150].flatMap((lz) => box([lo + 6, 0, lz], [hi - 6, 90, lz + 10], night("#2E3238"))), ...box([lo, 90, bz - 180], [hi, 106, bz + 180], night("#6B4E36"))], { seat: "base" }));
         items.push(solid([sd > 0 ? hi - 10 : lo, 106, bz - 180], [sd > 0 ? hi : lo + 10, 250, bz + 180], night("#6B4E36"), {}, { seat: [sd, 0, 0] })); // back
-        for (const lz of [bz - 160, bz + 150]) items.push(solid([lo + 6, 0, lz], [hi - 6, 90, lz + 10], night("#2E3238")));
       }
 
   /* ---------------- the tram stop: a glass shelter on the right pavement */
@@ -689,26 +701,51 @@ export const street: Room = (o, t, u) => {
     // window and door openings, along z (relative), shared by both sides
     const opens: [number, number, number, number][] = []; // za, zb, y0, y1
     for (const d of TRAM_DOORS) opens.push([zf + d - 130, zf + d + 130, floor + 20, top - 50]);
-    const free = (a: number, b: number) => TRAM_DOORS.every((d) => b < zf + d - 160 || a > zf + d + 160);
-    for (let a = zr + 120; a + 500 <= zf - 540; a += 560) if (free(a, a + 500)) opens.push([a, a + 500, winY0, winY1]);
+    // windows spaced evenly along each stretch of wall between the doorways and the cab (a fixed 560 step left a
+    // blank wall beside each door, and anyone walking the aisle there vanished from outside)
+    {
+      const ends = [zr, ...TRAM_DOORS.flatMap((d) => [zf + d - 130, zf + d + 130]).sort((p, q) => p - q), zf - 540];
+      for (let i = 0; i < ends.length; i += 2) {
+        const avail = ends[i + 1] - ends[i] - 60;
+        const n = Math.max(1, Math.round(avail / 560));
+        const w = avail / n - 60;
+        for (let k = 0; k < n; k++) opens.push([ends[i] + 60 + k * (w + 60), ends[i] + 60 + k * (w + 60) + w, winY0, winY1]);
+      }
+    }
     // the cab's side windows
     opens.push([zf - 480, zf - 120, winY0 - 40, winY1]);
+    // each side in panels between the doorways, one item each, plus a lintel over each doorway. One wall item the
+    // length of the tram straddled anyone in a doorway, so the sort could not place them (and a bias to fix that
+    // pushed the whole wall behind the seats: the tram lost its side).
+    const doorZ = TRAM_DOORS.map((d) => zf + d).sort((p, q) => p - q);
+    const segs: [number, number][] = [];
+    {
+      let a0 = zr;
+      for (const d of doorZ) {
+        segs.push([a0, d - 130]);
+        a0 = d + 130;
+      }
+      segs.push([a0, zf]);
+    }
+    const wins = opens.slice(TRAM_DOORS.length);
+    const glassC = on > 0.05 ? "#FFE7B8" : "#7C8CA8";
     for (const [xs, n] of [[x0, -1], [x1, 1]] as [number, 1 | -1][]) {
-      const holes = opens.map(([a, b, y0, y1]) => [[xs, y0, a], [xs, y0, b], [xs, y1, b], [xs, y1, a]] as V3[]);
-      // glass in the windows only: the doorways stand open
-      const glass: Drawable[] = opens.slice(TRAM_DOORS.length).map(([a, b, y0, y1]) => quad([xs, y0, a], [xs, y0, b], [xs, y1, b], [xs, y1, a], on > 0.05 ? "#FFE7B8" : "#7C8CA8", { opacity: 0.1 + 0.08 * on }));
-      // the cream band runs between the doorways, never across them (it covered the opening and you in it)
-      const cuts = [zr, ...TRAM_DOORS.flatMap((d) => [zf + d - 130, zf + d + 130]).sort((p, q) => p - q), zf];
-      const band: Drawable[] = [];
-      for (let i = 0; i < cuts.length; i += 2) band.push(quad([xs + n, floor + 190, cuts[i]], [xs + n, floor + 190, cuts[i + 1]], [xs + n, floor + 240, cuts[i + 1]], [xs + n, floor + 240, cuts[i]], night(cream, 0.2), { normal: [n, 0, 0] }));
-      items.push(item([xs, (floor + top) / 2, zf - len / 2], [
-        // outside: ochre with a cream band; inside: the lit cabin wall
-        { kind: "poly", pts: [[xs, 30, zr], [xs, 30, zf], [xs, top, zf], [xs, top, zr]], holes, fill: night(body, 0.2), normal: [n, 0, 0] },
-        ...band,
-        { kind: "poly", pts: [[xs, 30, zr], [xs, 30, zf], [xs, top, zf], [xs, top, zr]], holes, fill: inner, normal: [-n, 0, 0] },
-        ...glass,
-      // bias: when someone is in the doorway (their box straddles the wall) draw them over it, not under it
-      ], { bounds: [[xs - 2, 0, zr], [xs + 2, top, zf]], bias: -4000 }));
+      for (const [a, b] of segs) {
+        const ws = wins.filter(([wa, wb]) => wa >= a && wb <= b);
+        const holes = ws.map(([wa, wb, y0, y1]) => [[xs, y0, wa], [xs, y0, wb], [xs, y1, wb], [xs, y1, wa]] as V3[]);
+        items.push(item([xs, (floor + top) / 2, (a + b) / 2], [
+          // outside: ochre with a cream band under the windows; inside: the lit cabin wall; glass in the windows
+          { kind: "poly", pts: [[xs, 30, a], [xs, 30, b], [xs, top, b], [xs, top, a]], holes, fill: night(body, 0.2), normal: [n, 0, 0] },
+          quad([xs + n, floor + 190, a], [xs + n, floor + 190, b], [xs + n, floor + 240, b], [xs + n, floor + 240, a], night(cream, 0.2), { normal: [n, 0, 0] }),
+          { kind: "poly", pts: [[xs, 30, a], [xs, 30, b], [xs, top, b], [xs, top, a]], holes, fill: inner, normal: [-n, 0, 0] },
+          ...ws.map(([wa, wb, y0, y1]) => quad([xs, y0, wa], [xs, y0, wb], [xs, y1, wb], [xs, y1, wa], glassC, { opacity: 0.1 + 0.08 * on })),
+        ], { bounds: [[xs - 2, 0, a], [xs + 2, top, b]] }));
+      }
+      for (const d of doorZ)
+        items.push(item([xs, top - 25, d], [
+          quad([xs, top - 50, d - 130], [xs, top - 50, d + 130], [xs, top, d + 130], [xs, top, d - 130], night(body, 0.2), { normal: [n, 0, 0] }),
+          quad([xs, top - 50, d - 130], [xs, top - 50, d + 130], [xs, top, d + 130], [xs, top, d - 130], inner, { normal: [-n, 0, 0] }),
+        ], { bounds: [[xs - 2, top - 50, d - 130], [xs + 2, top, d + 130]] }));
     }
     // roof (the ceiling inside, with its strip lights), floor
     items.push(item([(x0 + x1) / 2, top + 15, zf - len / 2], [
@@ -765,7 +802,8 @@ export const street: Room = (o, t, u) => {
     // the front: windscreen, the route board, headlights; the back
     items.push(item([(x0 + x1) / 2, (floor + top) / 2, zf], [
       { kind: "poly", pts: [[x0, 30, zf], [x1, 30, zf], [x1, top, zf], [x0, top, zf]], holes: [[[x0 + 40, floor + 230, zf], [x1 - 40, floor + 230, zf], [x1 - 40, top - 110, zf], [x0 + 40, top - 110, zf]]], fill: night(body, 0.2), normal: [0, 0, 1] },
-      quad([x0 + 40, floor + 230, zf + 0.5], [x1 - 40, floor + 230, zf + 0.5], [x1 - 40, top - 110, zf + 0.5], [x0 + 40, top - 110, zf + 0.5], on > 0.05 ? "#FFE7B8" : "#7C8CA8", { normal: [0, 0, 1], opacity: 0.16 }),
+      { kind: "poly", pts: [[x1, 30, zf - 2], [x0, 30, zf - 2], [x0, top, zf - 2], [x1, top, zf - 2]], holes: [[[x1 - 40, floor + 230, zf - 2], [x0 + 40, floor + 230, zf - 2], [x0 + 40, top - 110, zf - 2], [x1 - 40, top - 110, zf - 2]]], fill: inner, normal: [0, 0, -1] },
+      quad([x0 + 40, floor + 230, zf + 0.5], [x1 - 40, floor + 230, zf + 0.5], [x1 - 40, top - 110, zf + 0.5], [x0 + 40, top - 110, zf + 0.5], on > 0.05 ? "#FFE7B8" : "#7C8CA8", { opacity: 0.16 }),
       quad([x0 + 50, top - 100, zf + 1], [x1 - 50, top - 100, zf + 1], [x1 - 50, top - 20, zf + 1], [x0 + 50, top - 20, zf + 1], "#1C1C20", { normal: [0, 0, 1] }),
       ...(on > 0.05
         ? [
@@ -776,7 +814,7 @@ export const street: Room = (o, t, u) => {
             { kind: "bill", at: [x1 - 70, floor + 110, zf + 2], render: (sx: number, sy: number, k: number) => <circle cx={sx} cy={sy} r={26 * k} fill="#FFF3D6" opacity={on} /> } as Drawable,
           ]
         : []),
-    ], { bounds: [[x0 - 3, 0, zf], [x1 + 3, top, zf + 3]] }));
+    ], { bounds: [[x0 - 3, 0, zf - 2], [x1 + 3, top, zf + 3]] }));
     const xm = (x0 + x1) / 2;
     const rearWin = (a: number, b: number): V3[] => [[b, floor + 300, zr], [a, floor + 300, zr], [a, top - 110, zr], [b, top - 110, zr]];
     items.push(item([(x0 + x1) / 2, (floor + top) / 2, zr], [

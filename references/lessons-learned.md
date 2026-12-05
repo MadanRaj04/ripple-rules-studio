@@ -338,6 +338,32 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     (continents, big islands, the Caspian, city lights) drawn as an orthographic globe. Far-side points fold
     onto the rim and edges are cut every 3°. Earth turns west to east: `lon = 170 - t*4`.
 
+### EP03 vehicle recheck (the user caught the tram with no side, 2026-12-06)
+
+74. **Never fix layering with a big bias.** To let Pip show in the tram doorway I biased the whole side wall
+    back (`bias: -4000`); the wall then drew behind every seat and passenger, and the tram lost its side. Split
+    the item instead: the tram and bus sides are now panels between the doors, plus a lintel over each door,
+    so someone in a doorway is clear of every panel.
+75. **Windows along the whole wall.** A fixed 560 step left blank wall beside each tram door, so Pip vanished
+    behind it while walking to his seat. Each stretch of wall between doors now gets evenly spaced windows.
+76. **Keys sort by time, not by the order they are written.** Pip's sit key at `It's+0.3` fell BEFORE his
+    walk key at `hop+2.3`: he sat, stood up and walked back to the door. Check where anchors really land
+    (`frames.mjs`) when two keys use different words.
+77. **Every wall needs an inside face.** The bus front and back and the tram front were one-sided; from inside
+    they were culled and the street showed through. An unlit cabin (engine off) is dim grey, not near-black
+    (it read as a hole).
+78. **The painter's sort, fixed at the root** (a bus lost its roof in the convoy shot; the desk covered the laptop):
+    - When two boxes are apart on two axes that give opposite answers, neither can hide the other: no
+      constraint. Taking the widest gap added a false edge that closed cycles.
+    - A box crossing the camera plane had no screen outline, so it "overlapped everything". Boxes are now
+      clipped at the near plane, and pairs are tested by their projected outlines, not rectangles.
+    - Parts that hold up a seat or table belong to its item (chair stem, bench legs, desk legs), and a desk a
+      sitter's knees go under is `table: true` (in front of the sitter only when it stands between them and
+      the camera).
+    - Broken pairs over the whole episode went from ~47,000 (450 sampled moments) to 4.
+    **Run `node scripts/sort-debug.mjs <episode> --scan` before rendering a 3D episode**; inspect any moment it
+    lists with `node scripts/sort-debug.mjs <episode> <scene>@<t>` (it prints the cycle).
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

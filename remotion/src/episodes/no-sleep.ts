@@ -855,9 +855,11 @@ export const noSleep: EpisodeSpec = {
               { at: "L0:one#2", pose: "think", expr: "determined" },
               { at: "L1:hop-0.4", x: 860, z: 2000, yaw: -100, pose: "stand", expr: "happy", motion: "walk" },
               { at: "L1:hop+0.8", x: 640, z: 1900, ease: "linear" },
-              { at: "L1:hop+1.5", x: 430, z: 1895, yaw: -96, ease: "linear" },
-              { at: "L1:hop+2.3", x: 420, z: 1660, yaw: -176, ease: "linear" },
-              { at: "L1:It's+0.3", x: 490, z: -1400, yaw: 0, pose: "sit", motion: "idle", ride: "tramZ" },
+              { at: "L1:hop+1.4", x: 430, z: 1895, yaw: -96, ease: "linear" },
+              // down the aisle to the seat by the window; seated as the shot cuts inside. (The sit key was at
+              // "It's+0.3", BEFORE the last walk key, so Pip sat, stood up again and walked back on the step.)
+              { at: "L1:minutes-0.35", x: 430, z: 1560, yaw: -176, ease: "linear" },
+              { at: "L1:minutes-0.05", x: 490, z: -1400, yaw: 0, pose: "sit", motion: "idle", ride: "tramZ" },
               { at: "L2", x: 490, z: -1400, ride: "tramZ", expr: "happy" },
               { at: "L3:out", x: 490, z: -1400, ride: "tramZ", expr: "shocked" },
               // out of the front door, onto the pavement

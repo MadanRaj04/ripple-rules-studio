@@ -91,6 +91,10 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
     crowd file lines (no walking through people), tram/bus backs, wheels and seats (seat rule), terrace
     rooms behind the windows, and real coastlines on the globe. See lessons 62–73.
 
+11. **Vehicle recheck (2026-12-06):** the tram lost its side (a wall bias), Pip sat/stood/walked back (key
+    order), a convoy bus lost its roof and the desk covered the laptop (sort cycles). Fixed at the root in the
+    sort; `sort-debug.mjs --scan` now guards it. See lessons 74–78.
+
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:
   - sets, weather passes, actors and props, effects, colour grade, `Finish` (grain and vignette), overlays;

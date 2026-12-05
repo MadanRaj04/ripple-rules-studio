@@ -140,6 +140,9 @@ slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.
 - A room can return `fog: { color, start, end, ground?, after? }`. Items farther than `start` fade into a
   screen-space band; `after` drawables (a skyline) are drawn over it. `fogBand()` places the band by hand.
 
+- A desk or table top that a seated person's knees go under: give its item (top and legs together)
+  `table: true`. Parts that hold up a seat (a chair stem, bench legs) go in the seat's own item.
+
 ### Action poses
 
 `floorSit` (on the floor, legs out — not on an invisible chair), `sitKnees` (knees up, arms around them),

@@ -26,10 +26,10 @@ const H = 620;
 const chair = (x: number, z: number, facesCamera: boolean, col: string, backTop: number): Item[] => {
   const bz = facesCamera ? z + 46 : z - 56;
   return [
-    solid([x - 48, 70, z - 46], [x + 48, 82, z + 46], col, {}, { seat: "base" }),
-    solid([x - 8, 0, z - 8], [x + 8, 70, z + 8], "#3A3A3E"),
-    solid([x - 46, backTop - 150, bz], [x + 46, backTop, bz + 10], col, {}, { seat: [0, 0, facesCamera ? 1 : -1] }),
-    solid([x - 4, 82, bz + 2], [x + 4, backTop - 150, bz + 8], "#3A3A3E"),
+    // the stem goes with the cushion and the post with the backrest: as items of their own they closed sort
+    // cycles with the sitter (stem under the cushion, the sitter's legs in front of the stem, the cushion under them)
+    item([x, 41, z], [...box([x - 8, 0, z - 8], [x + 8, 70, z + 8], "#3A3A3E"), ...box([x - 48, 70, z - 46], [x + 48, 82, z + 46], col)], { seat: "base" }),
+    item([x, backTop - 75, bz + 5], [...box([x - 4, 82, bz + 2], [x + 4, backTop - 150, bz + 8], "#3A3A3E"), ...box([x - 46, backTop - 150, bz], [x + 46, backTop, bz + 10], col)], { seat: [0, 0, facesCamera ? 1 : -1] }),
   ];
 };
 
@@ -150,8 +150,17 @@ export const office: Room = (o, _t, u) => {
   );
   // desk: top and legs (separate solids), laptop on the manager's side
   const TOP = 148;
-  items.push(solid([-280, TOP - 8, 820], [280, TOP, 980], dk("#B98A5E"), { top: dk("#C99A6C") }));
-  for (const [x, z] of [[-266, 834], [266, 834], [-266, 966], [266, 966]] as [number, number][]) items.push(solid([x - 8, 0, z - 8], [x + 8, TOP - 8, z + 8], dk("#8A6142")));
+  // the top and its legs as one table item (legs far to near, then the top): the manager's knees go under it
+  const legs = ([[-266, 834], [266, 834], [-266, 966], [266, 966]] as [number, number][]).map(([x, z]) => ({ at: [x, 70, z] as V3, polys: box([x - 8, 0, z - 8], [x + 8, TOP - 8, z + 8], dk("#8A6142")) }));
+  const deskTop = box([-280, TOP - 8, 820], [280, TOP, 980], dk("#B98A5E"), { top: dk("#C99A6C") });
+  items.push(item([0, TOP - 4, 900], [{
+    kind: "custom",
+    render: (B) => {
+      const d = (p: V3) => Math.hypot(p[0] - B.cam.x, p[1] - B.cam.y, p[2] - B.cam.z);
+      const order = [...legs].sort((a, b) => d(b.at) - d(a.at));
+      return <g>{[...order.flatMap((l) => l.polys), ...deskTop].map((p, i) => drawOne(B, p, `dk${i}`))}</g>;
+    },
+  }], { bounds: [[-280, 0, 820], [280, TOP, 980]], table: true }));
   items.push(solid([-250, 40, 820], [250, TOP - 8, 828], dk("#A57A50"))); // modesty panel on your side (the manager's knees go under)
   items.push(laptop(130, TOP, 928, night, dk));
   // contract and phone on your side

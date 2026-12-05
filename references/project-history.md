@@ -147,6 +147,10 @@ not an episode.
   bed, the clock, the mower, fog where the world ends, the office, crowd collisions, vehicle layering,
   wheels and seats, terrace interiors and a real globe. Next: re-render EP03.
 
+- **2026-12-06, vehicle recheck:** the user caught the tram with no side wall after the review fixes. A
+  full check of every tram and bus shot found sort cycles at the root of the layering faults; the sort was
+  fixed and `scripts/sort-debug.mjs` added to scan for them before rendering.
+
 ## 6. Next (agreed with the user)
 
 1. **3D rooms in episodes:** done 2026-12-05. The `stage3d` scene type (room builders plus word-anchored
