@@ -146,6 +146,11 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 
 ## House rules
 
+- **Document as you go, without being asked.** Every improvement, change, upgrade or lesson is written into
+  the repo's `.md` files in the same piece of work: `references/lessons-learned.md` (corrections and mistakes),
+  `HANDOFF.md` (engine notes), the matching reference doc, `references/project-history.md` (milestones and next
+  steps) and `SKILL.md` (workflow/tools). A topic with no home gets a new file in `references/`. This repo is the
+  skill: anything left only in chat is lost.
 - Keep the user's personal details (name, email) out of anything sent to outside services and out of
   published files.
 - No model names in commit messages and no Co-Authored-By lines.
