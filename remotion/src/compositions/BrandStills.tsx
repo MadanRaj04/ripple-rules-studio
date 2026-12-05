@@ -128,16 +128,17 @@ export const Banner: React.FC = () => (
   <AbsoluteFill style={{ background: c.midnight }}>
     <svg viewBox="0 0 2560 1440" width={2560} height={1440} style={{ position: "absolute", inset: 0 }}>
       {[80, 150, 230, 330, 450, 590].map((r, i) => (
-        <circle key={r} cx={1720} cy={720} r={r} fill="none" stroke={c.mint} strokeWidth={9} opacity={Math.max(0.08, 1 - i * 0.2)} />
+        <circle key={r} cx={1880} cy={720} r={r} fill="none" stroke={c.mint} strokeWidth={9} opacity={Math.max(0.08, 1 - i * 0.2)} />
       ))}
       <defs>
         <linearGradient id="bnFade" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0.5" stopColor={c.midnight} stopOpacity={1} />
-          <stop offset="0.6" stopColor={c.midnight} stopOpacity={0} />
+          {/* the rings fade out before they reach the tagline (it ends near x 1500) */}
+          <stop offset="0.56" stopColor={c.midnight} stopOpacity={1} />
+          <stop offset="0.66" stopColor={c.midnight} stopOpacity={0} />
         </linearGradient>
       </defs>
       <rect width={2560} height={1440} fill="url(#bnFade)" />
-      <g transform="translate(1720 868) scale(0.72)">
+      <g transform="translate(1880 868) scale(0.72)">
         <StickFigure pose={POSES.wave} expression="happy" look="pip" t={0.4} />
       </g>
     </svg>
