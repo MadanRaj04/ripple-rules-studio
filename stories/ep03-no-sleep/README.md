@@ -1,69 +1,89 @@
-# EP03 "What If Nobody Ever Needed Sleep?": story draft v2 (for review)
+# EP03 "What If Nobody Ever Needed Sleep?": story draft v3 (for review)
 
-**Status:** second draft, written with the story-loop method (`references/story-loop.md`). Nothing is built
-yet: no episode file, no voice-over.
+**Status:** third draft, written with `references/story-loop.md` v2 (long-form rules). Nothing is built yet:
+no episode file, no voice-over.
 
-**The user's notes on v1 (2026-12-05), and what v2 changed:**
-
-| # | The user's note | What v2 changed |
-|---|---|---|
-| 1 | Audience is teens and adults, not kids | The school exam became a job interview |
-| 2 | The twist (the rule removed the tiredness, not sleep's job) is fine | Kept as the science head fake |
-| 3 | The Day 6 tone is fine if it helps retention | Kept: it is the "stakes" beat, where danger peaks just before the finale |
-| 4 | Runtime at least 7 min; 10 is fine | Grew from ~6:50 to ~8:00 (three new loops) |
-| 5 | Any ending, as long as it attracts viewers and holds them | The ending now runs as a dilemma, a twist and a payoff (see Loops 12–13) |
-
-- **Script:** `script.md`. It is tagged with the loop steps (`[STAKES]`, `[BIG QUESTION]`, `[HEAD FAKE]`,
-  `[RE-HOOK]`) and with on-screen notes (`[V]`). The clean voice-over text is every line without its tags.
+- **Script:** `script.md`. It is tagged with the loop steps and with on-screen notes (`[V]`). The clean
+  voice-over text is every line without its tags and notes.
 - **Title:** "What If Nobody Ever Needed Sleep?" (34 characters).
 - **Thumbnail idea:** "NEVER SLEEP AGAIN?", with Pip wide-eyed in front of a lit-up night city.
-- **Length:** ~1,200 words, ~116 lines, about **8:00** at EP02's pace (EP02: 1,544 words ran 10:08 with
-  pauses and visual holds). This clears the 7-minute minimum with room to spare; the real runtime comes from
-  the voice-over (`scripts/runtime.mjs`).
+- **Length:** ~1,530 words, 134 voiced lines, about **10:00** at EP02's pace (EP02: 1,544 words ran 10:08 with
+  pauses and visual holds). The real runtime comes from the voice-over (`scripts/runtime.mjs`). There is room
+  to trim to ~9:00 if a scene drags.
 - **Story clock (HUD):**
   - `HOURS AWAKE 20` in the cold open;
   - then `DAY 1 / 7` … `DAY 7 · 11:30 PM`;
   - `HOURS ASLEEP 14` at the end.
-- **Cast:** Pip (you), Theo (best friend), the interviewer and boss, the cat, robins, crowds.
-- **Planted early, paid off late:**
+- **Cast:** Pip (you), Theo (best friend, night-bus driver), the manager, the cat, robins, crowds.
 
-  | Planted | Paid off |
-  |---|---|
-  | the interview (cold open) | Loop 3: six hours long, and you get the job |
-  | "your best friend will stop speaking to you" (cold-open promise) | Loop 7: the fight |
-  | why Theo exploded | the science: no sleep means the brain's alarm goes off at everything |
-  | the fight | the dilemma, then Theo finds *you*, then you both say sorry |
-  | the lost dream (Loop 5) | the dream on the bench |
-  | "the night will disappear" | Loop 6b: robins singing at 3 a.m. under the lights |
-  | the stars lost in Loop 6b | the blackout's stars |
-  | "the race to bed before midnight" | Loops 11–13 |
+## History
+
+### v1 → v2: the user's answers (2026-12-05)
+
+The audience became teens and adults (the exam became a job interview), the runtime went up to at least 7
+minutes, and the ending was chosen for retention.
+
+### v2 → v3: the review of v2 (2026-12-05)
+
+| Problem in v2 | Fix in v3 |
+|---|---|
+| 14 spoken "Big Questions" made the formula audible | 2 spoken questions in the story (science, dilemma). The rest are implied, noted as `[BIG QUESTION (implied)]` |
+| `[STAKES]` on perks and observations (free hours, coffee, stars, dreams) | Stakes only where "you" can lose something against a clock: the interview, Theo's birthday, the grid, the free hour, the brain, midnight. The rest became untagged beats |
+| Guessable head fakes (dreams, "free time or more work?", "what could go wrong?", "nothing works") | Each head fake passes the guess test: the guitar list → the 16-hour contract; panic → stars; "four minutes" → explosion; "nothing works" → the dam breaks; door slammed → "I was coming to find you" |
+| Listicle jumps ("Meanwhile…") | A domino chain; see the loop map's "because" column |
+| Loop 0 spoiled the fight and the race to bed | Loop 0 teases the mystery only: "what those hours were really *for*" and "a single clock will force the hardest choice of your life" |
+| Rushed drama, a magic phone alert, blackout continuity, Pip choosing home | Six scenes with room; the fight has 9 lines; sleep returns through the rule's own logic (same start second → same limit second, measured by scientists); rolling blackouts with a stated scope; Pip chooses Theo |
 
 ## Loop map
 
-Times are estimates; the voice-over will set the real ones.
+Times are estimates; the voice-over will set the real ones. Big Questions in quotes are spoken; the rest are
+implied.
 
-| Loop | ~Time | Chapter | Stakes | Big Question | Head Fake (A → B) | Re-Hook |
+| Loop | ~Time | Scene | Stakes | Big Question | Head Fake (A → B) | Re-Hook, "because" |
 |---|---|---|---|---|---|---|
-| **0 (episode)** | 0:00 → 7:30 | whole | You and the world, a week without sleep | Superpower or slow disaster? (promises: memories leak, best friend stops speaking, race to bed) | A: free time is a superpower → B: *the superpower was sleep* | Next episode |
-| 1 | 0:00 | Cold open | 3 a.m., dream-job interview in 6 h, can't sleep | Why can't you fall asleep? | A: it's just you → B: the whole city is awake; neighbour mowing at 3 a.m. | Sleep stopped for everyone; will it come back? |
-| 2 | 0:50 | The rule | 26 years of your life back | What will you do with 8 free hours? | A: guitar, a book, get fit → B: phone frozen, 8 billion people online at once | The world is running out of room |
-| 3 | 1:27 | Funny | Interview, perfectly rested | Is this finally your day? | A: easy win → B: "this interview is six hours long" | You got the job… |
-| 4 | 1:45 | Funny | "You start tonight, 9 p.m. to 5 a.m." | Who wants to be out at 3 a.m.? | A: nobody → B: everyone; 3 a.m. rush hour; only the cat sleeps, judging you | (into 4b) |
-| 4b | 2:15 | Funny | Coffee shops should be finished | Who's still buying coffee? | A: nobody → B: longer queues; coffee is the only way to know your day started | Your bed is a shelf; something is missing |
-| 5 | 2:35 | Funny | You can't remember your last dream | Will you ever dream again? | A: you just forgot → B: never, while you're always awake | Everyone's too busy with work |
-| 6 | 2:50 | Big | Every boss did the maths | More free time or more work? | A: free time → B: 16-hour shifts, never so busy | The night itself disappears |
-| 6b | 3:15 | Big | Every light on all night; the stars are gone | Does anyone notice the dark is gone? | A: nobody → B: the birds; robins sing at 3 a.m., thinking it's dawn | You haven't seen your best friend all week |
-| 7 | 3:40 | Big | One free hour with Theo | What could go wrong in one hour? | A: a nice evening → B: 4 minutes late, he explodes, you snap back, door slams | Everyone is a little… sharp |
-| 8 | 4:05 | Big | The grid was built for a sleeping planet | How long can it hold? | A: blackout = panic → B: the first quiet in days; everyone looks at the stars | You can't remember where you live |
-| 9 | 4:35 | Science | Day 5, the whole world forgets | Why are brains breaking? | A: no sleep is fine → B: the rule removed the *tiredness*, not sleep's *job* (waste, memory, calm; that's why Theo exploded) | A library with no librarian |
-| 10 | 5:30 | Stakes | Day 6: pilots grounded; the 11-day record | Can anyone fall asleep without being tired? | A: something will work → B: nothing works … then every phone buzzes | Sleep returns tonight, for everyone at once |
-| 11 | 6:05 | Twist | Good news? No: people will drop where they stand | Can 8 billion get to bed by midnight? | (sets up 12) | You're at work, 3 km from bed, Theo still silent |
-| 12 | 6:20 | Twist | 11:30 p.m. | Get home, or find Theo? Not both | A: you choose home and make it → B: 11:59, still four streets away | Someone grabs your arm: Theo. He came looking for you |
-| 13 | 6:50 | Twist | "We're not going to make it. Sit." Sorry, both | Is this how the week ends, on a bench? | A: chaos at midnight → B: the world goes still; you *dream* | You wake 14 h later; the whole world wakes with you; Loop 0 resolves |
-| Report | 7:35 | Ripple Report | – | Vote: grid, memories or friendships? | – | Next: what if you remembered *everything*? |
+| **0 (episode)** | 0:00 → 9:15 | whole | Eight extra hours, for everyone | What were those hours really *for*? What choice is coming? | A: free time is a superpower → B: *the superpower was sleep* | (next episode) |
+| 1 | 0:00 | Cold open | 3 a.m., dream-job interview in 6 h, wide awake | Why can't you sleep, and why do you feel so good? | A: it's just you → B: the whole city is up; neighbour mowing | Because everyone stopped needing sleep *at the same second* |
+| 2 | 0:55 | The rule and the job | Rent, a flat of your own: the interview | What's the catch? | A: the free hours are yours (the guitar list) → B: a 16-hour contract; they belong to your boss | Because of the shift, you miss Theo's birthday; "It's fine. Next week." |
+| 3 | 2:20 | The city that never sleeps | A city that never switches off; the grid is running flat out | How long can the power hold? | A: keep everything on → B: rolling blackouts, one hour per district | Because your office goes dark at nine, you get your first free hour, with Theo |
+| 4 | 4:00 | One free hour | One hour to win back your best friend | Will he forgive you? | A: the blackout means panic → B: quiet, stars (a beat); A: "four minutes" is nothing → B: he explodes; you shout back | Because you're lost after the fight, you can't remember the way home |
+| 5 | 5:35 | The science | The whole city forgetting and angry | "Why are our brains *breaking*?" | A: no sleep needed, so the brain is fine → B: the rule removed the *tiredness*, not sleep's *job* (waste, filing, the alarm: that's why Theo exploded) | So adenosine keeps climbing, with no feeling to warn you |
+| 6 | 6:50 | The stakes | Day 6: pilots, surgeons, drivers; the 11-day record | Is sleep gone forever? | A: nothing works, sleep is gone → B: sleep was dammed up, and every brain hits its limit at the same second | So sleep returns at midnight for everyone, all at once |
+| 7 | 7:50 | The twist: the dilemma | People will drop where they stand; Theo is driving the last bus | "Your bed, or your best friend?" | A: you choose safety → B: you run to Theo; A: he'll slam the door → B: "I was coming to find you" | So you'll fall asleep on a bench, together, after you both say sorry |
+| 8 | 8:55 | The twist: midnight | Midnight on a bench | What happens when eight billion brains switch off? | A: chaos → B: stillness; you *dream* | Because you slept, you wake up 14 h later, and Loop 0 resolves |
+| Report | 9:30 | Ripple Report | – | Vote: grid, memories or friendships | – | Next: what if you remembered *everything*? |
 
-The gaps between head fakes are ~15–45 s throughout. The ending chains three loops; its pull comes from
-the dilemma in Loop 12.
+There are six scene loops (2–7) plus the cold open and the midnight payoff. Small beats inside the scenes
+keep a surprise every 20–45 s: the six-hour interview, the coffee queue, Theo's bus, the dreaming cat, the
+robins, the stars.
+
+## Plants and payoffs
+
+| Planted | Paid off |
+|---|---|
+| "All at the same *second*" (cold open) | Every brain hits its limit at the same second (Day 7) |
+| "What those hours were really *for*" (Loop 0) | "the hours your brain spent keeping you… *you*" |
+| "A single clock will force the hardest choice" | The dilemma: your bed or your best friend |
+| Theo always drives the last bus, so nobody gets left behind (Day 2) | He's driving the last bus at midnight; he was coming to find you |
+| Theo's birthday, "It's fine. Next week." | The fight: years of cancelling |
+| The coffee queue (Day 2) | "That coffee queue makes sense now": caffeine blocks adenosine |
+| The cat dreaming; you can't remember your last dream | You *dream* on the bench |
+| The stars gone (Day 2) | The stars back in the blackout (Day 3) |
+| Your angry week (the fight) | The science: the alarm reacts ~60% more strongly |
+
+## Continuity ledger
+
+| When | World state |
+|---|---|
+| Day 0, midnight | The rule starts for all 8 billion people at the same second |
+| Day 1 | Interview 9 a.m. to 3 p.m.; first shift 4 p.m. to 8 a.m. Theo's birthday dinner at 8 p.m. is missed |
+| Day 2 | The city runs 24 h; lights never off; the grid runs flat out; no stars; robins sing at night |
+| Day 3 | Rolling blackouts begin: each district dark for **one hour a night**, in turn. Outside that hour, power, trams, traffic lights and phones work. Pip's district is dark 9–10 p.m.; the fight is at 9:24 p.m. Pip is lost after it |
+| Days 4–5 | Forgetting and anger spread; the science |
+| Day 6 | Pilots grounded, surgeons stop; drivers confused at working traffic lights |
+| Day 7, noon | Scientists on the news (TV and phones work): the countdown to midnight |
+| Day 7, evening | Every bus runs people home; Theo drives the last one; 11:30 p.m. the dilemma; 11:58 the bus at its last stop |
+| Day 7, midnight | Everyone falls asleep at once; buses parked, cars pulled over |
+| Day 8, ~2 p.m. | Everyone wakes up together, 14 h later |
 
 ## Two alternative opening hooks
 
@@ -79,25 +99,24 @@ the dilemma in Loop 12.
 - **Brain waste clearing:** Xie et al., *Science* 2013, "Sleep drives metabolite clearance from the adult
   brain". In sleeping mice the space between brain cells grew ~60% and waste cleared faster.
 - **Memory filing:** sleep consolidates the day's memories into long-term memory. This is well established.
-- **The brain's alarm:** Yoo et al., *Current Biology* 2007. After a night without sleep, the amygdala (the
+- **The brain's alarm:** Yoo et al., *Current Biology* 2007. After one night without sleep, the amygdala (the
   brain's threat "alarm") reacted ~60% more strongly to negative images, with weaker control from the
-  prefrontal cortex. The script says it "goes off at everything", a fair simplification.
+  prefrontal cortex.
+- **Adenosine:** it builds up in the brain during waking hours and is a major driver of "sleep pressure".
+  Caffeine works by blocking adenosine receptors. Real science, simplified as "blocking it".
 - **The 1964 student:** Randy Gardner (17) stayed awake ~264 h (~11 days) for a science fair. Observers
   reported memory lapses, trouble speaking and perceptual problems or hallucinations. Afterwards he slept
   ~14 h 40 min.
 - **Dolphins:** unihemispheric slow-wave sleep. One half of the brain sleeps while the other stays awake, and
   one eye is often open.
-- **Cats:** typically 12–16 h a day ("up to sixteen").
+- **Cats:** typically 12–16 h a day ("up to sixteen"). Cats do have REM sleep, with twitching paws.
 - **Robins at night:** in real cities, European robins sing at night near streetlights and busy roads.
   Fuller et al., *Biology Letters* 2007, found daytime noise was an even stronger predictor than light. The
   story's all-night lights and traffic would drive both.
-- **Electricity:** demand is usually lowest overnight, so grids are planned around a night dip ("built for a
-  sleeping planet" is a simplification).
+- **Electricity and rolling blackouts:** demand is usually lowest overnight, so grids are planned around a
+  night dip. Rolling blackouts (load shedding by area, in turn) are a real grid tool.
 - **The what-if part:** these are fiction built on the rule:
   - the rule removes the *feeling* of tiredness, but the brain still needs what sleep does;
-  - the online freeze;
-  - the 6-hour interview;
-  - the 16-hour shifts;
-  - the coffee queues;
-  - the blackout;
-  - sleep returning everywhere at once.
+  - adenosine "damming up" until every brain hits the same limit;
+  - the 6-hour interview and 16-hour shifts;
+  - everyone sleeping and waking at once.

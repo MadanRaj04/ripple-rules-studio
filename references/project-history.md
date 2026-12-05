@@ -129,7 +129,18 @@ not an episode.
   added, with a dilemma → twist → payoff ending (~1,200 words, ~8:00).
 - `story-loop.md` was **saved as v1** with these rules, plus two named patterns: the escalating stakes chapter
   and the dilemma ending.
-- EP03 v2 is waiting for the user's approval before it is built.
+- A review of v2 then found six problems: 14 spoken questions, stakes with nothing at risk, guessable head
+  fakes, "Meanwhile" jumps, a Loop 0 that spoiled the twists, and rushed drama with plot holes.
+- `story-loop.md` **v2** added long-form rules:
+  - 5–7 scene loops;
+  - at most 3–4 spoken questions;
+  - the stakes, guess and domino tests;
+  - no spoilers in Loop 0;
+  - no deus ex machina;
+  - a continuity ledger;
+  - the hero earns the ending.
+- **EP03 v3** was rewritten to these rules (~1,530 words, ~10:00, six scene loops). It is waiting for the user's
+  approval before it is built.
 
 ## 6. Next (agreed with the user)
 

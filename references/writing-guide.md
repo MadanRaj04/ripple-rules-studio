@@ -18,7 +18,8 @@
 ## Retention: story loops
 
 Write every script with the story-loop method in `story-loop.md` (Stakes → Big Question → Head Fake →
-Re-Hook, cascaded through the 9 beats). It was saved as v1 on 2026-12-05; the first test is EP03 in
+Re-Hook, cascaded through the 9 beats). It is at v2 (long-form rules: 5–7 scene loops, at most 3–4 spoken questions, every loop caused by the last,
+no spoilers in the cold open). The test case is EP03 in
 `stories/ep03-no-sleep/`.
 
 ## Episode structure (9 beats)

@@ -1,7 +1,7 @@
 ---
 name: story-loop
-description: Write or rewrite Ripple Rules what-if scripts for high retention with the 4-step Dopamine Loop (Stakes, Big Question, Head Fake, Re-Hook), cascaded through the channel's 9-beat episode structure. Use when drafting, auditing or punching up an episode script, a Short, a cold open or a hook.
-status: v1 (saved 2026-12-05). The user's original skill, adapted to Ripple Rules, with the user's answers on audience, length and endings built in. First test, the EP03 story in stories/ep03-no-sleep/. Refine it whenever the user reviews a script.
+description: Write or rewrite Ripple Rules what-if scripts for high retention with the 4-step Dopamine Loop (Stakes, Big Question, Head Fake, Re-Hook), scaled for 7–10 minute episodes (5–7 domino-chained scene loops) and for Shorts (2–3 tight loops). Use when drafting, auditing or punching up an episode script, a Short, a cold open or a hook.
+status: v2 (2026-12-05). v1 (the user's original skill adapted to Ripple Rules, with the user's audience, length and ending rules) plus the long-form rules from the review of EP03 v2. Test case, stories/ep03-no-sleep/ (v3). Refine it whenever the user reviews a script.
 ---
 
 # Story Loop (Ripple Rules edition)
@@ -12,59 +12,99 @@ Dopamine peaks when an outcome is **uncertain**, not when the reward arrives. A 
 uncertain with cascading loops: the moment one question resolves, the next is already open. Like a casino
 dealing the next hand, never let the story feel "over" or predictable before the next loop has opened.
 
+**The formula must stay invisible.** If viewers can hear `setup → question? → twist` repeating underneath,
+the illusion of a story breaks. The loops are the skeleton; the viewer should only ever feel the story.
+
 ## The user's rules (2026-12-05)
 
 - **Audience: teens and adults, not kids.** Stakes come from adult life: jobs, interviews, rent, bosses,
   friendships, cities. Never school exams or parents as the main stakes. Keep it clean (no gore, no swearing).
   Danger may feel real (Day 6 in EP03) as long as it is honest and resolves.
 - **Length: at least 7 minutes; 8–10 is the target** (10 is fine). Write ~1,200–1,550 words. At EP02's pace
-  that is ~8:00–10:00 once voiced with pauses. A draft that estimates under 7:30 gets another loop before it
-  goes to the user, because the voice-over can come in shorter than the estimate.
+  that is ~8:00–10:00 once voiced with pauses. A draft that estimates under 7:30 needs more room in its scenes
+  (not more loops) before it goes to the user, because the voice-over can come in shorter than the estimate.
 - **Any topic or ending is fine, as long as it hooks viewers and holds them.** Choose the ending for retention
   (see "Endings that hold" below).
 - **Twists are welcome,** including a science twist that reframes the rule.
 
-## The 4-step loop
+## The 4-step loop, with a test for each step
 
-1. **Stakes (earn attention).**
-   - A character to root for. In Ripple Rules this is **you** (second person), embodied by Pip.
-   - Something tangible at risk that feels personal.
-   - Urgency: the **HUD clock** is our built-in ticking clock (`HOURS AWAKE`, `DAY n / 7`, `MINUTE n / 1,440`).
-   - No throat-clearing ("hey guys", "in this video", lore dumps). Drop into the stakes in the first 1–3 s.
-2. **Big Question (spark curiosity).** Give just enough for one specific, unspoken question to form ("Will
-   you make it home?"). Leave a real information gap; don't over-explain.
-3. **Head Fake (contrast).** Use steps 1–2 to make the viewer expect **Outcome A**, then reveal **Outcome B**.
-   - The twist must be sharp *and* follow logically from the rule.
-   - Never random clickbait.
-4. **Re-Hook (cascade).** The consequence of Outcome B opens new stakes or a sharper question at once, with no
-   dead air. Good stories run one loop; addictive stories chain them.
+1. **Stakes (earn attention).** Stakes need all three of these:
+   - **a character** to root for (in Ripple Rules this is **you**, in second person, embodied by Pip);
+   - **something to lose** that feels personal;
+   - **a clock:** the HUD (`HOURS AWAKE`, `DAY n / 7`, `MINUTE n / 1,440`) or a deadline in the story.
+
+   *Test:* "What does *you* lose if this goes wrong, and by when?" If there is no answer, the line is setup,
+   not stakes. Perks ("eight free hours"), observations ("the stars are gone") and assumptions ("coffee shops
+   should be finished") are setup. Never tag them `[STAKES]`.
+   No throat-clearing ("hey guys", "in this video", lore dumps); drop into the stakes in the first 1–3 s.
+2. **Big Question (spark curiosity).** Give just enough for a specific question to *form in the viewer's
+   mind*. It is usually **implied**, by a tension, a contradiction or a cliffhanger detail ("You can't
+   remember the way home."). Reading questions aloud like a quiz host exposes the formula; see the cap in
+   long-form rule 2.
+3. **Head Fake (contrast).** Make the viewer expect **Outcome A**, then reveal **Outcome B**.
+   - The twist must be sharp *and* follow logically from the rule. Never random clickbait.
+   - *Guess test:* hide B and read the line before it. If a viewer could guess B, it is not a head fake.
+     Rewrite or drop the tag.
+   - Never ask "A or B?" right before revealing B. Never use a cliché setup that promises the reveal ("What
+     could possibly go wrong?"). Never reveal B by restating the premise.
+4. **Re-Hook (cascade).** Outcome B *causes* the next stakes, with no dead air.
+   - *Domino test:* you can join one loop to the next with "because" or "so".
+   - If you need "Meanwhile", "Also", "Elsewhere", "At the same time" or "And it isn't just…" to get there,
+     the chain is broken. Find the cause, or cut the loop.
+
+## Long-form rules (7–10 minute episodes)
+
+The original method was built for 45–60 s Reels (2–3 loops). Stretched mechanically over a long episode it
+became 13 rapid 30-second loops glued together like a listicle, and viewers could hear the formula (the EP03 v2
+review). For long form:
+
+1. **5–7 main loops of 60–90 s each,** one per scene (the cold open and the finale may run longer).
+   - Scenes need room to breathe. A character beat (a fight, a reconciliation, a choice) gets **6+ lines**.
+   - Inside a scene, a small surprise (a gag, a detail, a visual) still lands every 20–45 s. These are
+     **beats**, not loops: they need no stakes or tags, and they must flow by cause, not by topic jump.
+2. **At most 3–4 spoken questions in the story** (the Ripple Report vote and the next-episode tease are
+   extra). Save them for where a spoken question hits hardest: the science mystery, the climax dilemma.
+   Every other Big Question is implied; mark it in the script as a note, `[BIG QUESTION (implied): …]`.
+3. **The domino rule.** Every re-hook is a direct consequence of the previous head fake. A fun fact that
+   isn't caused by the chain becomes a beat inside a scene that *is* (the coffee queue is a beat of the 3 a.m.
+   rush hour), or it is cut.
+4. **No spoilers in Loop 0.** The cold open teases the *category* of danger and the mystery, never the
+   mechanics or outcome of a later twist.
+   - *Test:* if any Loop 0 promise states a later head fake's Outcome B, cut it.
+   - Bad: "Your best friend will stop speaking to you." Good: "Seven days from now, you'll find out what those
+     hours were really *for*."
+5. **No deus ex machina.** The crisis resolves through the rule's own logic, planted earlier. No message from
+   nowhere. EP03 v3: everyone's clock started at the same second (planted in the cold open), so every brain
+   reaches its limit at the same second, and scientists who have been measuring it can say when.
+6. **Keep a continuity ledger.** Track the world's state day by day (power, phones, transport, who knows
+   what) in the story README. Give every disruption a stated scope ("each district goes dark for one hour a
+   night") so later scenes don't contradict it.
+7. **The hero earns the ending.** At the climax, "you" makes the brave or kind choice and the payoff rewards
+   it. Never let another character carry all the loyalty while you choose the safe option.
 
 ## How loops sit in a Ripple Rules episode
 
-Use three levels of loops:
+There are two levels of loop, plus beats inside scenes:
 
-- **Episode loop (Loop 0).**
-  - **Opens** in the cold open: the episode's big question plus 2–3 teaser promises (EP02: "one hand will
-    decide whether you are still here").
-  - **Closes** only in the twist, with a final head fake that re-frames the premise (EP03 draft: "the
-    superpower was sleep").
-- **Chapter loops.** Each beat of the 9-beat structure (`writing-guide.md`) holds 1–3 loops. Its last
-  re-hook carries the viewer across the chapter card.
-- **Micro loops.** A new head fake every **20–45 s** in long form, so no section is flat exposition. In the
-  science chapter, the head fake *is* the mechanism ("the rule took away the tiredness, not the job sleep
-  does").
+- **Episode loop (Loop 0).** It **opens** in the cold open (the episode's big mystery, teased without
+  spoilers) and **closes** only in the twist, with a final head fake that reframes the premise ("the
+  superpower was *sleep*").
+- **Main loops (5–7).** One per scene, each caused by the one before. The last re-hook of a chapter carries
+  the viewer across the chapter card.
+- **Beats.** Small surprises inside a scene, every 20–45 s, so nothing goes flat.
 
-Where each beat gets its loop:
+Where each beat of the 9-beat structure (`writing-guide.md`) fits:
 
 | 9-beat structure | Loop role |
 |---|---|
-| Cold open | Loop 1 complete + Loop 0 opened (teasers) + title |
-| The rule | Stakes = what the rule gives or takes; head fake = the first thing that goes wrong |
-| Funny ripples | 2–3 fast loops; head fakes are visual gags |
-| Big ripples | 2 loops scaling up to society; each re-hook raises the scale |
-| The science | One loop; the head fake is the mechanism (the surprising *why*) |
-| The stakes | One loop; the clock escalates; it ends on the episode's crisis |
-| The twist | 2–3 loops; the human moment, usually with a second character; Loop 0 resolves here |
+| Cold open | Loop 1 complete, Loop 0 opened (no spoilers), title |
+| The rule | Often merges with the first main loop: what the rule gives, then its first real cost |
+| Funny ripples | One scene; the gags are beats inside it, linked by cause |
+| Big ripples | 1–2 scenes; the scale rises, each scene caused by the last |
+| The science | One loop; the head fake is the mechanism, and it explains what we've already *seen* go wrong |
+| The stakes | One loop; the danger peaks; it ends on a clock that comes from the rule's own logic |
+| The twist | Dilemma → twist → payoff (usually 2 loops); Loop 0 resolves here |
 | Ripple Report | Re-hook to the comments (a 3-option vote) |
 | End card | Re-hook to the next episode (tease the next rule) |
 
@@ -76,20 +116,24 @@ viewer has to stay to see how it resolves. In EP03 this is Day 6: pilots grounde
 nothing works. The rules for this chapter:
 - it must be honest (real science);
 - it must be personal (it hits "you" and the friend);
-- it must end on a clock (every phone buzzes: midnight, everyone at once).
+- it must end on a clock that the rule's own logic produces (EP03: every brain hits its limit at the same
+  second).
 
 ### Endings that hold
 
-Do not end with a summary. Chain three loops:
-1. **A dilemma:** you can't have both ("get home, or find Theo; not *both*").
-2. **A twist on the choice:** the plan fails, and a planted character pays it off ("He came looking for
-   *you*").
+Do not end with a summary. Chain three moves:
+1. **A dilemma:** you can't have both ("Your bed, or your best friend? You only have time for one.").
+2. **The kind choice, then a twist on it:** you choose the person, and the planted character turns out to
+   have chosen you too ("I was coming to find you.").
 3. **A quiet payoff** that resolves Loop 0 and reframes the premise ("the superpower was *sleep*").
 
 Then go straight into the Ripple Report (a true fact and a 3-option vote) and the next-episode tease.
 
-**Short (30–60 s):** 2–3 tight loops. Loop 1 hooks in 3–5 s, and the first head fake lands by 10–15 s. Pay
-off the main question only in the final seconds, or loop back to the opening line.
+### Shorts (30–60 s)
+
+Two or three tight loops. Loop 1 hooks in 3–5 s, and the first head fake lands by 10–15 s. Pay off the main
+question only in the final seconds, or loop back to the opening line. At this length a spoken question per
+loop is fine.
 
 ## Ripple Rules rules on top of the method
 
@@ -100,42 +144,55 @@ off the main question only in the final seconds, or loop back to the opening lin
     Ripple Report honesty).
 - **Every head fake is seen.** Write a `[V]` note for it: what is on screen, and the word it lands on. In
   the episode file the action is keyed to that word anchor (e.g. `"L2:frozen"`).
-- **Plant and pay off.** Plant 2–4 details early (an object, a person, a fear) and pay them off in the
-  twist. EP03: the interview, the lost dream, Theo and the fight, the lost stars.
+- **Plant and pay off.** Plant 2–4 details early (an object, a person, a habit, a fear) and pay them off in
+  the twist. EP03 v3: "at the same second", Theo's last bus, the cat's dream, the stars.
 - **Ear-first lines.** Second person, present tense. One sentence per line, 6–16 words. Two- to five-word
   punch lines are allowed at head fakes ("Every light in the city is *on*."). Numbers are spelled out.
   Emphasis is marked `*word*`.
-- **Contrast connectors:** "Then…", "Except…", "That's when…", "Which means…", "Instead…".
-- **Banned:** generic hype ("you won't believe…"), filler transitions, recap summaries, "in this video".
+- **Contrast connectors** inside a loop: "Then…", "Except…", "That's when…", "Which means…", "Instead…".
+  Between loops, the connector is a cause ("So…", "Because…", "Which is why…").
+- **Banned:** generic hype ("you won't believe…"), filler transitions, recap summaries, "in this video",
+  "Meanwhile" between loops.
 - **Hide exposition inside stakes and pivots.** Never pause a loop to explain backstory.
+
+## Tagging
+
+- Tag a step only when the line truly does that job. One set of tags per main loop; beats are untagged.
+- Implied questions are notes, not lines: `[BIG QUESTION (implied): will the job cost you your friend?]`.
+- A `[STAKES]` tag on a perk or an observation, or a `[HEAD FAKE]` tag on an answer the viewer could guess, is
+  a red flag. Fix the story, not the tag.
 
 ## Modes
 
 ### A. Audit and rewrite (an existing script or episode file)
 
-1. **Loop diagnostic:** where Stakes are missing (character, risk or urgency), where the Big Question is
-   vague, where it turns predictable (no Head Fake), and where viewers likely drop (no Re-Hook). After voicing,
-   cross-check with `node scripts/retention.mjs <id>` (dead stretches on screen).
+1. **Loop diagnostic:**
+   - count the spoken questions (cap 3–4);
+   - run the stakes test, the guess test and the domino test on every tagged loop;
+   - check Loop 0 for spoilers;
+   - check the continuity ledger and the ending (does "you" earn it?).
+
+   After voicing, cross-check with `node scripts/retention.mjs <id>` (dead stretches on screen).
 2. **Loop map:** a table with these columns:
    - Loop
    - approximate time
-   - chapter
+   - scene
    - Stakes
-   - Big Question
+   - Big Question (spoken or implied)
    - Head Fake (A → B)
-   - Re-Hook
+   - Re-Hook, "because"
 3. **Rewritten script:** tagged (`[STAKES]`, `[BIG QUESTION]`, `[HEAD FAKE]`, `[RE-HOOK]`, `[V]`), plus the
-   clean voice-over text (the lines without tags).
+   clean voice-over text (the lines without tags or notes).
 4. **Two alternative opening hooks.**
 
 ### B. Write from scratch (a topic or rule)
 
-The default is a **full episode**: at least 7 min, target 8–10, ~1,200–1,550 words. EP02's pace is
-~2.5 words per second of runtime, with pauses (1,544 words ran 10:08). Write a Short only if asked.
+The default is a **full episode**: at least 7 min, target 8–10, ~1,200–1,550 words, 5–7 main loops. EP02's
+pace is ~2.5 words per second of runtime, with pauses (1,544 words ran 10:08). Write a Short only if asked.
 
 Deliver, as files in `stories/<ep-id>/`:
-- `README.md`: the loop map, plants and payoffs, the HUD clock, two alternative hooks, honesty notes
-  (sources) and questions for the user;
+- `README.md`: the loop map, plants and payoffs, the HUD clock, the continuity ledger, two alternative hooks,
+  honesty notes (sources) and questions for the user;
 - `script.md`: the tagged script.
 
 Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
@@ -146,9 +203,14 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 - [ ] Adult stakes (teens and adults, not kids).
 - [ ] The estimated runtime is at least 7:30 (words ÷ 2.5 ≈ seconds); after voicing, the real runtime is at
       least 7:00 (`scripts/runtime.mjs`).
-- [ ] The stakes chapter peaks the danger and ends on a clock; the ending runs dilemma → twist → payoff.
-- [ ] Loop 0 opened in the cold open and closed only in the twist.
-- [ ] A head fake every 20–45 s. No loop resolves without the next one opening.
+- [ ] 5–7 main loops of 60–90 s; character beats have 6+ lines.
+- [ ] At most 3–4 spoken questions in the story.
+- [ ] Every `[STAKES]` passes the stakes test; every `[HEAD FAKE]` passes the guess test.
+- [ ] Every loop joins the next with "because" or "so"; no "Meanwhile" between loops.
+- [ ] Loop 0 opened in the cold open without spoilers, and closed only in the twist.
+- [ ] The crisis resolves through planted rule logic, not a message from nowhere.
+- [ ] The continuity ledger has no contradictions.
+- [ ] The stakes chapter peaks the danger; the ending runs dilemma → kind choice → twist → payoff.
 - [ ] Every head fake has a `[V]` note and follows from the rule.
 - [ ] Every science line has a source in the honesty notes.
 - [ ] Lines are 6–16 words (punch lines excepted), second person, numbers spelled out.
@@ -157,7 +219,7 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 ## Changes from the user's original skill
 
 1. The default output is a full Ripple Rules episode, not a 45–60 s Short. The Short is still supported.
-2. Three levels of loops (episode, chapter, micro) mapped onto the 9-beat structure.
+2. Loops at two levels (episode, main) plus beats, mapped onto the 9-beat structure.
 3. "You" plus Pip is the protagonist; the HUD clock supplies urgency.
 4. Head fakes must be scientifically honest and *visible* (the `[V]` note and the anchor word).
 5. Plants and payoffs added as a step.
@@ -165,4 +227,26 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 7. Output goes into files (`stories/<ep-id>/`) per the house rule, with a review checklist.
 8. The user's rules: teens and adults, not kids; at least 7 minutes (target 8–10); endings chosen for
    retention.
-9. Two named patterns: the escalating stakes chapter, and the dilemma → twist → payoff ending.
+9. Two named patterns: the escalating stakes chapter, and the dilemma ending.
+10. **v2, long-form rules (from the EP03 v2 review):**
+    - 5–7 scene loops instead of many micro loops;
+    - spoken questions capped at 3–4;
+    - tests for stakes, head fakes (guess test) and cascades (domino test);
+    - no spoilers in Loop 0;
+    - no deus ex machina;
+    - a continuity ledger;
+    - the hero earns the ending.
+
+## Version history
+
+- **v1 (2026-12-05):** the user's skill adapted to the channel, plus the user's audience, length and ending
+  rules. Test: EP03 v2.
+- **v2 (2026-12-05):** the long-form rules, after a review of EP03 v2 found six problems:
+  - 14 spoken questions;
+  - stakes with nothing at risk;
+  - guessable head fakes;
+  - listicle jumps ("Meanwhile");
+  - a Loop 0 that spoiled later twists;
+  - rushed drama, a magic phone alert, a continuity slip, and an unsympathetic climax.
+
+  Test: EP03 v3.

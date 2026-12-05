@@ -39,6 +39,19 @@ by area. Before calling any scene, voice or render done, check the work against 
    and holds them. When proposing something unfamiliar (like the Day 6 escalation), explain in one line how it
    keeps viewers watching.
 4. **Story first:** a script is approved in `stories/<ep-id>/` before anything is built.
+5. **Don't apply a Reels template mechanically to long form** (EP03 v2 review). v2 chained 13 thirty-second
+   loops, and the formula became audible. Long form uses 5–7 scene loops of 60–90 s; gags are beats inside
+   scenes.
+6. **Don't read the Big Question aloud.** v2 asked 14 questions out loud. Keep 3–4 spoken questions in a
+   story; imply the rest with a tension or a cliffhanger detail.
+7. **Tag honestly.** `[STAKES]` needs a character, something to lose and a clock (perks and observations are
+   setup). A `[HEAD FAKE]` must pass the guess test: never ask "A or B?" before revealing B, and never use
+   clichés like "what could possibly go wrong?".
+8. **Loops must domino.** Each re-hook is caused by the previous head fake. "Meanwhile" between loops means the
+   chain broke.
+9. **Loop 0 must not spoil later twists.** v2's cold open gave away the fight and the race to bed.
+10. **Story logic:** no message from nowhere (v2's phone alert); keep a continuity ledger (v2 blacked out the
+    city, then showed green traffic lights); let "you" make the kind choice at the climax.
 
 ## Motion and acting (EP02 reviews)
 

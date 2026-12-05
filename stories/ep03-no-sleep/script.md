@@ -1,164 +1,201 @@
-# EP03 "What If Nobody Ever Needed Sleep?" (tagged script, draft v2)
+# EP03 "What If Nobody Ever Needed Sleep?" (tagged script, draft v3)
 
-v2 follows the user's notes:
-- audience is teens and adults, so the exam became a job interview;
-- runtime is at least 7 minutes (10 is fine), so a friendship loop was added;
-- the ending is built for retention (a choice, then a payoff).
+v3 follows the review of v2 and `story-loop.md` v2 (long-form rules):
+- **Six main loops of 60–110 s** instead of 13 thirty-second loops. The fight, the dilemma and the ending get
+  room to breathe.
+- **Two spoken questions in the story** (the science mystery, the climax dilemma). Every other question is
+  implied, and noted as `[BIG QUESTION (implied): …]`.
+- **Every loop is caused by the one before** (no "Meanwhile").
+- **Loop 0 teases without spoilers** (no fight, no race to bed).
+- **No message from nowhere:** sleep returns through the rule's own logic, planted in the cold open.
+- **The continuity ledger** is in `README.md`: the blackouts are rolling, one hour per district.
+- **You choose Theo** at the climax, and he turns out to have chosen you too.
 
-Each line is one voice-over clip and one caption. The bracket tags mark the loop step; `[V]` is what is
-on screen (every head fake must be *seen*). `*word*` marks spoken emphasis. Story clock: `HOURS AWAKE n`,
-then `DAY n / 7`.
+Each line is one voice-over clip and one caption. Lines starting with `[V]`, and notes fully inside brackets,
+are not voiced. `*word*` marks spoken emphasis.
 
-## Chapter 1: Cold open (Loop 0 opens + Loop 1)
+## Chapter 1: Cold open (Loop 1; Loop 0 opens)
 
 [V] Night flat, 3:00 a.m. on the clock. Pip in bed, eyes wide open. HUD: `HOURS AWAKE 20`.
-
 [STAKES] It's three a.m. In six hours, you have the job interview you've waited two years for.
-You've been lying in the dark for four hours.
-[BIG QUESTION] So why can't you fall asleep?
-You're not nervous. You're not even tired. You feel... *perfect*.
+You've been lying here in the dark for four hours, wide awake.
+And you're not nervous. You're not even tired. You feel... *perfect*.
+[BIG QUESTION (implied): why can't you sleep, and why do you feel so good?]
 [V] Pip pulls the curtain back.
 [HEAD FAKE] You open the curtains, expecting a dark, sleeping street.
 Every light in the city is *on*.
 Your neighbour is mowing his lawn. At three in the *morning*.
-[RE-HOOK] Last night at midnight, the whole planet stopped needing sleep.
-And nobody knows if it's ever coming *back*.
-[LOOP 0: episode question + promises] In the next seven days, the night will disappear.
-Your memories will start to *leak*.
-Your best friend will stop speaking to you.
-And eight billion people will race to get into bed before the clock hits *midnight*.
+[RE-HOOK] At midnight, every person on Earth stopped needing sleep. All at the same *second*.
+[LOOP 0 opens: the mystery, no spoilers] Eight extra hours a day, for everyone. Forever.
+Seven days from now, you'll find out what those hours were really *for*.
+And a single clock will force the hardest choice of your life.
 [V] Title card over the lit-up city: WHAT IF NOBODY EVER NEEDED SLEEP?
 
-## Chapter 2: The rule (Loop 2)
+## Chapter 2: The rule and the job (Loop 2)
 
 [V] Rule Card: `SLEEP: 8 HOURS` struck through, stamped `CANCELLED`, mint ripple.
-Here is the rule. From tonight, nobody on Earth ever feels *tired*.
-[STAKES] You sleep about a third of your life. That's twenty-six years, gone with your eyes closed.
-Now you get them back. Eight free hours. Every single *day*.
-[BIG QUESTION] So what will you do with them?
+Here is the rule. From now on, nobody on Earth ever feels *tired*.
+You used to sleep through a third of your life. About twenty-six years, with your eyes closed.
+Now you get all of it back. Eight free hours, every single day.
 [V] Pip writes a list: guitar, a novel, get fit.
 You make a list. Learn guitar. Write a book. Finally get fit.
-[HEAD FAKE] Then you pick up your phone, and it's *frozen*.
-Eight billion people had the same idea. They're all online. At *once*.
-[RE-HOOK] The world just got eight hours longer, and it's already running out of *room*.
-
-## Chapter 3: Funny ripples (Loops 3–5)
-
 [V] HUD: `DAY 1 / 7`. Office lobby, 9 a.m.
-[STAKES] Nine a.m. Interview time. For once in your life, you're perfectly rested.
-[BIG QUESTION] Is this finally your day?
-[HEAD FAKE] The manager smiles. "Since nobody's tired anymore, this interview is *six* hours long."
-[RE-HOOK] Six hours later, she shakes your hand. You got the job.
-[STAKES] "You start tonight," she says. "Nine p.m. to five a.m."
-[BIG QUESTION] A night shift? Who wants to be out at three in the morning?
-[V] Night street, packed: a full gym, an open bakery, a dog on its fifth walk.
-[HEAD FAKE] *Everyone*. Three a.m. is now rush hour.
-The gym is full at midnight. The bakery never closes.
-Dogs get walked five times a night.
-The only one in your flat still asleep is the *cat*.
-[V] The cat, curled on Pip's unused bed, opens one eye.
-The rule only changed humans. Cats still sleep up to sixteen hours a day.
-And yours is *judging* you.
-[V] A coffee shop at 4 a.m., with a queue out of the door.
-[STAKES] Coffee shops should be finished. Nobody needs help staying awake anymore.
-[BIG QUESTION] So who's still buying coffee?
-[HEAD FAKE] The queues are longer than *ever*.
-Without mornings, coffee is the only way to tell when your day has *started*.
-[RE-HOOK] Your bed is now just a very big, very soft shelf.
-But something you used to get there is *missing*.
-[STAKES] You try to remember your last dream. You can't.
-[BIG QUESTION] Will you ever dream again?
-[HEAD FAKE] Not while you're awake. And you're always awake *now*.
-[RE-HOOK] Nobody notices that loss yet. They're too busy noticing their *work*.
+[STAKES] Nine a.m. This job means the rent paid, and a flat of your own at last.
+For once in your life, you walk in perfectly rested.
+The manager smiles. "Since nobody gets tired anymore, we've made the interview a little longer."
+It lasts six *hours*.
+Then she shakes your hand. You got the job.
+[BIG QUESTION (implied): what's the catch?]
+[V] Contract close-up: `SHIFT: 4 PM – 8 AM`. It lands on "sixteen".
+[HEAD FAKE] She slides the contract across the desk. Your shift is four p.m. to eight a.m.
+Sixteen hours. Every *day*.
+"Nobody sleeps now," she says. "So nobody needs to go home."
+The world didn't give you eight free hours. It gave them to your *boss*.
+[V] Pip's phone: a calendar reminder, `THEO'S BIRTHDAY DINNER · 8 PM`.
+[RE-HOOK] And your first shift starts tonight. The night of Theo's birthday dinner.
+Theo has been your best friend since you were eleven. You promised you'd be there.
+[V] Pip types, deletes, types again: "Can't. New job. Sorry." Reply: "It's fine. Next week."
+You type, "Sorry. New job." He replies, "It's fine. Next week."
+It doesn't *sound* fine.
+[BIG QUESTION (implied): is this job going to cost you your best friend?]
 
-## Chapter 4: Big ripples (Loops 6–8)
+## Chapter 3: The city that never sleeps (Loop 3)
 
-[V] HUD: `DAY 2 / 7`. Offices, factories and shops, all lit at night.
-[STAKES] Day two. Every boss on Earth has done the same maths.
-[BIG QUESTION] Eight more waking hours. Does that mean more free time... or more work?
-[HEAD FAKE] Shops never close. Factories never stop. Your new job is a *sixteen*-hour shift.
-The world has never made so much stuff, and nobody has ever been so *busy*.
-[RE-HOOK] And the night itself starts to *disappear*.
-[V] Day 2, midnight. A city sky glowing orange; no stars. A robin on a streetlight, singing.
-[STAKES] With every light on, all night, the stars are gone. The sky just glows.
-[BIG QUESTION] Does anyone even notice the dark is gone?
-[HEAD FAKE] The *birds* do. Under the streetlights, robins start singing at three a.m.
-They think it's dawn. All night. Every night.
-[RE-HOOK] You'd tell Theo about it. But you haven't seen your best friend all *week*.
-[V] HUD: `DAY 3 / 7`. Theo's doorstep.
-[STAKES] Day three. Tonight you finally get one free hour with Theo.
-[BIG QUESTION] What could possibly go wrong in one hour?
-[HEAD FAKE] You're four minutes late, and Theo *explodes*.
-You snap back. Neither of you knows why you're so angry.
-He slams the door. Your best friend isn't speaking to you.
-[RE-HOOK] And it isn't just you two. Across the city, everyone is a little... *sharp*.
-[STAKES] Meanwhile, the world used to switch most of its lights off at night.
-Now it never does.
-Power stations built for a sleeping planet are running flat out.
-[BIG QUESTION] How long can the grid hold?
-[V] HUD: `DAY 4 / 7`, 11 p.m. The whole city blacks out at once.
-[HEAD FAKE] Day four, eleven p.m. The whole city goes *dark*.
-You wait for the screaming. Instead, for the first time in four days, it's *quiet*.
-Everyone just stands in the street and looks up at the stars.
-[RE-HOOK] You start walking home. Then you stop. You can't remember where you *live*.
+[V] HUD: `DAY 2 / 7`. Night street at 3 a.m., packed.
+Every company on Earth made the same deal as yours. So the whole city works through the night.
+Three a.m. is now rush hour.
+The gym is full at midnight. The bakery never closes. Dogs get walked five times a night.
+[V] A coffee shop at 4 a.m., with a queue round the block.
+And rush hour needs coffee. Nobody's tired, but the queue goes round the *block*.
+Without mornings, coffee is the only way to tell when your day has started.
+[V] A night bus glides past, packed; Theo at the wheel.
+Theo's night bus goes past. For years, he was the only one awake at this hour.
+He always drives the last bus of the night, so nobody gets left behind.
+Now every bus is packed, all night long.
+[V] 8 a.m., back home: the cat, curled on Pip's unused bed, twitches in its sleep.
+When you get home at eight, only one of you still sleeps.
+The rule only changed humans. The cat still sleeps sixteen hours a day.
+Its paws twitch. It's *dreaming*.
+You try to remember your last dream. You can't.
+[STAKES] And a city that never stops never switches off. Not the offices. Not the signs. Not one streetlight.
+Power stations were built for a world that switched off at night.
+Now they run flat out, all night, every night. Something has to give.
+[V] Orange sky, no stars. A robin on a streetlight, singing.
+The stars are gone. The sky just glows orange.
+Under the streetlights, robins start singing at three a.m. They think it's dawn. Every night.
+[BIG QUESTION (implied): how long can the power hold?]
+[V] HUD: `DAY 3 / 7`. Every screen: `ROLLING BLACKOUTS: EACH DISTRICT DARK 1 HOUR A NIGHT`.
+[HEAD FAKE] On day three, the power company gives up keeping everything on.
+Every district will go dark for one hour a night, taking turns.
+Yours is tonight at nine. And with no power, your office has to close.
+[RE-HOOK] For the first time all week, you have one free hour.
+You text Theo. "Free at nine. Can I come over?"
+He sends back one word. "Fine."
 
-## Chapter 5: The science (Loop 9)
+## Chapter 4: One free hour (Loop 4)
 
-[V] Pip on a corner, lost; the street names blur. Then a diagram of the brain.
-[STAKES] Day five. It isn't just you. The whole world is *forgetting*.
-[BIG QUESTION] If nobody needs sleep, why are our brains breaking?
+[V] 9 p.m. Pip's district blacks out, street by street.
+[STAKES] Nine p.m. You have one hour, and one best friend to win back.
+Theo's flat is twenty minutes away by tram.
+Then the lights go out, and the tram stops dead in the dark.
+Everyone climbs out. You brace for shouting, panic, car horns.
+[HEAD FAKE] Instead, it's *quiet*. For the first time in three days.
+People stop in the middle of the street, and look up.
+The stars are *back*.
+You stand there with everyone, much longer than you meant to.
+[V] Theo's doorstep. HUD: `9:24 PM`. Theo checks his watch.
+You reach Theo's door four minutes late.
+He looks at his watch. "Four minutes," he says. Then he *explodes*.
+He says you've cancelled on him for years, and this week was the last straw.
+You should say sorry. Instead, you shout back.
+You say things you don't even mean. So does he.
+Neither of you can remember how it started. Neither of you can stop.
+[V] The door slams. Pip alone on the dark step.
+He slams the door. Your best friend isn't speaking to you anymore.
+[RE-HOOK] You walk away, shaking. You don't even know why you were so angry.
+Then, at the corner, you stop. You can't remember the way home.
+Your own street. The one you've lived on for three years. It's *gone*.
+[BIG QUESTION (implied): what is happening to your brain?]
+
+## Chapter 5: The science (Loop 5)
+
+[V] HUD: `DAY 5 / 7`. Pip on a corner, lost; street names blur. Then a diagram of the brain.
+[STAKES] By day five, it isn't just you. The whole city is forgetting. And everyone is *angry*.
+Fights in shops. Fights on buses. Old friends who suddenly stop speaking.
+[BIG QUESTION] If nobody needs sleep anymore, why are our brains *breaking*?
 [HEAD FAKE] Because the rule took away the *tiredness*. Not the *job* sleep was doing.
 Every day, your brain cells make waste.
 When you sleep, the gaps between them open up, and fluid washes that waste away.
 In sleeping mice, scientists watched those gaps open about sixty percent *wider*.
 Sleep is also when your brain files the day, moving memories into long-term storage.
 And it calms the part of your brain that sounds the alarm.
-Without sleep, that alarm goes off at *everything*.
+After just one sleepless night, that alarm reacts about sixty percent more *strongly*.
 That's why Theo exploded. That's why you did too.
-No sleep means no cleaning, no filing, and no *calm*.
-[RE-HOOK] Your brain is a library with no librarian.
-And the books are piling up on the *floor*.
+Your brain is a library with no librarian. And the books are piling up on the *floor*.
+[V] A meter labelled `ADENOSINE` rising in a brain silhouette.
+[RE-HOOK] So something else is piling up too. A chemical called adenosine.
+Every hour you're awake, it builds up in your brain. It's what used to make you sleepy.
+That coffee queue makes sense now. Caffeine works by blocking it.
+The rule switched off the *feeling*. It didn't stop the chemical.
+After five days, it's still *climbing*.
+[BIG QUESTION (implied): what happens when it gets too high?]
 
-## Chapter 6: The stakes (Loop 10)
+## Chapter 6: The stakes (Loop 6)
 
-[V] HUD: `DAY 6 / 7`. Grounded planes; an empty operating room; a driver at a green light, lost.
-[STAKES] Day six. Pilots are grounded. Surgeons stop operating. Drivers forget where they're going.
+[V] HUD: `DAY 6 / 7`. Grounded planes; an empty operating room; a driver stopped at a green light, lost.
+[STAKES] Day six. Pilots are grounded. Surgeons stop operating.
+Drivers sit at green lights, trying to remember where they were going.
 In nineteen sixty-four, a student stayed awake for eleven days for a science fair.
 By the end, he was forgetting words and seeing things that *weren't there*.
-The whole planet is now on day *six*.
-[BIG QUESTION] Can anyone fall asleep without feeling tired?
+The whole planet is now on day *six*. And nobody can switch off.
 [V] Montage: counting sheep, a lullaby, the most boring lecture ever recorded. Wide-awake faces.
-[HEAD FAKE] Everyone tries. Counting sheep. Lullabies. The most boring lecture ever recorded. *Nothing*.
-Then on day seven, at noon, every phone on Earth buzzes at *once*.
-[RE-HOOK] Sleep is coming back. *Tonight*. At midnight. For everyone, at exactly the same moment.
+People try everything. Counting sheep. Lullabies. The most boring lecture ever recorded.
+Their eyes close. Their brains don't.
+[BIG QUESTION (implied): is sleep gone forever?]
+[V] HUD: `DAY 7 · 12:00 PM`. News broadcast; the adenosine meter near a red line.
+[HEAD FAKE] Then, at noon on day seven, scientists go on every news channel.
+They've been measuring that chemical in volunteers all week.
+Sleep was never *gone*. It's been building up behind the rule, like water behind a dam.
+And the dam is about to *break*.
+Every brain on Earth started this week at the same second.
+So every brain will hit its limit at the same second.
+[V] A countdown appears: `12:00:00`.
+[RE-HOOK] Their best guess is tonight. Midnight. Exactly seven days after it began.
+Sleep is coming back. For everyone. All at *once*.
 
-## Chapter 7: The twist (Loops 11–13; Loop 0 resolves)
+## Chapter 7: The twist (Loops 7–8; Loop 0 resolves)
 
 [STAKES] That sounds like good news. It *isn't*.
-After a week awake, nobody will drift off. They'll drop wherever they *are*.
+After a week awake, nobody will drift off gently. They'll drop wherever they *are*.
 At the wheel. On the stairs. In the middle of the street.
-[BIG QUESTION] Can eight billion people get into bed before midnight?
-[V] HUD: `DAY 7 · 11:30 PM`. Pip at the night job, looking at a map: home is 3 km away.
-[STAKES] Eleven thirty p.m. You're at work. Your bed is three kilometres away.
-And Theo still isn't speaking to you.
-[BIG QUESTION] You have time to get home. Or time to find Theo. Not *both*.
-[V] Pip runs through jammed streets; the HUD clock races.
-[HEAD FAKE] You choose home. You run, through streets jammed with everyone doing the same.
-Eleven fifty-nine. You're still four streets away.
-[RE-HOOK] Then someone grabs your arm. It's *Theo*.
-He didn't go home either. He came looking for *you*.
-[STAKES] He points at a bench. "We're not going to make it. *Sit*."
+So the city puts every bus on the road, to get people home before midnight.
+And you know Theo. He'll be driving the last one.
+[V] HUD: `DAY 7 · 11:30 PM`. Pip at work with a map: home 3 km one way; the last bus stop 3 km the other.
+Eleven thirty p.m. You're at work. Your bed is three kilometres that way.
+And Theo's last bus ends its run three kilometres the *other* way.
+If he's still at the wheel at midnight...
+[BIG QUESTION] Your bed, or your best friend? You only have time for one.
+[V] Pip turns away from home and runs; the HUD clock races.
+You turn your back on your bed, and you *run*.
+Through streets jammed with people racing the other way.
+Eleven fifty-eight. Theo's bus pulls into the last stop. Empty.
+You hammer on the door, ready for him to shut it in your face.
+[HEAD FAKE] The doors open. Theo is already on his feet, with his coat on.
+"I was coming to find you," he says. "Right after this stop."
+He looks at his watch. "We're not going to make it home." He points at the bench. "*Sit*."
 He says sorry. You say it too.
-[BIG QUESTION] So this is how the week ends? On a cold bench, in the street?
+Neither of you can remember what the fight was even about.
+[BIG QUESTION (implied): what happens when eight billion brains switch off at once?]
 [V] Midnight. Wide of the city: traffic stops, music stops, every window goes still. Pip and Theo on the bench, heads tipping together.
 [HEAD FAKE] Midnight. There's no crash. No chaos. The whole city just goes *still*.
-The traffic stops. The music stops. Eight billion people close their eyes together.
+The buses are parked. The cars have pulled over. Eight billion people close their eyes together.
 And for the first time in a week, you *dream*.
-[V] HUD: `HOURS ASLEEP 14`. Morning. Theo's cap over Pip's face; the city waking up all at once.
-[RE-HOOK] You wake up fourteen hours later, with Theo's cap over your face.
+[V] HUD: `HOURS ASLEEP 14`. Afternoon light. Theo's driver cap over Pip's face; the city waking up all at once.
+[RE-HOOK] You wake up fourteen hours later, under Theo's driver cap.
 And the whole world is waking up *with* you.
-[LOOP 0 resolves] Eight extra hours a day sounded like a superpower.
-It turns out the superpower was *sleep*.
+[LOOP 0 resolves] Those eight hours were never free time.
+They were the hours your brain spent keeping you... *you*.
+Eight extra hours a day sounded like a superpower. It turns out the superpower was *sleep*.
 
 ## Chapter 8: Ripple Report + end card
 

@@ -13,7 +13,7 @@ ripple-rules-studio/
 ├── README.md                 ← human quick-start + folder map
 ├── references/
 │   ├── lessons-learned.md    ← every correction so far (read first)
-│   ├── story-loop.md         ← retention method for scripts (v1): Stakes → Big Question → Head Fake → Re-Hook
+│   ├── story-loop.md         ← retention method for scripts (v2, long-form rules): Stakes → Big Question → Head Fake → Re-Hook
 │   ├── channel-brand-kit.md  ← the founding kit: identity, Pip, thumbnails, titles, upload
 │   ├── project-history.md    ← how it was built, step by step, and what is next
 │   ├── reference-analysis.md ← what the reference videos do, and how we adapted them
