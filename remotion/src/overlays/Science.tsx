@@ -18,15 +18,15 @@ import type { OverlayTime } from "./Overlays";
  *               the feeling switched off, the chemical still rising → five days, still climbing.
  */
 
-const out = Easing.bezier(0.16, 1, 0.3, 1);
-const inOut = Easing.bezier(0.45, 0, 0.25, 1);
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const rnd = (i: number, k: number) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
+export const out = Easing.bezier(0.16, 1, 0.3, 1);
+export const inOut = Easing.bezier(0.45, 0, 0.25, 1);
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+export const rnd = (i: number, k: number) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
 
-const GOLD = "#F2C14E"; // alarm / warning
-const AMBER = "#E8A33D"; // adenosine
-const FLUID = "#6EC3EE"; // cerebrospinal fluid
+export const GOLD = "#F2C14E"; // alarm / warning
+export const AMBER = "#E8A33D"; // adenosine
+export const FLUID = "#6EC3EE"; // cerebrospinal fluid
 const WASTE = "#9C8456";
 const BRAIN = "#E4C9BC";
 const BRAIN_SHADE = "#CDA898";
@@ -34,18 +34,18 @@ const BRAIN_FOLD = "#B08A7B";
 const CELL = "#EAD7CB";
 const CELL_EDGE = "#B9988A";
 const COFFEE = "#7A4E33";
-const INK = c.ink;
+export const INK = c.ink;
 
-type Beats = Record<string, number>;
-type Ctx = { lt: number; t: number; B: (k: string) => number; p: (k: string, d?: number, from?: number) => number };
-const ctx = (lt: number, t: number, beats: Beats): Ctx => {
+export type Beats = Record<string, number>;
+export type Ctx = { lt: number; t: number; B: (k: string) => number; p: (k: string, d?: number, from?: number) => number };
+export const ctx = (lt: number, t: number, beats: Beats): Ctx => {
   const B = (k: string) => beats[k] ?? 1e6;
   return { lt, t, B, p: (k, d = 0.5, from = 0) => clamp((lt - B(k) - from) / d) };
 };
 /** opacity of a phase shown from a to b, fading over f at both ends */
-const win = (lt: number, a: number, b: number, f = 0.45) => clamp(Math.min((lt - a) / f, (b - lt) / f));
+export const win = (lt: number, a: number, b: number, f = 0.45) => clamp(Math.min((lt - a) / f, (b - lt) / f));
 /** decaying shake offset after time `at` */
-const shake = (lt: number, at: number, amp: number, dur = 0.5) => {
+export const shake = (lt: number, at: number, amp: number, dur = 0.5) => {
   const k = lt - at;
   if (k < 0 || k > dur) return 0;
   return amp * (1 - k / dur) * Math.sin(k * 75);
@@ -53,7 +53,7 @@ const shake = (lt: number, at: number, amp: number, dur = 0.5) => {
 
 /* ------------------------------------------------------------ PIECES */
 
-const Txt: React.FC<{ x: number; y: number; text: string; size?: number; color?: string; o?: number; anchor?: "start" | "middle" | "end"; ls?: number; weight?: number }> = ({
+export const Txt: React.FC<{ x: number; y: number; text: string; size?: number; color?: string; o?: number; anchor?: "start" | "middle" | "end"; ls?: number; weight?: number }> = ({
   x,
   y,
   text,
@@ -83,7 +83,7 @@ const Txt: React.FC<{ x: number; y: number; text: string; size?: number; color?:
   </text>
 );
 
-const Fig: React.FC<{ x: number; y: number; s: number; flip?: boolean; pose: keyof typeof POSES; expr: string; look: string; t: number; seed?: number; o?: number }> = ({
+export const Fig: React.FC<{ x: number; y: number; s: number; flip?: boolean; pose: keyof typeof POSES; expr: string; look: string; t: number; seed?: number; o?: number }> = ({
   x,
   y,
   s,
@@ -101,7 +101,7 @@ const Fig: React.FC<{ x: number; y: number; s: number; flip?: boolean; pose: key
   </g>
 );
 
-const Anger: React.FC<{ x: number; y: number; s?: number; o?: number }> = ({ x, y, s = 1, o = 1 }) => (
+export const Anger: React.FC<{ x: number; y: number; s?: number; o?: number }> = ({ x, y, s = 1, o = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o} stroke={GOLD} strokeWidth={7} fill="none" strokeLinecap="round">
     {[0, 90, 180, 270].map((r) => (
       <path key={r} d="M 7 -20 Q 7 -7 20 -7" transform={`rotate(${r})`} />
@@ -109,7 +109,7 @@ const Anger: React.FC<{ x: number; y: number; s?: number; o?: number }> = ({ x, 
   </g>
 );
 
-const Bell: React.FC<{ x: number; y: number; s?: number; col?: string; rot?: number; o?: number }> = ({ x, y, s = 1, col = GOLD, rot = 0, o = 1 }) => (
+export const Bell: React.FC<{ x: number; y: number; s?: number; col?: string; rot?: number; o?: number }> = ({ x, y, s = 1, col = GOLD, rot = 0, o = 1 }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={o}>
     <circle cx={0} cy={-52} r={8} fill={col} stroke={INK} strokeWidth={4} />
     <path d="M -36 22 C -36 -30 -22 -48 0 -48 C 22 -48 36 -30 36 22 L 46 32 L -46 32 Z" fill={col} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
@@ -117,7 +117,7 @@ const Bell: React.FC<{ x: number; y: number; s?: number; col?: string; rot?: num
   </g>
 );
 
-const Moon: React.FC<{ x: number; y: number; s?: number; o?: number }> = ({ x, y, s = 1, o = 1 }) => (
+export const Moon: React.FC<{ x: number; y: number; s?: number; o?: number }> = ({ x, y, s = 1, o = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
     <path d="M 18 -44 A 46 46 0 1 0 40 30 A 38 38 0 1 1 18 -44 Z" fill={c.creamGlow} stroke={INK} strokeWidth={4} />
   </g>
@@ -158,7 +158,7 @@ type BrainProps = {
   hippo?: number;
   amyg?: { col: string; glow: number };
 };
-const Brain: React.FC<BrainProps> = ({ x, y, s = 1, o = 1, crack = 0, level, t = 0, hippo = 0, amyg }) => {
+export const Brain: React.FC<BrainProps> = ({ x, y, s = 1, o = 1, crack = 0, level, t = 0, hippo = 0, amyg }) => {
   const u = useUid();
   const top = 158 - (level ?? 0) * 404;
   const wave = Array.from({ length: 33 }, (_, i) => {

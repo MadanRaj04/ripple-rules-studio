@@ -159,7 +159,7 @@ Actor key `turn` (0 … 1) turns the body toward the camera: 0 = profile (defaul
 | `bigWord` | `text`, `sub?`, `y?` | 2.6 s |
 | `ruleCard` | `rule`, `oldValue`, `newValue`, `number?` (strike + stamp + ripples) | 3.6 s |
 | `diagram` | `name: "earthSpin"`, `tangentAt?`, `departAt?` | to scene end |
-| `diagram` | `name: "sleepBrain"` or `"adenosine"`, `beats: { name: At }` (every step keyed to a word; see `src/overlays/Science.tsx` for the beat names each one reads) | to scene end |
+| `diagram` | `name: "sleepBrain"`, `"adenosine"` (`src/overlays/Science.tsx`), `"daySix"`, `"trySleep"`, `"newsDam"` (`src/overlays/World.tsx`); `beats: { name: At }` (every step keyed to a word; each component lists the beat names it reads). Works over a `stage3d` scene too (`trySleep` is a thought bubble over the bedroom) | to scene end |
 | `report` | `fact`, `source?`, `question`, `options[3]` | to scene end |
 | `endCard` | `nextRule` | to scene end |
 | `logoSting` | — (2.4 s) | 2.4 s |

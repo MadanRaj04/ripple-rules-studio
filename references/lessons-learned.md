@@ -238,6 +238,23 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 42. **Small specks vanish at 0.4 scale.** Waste dots of radius 5 were invisible in the contact sheet: anything
     the line names must survive the thumbnail (radius 8+).
 
+### EP03 Part 5: day six, sheep, the news (my own still checks, 2026-12-05)
+
+43. **A screen-space overlay over a 3D room must clear the subject in every camera.** The thought bubble sat
+    exactly over Pip's head in the bedroom wide; then its trailing circles landed on Pip's chin. Find where the
+    subject projects (render a still first), put the bubble in the empty part of the frame, and point the trail
+    at the head from outside it.
+44. **Kill a bubble on the cut, not on the next word.** The bubble faded on "close", 0.4 s after the cut to
+    the close-up, so it hung over the new shot. Fade it on the line start the camera cuts on (`l1`).
+45. **Check the clock against the story.** The scaffold had the sheep scene at 2 a.m., when Pip's shift
+    (4 p.m.–8 a.m.) has Pip at work: it is now 8:30 a.m., home after the shift, curtains drawn.
+46. **Counters must end on the spoken number.** "All week" ended on DAY 6 (floor of 6 × progress); round it
+    so the count lands on 7.
+47. **Rotated labels and crack lines on one narrow shape collide.** "THE RULE" written up the dam was cut by
+    the cracks: label the wide base, crack the top.
+48. **An apostrophe in a word anchor breaks Bash quoting** (`sheep@L1:don't`): pick a neighbouring word
+    for stills, or quote with a script file.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

@@ -27,7 +27,8 @@ ripple-rules-studio/
     ├── src/character/        rig (poses + motion cycles, arm IK), motion.ts (springs, secondary motion, blinks), expressions, looks, StickFigure
     ├── src/world/            sets (backgrounds), props, fx (ripples, rain, dust, grain)
     ├── src/overlays/         HUD, title, name tag, stat meter, rule card, big word, diagram, report, end card, captions
-    │                         (Science.tsx: the EP03 brain and adenosine explainers, driven by word-anchored `beats`)
+    │                         (Science.tsx: the EP03 brain and adenosine explainers; World.tsx: the day-six montage,
+    │                          the try-to-sleep thought bubble and the news/dam/countdown boards; all driven by word-anchored `beats`)
     ├── src/engine/           types (episode schema), timing, Scene, Episode, transitions
     ├── src/episodes/         one .ts file per episode + index.ts registry
     ├── src/stage3d/          the true-perspective 3D stage (stage.tsx) and 3D-rigged actors (actor3d.tsx)

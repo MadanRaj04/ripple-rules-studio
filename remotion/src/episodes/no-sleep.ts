@@ -1090,8 +1090,35 @@ export const noSleep: EpisodeSpec = {
     chapter("ch5", 5, "Day Six", "Nobody can switch off"),
     {
       id: "day6",
-      set: "street",
-      setProps: { tod: "day" }, grade: "alarm", hud: hud("DAY 6 / 7"),
+      set: "void",
+      setProps: { rings: false },
+      hud: hud("DAY 6 / 7"),
+      /* the world montage, one board per line (src/overlays/World.tsx) */
+      overlays: [
+        {
+          type: "diagram",
+          name: "daySix",
+          at: 0,
+          until: "end",
+          beats: {
+            grounded: "L0:grounded", surgeons: "L0:Surgeons", stop: "L0:stop",
+            l1: "L1", green: "L1:green", remember: "L1:remember",
+            l2: "L2", stayed: "L2:stayed", awake: "L2:awake", days: "L2:days",
+            forgetting: "L3:forgetting", words: "L3:words", seeing: "L3:seeing", there: "L3:there",
+            l4: "L4", planet: "L4:planet", six: "L4:six", switch: "L4:switch", off: "L4:off",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L0:grounded", src: "sfx/tick.wav", volume: 0.35 },
+        { at: "L0:Surgeons-0.25", src: "sfx/pop.wav", volume: 0.3 },
+        { at: "L1-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L2-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L3:seeing", src: "sfx/glitch.wav", volume: 0.25 },
+        { at: "L4-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L4:switch", src: "sfx/tick.wav", volume: 0.4 },
+        { at: "L4:off", src: "sfx/impact.wav", volume: 0.3 },
+      ],
       lines: [
         "Day six. Pilots are grounded. Surgeons stop operating.",
         "Drivers sit at green lights, trying to remember where they were going.",
@@ -1102,8 +1129,54 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "sheep",
-      set: "bedroom",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 6 / 7", "2:00 AM"),
+      set: "void",
+      /* home after the night shift (4 p.m.–8 a.m.), curtains drawn against the morning */
+      hud: hud("DAY 6 / 7", "8:30 AM"),
+      setProps: { tod: "day", curtain: 0, clock: "8:30" },
+      stage3d: {
+        room: "bedroom",
+        cam: [
+          // high wide from the foot of the bed; the thought bubble fills the empty wall
+          { at: 0, x: -380, y: 540, z: 240, yaw: 26, pitch: 25, fov: 50 },
+          { at: "L0.end", x: -240, y: 490, z: 420, yaw: 25, pitch: 27, fov: 48, ease: "inOut" },
+          // "their eyes close": straight down the bed onto your face
+          { at: "L1", x: 150, y: 600, z: 700, yaw: 0, pitch: 42, fov: 44, cut: true },
+          { at: "end", x: 150, y: 570, z: 750, yaw: 0, pitch: 42, fov: 41, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            bedY: 112,
+            headOnly: true,
+            keys: [
+              { at: 0, x: 150, z: 1000, yaw: 180, tilt: 74, pose: "relaxed", expr: "think", motion: "idle" },
+              { at: "L0:Lullabies", expr: "calm" },
+              { at: "L0:boring", expr: "sad" },
+              { at: "L1:close", expr: "sleep" },
+              { at: "L1:don't+0.25", expr: "shocked" },
+            ],
+          },
+        ],
+      },
+      overlays: [
+        {
+          type: "diagram",
+          name: "trySleep",
+          at: 0,
+          until: "end",
+          beats: {
+            counting: "L0:Counting", lullabies: "L0:Lullabies", lecture: "L0:lecture", boring: "L0:boring",
+            l1: "L1", close: "L1:close", brains: "L1:brains", dont: "L1:don't",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L0:Counting", src: "sfx/pop.wav", volume: 0.3 },
+        { at: "L0:Lullabies", src: "sfx/pop.wav", volume: 0.25 },
+        { at: "L0:lecture", src: "sfx/pop.wav", volume: 0.25 },
+        { at: "L1:brains", src: "sfx/glitch.wav", volume: 0.3 },
+      ],
       lines: [
         "People try everything. Counting sheep. Lullabies. The most boring lecture ever recorded.",
         "Their eyes close. Their brains don't.",
@@ -1112,7 +1185,35 @@ export const noSleep: EpisodeSpec = {
     {
       id: "news",
       set: "void",
+      setProps: { rings: false },
       hud: hud("DAY 7 / 7", "12:00 PM"),
+      overlays: [
+        {
+          type: "diagram",
+          name: "newsDam",
+          at: 0,
+          until: "end",
+          beats: {
+            every: "L0:every",
+            l1: "L1", measuring: "L1:measuring", week: "L1:week",
+            l2: "L2", gone: "L2:gone", building: "L2:building", rule: "L2:rule", dam: "L2:dam",
+            brk: "L3:break",
+            l4: "L4", brain: "L4:brain", same: "L4:same",
+            limit: "L5:limit", second2: "L5:second",
+            l6: "L6", tonight: "L6:tonight", midnight: "L6:Midnight", seven: "L6:seven",
+            l7: "L7", everyone: "L7:everyone", once: "L7:once",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L0:every", src: "sfx/pop.wav", volume: 0.3 },
+        { at: "L2-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L3:break", src: "sfx/thunder.wav", volume: 0.35 },
+        { at: "L5:second", src: "sfx/impact.wav", volume: 0.4 },
+        { at: "L6:tonight", src: "sfx/tick.wav", volume: 0.4 },
+        { at: "L6:Midnight", src: "sfx/riser.wav", volume: 0.3 },
+        { at: "L7:once", src: "sfx/ripple.wav", volume: 0.4 },
+      ],
       lines: [
         "Then, at noon on day seven, scientists go on every news channel.",
         "They've been measuring that chemical in volunteers all week.",

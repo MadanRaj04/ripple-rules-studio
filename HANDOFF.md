@@ -11,12 +11,22 @@ Status:
 - EP03 staging in progress: the `stage3d` scene type is built, with four rooms (bedroom, office, street, terrace).
   Staged: the cold open (awake, window, teaser, rule), Part 1 "The Job" (interview, contract, birthday) and
   Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), Part 3 "One Free Hour" (tram,
-  doorstep, lost) and Part 4 "The Science" (brain, adenosine diagrams), checked in stills. All other scenes are still narration-only placeholders.
-- Next: Part 5 "Day Six" (day6, sheep), then news, the dilemma, midnight and the report; then rebuild
+  doorstep, lost), Part 4 "The Science" (brain, adenosine diagrams) and Part 5 "Day Six" (day6, sheep, news),
+  checked in stills. All other scenes are still narration-only placeholders.
+- Next: Part 6 "Midnight" (drop, dilemma, run, busdoors, midnight), then wake, the report and the end card; then rebuild
   the teaser montage from the later shots (the midnight bus clock).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
+- **EP03 Part 5: day six, sheep, the news (2026-12-05).** `src/overlays/World.tsx` (shares the helpers exported
+  from `Science.tsx`): `daySix` (an airport board flipping to GROUNDED with a pilot who won't fly, a surgeon
+  stopping; cars stuck at a green light, the front driver's "?" map pin; a sepia 1964 science-fair photo with a
+  day counter to 11, lost words and a figure that isn't there; the planet on day six and the AWAKE switch stuck
+  ON), `trySleep` (a thought bubble over the 3D bedroom: counting sheep, a lullaby, "GRAVEL, PART 47"; then the
+  brain bubble STILL ON), `newsDam` (the noon briefing multiplying into a wall of screens, volunteers' meters at
+  the limit line, SLEEP behind the dam of THE RULE cracking and leaking, 24 brains filling in step from SAME START
+  to SAME LIMIT, a live 12:00:00 countdown to midnight and everyone getting a "z" at once). The sheep scene is a
+  `stage3d` bedroom scene at 8:30 a.m. (after the night shift).
 - **EP03 Part 4: science diagrams (2026-12-05).** `src/overlays/Science.tsx`: `sleepBrain` (the city turning
   angry in pairs and panels, the brain cracking, tiredness vs the job, a microscope view of cells with waste
   washed out by fluid as the gaps open, the sleeping mouse and +60% wider, memory cards filed into a
