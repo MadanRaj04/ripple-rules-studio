@@ -23,6 +23,7 @@ fabric scarf with physics, back limbs in a darker cream for depth, procedural mo
 |---|---|---|
 | `pip` | Pip | only coral character |
 | `theo` | best friend | natural skin, mint cap |
+| `pipCap`, `theoBare` | EP03's last night | Pip wearing Theo's driver cap; Theo without it |
 | `neighbor` | Mrs. Okafor | natural skin, hair bun |
 | `kid` | child | small (0.72), hair tuft |
 | `scientist` | expert / explainer | glasses |
@@ -41,7 +42,9 @@ Add a recurring character by adding a look with a `SKIN` tone and an outfit; giv
 
 `stand relaxed wave shock think point reachUp reachDown reachForward celebrate sad shrug sit lie float starfish holdOn curl anchor hug chainLink grab`
 and (EP03) `lookUp` (chin up at the sky), `watch` (checking a wristwatch), `shout` (leaning in, fists low), `armsOut`
-(arms flung wide: "for YEARS").
+(arms flung wide: "for YEARS"), `knock` (fist raised to a door; alternate with `reachForward` to hammer), and the
+seated set `sitDrive` (hands on a wheel), `sitWatch`, `sitPoint`, `sitSleep` (chin on the chest). On the 3D stage
+every `sit*` pose takes the seat's hip height and the seated legs; only `sit` and `sitSleep` rest the hands on the knees.
 
 For holding objects or people, see "Holding things (grips)" in `episode-format.md`.
 

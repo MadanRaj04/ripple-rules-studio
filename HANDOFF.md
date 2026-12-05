@@ -11,13 +11,23 @@ Status:
 - EP03 staging in progress: the `stage3d` scene type is built, with four rooms (bedroom, office, street, terrace).
   Staged: the cold open (awake, window, teaser, rule), Part 1 "The Job" (interview, contract, birthday) and
   Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), Part 3 "One Free Hour" (tram,
-  doorstep, lost), Part 4 "The Science" (brain, adenosine diagrams) and Part 5 "Day Six" (day6, sheep, news),
-  checked in stills. All other scenes are still narration-only placeholders.
-- Next: Part 6 "Midnight" (drop, dilemma, run, busdoors, midnight), then wake, the report and the end card; then rebuild
-  the teaser montage from the later shots (the midnight bus clock).
+  doorstep, lost), Part 4 "The Science" (brain, adenosine diagrams), Part 5 "Day Six" (day6, sheep, news) and
+  Part 6 "Midnight" (drop, dilemma, run, busdoors, midnight, wake), checked in stills. All other scenes are still narration-only placeholders.
+- Next: the Ripple Report and the end card; then rebuild the teaser montage from the later shots (the midnight
+  bus clock, the city going dark), then a full render.
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
+- **EP03 Part 6: midnight (2026-12-05).** Boards `drop` (the news isn't gently, a drop meter, wheel/stairs/street,
+  wiping up into 3D) and `dilemma` (WORK between YOUR BED and THEO'S LAST STOP, 3 km each way, a midnight clock:
+  ONLY TIME FOR ONE) in `World.tsx`, and `dream` (two 11-year-olds on a hill under the stars, a shooting star).
+  The street room gained a bus convoy (`busCount`, `busGap`, `busTheo`, `busTheoSelf`, `busPax`, `busLights`,
+  `busHazard`, `busDoor` with folding glass leaves and a real doorway), cars (`cars`, `carDrive`, `carPull`,
+  `hazard`), `stopSign`, `benches`, `homes` (the flats going dark window by window) and `day` (2 p.m. in the same
+  street). New poses `knock`, `sitDrive`, `sitWatch`, `sitPoint`, `sitSleep`; new looks `pipCap`, `theoBare`.
+  Scenes: the bus convoy and the drop board, the dilemma map, the run against the crowd to the empty last bus,
+  the doors, the bench, every car pulling over; midnight (hazards off, windows dark, asleep heads together, the
+  dream); wake (under Theo's cap, the same high wide by day, walking off together). Runtime 10:06.0.
 - **EP03 Part 5: day six, sheep, the news (2026-12-05).** `src/overlays/World.tsx` (shares the helpers exported
   from `Science.tsx`): `daySix` (an airport board flipping to GROUNDED with a pilot who won't fly, a surgeon
   stopping; cars stuck at a green light, the front driver's "?" map pin; a sepia 1964 science-fair photo with a

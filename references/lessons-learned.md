@@ -255,6 +255,35 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 48. **An apostrophe in a word anchor breaks Bash quoting** (`sheep@L1:don't`): pick a neighbouring word
     for stills, or quote with a script file.
 
+### EP03 Part 6: midnight (my own still checks, 2026-12-05)
+
+49. **One actor per seat height, and one per place across a cut.** A pose blend takes 0.5 s, so a driver who
+    becomes a bench sitter (seatY 156 → 112), or a runner who reappears at a door 2 km away, glides between the
+    two. Stage them as separate actors with `until` / `from` on the cut (theoBus → theoBench, pipDoor → pipBench).
+    The same goes for a change of look (Theo's cap moving onto Pip): swap actors on the cut.
+50. **A one-sided inner wall turns a window into a solid wall from inside.** The bus's kerb wall had a full
+    inner quad (no openings), so every camera inside the bus looking out saw flat grey. Cut the same holes in
+    the inner face as in the outer one. A poly with a `normal` is culled from behind, so check both sides.
+51. **A camera 400–700 units from a face is a giant head.** With fov 40–50 the head (~100 units) fills a fifth
+    of the frame and the body falls out of the bottom; "behind Pip at the door" showed only the back of a head.
+    For a figure whole, stand off 1100–1300; for a two-shot, frame from the side the faces point to.
+52. **A vehicle is too narrow to frame a seated driver from inside.** The diagonal from the driver to the
+    windscreen is ~330 units: his head was cut at any sensible lens. Shoot him through the windscreen from
+    outside (~900 away, fov 32–34), or from the doorway.
+53. **Check what the line of sight passes on its way.** The bus's front corner clipped Pip from a kerb camera
+    (the sight line crossed x 589 at the bus front, 21 units outside the 568 corner); a bench sitter sat in the
+    foreground of the walk-off; a runner's head filled a corner because the camera stood in the runners' lane.
+    Work the sight line through every solid (and every crowd lane) before rendering.
+54. **Watch-checks read as chin-touches** when the hand rises above the chest: keep the forearm level at chest
+    height (sF 10, eF 70) and drop the head (36).
+55. **Braking that keeps its speed:** a cubic ease of T s covers v·T/3, so a bus at 1460/s stops in
+    T = 3·d/v. The same ramp in reverse (ease "in") pulls cars out at speed.
+56. **An opaque board can wipe away to the 3D scene behind it** (the drop board slides up on the line that
+    starts the 3D shot): a cleaner change of mode than a cross-fade.
+57. **Day and night in one street:** reuse the night room with `day: 1, power: 0` (natural sky, nothing
+    darkened, windows reflecting the sky) rather than building a second set, and repeat a framing (the high
+    wide at midnight and at 2 p.m.) so the change reads at once.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

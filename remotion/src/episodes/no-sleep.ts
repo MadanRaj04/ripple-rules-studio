@@ -1,4 +1,4 @@
-import type { EpisodeSpec, SceneSpec, Actor3Spec } from "../engine/types";
+import type { EpisodeSpec, SceneSpec, Actor3Spec, Actor3SpecKey, At } from "../engine/types";
 
 /**
  * EP 03 (long form, ~10 min) — What If Nobody Ever Needed Sleep?
@@ -34,6 +34,27 @@ const chapter = (id: string, n: number, title: string, sub: string): SceneSpec =
 });
 const hud = (primary: string, tag?: string) => ({ primary, tag });
 
+/** people running the other way (toward -z) down a pavement, visible from `from` (runners are ~800 units/s) */
+const runners = (n: number, seed: number, from: At, t0: number, secs: number, lanes: number[], z0: number, z1: number): Actor3Spec[] =>
+  Array.from({ length: n }, (_, i) => {
+    const v = 720 + r01(i + seed, 2) * 120;
+    const zAtT0 = z0 + r01(i + seed, 3) * (z1 - z0);
+    return {
+      id: `r${seed}_${i}`,
+      look: LOOKS3[(i + seed) % LOOKS3.length],
+      seed: i + seed,
+      from,
+      keys: [
+        { at: 0, x: lanes[i % lanes.length] + (r01(i + seed, 4) - 0.5) * 60, z: zAtT0 + v * t0, yaw: 180, pose: "stand", expr: "worried", motion: "run" },
+        { at: secs, z: zAtT0 - v * (secs - t0), ease: "linear" },
+      ],
+    };
+  });
+/** a fist hammering a door: knock / reachForward every 0.2 s from `at` for `n` blows */
+const hammer = (at: string, n: number): Actor3SpecKey[] =>
+  Array.from({ length: n }, (_, i) => ({ at: `${at}+${(i * 0.2 + 0.01).toFixed(2)}`, pose: (i % 2 ? "reachForward" : "knock") as Actor3SpecKey["pose"] }));
+
+
 /* street crowd (stage3d "street" room). People walk at ~270 a second, the rig's own stride, so feet don't slide. */
 const LOOKS3 = ["neighbor", "office", "jogger", "dad", "crowd", "scientist", "grandpa", "kid", "manager"] as const;
 const r01 = (i: number, k: number) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
@@ -53,6 +74,30 @@ const crowd = (n: number, seed: number, secs: number, lanes: { x: number; spread
       ],
     };
   });
+/**
+ * people on the street benches (street option benches: z BENCH_Z on both pavements, x ±1180, seatY 112), facing
+ * the road. sleep: the word they nod off on; wake: the word they come round on (each a little after it).
+ */
+const BENCH_Z = [-1400, 400, 3300, 5300, 7300]; // as in stage3d/rooms/street.tsx
+const benchers = (seed: number, sleep: string | null, wake: string | null, skipRight: number[] = []): Actor3Spec[] => {
+  const list: Actor3Spec[] = [];
+  let i = 0;
+  for (const sd of [-1, 1])
+    for (const bz of BENCH_Z) {
+      if (sd > 0 && skipRight.includes(bz)) continue;
+      const two = r01(bz + sd * 7, seed) > 0.3;
+      for (const dz of two ? [-85, 85] : [Math.round((r01(bz, seed + 1) - 0.5) * 120)]) {
+        const k = i++;
+        const lag = (0.05 + r01(k + seed, 5) * 0.6).toFixed(2);
+        const keys: Actor3SpecKey[] = [{ at: 0, x: sd * 1180, z: bz + dz, yaw: sd > 0 ? -90 : 90, pose: sleep ? "sit" : "sitSleep", expr: sleep ? "calm" : "sleep", motion: "idle" }];
+        if (sleep) keys.push({ at: `${sleep}+${lag}`, pose: "sitSleep", expr: "sleep" });
+        if (wake) keys.push({ at: `${wake}+${lag}`, pose: "sit", expr: r01(k, seed + 9) > 0.5 ? "relief" : "happy" });
+        list.push({ id: `b${seed}_${k}`, look: LOOKS3[(k + seed) % LOOKS3.length], seed: k + seed, seatY: 112, keys });
+      }
+    }
+  return list;
+};
+
 /** the queue outside the coffee shop: right pavement, x 1100, from the door (z 820) back toward the camera */
 const queue = (n: number, skip: number[] = []): Actor3Spec[] =>
   Array.from({ length: n }, (_, i) => i)
@@ -1229,8 +1274,48 @@ export const noSleep: EpisodeSpec = {
     chapter("ch6", 6, "Midnight", "Your bed, or your best friend"),
     {
       id: "drop",
-      set: "street",
-      setProps: { tod: "dusk" }, hud: hud("DAY 7 / 7", "8:00 PM"),
+      set: "void",
+      hud: hud("DAY 7 / 7", "8:00 PM"),
+      /* L0–L2: the scientists' prediction on a board; it wipes away on L3 to the convoy of buses (Theo drives the last) */
+      setProps: { bus: 1, busCount: 4, busGap: 3200, busTheo: 3, theoExpr: "happy" },
+      setKeys: [
+        { at: 0, busZ: 1410 },
+        { at: "end", busZ: 13770, ease: "linear" },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // high behind the convoy as it pulls away up the street
+          { at: 0, x: -150, y: 1300, z: -3800, yaw: 4, pitch: 13, fov: 50 },
+          { at: "L4", x: -150, y: 1250, z: -3300, yaw: 4, pitch: 13, fov: 48, ease: "out" },
+          // the last bus: Theo at the wheel, the camera travelling with it (front = busZ - 3·3200)
+          { at: "L4", x: -200, y: 330, z: -9050, yaw: 151, pitch: 0, fov: 38, cut: true, ride: "busZ" },
+          { at: "end", x: -200, y: 330, z: -9050, yaw: 151, pitch: 0, fov: 34, ease: "linear", ride: "busZ" },
+        ],
+        actors: crowd(18, 11, 21, [{ x: -1150, spread: 120 }, { x: 1050, spread: 160 }, { x: -880, spread: 60 }]),
+      },
+      overlays: [
+        {
+          type: "diagram",
+          name: "drop",
+          at: 0,
+          until: "end",
+          beats: {
+            news: "L0:news", isnt: "L0:isn't",
+            l1: "L1", gently: "L1:gently", drop: "L1:drop",
+            l2: "L2", wheel: "L2:wheel", stairs: "L2:stairs", street: "L2:street",
+            l3: "L3",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L0:isn't", src: "sfx/impact.wav", volume: 0.35 },
+        { at: "L1:drop+0.3", src: "sfx/impact.wav", volume: 0.3 },
+        { at: "L2:wheel", src: "sfx/pop.wav", volume: 0.25 },
+        { at: "L2:stairs", src: "sfx/pop.wav", volume: 0.25 },
+        { at: "L2:street", src: "sfx/pop.wav", volume: 0.25 },
+        { at: "L3-0.5", src: "sfx/whoosh.wav", volume: 0.35 },
+      ],
       lines: [
         "That sounds like good news. It *isn't*.",
         "After a week awake, nobody will drift off gently. They'll drop wherever they *are*.",
@@ -1242,7 +1327,28 @@ export const noSleep: EpisodeSpec = {
     {
       id: "dilemma",
       set: "void",
+      setProps: { rings: false },
       hud: hud("DAY 7 / 7", "11:30 PM"),
+      overlays: [
+        {
+          type: "diagram",
+          name: "dilemma",
+          at: 0,
+          until: "end",
+          beats: {
+            work: "L0:work", bed: "L0:bed", three: "L0:three", way: "L0:way",
+            theos: "L1:Theo's", three2: "L1:three", other: "L1:other",
+            wheel: "L2:wheel", midnight: "L2:midnight",
+            l3: "L3", bed2: "L3:bed", friend: "L3:friend", one: "L3:one",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L0:way", src: "sfx/pop.wav", volume: 0.25 },
+        { at: "L1:other", src: "sfx/pop.wav", volume: 0.25 },
+        { at: "L2:midnight", src: "sfx/tick.wav", volume: 0.4 },
+        { at: "L3:one", src: "sfx/impact.wav", volume: 0.35 },
+      ],
       lines: [
         "Eleven thirty p.m. You're at work. Your bed is three kilometres that way.",
         "And Theo's last bus ends its run three kilometres the *other* way.",
@@ -1252,8 +1358,72 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "run",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 7 / 7", "11:31 PM"),
+      set: "void",
+      hud: { ...hud("DAY 7 / 7", "11:31 PM"), tags: [{ at: "L0:run", tag: "11:33 PM" }, { at: "L1", tag: "11:41 PM" }, { at: "L1:way", tag: "11:50 PM" }, { at: "L2:Eleven", tag: "11:58 PM" }] },
+      /* the last stop is the shelter on the right pavement (stop sign N7); the empty bus pulls in, Theo at the wheel */
+      setProps: { bus: 1, busTheo: 0, busTheoSelf: 0, busPax: 0, tramStop: 1, stopSign: "N7" },
+      setKeys: [
+        { at: 0, busZ: -20000 },
+        { at: "L2-0.02", busZ: -20000 },
+        { at: "L2", busZ: -1187 },
+        // ~1460/s in, then braking to the stop with the speed kept continuous (a cubic ramp of T covers v·T/3)
+        { at: "L2:bus", busZ: 1412, ease: "linear" },
+        { at: "L2:Empty", busZ: 2400, ease: "out" },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // you, facing home (toward the lens): you turn your back on it and run
+          { at: 0, x: -930, y: 270, z: -1300, yaw: 2, pitch: 4, fov: 50 },
+          { at: "L1", x: -930, y: 280, z: -1150, yaw: 2, pitch: 4, fov: 46, ease: "out" },
+          // ahead of you, looking back: everyone else racing the other way
+          { at: "L1", x: -420, y: 300, z: 2680, yaw: -168, pitch: 1, fov: 46, cut: true },
+          { at: "L2", x: -420, y: 300, z: 5230, yaw: -168, pitch: 1, fov: 46, ease: "linear" },
+          // high over the road past the stop: the bus comes in head-on and pulls up at the shelter
+          { at: "L2", x: -150, y: 650, z: 4300, yaw: 176, pitch: 10, fov: 46, cut: true },
+          { at: "L2:Empty", x: -150, y: 630, z: 4200, yaw: 176, pitch: 10, fov: 44, ease: "out" },
+          // from the road: every seat empty, Theo alone at the front
+          { at: "L2:Empty", x: -1100, y: 780, z: 1150, yaw: 80, pitch: 16, fov: 60, cut: true },
+          { at: "L3", x: -1080, y: 770, z: 1200, yaw: 80, pitch: 16, fov: 56, ease: "out" },
+          // from the kerb in front of the bus: you at the door, three-quarter
+          { at: "L3", x: 600, y: 330, z: 3000, yaw: 172, pitch: 3, fov: 40, cut: true },
+          { at: "end", x: 610, y: 320, z: 2850, yaw: 172, pitch: 3, fov: 38, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            keys: [
+              { at: 0, x: -950, z: 0, yaw: 180, pose: "stand", expr: "determined", motion: "idle" },
+              { at: "L0:back-0.05", yaw: 180 },
+              { at: "L0:back+0.35", yaw: 0 },
+              { at: "L0:run", z: 0, motion: "run" },
+              { at: "L2-0.02", z: 3440, ease: "linear" },
+              { at: "L2", z: 30000 },
+              { at: "L3-0.02", x: -950, z: 30000, yaw: 0 },
+              { at: "L3", x: 660, z: 2160, yaw: -90, motion: "idle", pose: "stand", expr: "worried" },
+              ...hammer("L3:hammer", 12),
+              { at: "L3:face", pose: "stand", expr: "sad" },
+            ],
+          },
+          {
+            id: "theo",
+            look: "theo",
+            seatY: 156,
+            ground: 70,
+            from: "L2",
+            keys: [{ at: 0, x: 210, z: -200, yaw: 0, pose: "sitDrive", expr: "neutral", motion: "idle", ride: "busZ" }],
+          },
+          ...runners(16, 21, "L1-0.02", 3.18, 14.7, [-1150, -800], 1400, 9000),
+        ],
+      },
+      sfx: [
+        { at: "L0:run", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L2:Eleven", src: "sfx/tick.wav", volume: 0.4 },
+        { at: "L3:hammer", src: "sfx/impact.wav", volume: 0.25 },
+        { at: "L3:hammer+0.4", src: "sfx/impact.wav", volume: 0.25 },
+        { at: "L3:hammer+0.8", src: "sfx/impact.wav", volume: 0.25 },
+      ],
       lines: [
         "You turn your back on your bed, and you *run*.",
         "Through streets jammed with people racing the other way.",
@@ -1263,8 +1433,115 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "busdoors",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 7 / 7", "11:58 PM"),
+      set: "void",
+      hud: { ...hud("DAY 7 / 7", "11:58 PM"), tags: [{ at: "L2:kills", tag: "11:59 PM" }] },
+      setProps: { bus: 1, busZ: 2400, busTheo: 0, busTheoSelf: 0, busPax: 0, tramStop: 1, stopSign: "N7", cars: 8, carZ0: -26600, carZ0L: 6080 },
+      setKeys: [
+        { at: "L0:open-0.35", busDoor: 0 },
+        { at: "L0:open+0.35", busDoor: 1 },
+        { at: "L2:kills", busLights: 1 },
+        { at: "L2:engine+0.15", busLights: 0 },
+        // traffic creeps along at ~600/s, then everyone pulls over and stops (braking keeps the speed: v·T/3)
+        { at: 0, carDrive: 0, carPull: 0, hazard: 0 },
+        { at: "L6:pull", carDrive: 15366, carPull: 0, ease: "linear" },
+        { at: "L6:over+0.8", carDrive: 15576, carPull: 1, ease: "out" },
+        { at: "L6:hazard-0.05", hazard: 0 },
+        { at: "L6:hazard", hazard: 1 },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // the run's last shot carries on: the doors fold open in front of you
+          { at: 0, x: 610, y: 320, z: 2850, yaw: 172, pitch: 3, fov: 38 },
+          // Theo, hands on the wheel, engine running (through the windscreen)
+          { at: "L0:Theo's", x: 250, y: 400, z: 3150, yaw: 182, pitch: 0, fov: 34, cut: true },
+          { at: "L1", x: 248, y: 400, z: 3050, yaw: 182, pitch: 0, fov: 32, ease: "out" },
+          // your view through the doorway: he turns to you
+          { at: "L1", x: 760, y: 380, z: 1930, yaw: -64, pitch: 0, fov: 52, cut: true },
+          { at: "L2:We're", x: 745, y: 380, z: 1935, yaw: -64, pitch: 0, fov: 48, ease: "out" },
+          // "we're not going to make it home": you in the doorway, from inside
+          { at: "L2:We're", x: 300, y: 360, z: 2000, yaw: 66, pitch: 3, fov: 50, cut: true },
+          { at: "L3", x: 320, y: 360, z: 2010, yaw: 66, pitch: 3, fov: 46, ease: "out" },
+          // up the pavement: the bus, the stop, the bench he points at
+          { at: "L3", x: 1150, y: 430, z: 3500, yaw: 195, pitch: 4, fov: 50, cut: true },
+          { at: "L4", x: 1130, y: 420, z: 3400, yaw: 195, pitch: 4, fov: 48, ease: "out" },
+          // the two of you on the bench, framed by the open door (from inside the bus)
+          { at: "L4", x: 280, y: 360, z: 2040, yaw: 90, pitch: 6, fov: 44, cut: true },
+          { at: "L6", x: 330, y: 355, z: 2040, yaw: 90, pitch: 6, fov: 38, ease: "inOut" },
+          // up and down the street, everyone pulls over
+          { at: "L6", x: 950, y: 1500, z: 4300, yaw: 188, pitch: 16, fov: 58, cut: true },
+          { at: "end", x: 950, y: 1600, z: 4500, yaw: 188, pitch: 17, fov: 58, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pipDoor",
+            look: "pip",
+            until: "L4",
+            keys: [
+              { at: 0, x: 660, z: 2160, yaw: -90, pose: "stand", expr: "worried", motion: "idle" },
+              { at: "L0:open", expr: "shocked" },
+              { at: "L1:passenger", expr: "sad" },
+              { at: "L2:We're", expr: "worried" },
+              { at: "L3:points-0.05", yaw: -90 },
+              { at: "L3:bench", yaw: 115 },
+            ],
+          },
+          {
+            id: "theoBus",
+            look: "theo",
+            seatY: 156,
+            ground: 70,
+            until: "L4",
+            keys: [
+              { at: 0, x: 210, z: 2200, yaw: 0, pose: "sitDrive", expr: "neutral", motion: "idle" },
+              { at: "L0:open+0.3", expr: "sad" },
+              { at: "L1-0.6", yaw: 0 },
+              { at: "L1", yaw: 70 },
+              { at: "L1:office", expr: "calm" },
+              { at: "L2:kills", pose: "sitDrive" },
+              { at: "L2:watch-0.25", pose: "sitWatch" },
+              { at: "L2:We're", pose: "sit", expr: "sad" },
+              { at: "L3:points-0.15", pose: "sitPoint", yaw: 70 },
+              { at: "L3:points+0.35", yaw: 105 },
+              { at: "L3:Sit", expr: "happy" },
+            ],
+          },
+          {
+            id: "pipBench",
+            look: "pip",
+            seatY: 112,
+            from: "L4",
+            keys: [
+              { at: 0, x: 960, z: 1960, yaw: -90, pose: "sit", expr: "sad", motion: "idle" },
+              { at: "L4:You-0.3", yaw: -90 },
+              { at: "L4:You", yaw: -40 },
+              { at: "L5:remember", expr: "think" },
+              { at: "L5:about", expr: "happy" },
+            ],
+          },
+          {
+            id: "theoBench",
+            look: "theo",
+            seatY: 112,
+            from: "L4",
+            keys: [
+              { at: 0, x: 960, z: 2120, yaw: -90, pose: "sit", expr: "sad", motion: "idle" },
+              { at: "L4:sorry-0.45", yaw: -90 },
+              { at: "L4:sorry", yaw: -140 },
+              { at: "L5:remember", expr: "think" },
+              { at: "L5:about", expr: "happy" },
+            ],
+          },
+        ],
+      },
+      sfx: [
+        { at: "L0:open-0.3", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L2:engine", src: "sfx/impact.wav", volume: 0.2 },
+        { at: "L2:watch", src: "sfx/tick.wav", volume: 0.3 },
+        { at: "L6:hazard", src: "sfx/tick.wav", volume: 0.25 },
+        { at: "L6:hazard+0.38", src: "sfx/tick.wav", volume: 0.25 },
+        { at: "L6:hazard+0.76", src: "sfx/tick.wav", volume: 0.25 },
+      ],
       lines: [
         "The doors open. Theo's hands are still on the wheel, the engine running.",
         "\"I was driving straight to your office,\" he says. \"Soon as the last passenger got off.\"",
@@ -1277,8 +1554,69 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "midnight",
-      set: "street",
-      setProps: { tod: "night" }, grade: "dream", hud: hud("DAY 7 / 7", "12:00 AM"),
+      set: "void",
+      hud: { ...hud("DAY 7 / 7", "11:59 PM"), tags: [{ at: "L0:Midnight", tag: "12:00 AM" }] },
+      ambience: "city",
+      ambienceOut: "L0:still",
+      hold: 3,
+      setProps: { bus: 1, busZ: 2400, busTheo: 0, busTheoSelf: 0, busPax: 0, busLights: 0, busDoor: 1, tramStop: 1, stopSign: "N7", cars: 8, carZ0: -26600, carZ0L: 6080, carDrive: 15576, carPull: 1, benches: 1 },
+      setKeys: [
+        // the hazards blink until every engine is off
+        { at: 0, hazard: 1 },
+        { at: "L1:off-0.05", hazard: 1 },
+        { at: "L1:off", hazard: 0 },
+        // the city goes to bed: the flats go dark, window by window, as everyone closes their eyes
+        { at: "L1:people", homes: 1 },
+        { at: "L1:together+0.8", homes: 0.05, ease: "inOut" },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // the high wide the last scene ended on: the whole city stops
+          { at: 0, x: 950, y: 1600, z: 4500, yaw: 188, pitch: 17, fov: 58 },
+          { at: "L1", x: 950, y: 1850, z: 4950, yaw: 188, pitch: 19, fov: 56, ease: "inOut" },
+          // the bus parked dark, its door open; the two of you on the bench by the stop
+          { at: "L1", x: 100, y: 300, z: 3900, yaw: 164, pitch: 2, fov: 50, cut: true },
+          { at: "L1:Eight", x: 120, y: 300, z: 3700, yaw: 164, pitch: 2, fov: 48, ease: "out" },
+          // the flats over the street: window by window, everyone closes their eyes
+          { at: "L1:Eight", x: -100, y: 220, z: 3800, yaw: 0, pitch: -16, fov: 64, cut: true },
+          { at: "L2", x: -100, y: 240, z: 4100, yaw: 0, pitch: -17, fov: 62, ease: "out" },
+          // through the open door: the two of you asleep, and dreaming
+          { at: "L2", x: 280, y: 360, z: 2040, yaw: 92, pitch: 7, fov: 46, cut: true },
+          { at: "end", x: 310, y: 358, z: 2040, yaw: 92, pitch: 7, fov: 42, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            seatY: 112,
+            until: "L2",
+            keys: [
+              { at: 0, x: 960, z: 1960, yaw: -40, pose: "sit", expr: "happy", motion: "idle" },
+              { at: "L1:close+0.1", pose: "sitSleep", expr: "sleep" },
+            ],
+          },
+          {
+            id: "theo",
+            look: "theo",
+            seatY: 112,
+            until: "L2",
+            keys: [
+              { at: 0, x: 960, z: 2120, yaw: -140, pose: "sit", expr: "happy", motion: "idle" },
+              { at: "L1:close", pose: "sitSleep", expr: "sleep" },
+            ],
+          },
+          // some time in the night Theo's cap ended up on you
+          { id: "pipCap", look: "pipCap", seatY: 112, from: "L2", keys: [{ at: 0, x: 960, z: 1960, yaw: -60, pose: "sitSleep", expr: "sleep", motion: "idle" }] },
+          { id: "theoBare", look: "theoBare", seatY: 112, from: "L2", keys: [{ at: 0, x: 960, z: 2120, yaw: -120, pose: "sitSleep", expr: "sleep", motion: "idle" }] },
+          ...benchers(5, "L1:close", null),
+        ],
+      },
+      overlays: [{ type: "diagram", name: "dream", at: "L2:dream-0.5", beats: { dream: "L2:dream" } }],
+      sfx: [
+        { at: "L1:off", src: "sfx/tick.wav", volume: 0.2 },
+        { at: "L2:dream", src: "sfx/ripple.wav", volume: 0.3 },
+      ],
       lines: [
         "Midnight. There's no crash. No chaos. The whole city just goes *still*.",
         "The buses are parked. Every engine is off. Eight billion people close their eyes together.",
@@ -1287,8 +1625,88 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "wake",
-      set: "street",
-      setProps: { tod: "day" }, grade: "warm", hud: hud("HOURS ASLEEP 14", "2:00 PM"),
+      set: "void",
+      hud: hud("HOURS ASLEEP 14", "2:00 PM"),
+      ambience: "park",
+      setProps: { day: 1, power: 0, homes: 0, bus: 1, busZ: 2400, busTheo: 0, busTheoSelf: 0, busPax: 0, busLights: 0, busDoor: 1, tramStop: 1, stopSign: "N7", cars: 8, carZ0: -26600, carZ0L: 6080, benches: 1, hazard: 0 },
+      setKeys: [
+        // the cars pull out and drive on (~600/s; the ease-in ramp of 1.5 s covers v·T/3)
+        { at: 0, carDrive: 15576, carPull: 1 },
+        { at: "L1:world", carDrive: 15576, carPull: 1 },
+        { at: "L1:world+1.5", carDrive: 15876, carPull: 0, ease: "in" },
+        { at: "end", carDrive: 23070, carPull: 0, ease: "linear" },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // through the open bus door: you, under Theo's cap
+          { at: 0, x: 300, y: 330, z: 1990, yaw: 92, pitch: 5, fov: 32 },
+          { at: "L1", x: 330, y: 330, z: 1990, yaw: 92, pitch: 5, fov: 30, ease: "out" },
+          // the same high wide as midnight, in daylight: the street wakes up
+          { at: "L1", x: 950, y: 1600, z: 4500, yaw: 188, pitch: 17, fov: 58, cut: true },
+          { at: "L2", x: 950, y: 1680, z: 4650, yaw: 188, pitch: 18, fov: 56, ease: "out" },
+          // the two of you walk off up the pavement (280/s), the camera backing away ahead of you
+          { at: "L2", x: 900, y: 330, z: 3250, yaw: 180, pitch: 2, fov: 46, cut: true },
+          { at: "L3", x: 900, y: 330, z: 4070, yaw: 180, pitch: 2, fov: 46, ease: "linear" },
+          // closer, three-quarter: you look at Theo
+          { at: "L3", x: 700, y: 320, z: 3870, yaw: 160, pitch: 2, fov: 40, cut: true },
+          { at: "L4", x: 700, y: 320, z: 4906, yaw: 160, pitch: 2, fov: 40, ease: "linear" },
+          // up and away behind you: a whole city, rested
+          { at: "L4", x: 950, y: 700, z: 2600, yaw: 2, pitch: 6, fov: 50, cut: true },
+          { at: "end", x: 950, y: 2400, z: 1600, yaw: 2, pitch: 24, fov: 56, ease: "inOut" },
+        ],
+        actors: [
+          {
+            id: "pipCap",
+            look: "pipCap",
+            seatY: 112,
+            until: "L2",
+            keys: [
+              { at: 0, x: 960, z: 1960, yaw: -60, pose: "sitSleep", expr: "sleep", motion: "idle" },
+              { at: "L0:wake", pose: "sit", expr: "calm" },
+              { at: "L0:cap", expr: "happy" },
+            ],
+          },
+          {
+            id: "theoBare",
+            look: "theoBare",
+            seatY: 112,
+            until: "L2",
+            keys: [
+              { at: 0, x: 960, z: 2120, yaw: -120, pose: "sitSleep", expr: "sleep", motion: "idle" },
+              { at: "L1:waking", pose: "sit", expr: "relief" },
+            ],
+          },
+          // walking off together (the cap back on Theo)
+          {
+            id: "pipWalk",
+            look: "pip",
+            from: "L2",
+            keys: [
+              { at: 0, x: 1020, z: 2400, yaw: 0, pose: "stand", expr: "happy", motion: "walk" },
+              { at: "L2", z: 2400 },
+              { at: "L3:keeping-0.3", yaw: 0 },
+              { at: "L3:keeping", yaw: -30 },
+              { at: "L3:you#2", expr: "relief" },
+              { at: "L4-0.3", yaw: -30 },
+              { at: "L4", yaw: 0 },
+              { at: "end", z: 5808, ease: "linear" },
+            ],
+          },
+          {
+            id: "theoWalk",
+            look: "theo",
+            from: "L2",
+            keys: [
+              { at: 0, x: 860, z: 2400, yaw: 0, pose: "stand", expr: "happy", motion: "walk" },
+              { at: "L2", z: 2400 },
+              { at: "end", z: 5808, ease: "linear" },
+            ],
+          },
+          ...benchers(5, null, "L1:waking", [3300]),
+          ...crowd(12, 31, 19, [{ x: -930, spread: 80 }, { x: -820, spread: 40 }]),
+        ],
+      },
       lines: [
         "You wake up fourteen hours later, under Theo's driver cap.",
         "And the whole world is waking up *with* you.",

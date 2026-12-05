@@ -187,7 +187,7 @@ export type OverlaySpec =
   | { type: "ruleCard"; at: At; until?: At; rule: string; oldValue: string; newValue: string; number?: number }
   | { type: "diagram"; at: At; until?: At; name: "earthSpin"; tangentAt?: At; departAt?: At }
   /** science explainers (EP03): every step keyed to a named beat, resolved from word anchors */
-  | { type: "diagram"; at: At; until?: At; name: "sleepBrain" | "adenosine" | "daySix" | "trySleep" | "newsDam"; beats: Record<string, At> }
+  | { type: "diagram"; at: At; until?: At; name: "sleepBrain" | "adenosine" | "daySix" | "trySleep" | "newsDam" | "drop" | "dilemma" | "dream"; beats: Record<string, At> }
   | { type: "report"; at: At; until?: At; fact: string; source?: string; question: string; options: string[] }
   | { type: "endCard"; at: At; until?: At; nextRule: string }
   | { type: "logoSting"; at: At }

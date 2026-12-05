@@ -6,7 +6,9 @@ import type { OverlayTime } from "./Overlays";
 import { AMBER, Brain, Fig, GOLD, INK, Txt, clamp, ctx, inOut, mix, out, rnd, shake, win, type Beats, type Ctx } from "./Science";
 
 /**
- * WORLD DIAGRAMS — flat montage boards for EP03 Part 5 (same `beats` contract as Science.tsx).
+ * WORLD DIAGRAMS — flat montage boards for EP03 Parts 5–6 (same `beats` contract as Science.tsx).
+ *   Part 6: drop (an opaque board that wipes up into the 3D bus convoy), dilemma (the 3 km map and the midnight
+ *   clock), dream (a thought bubble over the sleeping bench); each lists its beats above its component.
  *   daySix:   the airport board flips to GROUNDED, a surgeon stops → drivers stuck at a green light →
  *             a sepia 1964 science-fair photo, the day counter to 11, lost words and a figure that isn't there →
  *             the planet on day six, the AWAKE switch stuck on.
@@ -631,6 +633,281 @@ export const NewsDamDiagram: React.FC<OverlayTime & { t: number; beats: Beats }>
           [CountdownPhase, B("l6") - 0.5, 1e6],
         ]}
       />
+    </svg>
+  );
+};
+
+/* --------------------------------------------------------------- DROP */
+/* The prediction (opaque board over the 3D street, wiped away on L3 to reveal the convoy of buses). */
+
+const Stairs: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <path d={`M ${x - 200} ${y} L ${x - 200} ${y - 40} L ${x - 120} ${y - 40} L ${x - 120} ${y - 80} L ${x - 40} ${y - 80} L ${x - 40} ${y - 120} L ${x + 40} ${y - 120} L ${x + 40} ${y - 160} L ${x + 120} ${y - 160} L ${x + 120} ${y - 200} L ${x + 200} ${y - 200} L ${x + 200} ${y} Z`} fill={w.sand} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+);
+
+export const DropDiagram: React.FC<OverlayTime & { t: number; beats: Beats }> = ({ lt, life, t, beats }) => {
+  const u = useUid();
+  const k = ctx(lt, t, beats);
+  const { B, p } = k;
+  const wipe = inOut(p("l3", 0.7, -0.5));
+  if (wipe >= 1) return null;
+  const all = clamp(Math.min(lt / 0.3, life / 0.3));
+  const ph0 = win(lt, -1, B("l1") - 0.1);
+  const ph1 = win(lt, B("l1") - 0.5, B("l2") - 0.1);
+  const ph2 = win(lt, B("l2") - 0.5, 1e6);
+  const fall = inOut(clamp((lt - B("drop")) / 0.35));
+  const panels = [
+    { key: "wheel", label: "AT THE WHEEL", x: 400 },
+    { key: "stairs", label: "ON THE STAIRS", x: 960 },
+    { key: "street", label: "IN THE STREET", x: 1520 },
+  ];
+  return (
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: all }}>
+      <defs>
+        <radialGradient id={`dropBg${u}`} cx="50%" cy="45%" r="70%">
+          <stop offset="0%" stopColor={c.indigo800} />
+          <stop offset="100%" stopColor={c.indigo900} />
+        </radialGradient>
+      </defs>
+      <g transform={`translate(0 ${-1080 * wipe})`}>
+        <rect x={0} y={0} width={1920} height={1080} fill={`url(#dropBg${u})`} />
+        <rect x={0} y={1060} width={1920} height={20} fill={c.mint} opacity={wipe > 0 ? 0.8 : 0} />
+        {ph0 > 0 ? (
+          <g opacity={ph0}>
+            <Txt x={960} y={420} text="SLEEP IS COMING BACK" size={70} color={c.cream} o={p("news", 0.4, -0.9)} />
+            <g opacity={p("news", 0.3) * (1 - p("isnt", 0.25))}>
+              <circle cx={960} cy={560} r={60} fill={c.mint} stroke={INK} strokeWidth={6} />
+              <path d="M 930 562 L 952 586 L 994 536" fill="none" stroke={INK} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+            <g opacity={p("isnt", 0.15)} transform={`translate(960 580) rotate(-6) scale(${2 - out(p("isnt", 0.2))})`}>
+              <rect x={-230} y={-62} width={460} height={124} rx={18} fill="none" stroke={GOLD} strokeWidth={10} />
+              <text x={0} y={30} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={84} fill={GOLD} letterSpacing={6}>
+                IT ISN'T
+              </text>
+            </g>
+          </g>
+        ) : null}
+        {ph1 > 0 ? (
+          <g opacity={ph1}>
+            {/* the gentle way: into bed (struck out) */}
+            <g opacity={p("l1", 0.4)}>
+              <rect x={300} y={560} width={420} height={70} rx={14} fill={w.teal} stroke={INK} strokeWidth={5} />
+              <rect x={310} y={520} width={120} height={46} rx={20} fill={c.cream} stroke={INK} strokeWidth={4} />
+              <g transform="translate(390 548) rotate(-90)">
+                <Fig x={0} y={0} s={0.5} pose="stand" expr="sleep" look="office" t={t} seed={41} />
+              </g>
+              <rect x={300} y={630} width={22} height={70} fill="#5E452F" />
+              <rect x={698} y={630} width={22} height={70} fill="#5E452F" />
+              <Txt x={510} y={790} text="DRIFT OFF GENTLY" size={38} color={c.creamDim} />
+              <rect x={330} y={778} width={360 * out(p("gently", 0.35))} height={8} rx={4} fill={GOLD} />
+            </g>
+            {/* the real way: down where they stand */}
+            <g opacity={p("drop", 0.3, -0.6)}>
+              <g transform={`rotate(${-88 * fall} 1400 720)`}>
+                <Fig x={1400} y={720} s={0.8} pose={fall > 0.5 ? "stand" : "relaxed"} expr={fall > 0.2 ? "sleep" : "neutral"} look="jogger" t={t} seed={43} />
+              </g>
+              <line x1={1150} y1={724} x2={1650} y2={724} stroke={c.creamDim} strokeWidth={5} />
+              {fall >= 1
+                ? [0, 1, 2].map((i) => <line key={i} x1={1180 + i * 40} y1={690 - i * 6} x2={1150 + i * 40} y2={650 - i * 6} stroke={GOLD} strokeWidth={6} strokeLinecap="round" opacity={1 - p("drop", 0.6, 0.4)} />)
+                : null}
+              <Txt x={1400} y={790} text="WHEREVER THEY ARE" size={38} color={GOLD} o={p("drop", 0.3, 0.3)} />
+            </g>
+          </g>
+        ) : null}
+        {ph2 > 0 ? (
+          <g opacity={ph2}>
+            {panels.map((pn, i) => {
+              const pop = out(p(pn.key, 0.4, -0.15));
+              if (pop <= 0) return null;
+              const cx = pn.x;
+              const doze = p(pn.key, 0.8, 0.2);
+              return (
+                <g key={pn.key} opacity={pop} transform={`translate(${cx} 480) scale(${0.86 + 0.14 * pop}) translate(${-cx} -480)`}>
+                  <rect x={cx - 250} y={250} width={500} height={460} rx={26} fill={c.indigo700} stroke={c.indigo400} strokeWidth={4} />
+                  {i === 0 ? (
+                    <g>
+                      <rect x={cx - 240} y={600} width={480} height={90} fill="#2E3138" />
+                      <g transform={`rotate(${4 * doze} ${cx} 640)`}>
+                        <Car x={cx} y={640} col={w.sage} driver />
+                      </g>
+                      <Txt x={cx + 70} y={480 - doze * 20} text="z" size={46} color={c.creamDim} o={doze} />
+                    </g>
+                  ) : null}
+                  {i === 1 ? (
+                    <g>
+                      <Stairs x={cx} y={690} />
+                      <Fig x={cx - 10} y={570} s={0.55} pose="sitSleep" expr="sleep" look="dad" t={t} seed={44} />
+                      <Txt x={cx + 60} y={390 - doze * 20} text="z" size={46} color={c.creamDim} o={doze} />
+                    </g>
+                  ) : null}
+                  {i === 2 ? (
+                    <g>
+                      <rect x={cx - 240} y={560} width={480} height={130} fill="#2E3138" />
+                      {[0, 1, 2, 3, 4, 5].map((j) => (
+                        <rect key={j} x={cx - 220 + j * 76} y={570} width={44} height={110} fill={c.cream} opacity={0.85} />
+                      ))}
+                      <g transform={`translate(${cx - 120} 640) rotate(-90)`}>
+                        <Fig x={0} y={0} s={0.5} pose="stand" expr="sleep" look="neighbor" t={t} seed={45} />
+                      </g>
+                      <Txt x={cx + 60} y={520 - doze * 20} text="z" size={46} color={c.creamDim} o={doze} />
+                    </g>
+                  ) : null}
+                  <Txt x={cx} y={232} text={pn.label} size={36} />
+                </g>
+              );
+            })}
+            <Txt x={960} y={800} text="WHAT THE SCIENTISTS EXPECT" size={30} color={GOLD} o={p("wheel", 0.4, 0.3)} />
+          </g>
+        ) : null}
+      </g>
+    </svg>
+  );
+};
+
+/* ------------------------------------------------------------ DILEMMA */
+
+export const DilemmaDiagram: React.FC<OverlayTime & { t: number; beats: Beats }> = ({ lt, life, t, beats }) => {
+  const k = ctx(lt, t, beats);
+  const { B, p } = k;
+  const all = clamp(Math.min(lt / 0.4, life / 0.4));
+  const left = inOut(clamp((lt - B("bed") + 0.1) / (B("way") - B("bed") + 0.3)));
+  const right = inOut(clamp((lt - B("theos") + 0.1) / (B("other") - B("theos") + 0.3)));
+  // Pip looks the way the line points
+  const faceLeft = lt < B("way") - 0.3 ? false : lt < B("other") ? true : lt < B("bed2") ? false : lt < B("friend") ? true : false;
+  const sway = lt > B("midnight") ? Math.sin(lt * 5) * 4 * p("midnight", 0.4) : 0;
+  const bedGlow = p("bed2", 0.3) * (1 - p("friend", 0.3));
+  const friendGlow = p("friend", 0.3);
+  const hand = (deg: number, len: number) => ({ x2: 1660 + Math.sin((deg * Math.PI) / 180) * len, y2: 260 - Math.cos((deg * Math.PI) / 180) * len });
+  return (
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: all }}>
+      {/* the road, out from work both ways */}
+      <line x1={960} y1={640} x2={mix(960, 300, left)} y2={640} stroke={c.creamDim} strokeWidth={14} strokeLinecap="round" />
+      <line x1={960} y1={640} x2={mix(960, 1620, right)} y2={640} stroke={c.creamDim} strokeWidth={14} strokeLinecap="round" />
+      <line x1={960} y1={640} x2={mix(960, 300, left)} y2={640} stroke={c.indigo800} strokeWidth={4} strokeDasharray="22 18" />
+      <line x1={960} y1={640} x2={mix(960, 1620, right)} y2={640} stroke={c.indigo800} strokeWidth={4} strokeDasharray="22 18" />
+      <Txt x={620} y={612} text="3 KM" size={38} o={p("three", 0.3)} />
+      <Txt x={1300} y={612} text="3 KM" size={38} o={p("three2", 0.3)} />
+      {/* work */}
+      <g opacity={p("work", 0.4, -1.2)}>
+        <rect x={860} y={330} width={200} height={250} fill={w.slate} stroke={INK} strokeWidth={6} />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <rect key={i} x={884 + (i % 3) * 58} y={356 + Math.floor(i / 3) * 62} width={36} height={40} fill={c.creamGlow} opacity={i === 7 ? 0.3 : 0.9} />
+        ))}
+        <Txt x={960} y={310} text="WORK" size={32} color={c.creamDim} />
+      </g>
+      <Fig x={960} y={800} s={0.72} flip={faceLeft} pose="stand" expr={lt > B("l3") ? "worried" : "think"} look="pip" t={t} seed={1} />
+      {/* home and bed */}
+      <g opacity={p("bed", 0.4, -0.1)}>
+        <circle cx={260} cy={560} r={190} fill={c.creamGlow} opacity={0.18 * bedGlow} />
+        <path d="M 150 520 L 260 430 L 370 520 Z" fill={w.rust} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+        <rect x={170} y={520} width={180} height={140} fill={w.sand} stroke={INK} strokeWidth={6} />
+        <rect x={196} y={560} width={128} height={70} fill={c.creamGlow} stroke={INK} strokeWidth={4} />
+        <rect x={210} y={596} width={100} height={22} rx={6} fill={w.teal} />
+        <rect x={212} y={584} width={34} height={16} rx={6} fill={c.cream} />
+        <Txt x={260} y={720} text="YOUR BED" size={36} color={bedGlow > 0.5 ? c.creamGlow : c.cream} />
+      </g>
+      {/* Theo's last stop */}
+      <g opacity={p("theos", 0.4, -0.1)} transform={`translate(0 ${sway})`}>
+        <circle cx={1660} cy={560} r={190} fill={c.mint} opacity={0.18 * friendGlow} />
+        <rect x={1776} y={470} width={10} height={190} fill={w.graphite} />
+        <rect x={1752} y={450} width={58} height={44} rx={6} fill={GOLD} stroke={INK} strokeWidth={4} />
+        <text x={1781} y={481} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={20} fill={INK}>
+          N7
+        </text>
+        <rect x={1510} y={520} width={250} height={120} rx={16} fill="#2F5D62" stroke={INK} strokeWidth={6} />
+        {[0, 1, 2].map((i) => (
+          <rect key={i} x={1590 + i * 54} y={536} width={42} height={46} rx={6} fill={c.creamGlow} opacity={0.85} />
+        ))}
+        <rect x={1522} y={536} width={56} height={56} rx={6} fill={c.creamGlow} />
+        <circle cx={1550} cy={570} r={16} fill={SKIN} stroke={INK} strokeWidth={3} />
+        <path d="M 1532 562 Q 1550 540 1568 562 Z" fill={c.mintDeep} stroke={INK} strokeWidth={3} />
+        {[1550, 1720].map((x) => (
+          <circle key={x} cx={x} cy={644} r={20} fill={INK} />
+        ))}
+        <Txt x={1660} y={720} text="THEO'S LAST STOP" size={34} color={friendGlow > 0.5 ? c.mint : c.cream} />
+      </g>
+      {/* if he's still at the wheel at midnight */}
+      <g opacity={p("wheel", 0.4, -0.2)}>
+        <circle cx={1660} cy={260} r={70} fill={c.cream} stroke={GOLD} strokeWidth={8} />
+        <line x1={1660} y1={260} {...hand(0, 50)} stroke={INK} strokeWidth={8} strokeLinecap="round" />
+        <line x1={1660} y1={260} {...hand(-4, 36)} stroke={INK} strokeWidth={8} strokeLinecap="round" />
+        <Txt x={1780} y={290} text="!" size={90} color={GOLD} o={p("midnight", 0.25) * (0.6 + 0.4 * Math.abs(Math.sin(lt * 6)))} />
+        <Txt x={1660} y={380} text="MIDNIGHT" size={30} color={GOLD} o={p("midnight", 0.3)} />
+      </g>
+      <Txt x={960} y={180} text="ONLY TIME FOR ONE" size={60} color={GOLD} o={p("one", 0.3, -0.25)} />
+    </svg>
+  );
+};
+
+/* ------------------------------------------------------------ MIDNIGHT: the dream */
+/**
+ * dream: a thought bubble over the two of them asleep on the bench (camera through the bus door, heads at
+ * x ~700..1180, tops at y ~480; the bubble sits top right, its trail rising from Pip's cap):
+ * the first dream in a week. Two 11-year-olds on a hill under the stars, one pointing at a shooting star.
+ * Beats: dream.
+ */
+export const DreamDiagram: React.FC<OverlayTime & { t: number; beats: Beats }> = ({ lt, life, t, beats }) => {
+  const u = useUid();
+  const k = ctx(lt, t, beats);
+  const { B, p } = k;
+  const all = clamp(life / 0.5);
+  const bub = out(p("dream", 0.7, -0.35));
+  const cx = 1460;
+  const cy = 290;
+  const rx = 360;
+  const ry = 190;
+  // a cloud edge: puffs round the ellipse
+  const puffs = Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    return { x: cx + Math.cos(a) * rx * 0.94, y: cy + Math.sin(a) * ry * 0.92, r: 52 + rnd(i, 3) * 22 };
+  });
+  const shoot = clamp((lt - B("dream") - 0.7) / 0.9);
+  const sx = mix(cx + 260, cx - 120, out(shoot));
+  const sy = mix(cy - 170, cy - 60, out(shoot));
+  return (
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: all }}>
+      <defs>
+        <clipPath id={`dreamClip${u}`}>
+          <ellipse cx={cx} cy={cy} rx={rx} ry={ry} />
+          {puffs.map((q, i) => (
+            <circle key={i} cx={q.x} cy={q.y} r={q.r - 10} />
+          ))}
+        </clipPath>
+        <linearGradient id={`dreamSky${u}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0B1A3A" />
+          <stop offset="70%" stopColor="#1E3A66" />
+          <stop offset="100%" stopColor="#35557E" />
+        </linearGradient>
+      </defs>
+      {bub > 0 ? (
+        <g opacity={bub} transform={`translate(${cx} ${cy}) scale(${0.75 + 0.25 * bub}) translate(${-cx} ${-cy})`}>
+          {/* the trail down to the bench */}
+          <circle cx={1030} cy={445} r={11} fill={c.cream} stroke={INK} strokeWidth={4} />
+          <circle cx={1072} cy={402} r={17} fill={c.cream} stroke={INK} strokeWidth={4} />
+          {puffs.map((q, i) => (
+            <circle key={i} cx={q.x} cy={q.y} r={q.r} fill={c.cream} stroke={INK} strokeWidth={6} />
+          ))}
+          <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={c.cream} />
+          <g clipPath={`url(#dreamClip${u})`}>
+            <rect x={cx - rx - 100} y={cy - ry - 100} width={2 * rx + 200} height={2 * ry + 200} fill={`url(#dreamSky${u})`} />
+            {Array.from({ length: 46 }, (_, i) => {
+              const x = cx - rx - 60 + rnd(i, 11) * (2 * rx + 120);
+              const y = cy - ry - 40 + rnd(i, 12) * ry * 1.3;
+              const tw = 0.55 + 0.45 * Math.sin(t * (1.5 + rnd(i, 13) * 2) + i);
+              return <circle key={i} cx={x} cy={y} r={2 + rnd(i, 14) * 3} fill="#FFF3D6" opacity={tw} />;
+            })}
+            <circle cx={cx + 250} cy={cy - 110} r={34} fill="#F4EBD0" />
+            {shoot > 0 && shoot < 1 ? (
+              <line x1={sx} y1={sy} x2={sx + 90 * (1 - shoot * 0.4)} y2={sy - 24 * (1 - shoot * 0.4)} stroke="#FFF3D6" strokeWidth={5} strokeLinecap="round" opacity={Math.sin(shoot * Math.PI)} />
+            ) : null}
+            {/* the hill */}
+            <path d={`M ${cx - rx - 80} ${cy + 150} Q ${cx - 40} ${cy + 40} ${cx + rx + 80} ${cy + 170} L ${cx + rx + 80} ${cy + ry + 100} L ${cx - rx - 80} ${cy + ry + 100} Z`} fill="#24442F" />
+            <path d={`M ${cx - rx - 80} ${cy + 150} Q ${cx - 40} ${cy + 40} ${cx + rx + 80} ${cy + 170}`} fill="none" stroke="#3E6A48" strokeWidth={6} />
+            {/* the two of you at eleven, looking up */}
+            <Fig x={cx - 120} y={cy + 150} s={0.62} pose="floorSit" expr="awe" look="pip" t={t} seed={3} />
+            <Fig x={cx + 70} y={cy + 140} s={0.58} pose={lt > B("dream") + 0.55 ? "sitPoint" : "floorSit"} expr="happy" look="theo" t={t} seed={5} />
+          </g>
+        </g>
+      ) : null}
     </svg>
   );
 };

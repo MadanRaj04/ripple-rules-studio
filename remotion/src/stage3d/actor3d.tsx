@@ -55,7 +55,10 @@ export type Actor3 = {
 /** the seated pose on the 3D stage: a slight forward lean, thighs sloping gently down to the knee (a person
  *  sinks into a sofa at the hip), shins straight down to the floor */
 const SIT3 = { ...POSES.sit, lean: 6, hB: 72, kB: -76, hF: 70, kF: -73 };
-const poseOf = (n: PoseName) => (n === "sit" ? SIT3 : POSES[n]);
+/** poses drawn seated (the seat's hip height and SIT3's legs); only "sit" and "sitSleep" rest the hands on the knees */
+const SEATED = new Set<PoseName>(["sit", "sitWatch", "sitPoint", "sitSleep", "sitDrive"]);
+const RESTING = new Set<PoseName>(["sit", "sitSleep"]);
+const poseOf = (n: PoseName) => (n === "sit" ? SIT3 : SEATED.has(n) ? { ...POSES[n], hB: SIT3.hB, kB: SIT3.kB, hF: SIT3.hF, kF: SIT3.kF } : POSES[n]);
 
 const num = (keys: Actor3Key[], k: "x" | "z" | "yaw" | "tilt", t: number, dflt: number) => {
   const ks = keys.filter((q) => q[k] !== undefined).map((q) => [q.t, q[k] as number, q.ease] as [number, number, Ease?]);
@@ -125,7 +128,9 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   let p = lerpPose(poseOf(pose.prev), poseOf(pose.v), k);
   p = addPose(p, motionLayer(motion, t, seed).d);
   p = addPose(p, breathing(t, seed, motion === "idle" ? 1 : 0.3));
-  const sitK = pose.v === "sit" ? (pose.prev === "sit" ? 1 : k) : pose.prev === "sit" ? 1 - k : 0;
+  const inSet = (set: Set<PoseName>) => (set.has(pose.v) ? (set.has(pose.prev) ? 1 : k) : set.has(pose.prev) ? 1 - k : 0);
+  const sitK = inSet(SEATED);
+  const restK = inSet(RESTING);
   const s = a.scale ?? 1;
 
   // body-plane skeleton, hip at the origin, y down
@@ -173,17 +178,17 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
       haB: W(sk.handB, -body.sw - body.splay * 1.6),
     };
     // seated and idle: hands rest on the knees (3D IK, elbows out and back)
-    if (sitK > 0 && motion === "idle") {
+    if (restK > 0 && motion === "idle") {
       const reach = (sh: V3, hp: V3, kn: V3, side: number) => {
         const target = add(lerp3(hp, kn, 0.78), [0, 9 * s, 0]);
         return ik2(sh, target, L.upperArm * s, L.foreArm * s, add(add(mul(r, side * near), mul(f, -0.6)), [0, -0.2, 0]));
       };
       const rf = reach(pts.shF, pts.hipF, pts.kneeF, 1);
       const rb = reach(pts.shB, pts.hipB, pts.kneeB, -1);
-      pts.elF = lerp3(pts.elF, rf.elbow, sitK);
-      pts.haF = lerp3(pts.haF, rf.hand, sitK);
-      pts.elB = lerp3(pts.elB, rb.elbow, sitK);
-      pts.haB = lerp3(pts.haB, rb.hand, sitK);
+      pts.elF = lerp3(pts.elF, rf.elbow, restK);
+      pts.haF = lerp3(pts.haF, rf.hand, restK);
+      pts.elB = lerp3(pts.elB, rb.elbow, restK);
+      pts.haB = lerp3(pts.haB, rb.hand, restK);
     }
     // lying back: the whole skeleton turns about the hip on the body's left-right axis (up tips to -forward)
     if (tilt) {
@@ -269,8 +274,8 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
               mv(kn, 1);
               mv(ft, 1);
               if (motion === "idle") {
-                mv(ha, 0.78 * sitK);
-                mv(el, 0.35 * sitK);
+                mv(ha, 0.78 * restK);
+                mv(el, 0.35 * restK);
               }
             }
           }

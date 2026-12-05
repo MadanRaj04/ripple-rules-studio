@@ -113,6 +113,17 @@ export const POSES = {
   shout: P({ lean: 10, head: -6, sF: 28, eF: 34, sB: 22, eB: 30, hF: -9, kF: 0, hB: 9, kB: -4 }),
   /** arms flung out wide, palms up: "for YEARS" */
   armsOut: P({ lean: 2, head: -8, sF: 70, eF: 10, sB: -64, eB: -10, hF: -9, kF: 0, hB: 9, kB: -4 }),
+  /** fist raised to a door, mid-knock (alternate with reachForward to hammer) */
+  knock: P({ lean: 6, head: -4, sF: 104, eF: 64, sB: 12, eB: 16 }),
+  /* seated variants: in 3D every pose named sit* takes the seated legs and hip height (actor3d SEATED) */
+  /** seated, both hands forward on a steering wheel */
+  sitDrive: P({ lean: 6, head: -2, sF: 62, eF: 34, sB: 52, eB: 40, hB: 88, kB: -92, hF: 84, kF: -86 }),
+  /** seated, checking a watch */
+  sitWatch: P({ lean: 12, head: 36, sF: 10, eF: 70, sB: 34, eB: 70, hB: 88, kB: -92, hF: 84, kF: -86 }),
+  /** seated, pointing ahead */
+  sitPoint: P({ lean: 2, head: -4, sF: 92, eF: 0, sB: 14, eB: 24, hB: 88, kB: -92, hF: 84, kF: -86 }),
+  /** seated and asleep: chin on the chest, hands in the lap */
+  sitSleep: P({ lean: 16, head: 36, sF: 8, eF: 24, sB: 8, eB: 24, hB: 88, kB: -92, hF: 84, kF: -86 }),
 } satisfies Record<string, Pose>;
 
 export type PoseName = keyof typeof POSES;

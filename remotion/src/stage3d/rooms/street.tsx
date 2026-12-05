@@ -1,6 +1,6 @@
 import { mix } from "../../brand/color";
 import { fonts } from "../../brand/fonts";
-import { DISTANT_CITY } from "../../world/palettes";
+import { DISTANT_CITY, NATURAL_SKY } from "../../world/palettes";
 import { actorItem } from "../actor3d";
 import type { Basis, Drawable, Item, V3 } from "../stage";
 import { box, floorEllipse, project, quad } from "../stage";
@@ -31,7 +31,23 @@ import { starDome } from "./sky";
  *   tramMin    the board over the cab: minutes past 8 p.m. (59 shows "8:59", 60 shows "9:00")
  *   tramStop   1: a tram shelter on the right pavement, x 800..1010, z 1700..2300 (Pip waits at x 900, z 2000)
  *   bus        1: the night bus is in the street;  busZ = z of its front (key it with ease "linear" to drive it)
+ *   busCount   a convoy: n buses, each busGap (3200) behind the one before;  busTheo = which one Theo drives (0 the
+ *              lead; -1 none); busTheoSelf 0 hides him so he can be staged as an actor (x 210, z busZ - 200 -
+ *              busTheo·busGap, seatY 156, ground 70)
+ *   busPax     0..1 share of the passengers on board (0 = empty);  busLights 0..1 headlights, board and cabin
+ *              light (0 = engine off);  busHazard 1 blinks the indicators;  busDoor 0..1 the kerb-side front door
+ *              (z busZ-460..busZ-160 on x 568) folding open
  *   theoExpr   Theo's face at the wheel (default "happy")
+ *   cars       n cars, alternating lanes (+z on the right at x 330, -z on the left at x -330), from carZ0 (-2400;
+ *              the left lane from carZ0L) every 2700;  carDrive = distance driven;  carPull 0..1 steers them to the kerb (x ±530);
+ *              hazard 1 blinks their indicators;  carLights 0..1
+ *   stopSign   the letter on the stop's sign (default "T"; "N7" for the bus stop)
+ *   day        0..1 daylight: a natural blue sky, nothing darkened, the streetlights' pools off (pair it with power 0
+ *              so the lamps, signs and windows are unlit)
+ *   homes      0..1 share of the flats' windows still lit (1 default): key it down and the city goes to bed,
+ *              window by window
+ *   benches    1: street benches against the shop fronts (x ±1180, seat top y 106 like the shelter's: seatY 112),
+ *              at z BENCH_Z (-1400, 400, 3300, 5300, 7300) on both pavements; sitters face the road
  *   dogT0      scene time the dog sets off from z dogZ0 (default 2200) along x dogX (default -1000) at dogV per
  *              second (default -240: toward the camera). Key its walker beside it (x -900) with the same numbers.
  *   robin      1: a robin on the head of the right-hand lamp at z 1600 (head at x 500, y 1300);  sing 0..1
@@ -55,6 +71,8 @@ const LAMP_X = KERB + 60;
 const ARM = 260;
 const Z_NEAR = -6000;
 const Z_FAR = 16000;
+/** the street benches (option benches): z of each, on both pavements at x ±1180 */
+export const BENCH_Z = [-1400, 400, 3300, 5300, 7300];
 /** the tram: 2.5 m wide, 3.2 m to the roof, 22 m long, a low floor (6 cm: riders walk on and off at ground 0) */
 const TRAM = { x0: 100, x1: 600, floor: 12, top: 640, len: 4400 };
 /** seat rows (z of the hip, relative to the front), clear of the doors at -1000 and -3000 */
@@ -238,12 +256,17 @@ export const street: Room = (o, t, u) => {
   // With the power off the light pollution goes and the sky clears to a deep navy.
   const lit: [string, string, string] = glowSky ? ["#6A3A24", "#A9582E", "#E8904E"] : ["#0A1130", "#1C2A52", "#6A4E48"];
   const clear: [string, string, string] = ["#03061A", "#0A1534", "#1B2A4A"];
-  const sky = lit.map((c, i) => mix(clear[i], c, power)) as [string, string, string];
-  const night = (c: string, k = 0.38) => mix(c, "#0E1424", Math.min(0.9, k + (1 - power) * 0.35));
+  // daylight: a natural blue sky and nothing darkened
+  const day = Math.max(0, Math.min(1, num(o, "day", 0)));
+  const sky = lit.map((c, i) => mix(mix(clear[i], c, power), NATURAL_SKY.day[i], day)) as [string, string, string];
+  const night = (c: string, k = 0.38) => mix(mix(c, "#0E1424", Math.min(0.9, k + (1 - power) * 0.35) * (1 - day)), "#FFF1DC", 0.14 * day);
+  // an unlit window: dark at night, the sky reflected by day
+  const GLASS_OFF = mix("#2A2C33", "#86A3BC", day);
+  const homes = num(o, "homes", 1);
 
   const under: Drawable[] = [];
   // the city past the end of the street
-  under.push(...cityBand({ z0: Z_FAR + 400, z1: Z_FAR + 9000, x0: -11000, x1: 9000, groundY: 0, base: DISTANT_CITY.night, hazeColor: sky[2], lit: 0.9 * pwr(Z_FAR), seed: 33, n: 46 }));
+  under.push(...cityBand({ z0: Z_FAR + 400, z1: Z_FAR + 9000, x0: -11000, x1: 9000, groundY: 0, base: day > 0.5 ? DISTANT_CITY.day : DISTANT_CITY.night, hazeColor: sky[2], lit: 0.9 * pwr(Z_FAR) * (1 - day), seed: 33, n: 46 }));
   // stars (only where the sky is dark): fixed directions, drawn at infinity
   const stars = num(o, "stars", 0);
   if (stars > 0) under.push(starDome(t, stars, num(o, "milky", 0)));
@@ -293,8 +316,9 @@ export const street: Room = (o, t, u) => {
           const z0 = b.z0 + 80 + c * pitch + pitch * 0.2;
           const z1 = z0 + pitch * 0.6;
           const y0 = 820 + r * STOREY;
-          const on = rnd(bi * 131 + r * 17 + c + (s > 0 ? 7 : 0), 9) < 0.94 ? power : 0;
-          draw.push(quad(at(z0, y0), at(z1, y0), at(z1, y0 + 300), at(z0, y0 + 300), on > 0 ? mix(night("#2A2C33"), "#FFD58A", 0.9 * on) : night("#2A2C33"), { normal: n }));
+          const wi = bi * 131 + r * 17 + c + (s > 0 ? 7 : 0);
+          const on = rnd(wi, 9) < 0.94 && rnd(wi, 10) < homes ? power : 0;
+          draw.push(quad(at(z0, y0), at(z1, y0), at(z1, y0 + 300), at(z0, y0 + 300), on > 0 ? mix(night(GLASS_OFF), "#FFD58A", 0.9 * on) : night(GLASS_OFF), { normal: n }));
         }
       if (b.tall) {
         // the big screen
@@ -334,7 +358,7 @@ export const street: Room = (o, t, u) => {
         const z1 = b.z1 - 70;
         const wy0 = 30;
         const wy1 = 500;
-        draw.push(quad(at(z0, wy0), at(z1, wy0), at(z1, wy1), at(z0, wy1), mix(night("#2A2C33"), "#FFE6B0", 0.85 * power), { normal: n }));
+        draw.push(quad(at(z0, wy0), at(z1, wy0), at(z1, wy1), at(z0, wy1), mix(night(GLASS_OFF), "#FFE6B0", 0.85 * power), { normal: n }));
         const d = along(z0, z1, wy0);
         draw.push(decal(`${u}w${s < 0 ? "L" : "R"}${bi}`, d.o, d.u, d.w, wy1 - wy0, n, inside(b.inside, d.w, wy1 - wy0, t, bi, power)));
         for (const zz of [z0 + d.w / 3, z0 + (2 * d.w) / 3]) draw.push(quad(at(zz - 8, wy0), at(zz + 8, wy0), at(zz + 8, wy1), at(zz - 8, wy1), night("#24262C"), { normal: n }));
@@ -463,92 +487,133 @@ export const street: Room = (o, t, u) => {
     }
   }
 
-  /* ---------------- the night bus, Theo at the wheel */
-  if (num(o, "bus", 0) > 0) {
-    const zf = num(o, "busZ", 0);
+  /* ---------------- the night buses: a convoy (bus 0 leads at busZ, the rest follow busGap behind) */
+  const busN = num(o, "bus", 0) > 0 ? Math.max(1, Math.round(num(o, "busCount", 1))) : 0;
+  const theoBus = Math.round(num(o, "busTheo", 0));
+  const theoDrawn = num(o, "busTheoSelf", 1) > 0;
+  const busPax = Math.max(0, Math.min(1, num(o, "busPax", 1)));
+  const busDoor = Math.max(0, Math.min(1, num(o, "busDoor", 0)));
+  const busOn = Math.max(0, Math.min(1, num(o, "busLights", 1)));
+  const busHaz = num(o, "busHazard", 0) > 0 && Math.sin(t * Math.PI * 2.8) > 0;
+  for (let bi = 0; bi < busN; bi++) {
+    const zf = num(o, "busZ", 0) - bi * num(o, "busGap", 3200);
     const zr = zf - BUS.len;
     const { x0, x1, floor, top } = BUS;
     const body = "#2F5D62"; // the city's teal buses
     const band = "#E9E4D8";
-    const glass = "#FFE7B8";
-    // far side, lit from inside
-    items.push(item([x1 + 4, (floor + top) / 2, (zf + zr) / 2], [quad([x1, floor, zr], [x1, floor, zf], [x1, top, zf], [x1, top, zr], mix(glass, "#C9B18A", 0.35), { normal: [-1, 0, 0] }), ...box([x1, 30, zr], [x1 + 8, top, zf], body)], { bounds: [[x1, 0, zr], [x1 + 8, top, zf]] }));
+    const glass = mix("#3A4048", "#FFE7B8", busOn);
+    const inside = mix("#2A2C30", "#D8CCB4", busOn);
+    const winY0 = floor + 280;
+    const winY1 = top - 70;
+    const DOOR0 = zf - 460;
+    const DOOR1 = zf - 160;
+    const winHoles = (x: number): V3[][] => Array.from({ length: 6 }, (_, i) => {
+      const w0 = zr + 120 + i * 300;
+      return [[x, winY0, w0], [x, winY0, w0 + 260], [x, winY1, w0 + 260], [x, winY1, w0]] as V3[];
+    });
+    // the kerb side (+x): seen from the inside through the road-side windows, and from the pavement outside
+    items.push(item([x1 + 4, (floor + top) / 2, (zf + zr) / 2], [
+      { kind: "poly", pts: [[x1, floor, zr], [x1, floor, zf], [x1, top, zf], [x1, top, zr]], holes: [...winHoles(x1), [[x1, floor + 30, DOOR1], [x1, floor + 30, DOOR0], [x1, winY1, DOOR0], [x1, winY1, DOOR1]]], fill: inside, normal: [-1, 0, 0] },
+      { kind: "poly", pts: [[x1 + 8, 30, zf], [x1 + 8, 30, zr], [x1 + 8, top, zr], [x1 + 8, top, zf]], holes: [...winHoles(x1 + 8), [[x1 + 8, floor + 30, DOOR1], [x1 + 8, floor + 30, DOOR0], [x1 + 8, winY1, DOOR0], [x1 + 8, winY1, DOOR1]]], fill: mix(body, "#FFFFFF", 0.06), normal: [1, 0, 0] },
+      quad([x1 + 9, floor + 150, DOOR0 - 10], [x1 + 9, floor + 150, zr], [x1 + 9, floor + 190, zr], [x1 + 9, floor + 190, DOOR0 - 10], band, { normal: [1, 0, 0] }),
+      ...winHoles(x1 + 9).map((h) => quad(h[1], h[0], h[3], h[2], mix(glass, "#9FB6C2", 0.25), { normal: [1, 0, 0], opacity: 0.55 })),
+    ], { bounds: [[x1, 0, zr], [x1 + 10, top, zf]] }));
+    // the folding front door on the kerb side: two glass leaves that swing in on their outer hinges
+    {
+      const ang = busDoor * 80 * (Math.PI / 180);
+      const leaf = (hz: number, dz: number): Drawable => {
+        const ex = x1 + 8 - Math.sin(ang) * 150;
+        const ez = hz + dz * Math.cos(ang) * 150;
+        return { kind: "poly", pts: [[x1 + 8, floor + 34, hz], [ex, floor + 34, ez], [ex, winY1 - 4, ez], [x1 + 8, winY1 - 4, hz]], fill: mix(body, "#9FC0CC", 0.55), stroke: "#1C2226", strokeWidth: 6, opacity: 0.9 };
+      };
+      items.push(item([x1 - 20, (floor + winY1) / 2, (DOOR0 + DOOR1) / 2], [leaf(DOOR0, 1), leaf(DOOR1, -1)], { bounds: [[x1 - 150, floor, DOOR0], [x1 + 10, winY1, DOOR1]] }));
+    }
     // roof and floor
     items.push(solid([x0, top, zr], [x1 + 8, top + 26, zf], body, { top: mix(body, "#FFFFFF", 0.1) }));
     items.push(solid([x0, 30, zr], [x1 + 8, floor, zf], mix(body, "#000000", 0.3)));
-    // passengers: packed, heads and shoulders in the windows, swaying with the bus
+    // the inside of the road-side wall (seen through the kerb-side door and windows)
+    items.push(item([x0 + 3, (floor + top) / 2, (zf + zr) / 2], [{ kind: "poly", pts: [[x0 + 3, floor, zr], [x0 + 3, floor, zf], [x0 + 3, top, zf], [x0 + 3, top, zr]], holes: winHoles(x0 + 3), fill: inside, normal: [1, 0, 0] }], { bounds: [[x0 + 2, floor, zr], [x0 + 4, top, zf]] }));
+    // seats down both sides (behind the door and the driver)
+    for (let i = 0; i < 6; i++) {
+      const sz = zr + 200 + i * 300;
+      if (sz + 130 > DOOR0 - 40) continue;
+      for (const [sx0, sx1] of [[x0 + 24, x0 + 200], [x1 - 200, x1 - 24]]) {
+        items.push(solid([sx0, floor, sz], [sx1, floor + 110, sz + 120], "#34404C"));
+        items.push(solid([sx0, floor + 110, sz], [sx1, floor + 270, sz + 26], "#3E4C5A"));
+      }
+    }
+    // passengers: heads and shoulders in the windows, swaying with the bus (busPax 0 = empty)
     const skins = ["#E8BE98", "#C98F66", "#9A6444", "#F3D3B8", "#6B4330", "#DDAA85"];
     const tops = ["#4A5A68", "#B4553F", "#D9B26A", "#2F4A6E", "#7C9A6E", "#E0A07A", "#3B3E44"];
     const pass: Drawable[] = [];
     for (let i = 0; i < 16; i++) {
+      if (rnd(i + bi * 31, 23) >= busPax) continue;
       const pz = zr + 160 + i * ((BUS.len - 560) / 15);
-      const px = x0 + 110 + rnd(i, 21) * (x1 - x0 - 220);
-      const stand = rnd(i, 22) > 0.45;
+      const px = x0 + 110 + rnd(i + bi * 31, 21) * (x1 - x0 - 220);
+      const stand = rnd(i + bi * 31, 22) > 0.45;
       const py = floor + (stand ? 330 : 250) + Math.sin(t * 2.2 + i) * 3;
       pass.push({
         kind: "bill",
         at: [px, py, pz],
         render: (sx, sy, k) => (
           <g key={i}>
-            <rect x={sx - 55 * k} y={sy + 38 * k} width={110 * k} height={170 * k} rx={40 * k} fill={tops[i % tops.length]} />
-            <circle cx={sx} cy={sy} r={44 * k} fill={skins[i % skins.length]} />
+            <rect x={sx - 55 * k} y={sy + 38 * k} width={110 * k} height={170 * k} rx={40 * k} fill={tops[(i + bi) % tops.length]} />
+            <circle cx={sx} cy={sy} r={44 * k} fill={skins[(i + bi) % skins.length]} />
           </g>
         ),
       });
     }
-    items.push(item([(x0 + x1) / 2, floor + 250, (zf + zr) / 2 - 150], pass, { bounds: [[x0 + 60, floor, zr + 80], [x1 - 60, top - 40, zf - 420]] }));
-    // Theo at the wheel, in his driver's cap: seated at the front left, facing the way the bus drives (+z)
+    if (pass.length) items.push(item([(x0 + x1) / 2, floor + 250, (zf + zr) / 2 - 150], pass, { bounds: [[x0 + 60, floor, zr + 80], [x1 - 60, top - 40, zf - 420]] }));
+    // the driver, seated at the front left facing +z: Theo in his cap in bus `busTheo` (busTheoSelf 0: stage him as an actor)
     const tz = zf - 200;
     items.push(solid([150, floor, tz - 60], [270, floor + 80, tz + 50], "#2B2E35")); // driver's seat
-    items.push(actorItem({ id: "theo", look: "theo", keys: [{ t: 0, x: 210, z: tz, yaw: 0, pose: "sit", expr: str(o, "theoExpr", "happy") as never, motion: "idle" }], seatY: floor + 86, ground: floor }, t, { x: 2000, color: "#FFE7B8", strength: 0.4 }));
+    if (bi !== theoBus || theoDrawn)
+      items.push(actorItem({ id: `driver${bi}`, look: bi === theoBus ? "theo" : "dad", seed: 40 + bi, keys: [{ t: 0, x: 210, z: tz, yaw: 0, pose: "sit", expr: (bi === theoBus ? str(o, "theoExpr", "happy") : "calm") as never, motion: "idle" }], seatY: floor + 86, ground: floor }, t, { x: 2000, color: "#FFE7B8", strength: 0.4 * busOn }));
     // the steering wheel, low in front of him (a ring seen from the front)
     items.push(item([210, floor + 220, zf - 90], [{ kind: "bill", at: [210, floor + 220, zf - 90], render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={52 * k} ry={22 * k} fill="none" stroke="#1C1C20" strokeWidth={10 * k} /> }], { bounds: [[150, floor + 196, zf - 100], [270, floor + 244, zf - 80]] }));
-    // near side: the panel with its windows cut out, the front door glass, a white band
-    const winY0 = floor + 280;
-    const winY1 = top - 70;
-    const holes: V3[][] = [];
-    for (let i = 0; i < 6; i++) {
-      const a = zr + 120 + i * 300;
-      holes.push([[x0, winY0, a], [x0, winY0, a + 260], [x0, winY1, a + 260], [x0, winY1, a]]);
-    }
-    holes.push([[x0, floor + 30, zf - 460], [x0, floor + 30, zf - 160], [x0, winY1, zf - 160], [x0, winY1, zf - 460]]); // the door
+    // the road side (-x): the panel with its windows cut out and a white band
     items.push(
       item([x0, (floor + top) / 2, (zf + zr) / 2], [
-        { kind: "poly", pts: [[x0, 30, zr], [x0, 30, zf], [x0, top, zf], [x0, top, zr]], holes, fill: mix(body, "#000000", 0.05), normal: [-1, 0, 0] },
-        quad([x0 - 1, floor + 150, zr], [x0 - 1, floor + 150, zf - 470], [x0 - 1, floor + 190, zf - 470], [x0 - 1, floor + 190, zr], band, { normal: [-1, 0, 0] }),
+        { kind: "poly", pts: [[x0, 30, zr], [x0, 30, zf], [x0, top, zf], [x0, top, zr]], holes: winHoles(x0), fill: mix(body, "#000000", 0.05), normal: [-1, 0, 0] },
+        quad([x0 - 1, floor + 150, zr], [x0 - 1, floor + 150, zf - 40], [x0 - 1, floor + 190, zf - 40], [x0 - 1, floor + 190, zr], band, { normal: [-1, 0, 0] }),
       ], { bounds: [[x0 - 2, 0, zr], [x0 + 2, top, zf]] }),
     );
-    // wheels on the near side
-    for (const wz of [zr + 450, zf - 600])
-      items.push(
-        item([x0 - 6, 100, wz], [
-          {
-            kind: "custom",
-            render: (B: Basis) => {
-              const p = project(B, [x0 - 8, 100, wz]);
-              const q = project(B, [x0 - 8, 200, wz]);
-              if (!p || !q) return null;
-              const r = Math.abs(q.s[1] - p.s[1]);
-              return (
-                <g>
-                  <circle cx={p.s[0]} cy={p.s[1]} r={r} fill="#16171B" />
-                  <circle cx={p.s[0]} cy={p.s[1]} r={r * 0.45} fill="#8A8C92" />
-                </g>
-              );
+    // wheels on both sides
+    for (const wx of [x0 - 8, x1 + 16])
+      for (const wz of [zr + 450, zf - 600])
+        items.push(
+          item([wx, 100, wz], [
+            {
+              kind: "custom",
+              render: (B: Basis) => {
+                const p = project(B, [wx, 100, wz]);
+                const q = project(B, [wx, 200, wz]);
+                if (!p || !q) return null;
+                if ((wx < x0) !== (B.cam.x < x0)) return null; // only the side facing the camera
+                const r = Math.abs(q.s[1] - p.s[1]);
+                return (
+                  <g>
+                    <circle cx={p.s[0]} cy={p.s[1]} r={r} fill="#16171B" />
+                    <circle cx={p.s[0]} cy={p.s[1]} r={r * 0.45} fill="#8A8C92" />
+                  </g>
+                );
+              },
             },
-          },
-        ], { bounds: [[x0 - 14, 0, wz - 100], [x0 - 2, 200, wz + 100]] }),
-      );
-    // the front: windscreen (cut out), destination board, headlights
+          ], { bounds: [[wx - 6, 0, wz - 100], [wx + 6, 200, wz + 100]] }),
+        );
+    const amber = (x: number, y: number, z: number): Drawable => ({ kind: "bill", at: [x, y, z], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={busHaz ? 20 * k : 10 * k} fill={busHaz ? "#FFB030" : "#5A4020"} /> });
+    // the front: windscreen (cut out), destination board, headlights, indicators
     items.push(
       item([(x0 + x1) / 2, (floor + top) / 2, zf], [
         { kind: "poly", pts: [[x0, 30, zf], [x1 + 8, 30, zf], [x1 + 8, top, zf], [x0, top, zf]], holes: [[[x0 + 30, floor + 200, zf], [x1 - 22, floor + 200, zf], [x1 - 22, top - 110, zf], [x0 + 30, top - 110, zf]]], fill: body, normal: [0, 0, 1] },
         quad([x0 + 40, top - 100, zf + 1], [x1 - 30, top - 100, zf + 1], [x1 - 30, top - 20, zf + 1], [x0 + 40, top - 20, zf + 1], "#1C1C20", { normal: [0, 0, 1] }),
-        decal(`${u}bus`, [x1 - 30, top - 100, zf + 2], [-1, 0, 0], x1 - x0 - 70, 80, [0, 0, 1], (
-          <text x={(x1 - x0 - 70) / 2} y={58} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={48} fill="#FFB347" letterSpacing={3}>N7 · LAST BUS</text>
+        decal(`${u}bus${bi}`, [x1 - 30, top - 100, zf + 2], [-1, 0, 0], x1 - x0 - 70, 80, [0, 0, 1], (
+          <text x={(x1 - x0 - 70) / 2} y={58} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={48} fill={mix("#3A3020", "#FFB347", busOn)} letterSpacing={3}>{bi === theoBus ? "N7 · LAST BUS" : `N${7 - Math.min(5, busN - 1 - bi)} · HOME`}</text>
         )),
-        { kind: "bill", at: [x0 + 70, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill="#FFF3D6" /> },
-        { kind: "bill", at: [x1 - 60, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill="#FFF3D6" /> },
+        { kind: "bill", at: [x0 + 70, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill={mix("#4A4A48", "#FFF3D6", busOn)} /> },
+        { kind: "bill", at: [x1 - 60, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill={mix("#4A4A48", "#FFF3D6", busOn)} /> },
+        amber(x0 + 30, floor + 150, zf + 3),
+        amber(x1 - 20, floor + 150, zf + 3),
       ], { bounds: [[x0, 0, zf], [x1 + 8, top, zf + 3]] }),
     );
     // the back
@@ -556,11 +621,65 @@ export const street: Room = (o, t, u) => {
       item([(x0 + x1) / 2, (floor + top) / 2, zr], [
         quad([x1 + 8, 30, zr], [x0, 30, zr], [x0, top, zr], [x1 + 8, top, zr], mix(body, "#000000", 0.1), { normal: [0, 0, -1] }),
         quad([x1 - 30, floor + 300, zr - 1], [x0 + 40, floor + 300, zr - 1], [x0 + 40, top - 60, zr - 1], [x1 - 30, top - 60, zr - 1], mix(glass, "#C9B18A", 0.3), { normal: [0, 0, -1] }),
-        { kind: "bill", at: [x0 + 70, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill="#E0483A" /> },
-        { kind: "bill", at: [x1 - 60, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill="#E0483A" /> },
+        { kind: "bill", at: [x0 + 70, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill={mix("#5A2420", "#E0483A", busOn)} /> },
+        { kind: "bill", at: [x1 - 60, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill={mix("#5A2420", "#E0483A", busOn)} /> },
+        amber(x0 + 30, floor + 170, zr - 3),
+        amber(x1 - 20, floor + 170, zr - 3),
       ], { bounds: [[x0, 0, zr - 3], [x1 + 8, top, zr]] }),
     );
   }
+
+  /* ---------------- cars, in both lanes (right lane drives +z, left -z). carDrive = how far they've driven;
+     carPull 0..1 steers them over to the kerb; hazard 1 blinks every indicator */
+  const carN = Math.round(num(o, "cars", 0));
+  if (carN > 0) {
+    const drive = num(o, "carDrive", 0);
+    const pull = Math.max(0, Math.min(1, num(o, "carPull", 0)));
+    const haz = num(o, "hazard", 0) > 0;
+    const carOn = Math.max(0, Math.min(1, num(o, "carLights", 1)));
+    const COLS = ["#4A5A68", "#CBBBA0", "#7FA89A", "#2F4A6E", "#E0A07A", "#3B3E44", "#A0522D", "#D9D4C7"];
+    for (let i = 0; i < carN; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      const lane = Math.floor(i / 2);
+      const x = dir * (330 + 200 * pull);
+      const z = (dir > 0 ? num(o, "carZ0", -2400) : num(o, "carZ0L", num(o, "carZ0", -2400) + 1300)) + lane * 2700 + rnd(i, 61) * 500 + dir * drive;
+      const col = COLS[i % COLS.length];
+      const fz = z + dir * 440;
+      const bz = z - dir * 440;
+      items.push(solid([x - 170, 46, z - 440], [x + 170, 170, z + 440], col, { top: mix(col, "#FFFFFF", 0.12) }));
+      const c0 = dir > 0 ? z - 280 : z - 120;
+      const c1 = dir > 0 ? z + 120 : z + 280;
+      items.push(solid([x - 150, 170, c0], [x + 150, 290, c1], "#2A3440", { top: col }));
+      for (const wz of [z - 270, z + 270]) items.push(solid([x - 176, 0, wz - 64], [x + 176, 96, wz + 64], "#16171B"));
+      const blink = haz && Math.sin(t * Math.PI * 2.6 + i * 0.9) > 0;
+      const lamp = (lx: number, ly: number, lz: number, fill: string, r: number): Drawable => ({ kind: "bill", at: [lx, ly, lz], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={r * k} fill={fill} /> });
+      items.push(item([x, 120, fz], [
+        lamp(x - 120, 120, fz + dir * 2, mix("#4A4A48", "#FFF3D6", carOn), 22),
+        lamp(x + 120, 120, fz + dir * 2, mix("#4A4A48", "#FFF3D6", carOn), 22),
+        lamp(x - 160, 150, fz + dir * 2, blink ? "#FFB030" : "#5A4020", blink ? 18 : 9),
+        lamp(x + 160, 150, fz + dir * 2, blink ? "#FFB030" : "#5A4020", blink ? 18 : 9),
+      ], { bounds: [[x - 170, 100, Math.min(fz, fz + dir * 3)], [x + 170, 170, Math.max(fz, fz + dir * 3)]] }));
+      items.push(item([x, 120, bz], [
+        lamp(x - 120, 130, bz - dir * 2, mix("#5A2420", "#E0483A", carOn), 18),
+        lamp(x + 120, 130, bz - dir * 2, mix("#5A2420", "#E0483A", carOn), 18),
+        lamp(x - 160, 150, bz - dir * 2, blink ? "#FFB030" : "#5A4020", blink ? 18 : 9),
+        lamp(x + 160, 150, bz - dir * 2, blink ? "#FFB030" : "#5A4020", blink ? 18 : 9),
+      ], { bounds: [[x - 170, 100, Math.min(bz, bz - dir * 3)], [x + 170, 170, Math.max(bz, bz - dir * 3)]] }));
+    }
+  }
+
+  /* ---------------- street benches against the shop fronts, both pavements */
+  if (num(o, "benches", 0) > 0)
+    for (const sd of [-1, 1])
+      for (const bz of BENCH_Z) {
+        const xa = sd * 1150;
+        const xb = sd * 1210;
+        const lo = Math.min(xa, xb);
+        const hi = Math.max(xa, xb);
+        items.push(solid([lo, 90, bz - 180], [hi, 106, bz + 180], night("#6B4E36"))); // seat
+        items.push(solid([sd > 0 ? hi - 10 : lo, 106, bz - 180], [sd > 0 ? hi : lo + 10, 250, bz + 180], night("#6B4E36"))); // back
+        for (const lz of [bz - 160, bz + 150]) items.push(solid([lo + 6, 0, lz], [hi - 6, 90, lz + 10], night("#2E3238")));
+      }
 
   /* ---------------- the tram stop: a glass shelter on the right pavement */
   if (num(o, "tramStop", 0) > 0) {
@@ -578,7 +697,7 @@ export const street: Room = (o, t, u) => {
     items.push(solid([792, 0, z0 - 70], [808, 760, z0 - 54], "#2E3238"));
     items.push(item([800, 700, z0 - 62], [
       ...box([760, 620, z0 - 70], [840, 760, z0 - 54], mix("#1E2026", "#F3C77A", 0.6 * sp)),
-      { kind: "bill", at: [800, 690, z0 - 72], render: (sx, sy, k) => <text x={sx} y={sy + 22 * k} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={64 * k} fill="#1C1C20">T</text> },
+      { kind: "bill", at: [800, 690, z0 - 72], render: (sx, sy, k) => <text x={sx} y={sy + 22 * k} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={64 * k} fill="#1C1C20">{str(o, "stopSign", "T")}</text> },
     ], { bounds: [[760, 620, z0 - 72], [840, 760, z0 - 54]] }));
   }
 
@@ -691,7 +810,7 @@ export const street: Room = (o, t, u) => {
     sky,
     under,
     items,
-    lamp: { at: [LAMP_X - ARM, LAMP_H, 900], color: "#FFD9A0", strength: 0.55 * power },
+    lamp: { at: [LAMP_X - ARM, LAMP_H, 900], color: "#FFD9A0", strength: 0.55 * power * (1 - day) },
     defs: (
       <>
         <radialGradient id={`lampGlow${u}`}>
