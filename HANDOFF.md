@@ -1,4 +1,11 @@
-# Handoff: EP02 "What If Earth's Gravity Switched Off for 24 Hours?" (updated 2026-12-04)
+# Handoff: Ripple Rules engine (EP02 "What If Earth's Gravity Switched Off for 24 Hours?" uploaded; updated 2026-12-05)
+
+Status:
+- EP02 is voiced (10:08), rendered, limited, upscaled to 4K and uploaded to YouTube. It is not to be
+  re-rendered.
+- Since the upload: staging fixes in the engine, and the 3D stage pilot.
+- Next: a `stage3d` scene type for episodes, then story improvements (see `references/project-history.md`).
+- Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
 - **2.5D stage + pilot (2026-12-05).** `remotion/src/stage3d/stage.tsx` is a true perspective renderer for flat-
@@ -134,7 +141,7 @@
     by default the volume callback's frame restarts at every loop, which put the fades and ducking in
     the wrong places (and left Studio's preview silent).
 
-## Next steps
+## Setup and finishing notes (EP02 steps 1–5 are done; kept as the recipe for the next episodes)
 1. **Narrator: designed voices on accelerated VoxCPM2** (`provider: "voxcpm"`). EP02 uses
    `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }` and `lineGap: 0.9`.
    - **Why:** VoxCPM2 sounds best, but through VoiceStudio it runs ~5x real time with no accelerator, and
@@ -187,6 +194,10 @@
      `python scripts/align-words.py --snap <manifest>` re-applies just that step to a manifest.
    - Captions used to spread a line's duration over its words by length (start and end matched, the
      middle drifted); they now light each word at its aligned start.
+
+## Test helpers
+- `node scripts/stills.mjs <CompositionId> <outDir> <frame...> [--scale=0.5]`: single PNG frames for checks.
+- `node scripts/runtime.mjs <episodeId>`: scene start times and the total runtime as rendered.
 
 ## Rendering on a cloud / offline machine
 Remotion normally downloads its own Chrome. If it can't, pass an installed one:

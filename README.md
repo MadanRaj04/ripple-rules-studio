@@ -35,6 +35,9 @@ Other providers: `voicestudio` (the local VoiceStudio app), `sapi` (Windows plac
 | `Banner` | 2560×1440 channel art (safe-area aware) |
 | `IntroSting` | 2.5 s logo sting |
 | `CharacterSheet` | Pip model sheet: all poses, expressions, cast |
+| `EP02-GravityOff24h` | EP02 "What If Earth's Gravity Switched Off for 24 Hours?" (10:08, uploaded) |
+| `Thumb-GravityOff24h` | EP02 thumbnail |
+| `Pilot25D` | 24 s test of the 3D stage (Dev folder): fly-in, 3/4 orbit, close-up with DOF, crane |
 
 ## Making a new episode
 
@@ -42,7 +45,8 @@ Other providers: `voicestudio` (the local VoiceStudio app), `sapi` (Windows plac
 2. Register it in `remotion/src/episodes/index.ts` and add a composition in `remotion/src/Root.tsx`.
 3. `npm run voice -- <new-id>` → `npm run storyboard -- <CompositionId>` → fix → render.
 
-Read `references/` first: style guide, character bible, episode format, writing guide.
+Read `references/` first, starting with `lessons-learned.md` (every correction so far), `channel-brand-kit.md`
+and `project-history.md`, then the style guide, character bible, episode format and writing guide.
 
 ## Folder map
 

@@ -1,0 +1,124 @@
+# Project history (from scratch to now)
+
+This is how Ripple Rules was built, in order. It shows *why* the engine looks the way it does. For the
+rules that came out of each step, see `lessons-learned.md`. For feature details, see `HANDOFF.md`.
+
+## 0. Before code: the channel idea (before 2026-12-04)
+
+The user wrote a YouTube starter kit and the main-character notes (now in `channel-brand-kit.md`):
+- the name, tagline and logo idea;
+- the colours and fonts;
+- the thumbnail rules;
+- a 6–8 minute video template ending in a Ripple Report;
+- 10 episode ideas;
+- the host Pip: coral head, cream line body, mint scarf, and a mint ripple whenever a rule changes.
+
+The format was modelled on a what-if stickman explainer. The plan from day one was to turn the finished
+pipeline into a reusable Claude skill for weekly episodes.
+
+## 1. Studio and pilot (2026-12-04)
+
+- Built `ripple-rules-studio/` as a skill-ready folder: `SKILL.md`, `references/`, and the `remotion/`
+  engine (Remotion 4, React, TypeScript, SVG).
+- **Episodes are data files** (`src/episodes/<id>.ts`). The engine draws everything:
+  - the character rig (poses, motion cycles);
+  - sets and props;
+  - camera, overlays, captions;
+  - voice timing and transitions.
+- EP01 `gravity-off`: a ~2 min pilot. Brand compositions: `Logo`, `Banner`, `IntroSting`, `CharacterSheet`,
+  and the thumbnails.
+- EP02 `gravity-off-24h` drafted as the first long-form episode, with a dressed cast (Theo, Mrs. Okafor,
+  Mr. Lee, kids, astronaut).
+
+## 2. Look and animation passes (2026-12-04)
+
+1. **Natural colours.** The user disliked the all-purple look. Every set got a natural palette
+   (`world/palettes.ts`), people got natural skin and clothes, and brand colours became UI only. Fonts were
+   bundled. EP02 thumbnail made.
+2. **Grips with arm IK:** people really hold objects and each other.
+3. **Animation overhaul (`character/motion.ts`):**
+   - springs, anticipation, overlapping action;
+   - breathing, blinks, eye darts;
+   - curved limbs;
+   - the filmstrip tool.
+4. **Environment pass:**
+   - perspective ground planes, depth of field, room shells;
+   - birds, planes, steam;
+   - weather (rain, storm, snow, fog, zero-g debris);
+   - insert cutaways, background crowds, ambient sound beds;
+   - a retention report (dead stretches).
+5. **Physics overhaul:** per-scene gravity, wind, the scarf as a cloth chain, adult proportions (~4 heads),
+   set-scaled actors.
+6. **Action overhaul:** word anchors so every action lands on its spoken word. Action props and poses were
+   added, and EP02 was restaged scene by scene.
+7. **Smoothness pass** after the user's reel review (teleporting, snapping): engine fixes plus
+   `motion-audit.mjs`. EP02 went from 651 findings to 12 deliberate ones.
+8. **Hands never hide behind the head; immersion fixes:** world-anchored particles, richer skies, clear
+   windows, birds tumbling in zero-g.
+9. `SESSION-CONTEXT.md` written so the work could move from a cloud session to the user's laptop.
+
+## 3. Voice, timing, music, render (2026-12-05, on the laptop)
+
+1. **Voice-over:**
+   - First voiced with the local VoiceStudio app (OmniVoice).
+   - The user preferred VoxCPM2, so it was set up accelerated (nano-vllm-voxcpm, flash-attn) in
+     `D:/AI/What If/voxcpm-accel`.
+   - Cloning the reference copied its fast pace, and every slow-down sounded artificial.
+   - So 12 narrator voices were *designed* from descriptions. The user picked `explainer`.
+   - EP02 was voiced at 10:08 (123 lines) with `sentencePause` 0.5 and `lineGap` 0.9, plus 8 new story beats.
+2. **Word timing:** forced alignment of the script with wav2vec2 (20–30 ms accuracy) replaced whisper (which
+   put starts after pauses early). Captions light each word as it is spoken.
+3. **Storyboard and review fixes:**
+   - real kitchen walls;
+   - one fridge;
+   - Pip kept visible;
+   - unique SVG ids, so walls no longer vanished in Studio.
+4. **Music:** five original beds composed sample by sample (`scripts/music.mjs`), crossfaded per chapter and
+   ducked under the narrator. Mix: voice 0.8, music ~17 dB under while he speaks, -16 LUFS.
+5. **Render on the GPU** (angle, 12 tabs), 6.6x faster. Finishing:
+   - peak limiter (the true peak was +0.5 dBFS);
+   - 4K lanczos upscale with NVENC for a better YouTube encode.
+6. Banner adjusted. **EP02 uploaded to YouTube.**
+
+## 4. Post-upload fixes (2026-12-05; EP02 not re-rendered)
+
+The user watched the upload and found:
+- callouts stuck in place while their objects moved;
+- a shadow painting over a car;
+- squatting instead of sitting;
+- a building climb staged mid-street;
+- slow ocean rain.
+
+All were fixed in the engine and scene, checked with stills, and written into the style guide's
+"Staging checklist". A follow-up found the bench sitters side-on to a front-facing bench. Fix: the rig's
+`turn` (body toward the camera) and front-facing sitters.
+
+## 5. True 2.5D: the 3D stage (2026-12-05)
+
+The user asked for real 2.5D like their reference video (`references/what_if_you_had_500_EQ.mp4` plus
+online references): tilted cameras, several angles of one room, and immersive zooms. The pilot was a test,
+not an episode.
+
+1. **`src/stage3d/stage.tsx`:** a true perspective renderer.
+   - Camera position, yaw, pitch and fov.
+   - Near-plane clipping, so the camera can fly through a window.
+   - Back-face culling and flat shading.
+   - Depth of field.
+   - `Pilot25D` (24 s): fly-in from the street through a window, a wide push, a 3/4 orbit, a close-up with
+     depth of field, and a crane up.
+2. **Seating, round 1:** sitters floated in front of the sofa with stub legs. The joints were then posed in 3D
+   and projected, with the hip on the seat.
+3. **Seating, round 2:** thighs read as sideways bars under the hoodie. Seated legs were drawn over the hem,
+   with narrower knees and the cheated thigh length.
+4. **Seating, round 3:** from the user's reference frame, the 3D rig. The torso is a box that turns, both arms
+   show, hands rest on the knees by IK, and sitters turn toward each other.
+5. **Layering:** fixed body layer order and heads on the collar. The stage now does a bounding-box painter
+   sort, and the furniture was split into simple solids (mug on the table, legs under the top).
+6. **Props:** plants grow from the soil on stems.
+
+## 6. Next (agreed with the user)
+
+1. **3D rooms in episodes:** a `stage3d` scene type (room builders plus a shot list) so episode scenes can use
+   the 3D stage, with word-anchored camera moves.
+2. **Story improvements** (writing), after the 2.5D work.
+3. The next episodes from the idea list in `channel-brand-kit.md`.

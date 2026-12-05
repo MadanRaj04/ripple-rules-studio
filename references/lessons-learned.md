@@ -1,0 +1,153 @@
+# Lessons learned (every correction so far; never repeat them)
+
+Each item below is something the user caught, or a mistake made while building the channel. They are grouped
+by area. Before calling any scene, voice or render done, check the work against this list and against the
+"Staging checklist" in `style-guide.md`. When the user reports a new problem:
+1. find the cause in the engine, not just the scene;
+2. fix it everywhere;
+3. add it here.
+
+## How the user works
+
+- **Test with stills, filmstrips or short reels; never a full render** until the user asks for the final render.
+  - `scripts/stills.mjs`: single frames.
+  - `scripts/filmstrip.mjs`: a run of frames from one moment.
+  - `scripts/reel.mjs`: short clips with sound.
+  - `scripts/storyboard.mjs`: every scene.
+- **Actions land on the spoken word.** Key them to word anchors (`"L2:phone"`), never raw seconds.
+- **The user reviews and reports with timestamps or screenshots.** Before saying something is fixed:
+  1. find the engine-level cause;
+  2. fix every instance;
+  3. run `scripts/motion-audit.mjs`;
+  4. look at stills of every changed beat;
+  5. say plainly what was verified and how.
+- **When the user sends a reference image or video, match it.** Their reference beats your idea of the fix.
+- **Learn techniques from reference videos; never copy their look, characters or assets.**
+- **Once an episode is uploaded it is never re-rendered.** Fix the engine and the scene for the future, test
+  with stills, and record the lesson.
+- **The user wants it easy and robust.** When a quick patch fails twice, step back and fix the system. Examples:
+  - the 2D billboard sitting became a 3D rig;
+  - the per-frame depth sort became fixed layer rules.
+
+## Motion and acting (EP02 reviews)
+
+1. **No teleporting or snapping.** Grabs pull the body in at a believable speed and release gently. Grips start
+   at their key. Pose springs are soft and slower for bigger moves. Changes of motion style cross-fade, and
+   changing direction is a turn, not a flip.
+2. **Nobody walks or runs in zero gravity.** People push off, coast, pull hand over hand, or get hauled.
+3. **No sitting in mid-air.**
+   - Floating people tuck (`crouchFloat`).
+   - When gravity returns: fall, flare the limbs, land in a crouch (`landCrouch`), then sit.
+4. **Hand-offs:** a passed object is caught, held and pushed on. A moving arm never chases it.
+5. **Hands never hide behind the head** (it read as armless). Raised arms fan clear of it, and gripping hands
+   draw in front of it.
+6. **The world obeys the rule.** With gravity off, birds don't fly in flocks; they tumble and flap in place.
+7. **Proportions:** adults are about 4 heads tall, kids about 3.2. Actors are scaled per set.
+8. **Mid-air flailing is a readable 0.8 s paddle,** not a 0.4 s blur.
+
+## Immersion and staging
+
+1. **Nothing sticks to the screen.** Dust, leaves and debris live in the world on a parallax layer.
+   - No blurred lens droplets or bokeh outdoors; bokeh is for insert shots only.
+   - The film grain is re-seeded every frame.
+2. **The camera never shows past a set's edge.** Past the edge it showed a grey band and mirrored ground.
+   `keepInSet` clamps the camera; a scene may add `headroom` for a climb into open sky.
+3. **Rooms need real walls.** Pale cabinets on a pale wall read as "no walls". Give a warm wall colour,
+   shaded side walls, a ceiling, skirting and wall details.
+4. **No duplicate props.** A set's own fridge plus an animated fridge prop showed two fridges; hide the set's
+   copy with `setProps`.
+5. **Wall contacts touch real walls.** Push-offs and bonks hit the set's side walls, not empty air.
+6. **Callout labels follow moving things** (`prop`/`actor` on the callout) and point at what the line names.
+7. **Floor shadows never paint over props in front.** Shadows get their own pass before each layer's props.
+8. **Sitting needs a seat.** A tucked pose on bare floor reads as squatting.
+9. **Sitters face the way the seat faces.** A front-view bench needs front-facing sitters; sitting side-on
+   on it broke the 2.5D look.
+10. **Stage the action where the narration puts it.** "Drifting up the side of your building" happens beside a
+    building with countable floors, with the floors passing on the words, not mid-street.
+11. **Falling water, rain and debris are fast:** under a second across the frame, with streaks and a splash.
+    A slow drift reads as floating.
+12. **Every SVG `<defs>` id carries `useUid()`.** Studio premounts neighbouring scenes; duplicate ids made walls
+    and tiles vanish.
+13. **No purple people, props or skies.** Natural per-environment palettes; brand colours for UI only.
+14. **Props are physically attached.** Plant leaves floated above the pot with no stems. Leaves grow out of
+    the soil on stems, and nothing hovers above its base.
+
+## 2.5D / 3D stage (pilot rounds, 2026-12-05)
+
+The user wants true 2.5D: perspective rooms shot from several angles (wide, tilted 3/4, close-up with depth
+of field), fly-in zooms, and characters that live in the space. These were the rounds of feedback, in order:
+
+1. **Sitters floated in front of the sofa with tiny, deformed legs.**
+   - Cause: a flat cut-out was placed at feet depth, so the thighs pointing at the lens vanished.
+   - Fix: pose the joints in 3D with the hip on the cushion and the feet flat on the floor.
+2. **Theo's thighs read as sideways bars, tucked under his hoodie ("legs pushed back").**
+   - Cause: the knees were spread too wide, and the legs were drawn behind the torso.
+   - Fix: seated legs are drawn over the hem, knees just wider than the shoulders, and a foreshortened thigh
+     is cheated to at least 60% of its length on screen.
+3. **The user sent a reference frame.** Wanted:
+   - the body turns with the yaw (a 3/4 view shows the side of the torso);
+   - both arms visible;
+   - hands resting on the knees;
+   - sitters turned about 45° toward each other.
+
+   Fix: `actor3d` became a 3D rig. The torso is a box with width and depth, shoulders and hips sit at the
+   body's edges, and 3D IK places the arms. StickFigure draws only the head.
+4. **Layering glitches.**
+   - Heads floated above the collar.
+   - Hands and legs flickered in front of and behind the body (each part was re-sorted by depth every frame).
+   - A mug sank behind the table and the table legs showed through the top (one sort point for a
+     multi-box item).
+
+   Fix:
+   - the body uses a fixed layer order chosen from which way it faces the lens;
+   - heads drop onto the collar;
+   - the stage sorts items by 3D bounding-box separation;
+   - every item is one simple solid (table top, each leg, each mug, sofa seat and back).
+5. **Check stills from every shot and during camera moves,** not one angle.
+
+## Voice, timing, mix
+
+1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.
+2. **Never time-stretch or style-prompt the narrator.** The user found every attempt artificial: tempo 0.65 and
+   0.88, style prompts, a slowed reference. What worked was a voice *designed* with an unhurried pace, then
+   cloned per line.
+   - To lengthen an episode, use `sentencePause`, `lineGap`, or more script lines and holds.
+3. **Word timing:** whisper put words after a pause 0.3–0.5 s early. Use wav2vec2 forced alignment of the
+   script (20–30 ms), with starts snapped to the sound after pauses. Captions light each word at its own start.
+4. **Music must be audible and ducked.**
+   - Looping `<Audio>` needs `loopVolumeCurveBehavior="extend"` and an integer frame index; otherwise
+     the volume curve restarts every loop and fades and ducking land in the wrong places.
+   - The mix: narration at 0.8, music ~17 dB under the voice while he speaks, -16 LUFS overall.
+5. **Peak limit the final file.** The render's true peak hit +0.5 dBFS where sound effects stack up.
+
+## Process mistakes (mine; don't repeat)
+
+- **Guessing instead of measuring.** Don't guess a render ETA or a mix loudness. Time a short render, and
+  measure LUFS and true peak.
+- **Rendering when stills would do.** Only render when the user asks.
+- **Fake-turning a 2D figure** to stand in for 3D sitting needed three rounds of fixes. When a view needs
+  real 3D, build it in 3D.
+- **Sorting body parts by depth per frame** made them flicker. Use rules for things that touch.
+- **Stopping at one camera angle** missed errors that only show in another shot or mid-move.
+
+## Tooling gotchas (this Windows machine)
+
+- **Never edit source files through PowerShell 5.1** (`Get-Content -Raw` + `Set-Content`): it turns UTF-8
+  characters such as `·` and `—` into mojibake. Use the Edit tool or Node scripts.
+- **Shell basics:** Node 22.18+ (scripts import the `.ts` episode files directly) and ffmpeg are on PATH. The
+  Bash tool's working directory resets after commands that `cd` outside the project; use absolute paths.
+- **ffmpeg `drawtext` crashes** (no fontconfig): make contact sheets without text, or label them in Remotion.
+- **Rendering speed:** render on the GPU. `remotion.config.ts` uses `angle` with concurrency 12, which is
+  6.6x faster than software drawing (the 10-minute EP02 takes ~14 min).
+- **VoxCPM2 on the 8 GB RTX 3070:**
+  - close VoiceStudio first, since only one TTS model fits;
+  - keep context at 1024 and KV blocks at 32;
+  - exit code 3221225477 means the KV cache ran out.
+
+## House rules
+
+- Keep the user's personal details (name, email) out of anything sent to outside services and out of
+  published files.
+- No model names in commit messages and no Co-Authored-By lines.
+- Commit and push finished work to `main`.
+- Update `HANDOFF.md` and the reference docs whenever the engine or the rules change.

@@ -1,8 +1,17 @@
 # Session context: Ripple Rules studio (bring a new Claude session up to date)
 
-Paste or attach this file at the start of a new session. It covers what was built and decided in the
-earlier cloud session (up to commit `51992e1`, 2026-12-04). Detailed feature notes are in `HANDOFF.md`;
-the rules are in `references/style-guide.md` and `references/episode-format.md`. Read those too.
+Paste or attach this file at the start of a new session. It was first written for the move from the cloud
+session to the laptop (2026-12-04) and updated on 2026-12-05.
+
+**Current status (2026-12-05):**
+- EP02 is voiced, rendered, finished and **uploaded to YouTube**. Never re-render it.
+- Post-upload staging fixes are done in the engine.
+- The 2.5D 3D stage pilot (`Pilot25D`) has gone through five rounds of user feedback.
+- **Next:** a `stage3d` scene type so episodes can use 3D rooms; then story improvements.
+
+Read `SKILL.md` first. It lists the reference docs in order, starting with `references/lessons-learned.md`
+(every correction so far) and `references/project-history.md` (the full story). Detailed feature notes are
+in `HANDOFF.md`.
 
 ## 0. First thing to do
 ```
@@ -115,7 +124,9 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
 - A prop stopping hard where a `burst` or `shake` hook marks the impact (coffee blob, the car/bus/boat
   splashing down in fallback) is treated as a landing and not reported.
 
-## 6. What's left (this is why the work moved to the laptop)
+## 6. Done on the laptop (2026-12-05), kept for reference
+The voice-over, the timing re-checks, the final render and the thumbnail below are all done and EP02 is
+uploaded. What is next is in `references/project-history.md` §6.
 1. **Voice-over**: designed narrator voices cloned with accelerated VoxCPM2 (see HANDOFF.md, step 1).
    Close VoiceStudio, then `cd remotion && npm run voice -- gravity-off-24h`.
    - The episode uses `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }`

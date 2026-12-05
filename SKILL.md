@@ -1,6 +1,6 @@
 ---
 name: ripple-rules-video
-description: Produce a "Ripple Rules" what-if stickman episode (YouTube channel by the user) end to end — script, episode data, voice-over, storyboard check, MP4 render and thumbnail — using the house Remotion engine, the host character Pip, and the channel's brand. Use when the user asks for a new Ripple Rules / what-if episode, a Short cut from one, a thumbnail, or changes to Pip, the sets or the overlays.
+description: Produce a "Ripple Rules" what-if stickman episode (the user's YouTube channel) end to end — script, episode data, designed-voice narration, word-timed captions, staging checks, 2.5D/3D stage scenes, MP4 render, finishing and upload copy, thumbnail — using the house Remotion engine, the host character Pip, and the channel's brand. Use when the user asks for a new Ripple Rules / what-if episode, a Short cut from one, a thumbnail, fixes to an episode, or changes to Pip, the cast, the sets, the 3D stage or the overlays.
 ---
 
 # Ripple Rules — episode production skill
@@ -12,7 +12,10 @@ ripple-rules-studio/
 ├── SKILL.md                  ← you are here (workflow)
 ├── README.md                 ← human quick-start + folder map
 ├── references/
-│   ├── reference-analysis.md ← what the reference video does, and how we adapted it
+│   ├── lessons-learned.md    ← every correction so far (read first)
+│   ├── channel-brand-kit.md  ← the founding kit: identity, Pip, thumbnails, titles, upload
+│   ├── project-history.md    ← how it was built, step by step, and what is next
+│   ├── reference-analysis.md ← what the reference videos do, and how we adapted them
 │   ├── style-guide.md        ← palette, type, layout, motion, set rules
 │   ├── character-bible.md    ← Pip, cast, poses, expressions, how to extend the rig
 │   ├── episode-format.md     ← EpisodeSpec schema, time anchors, set coordinates, overlay types
@@ -24,10 +27,38 @@ ripple-rules-studio/
     ├── src/overlays/         HUD, title, name tag, stat meter, rule card, big word, diagram, report, end card, captions
     ├── src/engine/           types (episode schema), timing, Scene, Episode, transitions
     ├── src/episodes/         one .ts file per episode + index.ts registry
-    ├── src/compositions/     thumbnails, logo, banner, intro sting, character sheet
-    ├── scripts/              voice.mjs, sfx.mjs, storyboard.mjs, sapi.ps1
+    ├── src/stage3d/          the true-perspective 3D stage (stage.tsx) and 3D-rigged actors (actor3d.tsx)
+    ├── src/compositions/     thumbnails, logo, banner, intro sting, character sheet, Pilot25D
+    ├── scripts/              voice.mjs (+ clone_narration.py, align-words.py), music.mjs, sfx.mjs, storyboard.mjs,
+    │                         filmstrip.mjs, reel.mjs, stills.mjs, runtime.mjs, words.mjs, motion-audit.mjs,
+    │                         probe.mjs, retention.mjs
+    ├── voices/               designed narrator voices (ref.flac + ref.txt + voice.json)
     └── public/               episodes/<id>/vo (generated), sfx, music
 ```
+
+## Read first (in this order)
+
+1. `references/lessons-learned.md`: every correction the user has made. Never repeat one.
+2. `references/channel-brand-kit.md`: the channel's founding kit (identity, Pip, thumbnails, titles, upload).
+3. `references/project-history.md`: how the engine got here, and what is next.
+4. `references/style-guide.md` (look, staging checklist, 2.5D staging), `character-bible.md`,
+   `episode-format.md` (schema), `writing-guide.md` (script), `reference-analysis.md` (reference studies).
+5. `HANDOFF.md`: detailed feature notes and setup (voice engine, finishing). `SESSION-CONTEXT.md`: current
+   status, for a new session.
+
+## Working with the user
+
+- Test with stills, filmstrips or short reels; render only when the user asks for it.
+- Every action lands on its spoken word.
+- When they report a problem:
+  1. find the engine-level cause;
+  2. fix it everywhere;
+  3. run the motion audit;
+  4. look at stills of every changed beat;
+  5. say exactly what was verified.
+- Then add the lesson to `references/lessons-learned.md`.
+- When they send a reference, match it.
+- Uploaded episodes are never re-rendered.
 
 ## Workflow for a new episode
 
@@ -38,10 +69,19 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 3. **Author the episode** as `src/episodes/<id>.ts` (copy `gravity-off.ts` as the template), then register it in `src/episodes/index.ts` and add a `<Composition>` block in `src/Root.tsx` (copy EP01; set `id` and `episodeId`). Use only poses, expressions, looks, sets, props and overlays that exist (see `references/episode-format.md`); anchor every visual to narration with `"L<n>"` anchors, never raw seconds, so VO edits don't break sync.
 4. **Type-check:** `npx tsc --noEmit`. Fix every error.
 5. **Voice:** `node scripts/voice.mjs <id>` → writes `public/episodes/<id>/vo/*.wav` + `manifest.json`. Lines are cached by text hash; editing one line re-voices only that line. Provider is set in the episode. The channel narrator is `voxcpm`: a designed voice from `remotion/voices/<name>/` (`ref: "voices/explainer"`), cloned per line by `scripts/clone_narration.py` on accelerated VoxCPM2 (setup in HANDOFF.md; close VoiceStudio first, one model fits the GPU). Cloning copies the reference's pace, so never time-stretch or style-prompt the narrator; pace it with `sentencePause` (voice) and `lineGap` (episode) and, if still short, more script. Other providers: `voicestudio` (OmniVoice/VoxCPM2 through the VoiceStudio app), `sapi`, `elevenlabs`. Takes are saved one by one, so re-run to resume; `--limit=N` voices just N lines as a test. New takes are then aligned word by word (`scripts/align-words.py`: wav2vec2 forced alignment of the script, starts snapped to the sound after pauses) into the manifest's `words`, so `"L2:phone"` anchors and the caption highlight hit the spoken word; `--realign` redoes every take's timing without re-voicing, `--no-align` skips it. New voice: `clone_narration.py --design "<description>" --script sample.txt --seed N --out voices/<name>/ref.flac`.
+5b. **Runtime:** `node scripts/runtime.mjs <id>` prints each scene's start and the total, exactly as rendered. `node scripts/words.mjs <id> [scene]` prints every spoken word's time for anchoring.
 6. **Storyboard check:** `node scripts/storyboard.mjs <CompositionId>` → `out/storyboard/<comp>/sheet.jpg`. Look at it. Check that Pip is on screen and readable in every shot, that overlays don't collide with each other or with captions (bottom 200 px), that nothing important falls off-frame during camera moves, and that each scene shows what its narration says. For a single scene, add `--scene=<sceneId> --per=8 --scale=0.6`. To check motion (a grab, a landing, a pose change), use `node scripts/filmstrip.mjs <CompositionId> --scene=<id> --at=L1 --n=12` instead of rendering video. Fix and repeat.
+6a. **Motion audit:** `node scripts/motion-audit.mjs <id> [--scene=<id>] [--grips]` steps every actor at 30 fps and reports teleports, jerks, spins, arm snaps, elbow flips, out-of-reach grips, sitting/walking in mid-air and hands hidden by the head. Every finished scene must pass, apart from deliberate findings that are documented. Then check stills of every changed beat: `node scripts/stills.mjs <CompositionId> <outDir> <frame...> [--scale=0.5]`, tiled with ffmpeg `xstack`. Go through the Staging checklist in `references/style-guide.md` scene by scene.
 6b. **Retention check:** `node scripts/retention.mjs <episodeId>` lists every stretch over 6 s with nothing new on screen. In story scenes, fill the long ones with a beat: a `meter` on a character, a `burst`, a `punch`, a `focus` pull, an expression change or a new camera key. Give each outdoor/emotional scene a `weather`.
 7. **Render** only when the user asks: `npx remotion render <CompositionId> out/<id>.mp4`. Or let them use Studio (`npm run dev`).
    On a machine that can't download Remotion's Chrome (cloud/offline), pass an installed one: `--browser-executable=<path>` for `remotion render`/`still`, and `REMOTION_BROWSER=<path>` for `scripts/storyboard.mjs`.
+7b. **Finish and upload:**
+   - **Peak limiter:** audio only, video copied; see `HANDOFF.md`.
+   - **4K copy:** a lanczos upscale with NVENC, because YouTube gives 4K uploads a better codec.
+   - **Title:** "What If …?", under 60 characters.
+   - **Description:** the channel description plus chapters.
+   - **Tags, hashtags and pinned comment:** from `references/channel-brand-kit.md`.
+   - **Shorts:** cut 20-second Shorts from the episode.
 8. **Thumbnail:** add a `<Still>` using `Thumbnail` (max 4 words, one word highlighted, Pip on the right with a strong expression), then `npx remotion still Thumb-<Name> out/thumb-<id>.png`.
 
 ## Hard rules (brand)
@@ -55,6 +95,33 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 - Every episode ends with **Ripple Report** (one true, checkable fact + a 3-option question) and the **end card** teasing the next rule.
 - Never use someone else's characters, logos, music or footage. The SFX in `public/` are synthesised in-house by `scripts/sfx.mjs` and the music beds composed in-house by `scripts/music.mjs`.
 
+## 2.5D / 3D stage (`remotion/src/stage3d/`)
+
+For true perspective rooms shot from several angles: an establishing wide, a tilted 3/4 orbit, a close-up
+with depth of field, a crane, and fly-ins through windows.
+
+- `stage.tsx` holds the camera (`Cam3`: x, y, z, yaw, pitch, fov), building helpers (`box`, `quad`,
+  `floorEllipse`, `haze`), `track()` for keyed moves, and `Stage`, which draws `under` (the room shell),
+  the sorted `items`, `over`, and depth of field.
+- **Items are layered by 3D bounding boxes.** Each item must be ONE simple solid: a table top, each leg and
+  each mug are separate items. Give `bounds` for billboards and custom drawings. A sitter uses `bias` to
+  draw in front of its seat.
+- **`actor3d.tsx` is the 3D rig.** Keys are `{t, x, z, yaw, pose, expr, motion}`; for a seated actor, x/z is
+  where the hip rests on the seat.
+  - The torso is a box that turns with the yaw, and shoulders and hips sit at the body's edges.
+  - Seated and idle, the hands rest on the knees by IK.
+  - The body is drawn in a fixed layer order chosen from which way it faces the lens.
+  - StickFigure draws only the head.
+  - Default seat height is ~86, with the feet flat on the floor.
+- The reference scene is `src/compositions/Pilot25D.tsx` (Dev folder). Episodes can't use the stage yet;
+  the next step is a `stage3d` scene type.
+- Before calling a 3D scene done, check stills of every shot and during camera moves. Look for:
+  - feet on the floor and hips on seats;
+  - heads on collars;
+  - both arms visible;
+  - props on tables and nothing floating;
+  - correct layering.
+
 ## Extending the system
 
 - New pose / expression / character look → `src/character/rig.ts`, `expressions.ts`, `looks.ts`; verify on the `CharacterSheet` composition (`npx remotion still CharacterSheet out/sheet.png --frame=20`).
@@ -62,3 +129,12 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 - New prop → `src/world/props.tsx` + `PropKind`.
 - New overlay → component in `src/overlays/Overlays.tsx`, a variant in `OverlaySpec`, a case in `OverlayItem` (`engine/Scene.tsx`), a default life in `DEFAULT_LIFE`.
 - Brand change → `src/brand/tokens.ts` only.
+- Every SVG `<defs>` id must carry `useUid()` (`src/world/uid.ts`).
+- After any engine or rule change, update `HANDOFF.md`, the matching reference doc and `references/lessons-learned.md`.
+
+## House rules
+
+- Keep the user's personal details out of anything sent to outside services and out of published files.
+- No model names in commit messages and no Co-Authored-By lines.
+- Commit and push finished work to `main`.
+- Never edit source files with PowerShell text replacement (it breaks UTF-8); use the Edit tool or Node.
