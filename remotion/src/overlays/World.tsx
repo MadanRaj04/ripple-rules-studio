@@ -4,6 +4,7 @@ import { fonts } from "../brand/fonts";
 import { palette as c, wardrobe as w } from "../brand/tokens";
 import type { OverlayTime } from "./Overlays";
 import { AMBER, Brain, Fig, GOLD, INK, Txt, clamp, ctx, inOut, mix, out, rnd, shake, win, type Beats, type Ctx } from "./Science";
+import { Earth } from "./earth";
 
 /**
  * WORLD DIAGRAMS — flat montage boards for EP03 Parts 5–6 (same `beats` contract as Science.tsx).
@@ -251,17 +252,8 @@ const PlanetPhase: Phase = ({ k, o }) => {
         </clipPath>
       </defs>
       <circle cx={1060} cy={470} r={R + 26} fill="#8EC7F2" opacity={0.15} />
-      <circle cx={1060} cy={470} r={R} fill="#1E4E7A" />
-      <g clipPath={`url(#globe${u})`}>
-        {Array.from({ length: 6 }).map((_, i) => {
-          const a = ((i * 60 + t * 8) % 360) * (Math.PI / 180);
-          return <ellipse key={i} cx={1060 + Math.cos(a) * R * 0.6} cy={470 + Math.sin(a) * R * 0.5} rx={86} ry={54} fill="#3F6E3A" />;
-        })}
-        {Array.from({ length: 140 }).map((_, i) => (
-          <circle key={i} cx={1060 + (rnd(i, 41) - 0.5) * 2 * R} cy={470 + (rnd(i, 42) - 0.5) * 2 * R} r={2.5} fill={c.creamGlow} opacity={0.6 + 0.4 * Math.sin(t * 3 + i)} />
-        ))}
-        <circle cx={950} cy={360} r={R} fill="#FFFFFF" opacity={0.08} />
-      </g>
+      {/* the real Earth, turning: every city lit, all of it awake */}
+      <Earth cx={1060} cy={470} r={R} lon={170 - t * 4} lat={18} lights={1} t={t} id={u} />
       <Txt x={1060} y={180} text="THE WHOLE PLANET" size={36} color={c.creamDim} o={p("planet", 0.4, -0.2)} />
       <Txt x={1520} y={500} text="DAY 6" size={96} color={GOLD} o={p("six", 0.3, -0.1)} />
       {/* the switch that won't go off */}

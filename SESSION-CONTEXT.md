@@ -86,6 +86,11 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
    and flap in place (`SkyLife` / `Birds` in `world/life.tsx`, using `gravityAt`).
 9. Adults are about 4 heads tall and kids about 3.2 (`BUILDS`). Actors are scaled per set.
 
+10. **EP03 render review (2026-12-06):** bed body and arms, a boxed clock with a decal face, the mower
+    held by IK, fog at the ends of every road, real desk heights, laptop and bookcase drawn as one item,
+    crowd file lines (no walking through people), tram/bus backs, wheels and seats (seat rule), terrace
+    rooms behind the windows, and real coastlines on the globe. See lessons 62–73.
+
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:
   - sets, weather passes, actors and props, effects, colour grade, `Finish` (grain and vignette), overlays;

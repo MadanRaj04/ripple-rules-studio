@@ -46,6 +46,12 @@ The review found the domino chain sound, with three timing and logic snags:
 | "That coffee queue makes sense now" contradicted the Day 2 joke (nobody feels tired, so caffeine can't be why they queue) | "Normally, caffeine keeps you awake by blocking it." The coffee joke stands on its own |
 | Theo, on foot with his coat on, "coming to find you" 3 km away with two minutes left | Theo is still at the wheel, engine running: "I was driving straight to your office. Soon as the last passenger got off." He kills the engine at 11:59. A seen beat of cars pulling over, hazard lights blinking, comes before midnight |
 
+### Render review (2026-12-06)
+
+The user watched the full render and listed about 25 staging faults (bed, clock, mower, the void past
+the roads, office, crowd collisions, bus and tram layering, terrace facades, the globe). All were fixed
+and checked in stills; see `references/lessons-learned.md` 62–73. The episode needs a re-render.
+
 ## Loop map
 
 Times are estimates; the voice-over will set the real ones. Big Questions in quotes are spoken; the rest are

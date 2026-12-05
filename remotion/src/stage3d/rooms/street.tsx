@@ -3,7 +3,8 @@ import { fonts } from "../../brand/fonts";
 import { DISTANT_CITY, NATURAL_SKY } from "../../world/palettes";
 import { actorItem } from "../actor3d";
 import type { Basis, Drawable, Item, V3 } from "../stage";
-import { box, floorEllipse, project, quad } from "../stage";
+import { box, drawOne, floorEllipse, quad } from "../stage";
+import { decal } from "./decal";
 import { cityBand, item, num, rnd, solid, str, type Room } from "./kit";
 import { starDome } from "./sky";
 
@@ -71,6 +72,11 @@ const LAMP_X = KERB + 60;
 const ARM = 260;
 const Z_NEAR = -6000;
 const Z_FAR = 16000;
+/** the road surface runs on far past the buildings, into the fog, both ways */
+const R_NEAR = -60000;
+const R_FAR = 70000;
+/** the ground reaches the horizon everywhere */
+const G = 90000;
 /** the street benches (option benches): z of each, on both pavements at x ±1180 */
 export const BENCH_Z = [-1400, 400, 3300, 5300, 7300];
 /** the tram: 2.5 m wide, 3.2 m to the roof, 22 m long, a low floor (6 cm: riders walk on and off at ground 0) */
@@ -120,54 +126,6 @@ const side = (s: -1 | 1): Bld[] => {
 };
 const LEFT = side(-1);
 const RIGHT = side(1);
-
-/**
- * Text or a drawing laid flat on a wall: `o` is its bottom-left corner in the world, `u` runs along its width
- * (length w), up is +y (height h). The SVG children use local coordinates (world units) 0..w across, 0..h down
- * from the top.
- *
- * SVG has no perspective transform, only affine. One affine map for a wide decal seen at a steep angle drifts
- * badly (a laundry's washing machines showed up in the gym window next door), so the decal is cut into vertical
- * strips, each mapped by its own affine from its own projected corners and clipped to its width.
- */
-const decal = (id: string, o: V3, u: V3, w: number, h: number, normal: V3, children: React.ReactNode): Drawable => ({
-  kind: "custom",
-  render: (B: Basis) => {
-    const c: V3 = [o[0] + u[0] * 0.5 * w, o[1] + h / 2, o[2] + u[2] * 0.5 * w];
-    const view = [c[0] - B.cam.x, c[1] - B.cam.y, c[2] - B.cam.z];
-    if (normal[0] * view[0] + normal[1] * view[1] + normal[2] * view[2] >= 0) return null;
-    const P = (x: number, y: number) => project(B, [o[0] + u[0] * x, o[1] + h - y, o[2] + u[2] * x]);
-    // strips ~50 wide: fine enough that letters don't break at the seams (each strip's bottom edge is only
-    // approximately where its neighbour's is)
-    const n = Math.max(1, Math.min(32, Math.ceil(w / 50)));
-    const out: React.ReactNode[] = [];
-    for (let i = 0; i < n; i++) {
-      const x0 = (w / n) * i;
-      const x1 = (w / n) * (i + 1);
-      const T = P(x0, 0);
-      const R = P(x1, 0);
-      const L = P(x0, h);
-      if (!T || !R || !L) continue;
-      const sw = x1 - x0;
-      const a = (R.s[0] - T.s[0]) / sw;
-      const b = (R.s[1] - T.s[1]) / sw;
-      const cc = (L.s[0] - T.s[0]) / h;
-      const d = (L.s[1] - T.s[1]) / h;
-      // local x maps to the strip: shift so x0 sits at T
-      const e = T.s[0] - a * x0;
-      const f = T.s[1] - b * x0;
-      out.push(
-        <g key={i} transform={`matrix(${a} ${b} ${cc} ${d} ${e} ${f})`}>
-          <clipPath id={`${id}_${i}`}>
-            <rect x={x0 - 0.6} y={-2} width={sw + 1.2} height={h + 4} />
-          </clipPath>
-          <g clipPath={`url(#${id}_${i})`}>{children}</g>
-        </g>,
-      );
-    }
-    return <g>{out}</g>;
-  },
-});
 
 /** what you see through a lit shop window (world units: w wide, h tall, from the top) */
 const inside = (kind: Bld["inside"], w: number, h: number, t: number, seed: number, on: number): React.ReactNode => {
@@ -266,18 +224,18 @@ export const street: Room = (o, t, u) => {
 
   const under: Drawable[] = [];
   // the city past the end of the street
-  under.push(...cityBand({ z0: Z_FAR + 400, z1: Z_FAR + 9000, x0: -11000, x1: 9000, groundY: 0, base: day > 0.5 ? DISTANT_CITY.day : DISTANT_CITY.night, hazeColor: sky[2], lit: 0.9 * pwr(Z_FAR) * (1 - day), seed: 33, n: 46 }));
+  const skyline = cityBand({ z0: Z_FAR + 400, z1: Z_FAR + 9000, x0: -11000, x1: 9000, groundY: 0, base: day > 0.5 ? DISTANT_CITY.day : DISTANT_CITY.night, hazeColor: sky[2], lit: 0.9 * pwr(Z_FAR) * (1 - day), seed: 33, n: 46 });
   // stars (only where the sky is dark): fixed directions, drawn at infinity
   const stars = num(o, "stars", 0);
   if (stars > 0) under.push(starDome(t, stars, num(o, "milky", 0)));
   // ground: the road, kerbs, pavements
-  under.push(quad([-14000, 0, Z_NEAR], [14000, 0, Z_NEAR], [14000, 0, Z_FAR + 400], [-14000, 0, Z_FAR + 400], night("#3A3D44"), { normal: [0, 1, 0] }));
-  under.push(quad([-KERB, 0.5, Z_NEAR], [KERB, 0.5, Z_NEAR], [KERB, 0.5, Z_FAR], [-KERB, 0.5, Z_FAR], night("#2B2E36"), { normal: [0, 1, 0] }));
+  under.push(quad([-G, 0, -G], [G, 0, -G], [G, 0, G], [-G, 0, G], night("#3A3D44"), { normal: [0, 1, 0] }));
+  under.push(quad([-KERB, 0.5, R_NEAR], [KERB, 0.5, R_NEAR], [KERB, 0.5, R_FAR], [-KERB, 0.5, R_FAR], night("#2B2E36"), { normal: [0, 1, 0] }));
   for (const s of [-1, 1]) {
-    under.push(quad([s * KERB, 0.8, Z_NEAR], [s * (KERB + 30), 0.8, Z_NEAR], [s * (KERB + 30), 0.8, Z_FAR], [s * KERB, 0.8, Z_FAR], night("#8A8C92"), { normal: [0, 1, 0] }));
-    for (let z = Z_NEAR; z < Z_FAR; z += 300) under.push({ kind: "line", a: [s * (KERB + 30), 0.9, z], b: [s * FRONT, 0.9, z], stroke: night("#33363D"), width: 3, opacity: 0.5 });
+    under.push(quad([s * KERB, 0.8, R_NEAR], [s * (KERB + 30), 0.8, R_NEAR], [s * (KERB + 30), 0.8, R_FAR], [s * KERB, 0.8, R_FAR], night("#8A8C92"), { normal: [0, 1, 0] }));
+    for (let z = Z_NEAR - 6000; z < Z_FAR + 9000; z += 300) under.push({ kind: "line", a: [s * (KERB + 30), 0.9, z], b: [s * FRONT, 0.9, z], stroke: night("#33363D"), width: 3, opacity: 0.5 });
   }
-  for (let z = Z_NEAR + 100; z < Z_FAR; z += 600) under.push(quad([-12, 0.9, z], [12, 0.9, z], [12, 0.9, z + 300], [-12, 0.9, z + 300], night("#C9C4B4", 0.3), { normal: [0, 1, 0] }));
+  for (let z = Z_NEAR - 9000 + 100; z < Z_FAR + 12000; z += 600) under.push(quad([-12, 0.9, z], [12, 0.9, z], [12, 0.9, z + 300], [-12, 0.9, z + 300], night("#C9C4B4", 0.3), { normal: [0, 1, 0] }));
   // pools of lamplight on the ground (soft: a radial gradient over each pool)
   const lampZs = Array.from({ length: 13 }, (_, i) => -3200 + i * 1600);
   for (const z of lampZs) {
@@ -289,8 +247,8 @@ export const street: Room = (o, t, u) => {
   const railX = (TRAM.x0 + TRAM.x1) / 2;
   if (tram)
     for (const rx of [railX - 143, railX + 143]) {
-      under.push(quad([rx - 9, 1, Z_NEAR], [rx + 9, 1, Z_NEAR], [rx + 9, 1, Z_FAR], [rx - 9, 1, Z_FAR], night("#8E9198", 0.3), { normal: [0, 1, 0] }));
-      under.push(quad([rx - 22, 0.95, Z_NEAR], [rx - 9, 0.95, Z_NEAR], [rx - 9, 0.95, Z_FAR], [rx - 22, 0.95, Z_FAR], night("#24262C"), { normal: [0, 1, 0] }));
+      under.push(quad([rx - 9, 1, R_NEAR], [rx + 9, 1, R_NEAR], [rx + 9, 1, R_FAR], [rx - 9, 1, R_FAR], night("#8E9198", 0.3), { normal: [0, 1, 0] }));
+      under.push(quad([rx - 22, 0.95, R_NEAR], [rx - 9, 0.95, R_NEAR], [rx - 9, 0.95, R_FAR], [rx - 22, 0.95, R_FAR], night("#24262C"), { normal: [0, 1, 0] }));
     }
 
   const items: Item[] = [];
@@ -511,13 +469,48 @@ export const street: Room = (o, t, u) => {
       const w0 = zr + 120 + i * 300;
       return [[x, winY0, w0], [x, winY0, w0 + 260], [x, winY1, w0 + 260], [x, winY1, w0]] as V3[];
     });
+    // real wheels: discs standing in the bus's sides (the y-z plane), a tyre 25 cm wide under the body, the hub's
+    // bolts turning as it rolls (they were screen circles, so from the front they stood sideways across the road).
+    // Drawn with their side of the body, after it, and only when the camera is outside that side or off an end:
+    // as items of their own they lost the depth sort to the body.
+    const wheels = (wx: number, side: 1 | -1): Drawable => ({
+      kind: "custom",
+      render: (B: Basis) => {
+        const out = side < 0 ? B.cam.x < x0 : B.cam.x > x1 + 8;
+        if (!out && B.cam.z < zf && B.cam.z > zr) return null;
+        const parts: Drawable[] = [];
+        for (const wz of [zr + 450, zf - 600]) {
+          const R = 100;
+          const N = 18;
+          const inX = wx - side * 50;
+          const ring = (xx: number, rr: number): V3[] => Array.from({ length: N }, (_, i) => [xx, R + Math.cos((i / N) * Math.PI * 2) * rr, wz + Math.sin((i / N) * Math.PI * 2) * rr] as V3);
+          const outer = ring(wx, R);
+          const inner = ring(inX, R);
+          outer.forEach((p, i) => {
+            const j = (i + 1) % N;
+            const th = ((i + 0.5) / N) * Math.PI * 2;
+            parts.push({ kind: "poly", pts: [p, outer[j], inner[j], inner[i]], fill: "#1B1C20", normal: [0, Math.cos(th), Math.sin(th)] });
+          });
+          parts.push({ kind: "poly", pts: outer, fill: "#202126", normal: [side, 0, 0] });
+          parts.push({ kind: "poly", pts: ring(wx + side, R * 0.55), fill: "#8A8C92", normal: [side, 0, 0] });
+          parts.push({ kind: "poly", pts: ring(wx + side * 1.5, R * 0.2), fill: "#5A5D63", normal: [side, 0, 0] });
+          const spin = wz / R;
+          for (let i = 0; i < 5; i++) {
+            const a = spin + (i / 5) * Math.PI * 2;
+            parts.push({ kind: "line", a: [wx + side * 2, R + Math.cos(a) * 22, wz + Math.sin(a) * 22], b: [wx + side * 2, R + Math.cos(a) * 24, wz + Math.sin(a) * 24], stroke: "#5A5D63", width: 5 });
+          }
+        }
+        return <g>{parts.map((d, i) => drawOne(B, d, `wh${i}`))}</g>;
+      },
+    });
     // the kerb side (+x): seen from the inside through the road-side windows, and from the pavement outside
     items.push(item([x1 + 4, (floor + top) / 2, (zf + zr) / 2], [
       { kind: "poly", pts: [[x1, floor, zr], [x1, floor, zf], [x1, top, zf], [x1, top, zr]], holes: [...winHoles(x1), [[x1, floor + 30, DOOR1], [x1, floor + 30, DOOR0], [x1, winY1, DOOR0], [x1, winY1, DOOR1]]], fill: inside, normal: [-1, 0, 0] },
       { kind: "poly", pts: [[x1 + 8, 30, zf], [x1 + 8, 30, zr], [x1 + 8, top, zr], [x1 + 8, top, zf]], holes: [...winHoles(x1 + 8), [[x1 + 8, floor + 30, DOOR1], [x1 + 8, floor + 30, DOOR0], [x1 + 8, winY1, DOOR0], [x1 + 8, winY1, DOOR1]]], fill: mix(body, "#FFFFFF", 0.06), normal: [1, 0, 0] },
       quad([x1 + 9, floor + 150, DOOR0 - 10], [x1 + 9, floor + 150, zr], [x1 + 9, floor + 190, zr], [x1 + 9, floor + 190, DOOR0 - 10], band, { normal: [1, 0, 0] }),
       ...winHoles(x1 + 9).map((h) => quad(h[1], h[0], h[3], h[2], mix(glass, "#9FB6C2", 0.25), { normal: [1, 0, 0], opacity: 0.55 })),
-    ], { bounds: [[x1, 0, zr], [x1 + 10, top, zf]] }));
+      wheels(x1 + 16, 1),
+    ], { bounds: [[x1, 0, zr], [x1 + 16, top, zf]] }));
     // the folding front door on the kerb side: two glass leaves that swing in on their outer hinges
     {
       const ang = busDoor * 80 * (Math.PI / 180);
@@ -538,8 +531,8 @@ export const street: Room = (o, t, u) => {
       const sz = zr + 200 + i * 300;
       if (sz + 130 > DOOR0 - 40) continue;
       for (const [sx0, sx1] of [[x0 + 24, x0 + 200], [x1 - 200, x1 - 24]]) {
-        items.push(solid([sx0, floor, sz], [sx1, floor + 110, sz + 120], "#34404C"));
-        items.push(solid([sx0, floor + 110, sz], [sx1, floor + 270, sz + 26], "#3E4C5A"));
+        items.push(solid([sx0, floor, sz], [sx1, floor + 110, sz + 120], "#34404C", {}, { seat: "base" }));
+        items.push(solid([sx0, floor + 110, sz], [sx1, floor + 270, sz + 26], "#3E4C5A", {}, { seat: [0, 0, -1] }));
       }
     }
     // passengers: heads and shoulders in the windows, swaying with the bus (busPax 0 = empty)
@@ -566,7 +559,7 @@ export const street: Room = (o, t, u) => {
     if (pass.length) items.push(item([(x0 + x1) / 2, floor + 250, (zf + zr) / 2 - 150], pass, { bounds: [[x0 + 60, floor, zr + 80], [x1 - 60, top - 40, zf - 420]] }));
     // the driver, seated at the front left facing +z: Theo in his cap in bus `busTheo` (busTheoSelf 0: stage him as an actor)
     const tz = zf - 200;
-    items.push(solid([150, floor, tz - 60], [270, floor + 80, tz + 50], "#2B2E35")); // driver's seat
+    items.push(solid([150, floor, tz - 60], [270, floor + 80, tz + 50], "#2B2E35", {}, { seat: "base" })); // driver's seat
     if (bi !== theoBus || theoDrawn)
       items.push(actorItem({ id: `driver${bi}`, look: bi === theoBus ? "theo" : "dad", seed: 40 + bi, keys: [{ t: 0, x: 210, z: tz, yaw: 0, pose: "sit", expr: (bi === theoBus ? str(o, "theoExpr", "happy") : "calm") as never, motion: "idle" }], seatY: floor + 86, ground: floor }, t, { x: 2000, color: "#FFE7B8", strength: 0.4 * busOn }));
     // the steering wheel, low in front of him (a ring seen from the front)
@@ -576,31 +569,9 @@ export const street: Room = (o, t, u) => {
       item([x0, (floor + top) / 2, (zf + zr) / 2], [
         { kind: "poly", pts: [[x0, 30, zr], [x0, 30, zf], [x0, top, zf], [x0, top, zr]], holes: winHoles(x0), fill: mix(body, "#000000", 0.05), normal: [-1, 0, 0] },
         quad([x0 - 1, floor + 150, zr], [x0 - 1, floor + 150, zf - 40], [x0 - 1, floor + 190, zf - 40], [x0 - 1, floor + 190, zr], band, { normal: [-1, 0, 0] }),
-      ], { bounds: [[x0 - 2, 0, zr], [x0 + 2, top, zf]] }),
+        wheels(x0 - 8, -1),
+      ], { bounds: [[x0 - 8, 0, zr], [x0 + 2, top, zf]] }),
     );
-    // wheels on both sides
-    for (const wx of [x0 - 8, x1 + 16])
-      for (const wz of [zr + 450, zf - 600])
-        items.push(
-          item([wx, 100, wz], [
-            {
-              kind: "custom",
-              render: (B: Basis) => {
-                const p = project(B, [wx, 100, wz]);
-                const q = project(B, [wx, 200, wz]);
-                if (!p || !q) return null;
-                if ((wx < x0) !== (B.cam.x < x0)) return null; // only the side facing the camera
-                const r = Math.abs(q.s[1] - p.s[1]);
-                return (
-                  <g>
-                    <circle cx={p.s[0]} cy={p.s[1]} r={r} fill="#16171B" />
-                    <circle cx={p.s[0]} cy={p.s[1]} r={r * 0.45} fill="#8A8C92" />
-                  </g>
-                );
-              },
-            },
-          ], { bounds: [[wx - 6, 0, wz - 100], [wx + 6, 200, wz + 100]] }),
-        );
     const amber = (x: number, y: number, z: number): Drawable => ({ kind: "bill", at: [x, y, z], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={busHaz ? 20 * k : 10 * k} fill={busHaz ? "#FFB030" : "#5A4020"} /> });
     // the front: windscreen (cut out), destination board, headlights, indicators
     items.push(
@@ -614,7 +585,7 @@ export const street: Room = (o, t, u) => {
         { kind: "bill", at: [x1 - 60, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill={mix("#4A4A48", "#FFF3D6", busOn)} /> },
         amber(x0 + 30, floor + 150, zf + 3),
         amber(x1 - 20, floor + 150, zf + 3),
-      ], { bounds: [[x0, 0, zf], [x1 + 8, top, zf + 3]] }),
+      ], { bounds: [[x0 - 10, 0, zf], [x1 + 18, top, zf + 3]] }),
     );
     // the back
     items.push(
@@ -625,7 +596,7 @@ export const street: Room = (o, t, u) => {
         { kind: "bill", at: [x1 - 60, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill={mix("#5A2420", "#E0483A", busOn)} /> },
         amber(x0 + 30, floor + 170, zr - 3),
         amber(x1 - 20, floor + 170, zr - 3),
-      ], { bounds: [[x0, 0, zr - 3], [x1 + 8, top, zr]] }),
+      ], { bounds: [[x0 - 10, 0, zr - 3], [x1 + 18, top, zr]] }),
     );
   }
 
@@ -676,8 +647,8 @@ export const street: Room = (o, t, u) => {
         const xb = sd * 1210;
         const lo = Math.min(xa, xb);
         const hi = Math.max(xa, xb);
-        items.push(solid([lo, 90, bz - 180], [hi, 106, bz + 180], night("#6B4E36"))); // seat
-        items.push(solid([sd > 0 ? hi - 10 : lo, 106, bz - 180], [sd > 0 ? hi : lo + 10, 250, bz + 180], night("#6B4E36"))); // back
+        items.push(solid([lo, 90, bz - 180], [hi, 106, bz + 180], night("#6B4E36"), {}, { seat: "base" })); // seat
+        items.push(solid([sd > 0 ? hi - 10 : lo, 106, bz - 180], [sd > 0 ? hi : lo + 10, 250, bz + 180], night("#6B4E36"), {}, { seat: [sd, 0, 0] })); // back
         for (const lz of [bz - 160, bz + 150]) items.push(solid([lo + 6, 0, lz], [hi - 6, 90, lz + 10], night("#2E3238")));
       }
 
@@ -692,7 +663,7 @@ export const street: Room = (o, t, u) => {
       quad([1008, 40, z1], [1008, 40, z0], [1008, 540, z0], [1008, 540, z1], "#9FB6C2", { normal: [1, 0, 0], opacity: 0.25 }),
     ], { bounds: [[1000, 0, z0], [1008, 560, z1]] }));
     for (const zz of [z0 + 10, z1 - 10]) items.push(solid([996, 0, zz - 8], [1012, 560, zz + 8], "#2E3238"));
-    items.push(solid([930, 90, z0 + 80], [990, 106, z1 - 80], "#4A4038")); // bench
+    items.push(solid([930, 90, z0 + 80], [990, 106, z1 - 80], "#4A4038", {}, { seat: "base" })); // bench
     // the stop sign: a pole at the kerb end with a lit "T" board and the route
     items.push(solid([792, 0, z0 - 70], [808, 760, z0 - 54], "#2E3238"));
     items.push(item([800, 700, z0 - 62], [
@@ -724,14 +695,20 @@ export const street: Room = (o, t, u) => {
     opens.push([zf - 480, zf - 120, winY0 - 40, winY1]);
     for (const [xs, n] of [[x0, -1], [x1, 1]] as [number, 1 | -1][]) {
       const holes = opens.map(([a, b, y0, y1]) => [[xs, y0, a], [xs, y0, b], [xs, y1, b], [xs, y1, a]] as V3[]);
-      const glass: Drawable[] = opens.map(([a, b, y0, y1]) => quad([xs, y0, a], [xs, y0, b], [xs, y1, b], [xs, y1, a], on > 0.05 ? "#FFE7B8" : "#7C8CA8", { opacity: 0.1 + 0.08 * on }));
+      // glass in the windows only: the doorways stand open
+      const glass: Drawable[] = opens.slice(TRAM_DOORS.length).map(([a, b, y0, y1]) => quad([xs, y0, a], [xs, y0, b], [xs, y1, b], [xs, y1, a], on > 0.05 ? "#FFE7B8" : "#7C8CA8", { opacity: 0.1 + 0.08 * on }));
+      // the cream band runs between the doorways, never across them (it covered the opening and you in it)
+      const cuts = [zr, ...TRAM_DOORS.flatMap((d) => [zf + d - 130, zf + d + 130]).sort((p, q) => p - q), zf];
+      const band: Drawable[] = [];
+      for (let i = 0; i < cuts.length; i += 2) band.push(quad([xs + n, floor + 190, cuts[i]], [xs + n, floor + 190, cuts[i + 1]], [xs + n, floor + 240, cuts[i + 1]], [xs + n, floor + 240, cuts[i]], night(cream, 0.2), { normal: [n, 0, 0] }));
       items.push(item([xs, (floor + top) / 2, zf - len / 2], [
         // outside: ochre with a cream band; inside: the lit cabin wall
         { kind: "poly", pts: [[xs, 30, zr], [xs, 30, zf], [xs, top, zf], [xs, top, zr]], holes, fill: night(body, 0.2), normal: [n, 0, 0] },
-        quad([xs + n, floor + 190, zr], [xs + n, floor + 190, zf], [xs + n, floor + 240, zf], [xs + n, floor + 240, zr], night(cream, 0.2), { normal: [n, 0, 0] }),
+        ...band,
         { kind: "poly", pts: [[xs, 30, zr], [xs, 30, zf], [xs, top, zf], [xs, top, zr]], holes, fill: inner, normal: [-n, 0, 0] },
         ...glass,
-      ], { bounds: [[xs - 2, 0, zr], [xs + 2, top, zf]] }));
+      // bias: when someone is in the doorway (their box straddles the wall) draw them over it, not under it
+      ], { bounds: [[xs - 2, 0, zr], [xs + 2, top, zf]], bias: -4000 }));
     }
     // roof (the ceiling inside, with its strip lights), floor
     items.push(item([(x0 + x1) / 2, top + 15, zf - len / 2], [
@@ -743,18 +720,21 @@ export const street: Room = (o, t, u) => {
       { kind: "line", a: [railX + 60, top + 30, zf - 2300], b: [railX, 1000, zf - 2200], stroke: "#1E2024", width: 6 },
       { kind: "line", a: [railX, 1000, zf - 2200], b: [railX, LAMP_H - 150, zf - 2320], stroke: "#1E2024", width: 6 },
     ], { bounds: [[x0, top, zr], [x1, top + 30, zf]] }));
-    items.push(solid([x0, 30, zr], [x1, floor, zf], night("#3A332D", 0.3), { top: mix("#6B5A4A", "#141822", 0.75 * (1 - on)) }));
+    items.push(solid([x0 + 3, 2, zr], [x1 - 3, floor, zf], night("#3A332D", 0.3), { top: mix("#6B5A4A", "#141822", 0.75 * (1 - on)) }));
     // seats, one solid each (base and back), facing forward
     for (const r of TRAM_ROWS)
       for (const [a, b] of [[x0 + 30, x0 + 190], [x1 - 190, x1 - 30]]) {
-        items.push(solid([a, floor, zf + r - 70], [b, floor + 80, zf + r + 55], seatC));
-        items.push(solid([a, floor + 80, zf + r - 92], [b, floor + 300, zf + r - 70], seatC));
+        items.push(solid([a, floor, zf + r - 70], [b, floor + 80, zf + r + 55], seatC, {}, { seat: "base" }));
+        items.push(solid([a, floor + 80, zf + r - 92], [b, floor + 200, zf + r - 70], seatC, {}, { seat: [0, 0, -1] }));
       }
     // the passengers, seated (Pip's seat, right row -1400, is left free for the scene's Pip)
     const LOOKS = ["neighbor", "office", "jogger", "dad", "crowd", "scientist", "grandpa", "manager"] as const;
     const seats: [number, number][] = [];
     TRAM_ROWS.forEach((r, ri) => [210, 490].forEach((x, si) => {
       if (r === -1400 && x === 490) return;
+      // the front row, just past the door you board by, stays empty: a passenger there, seen through the doorway,
+      // was drawn over you on the step (a layering cycle with the tram's wall)
+      if (r === -760) return;
       if (rnd(ri * 2 + si, 41) < 0.62) seats.push([x, r]);
     }));
     const pax = Math.round(seats.length * Math.max(0, Math.min(1, num(o, "tramPax", 1))));
@@ -762,7 +742,7 @@ export const street: Room = (o, t, u) => {
       items.push(actorItem({ id: `tp${i}`, look: LOOKS[i % LOOKS.length], seed: 300 + i, keys: [{ t: 0, x, z: zf + r, yaw: 0, pose: "sit", expr: (["neutral", "calm", "think", "neutral"] as const)[i % 4], motion: "idle" }], seatY: floor + 86, ground: floor }, t, { x: 2000, color: "#FFE7B8", strength: 0.35 * on })),
     );
     // the driver in the cab, and the cab's back wall (glass above) with the board over it
-    items.push(solid([290, floor, zf - 320], [410, floor + 80, zf - 200], "#2B2E35"));
+    items.push(solid([290, floor, zf - 320], [410, floor + 80, zf - 200], "#2B2E35", {}, { seat: "base" }));
     items.push(actorItem({ id: "driver", look: "dad", seed: 77, keys: [{ t: 0, x: 350, z: zf - 260, yaw: 0, pose: "sit", expr: "calm", motion: "idle" }], seatY: floor + 86, ground: floor }, t, { x: 2000, color: "#FFE7B8", strength: 0.3 * on }));
     const cz = zf - 520;
     items.push(item([(x0 + x1) / 2, (floor + top) / 2, cz], [
@@ -785,6 +765,7 @@ export const street: Room = (o, t, u) => {
     // the front: windscreen, the route board, headlights; the back
     items.push(item([(x0 + x1) / 2, (floor + top) / 2, zf], [
       { kind: "poly", pts: [[x0, 30, zf], [x1, 30, zf], [x1, top, zf], [x0, top, zf]], holes: [[[x0 + 40, floor + 230, zf], [x1 - 40, floor + 230, zf], [x1 - 40, top - 110, zf], [x0 + 40, top - 110, zf]]], fill: night(body, 0.2), normal: [0, 0, 1] },
+      quad([x0 + 40, floor + 230, zf + 0.5], [x1 - 40, floor + 230, zf + 0.5], [x1 - 40, top - 110, zf + 0.5], [x0 + 40, top - 110, zf + 0.5], on > 0.05 ? "#FFE7B8" : "#7C8CA8", { normal: [0, 0, 1], opacity: 0.16 }),
       quad([x0 + 50, top - 100, zf + 1], [x1 - 50, top - 100, zf + 1], [x1 - 50, top - 20, zf + 1], [x0 + 50, top - 20, zf + 1], "#1C1C20", { normal: [0, 0, 1] }),
       ...(on > 0.05
         ? [
@@ -795,12 +776,21 @@ export const street: Room = (o, t, u) => {
             { kind: "bill", at: [x1 - 70, floor + 110, zf + 2], render: (sx: number, sy: number, k: number) => <circle cx={sx} cy={sy} r={26 * k} fill="#FFF3D6" opacity={on} /> } as Drawable,
           ]
         : []),
-    ], { bounds: [[x0, 0, zf], [x1, top, zf + 3]] }));
+    ], { bounds: [[x0 - 3, 0, zf], [x1 + 3, top, zf + 3]] }));
+    const xm = (x0 + x1) / 2;
+    const rearWin = (a: number, b: number): V3[] => [[b, floor + 300, zr], [a, floor + 300, zr], [a, top - 110, zr], [b, top - 110, zr]];
     items.push(item([(x0 + x1) / 2, (floor + top) / 2, zr], [
-      { kind: "poly", pts: [[x1, 30, zr], [x0, 30, zr], [x0, top, zr], [x1, top, zr]], holes: [[[x1 - 40, floor + 260, zr], [x0 + 40, floor + 260, zr], [x0 + 40, top - 80, zr], [x1 - 40, top - 80, zr]]], fill: night(body, 0.25), normal: [0, 0, -1] },
+      // inside: the rear wall, lit
+      { kind: "poly", pts: [[x0, 30, zr + 2], [x1, 30, zr + 2], [x1, top, zr + 2], [x0, top, zr + 2]], holes: [rearWin(x0 + 50, xm - 15), rearWin(xm + 15, x1 - 50)].map((h) => h.map((q) => [q[0], q[1], zr + 2] as V3)), fill: inner, normal: [0, 0, 1] },
+      { kind: "poly", pts: [[x1, 30, zr], [x0, 30, zr], [x0, top, zr], [x1, top, zr]], holes: [rearWin(x0 + 50, xm - 15), rearWin(xm + 15, x1 - 50)], fill: night(body, 0.25), normal: [0, 0, -1] },
+      ...[rearWin(x0 + 50, xm - 15), rearWin(xm + 15, x1 - 50)].map((h) => ({ kind: "poly", pts: h.map((q) => [q[0], q[1], zr - 1] as V3), fill: on > 0.05 ? "#FFE7B8" : "#7C8CA8", opacity: 0.22 + 0.1 * on, normal: [0, 0, -1] }) as Drawable),
+      quad([x1, floor + 190, zr - 1], [x0, floor + 190, zr - 1], [x0, floor + 240, zr - 1], [x1, floor + 240, zr - 1], night(cream, 0.2), { normal: [0, 0, -1] }),
+      quad([x1, 30, zr - 1.5], [x0, 30, zr - 1.5], [x0, 70, zr - 1.5], [x1, 70, zr - 1.5], night("#2B2E35", 0.2), { normal: [0, 0, -1] }),
+      quad([xm + 70, top - 90, zr - 1.5], [xm - 70, top - 90, zr - 1.5], [xm - 70, top - 30, zr - 1.5], [xm + 70, top - 30, zr - 1.5], "#1C1C20", { normal: [0, 0, -1] }),
+      { kind: "bill", at: [xm, top - 60, zr - 3], render: (sx, sy, k) => <text x={sx} y={sy + 16 * k} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={44 * k} fill={on > 0.05 ? "#FFB347" : "#4A3A20"}>3</text> },
       { kind: "bill", at: [x0 + 70, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill={on > 0.05 ? "#E0483A" : "#4A2020"} /> },
       { kind: "bill", at: [x1 - 70, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill={on > 0.05 ? "#E0483A" : "#4A2020"} /> },
-    ], { bounds: [[x0, 0, zr - 3], [x1, top, zr]] }));
+    ], { bounds: [[x0 - 3, 0, zr - 3], [x1 + 3, top, zr + 2]] }));
     // its light spilling onto the road either side
     if (on > 0.05)
       for (const sx of [x0 - 260, x1 + 260]) under.push({ ...floorEllipse(sx, zf - len / 2, 300, len / 2, `url(#pool${u})`, on * 0.8, 1.2, 32), blend: "screen" });
@@ -810,6 +800,8 @@ export const street: Room = (o, t, u) => {
     sky,
     under,
     items,
+    // the road and the ground run on to the horizon; fog takes them before they end
+    fog: { color: sky[2], start: 15000, end: 45000, after: skyline },
     lamp: { at: [LAMP_X - ARM, LAMP_H, 900], color: "#FFD9A0", strength: 0.55 * power * (1 - day) },
     defs: (
       <>

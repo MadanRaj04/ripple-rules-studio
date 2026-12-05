@@ -143,6 +143,10 @@ not an episode.
   **v3.1**. The skill became **v2.1**: a clock and geography check, a callback check, and a general ending step.
 - v3.1 is close to final and waiting for the user's approval before it is voiced.
 
+- **2026-12-06, EP03 render review:** the user's notes on the first full render were fixed: bodies in
+  bed, the clock, the mower, fog where the world ends, the office, crowd collisions, vehicle layering,
+  wheels and seats, terrace interiors and a real globe. Next: re-render EP03.
+
 ## 6. Next (agreed with the user)
 
 1. **3D rooms in episodes:** done 2026-12-05. The `stage3d` scene type (room builders plus word-anchored

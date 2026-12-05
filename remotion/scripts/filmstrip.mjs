@@ -46,7 +46,8 @@ const at = m
       return (m[2] ? line.start + line.dur : line.start) + (m[3] ? Number(m[3]) : 0);
     })()
   : Number(atArg);
-const tag = `${compId}-${s.id}-${atArg}`;
+// anchors like "L2:word" or "day6@end" hold characters Windows paths refuse (":"), so make the tag file-safe
+const tag = `${compId}-${s.id}-${atArg}`.replace(/[^A-Za-z0-9._-]+/g, "_");
 const outDir = path.join(root, "out", "filmstrip", tag);
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });

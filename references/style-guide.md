@@ -193,6 +193,14 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - **Measure, don't guess.** Loudness (LUFS) before claiming a mix level, a short timed render before quoting a
   render ETA, and stills of every changed scene before calling it fixed.
 - **Looping music** needs `loopVolumeCurveBehavior="extend"` and an integer frame index in the volume callback.
+- **3D worlds never end in the void (EP03 review).** Ground and roads run far past any shot, and a fog band hides
+  the edge. Every building and vehicle the camera can circle has a back, a roof, rooms behind its windows and
+  wheels that turn along the axle.
+- **3D things that touch draw as one.** A laptop on a desk, books on a shelf, a mower's wheels: one custom item
+  ordered by camera (`drawOne`), or they flicker. Seats carry `seat` so sitters stay on them.
+- **People never pass through people.** Walkers move in file lines at one speed per line.
+- **Real sizes and real holds.** Desks ~74 cm, a sleeper's body and arms show under the duvet, anyone pushing
+  something holds its handle, and text on a prop is a decal on its face.
 
 ## 2.5D staging (from the reference study, Dec 2026)
 

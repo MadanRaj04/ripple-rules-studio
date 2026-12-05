@@ -3,7 +3,8 @@ import { fonts } from "../../brand/fonts";
 import { DISTANT_CITY, NATURAL_SKY } from "../../world/palettes";
 import { actorItem } from "../actor3d";
 import type { Drawable, Item, V3 } from "../stage";
-import { box, floorEllipse, quad, track } from "../stage";
+import { box, drawOne, floorEllipse, fogBand, lit, quad, track } from "../stage";
+import { decal } from "./decal";
 import { cityBand, item, num, shell, solid, str, type Room } from "./kit";
 
 /**
@@ -18,6 +19,8 @@ import { cityBand, item, num, shell, solid, str, type Room } from "./kit";
  *   cityLit    share of city windows lit, 0..1 (default 1: nobody sleeps)
  *   neighbour  true: the neighbour mows his lawn across the street, under his porch light
  *   lamp       0..1 the bedside lamp
+ *   sleeper    1: someone lies in the bed (Pip, staged head only): the duvet rises over the body and the arms lie
+ *              on top of the covers
  *   cat        1: the cat asleep on the duvet (x 170, z 975);  twitch 0..1 its paws;  dream 0..1 a dream bubble
  *
  * Marks (for staging): bed x -60..360, z 840..1300, mattress top y 96. Pip lying, propped on the pillow: x 150,
@@ -40,11 +43,13 @@ export const bedroom: Room = (o, t, u) => {
   /* ---------------- outside: street, the neighbour's lawn and house, the city */
   const out: Drawable[] = [];
   const g = FLOOR2;
-  out.push(...cityBand({ z0: D + 2600, z1: D + 12000, x0: -9000, x1: 8000, groundY: g, base: night ? DISTANT_CITY.night : DISTANT_CITY.day, hazeColor: sky[2], lit: night ? num(o, "cityLit", 1) : 0.15, seed: 11 }));
-  out.push(quad([-12000, g, D], [12000, g, D], [12000, g, D + 14000], [-12000, g, D + 14000], night ? "#2A2C33" : "#6F7277", { normal: [0, 1, 0] }));
+  // the ground and the street run on to the horizon; fog takes them before they end, and the city rises out of it
+  out.push(quad([-90000, g, D], [90000, g, D], [90000, g, D + 90000], [-90000, g, D + 90000], night ? "#2A2C33" : "#6F7277", { normal: [0, 1, 0] }));
   // pavement and kerb, road markings
-  out.push(quad([-12000, g + 0.5, D], [12000, g + 0.5, D], [12000, g + 0.5, D + 180], [-12000, g + 0.5, D + 180], night ? "#4A4A4C" : "#A7A49C"));
-  for (let x = -3000; x < 3000; x += 420) out.push(quad([x, g + 0.6, D + 470], [x + 200, g + 0.6, D + 470], [x + 200, g + 0.6, D + 490], [x, g + 0.6, D + 490], night ? "#B9A66A" : "#E6DDB8"));
+  out.push(quad([-90000, g + 0.5, D], [90000, g + 0.5, D], [90000, g + 0.5, D + 180], [-90000, g + 0.5, D + 180], night ? "#4A4A4C" : "#A7A49C"));
+  out.push(fogBand({ color: sky[2], start: 6000, end: 40000, ground: g }, `bf${u}`));
+  out.push(...cityBand({ z0: D + 2600, z1: D + 12000, x0: -9000, x1: 8000, groundY: g, base: night ? DISTANT_CITY.night : DISTANT_CITY.day, hazeColor: sky[2], lit: night ? num(o, "cityLit", 1) : 0.15, seed: 11 }));
+  for (let x = -30000; x < 30000; x += 420) out.push(quad([x, g + 0.6, D + 470], [x + 200, g + 0.6, D + 470], [x + 200, g + 0.6, D + 490], [x, g + 0.6, D + 490], night ? "#B9A66A" : "#E6DDB8"));
   // the neighbour's lawn (mown stripes) and house
   const lawn0 = D + 900;
   const lawn1 = D + 2100;
@@ -73,12 +78,10 @@ export const bedroom: Room = (o, t, u) => {
     const tt = t % 12;
     const xx = track(tt, [[0, -950], [5, -250, "inOut"], [6, -250], [11, -950, "inOut"], [12, -950]]);
     const yaw = track(tt, [[0, 90], [5, 90], [6, -90, "inOut"], [11, -90], [12, 90, "inOut"]]);
-    const dir = Math.sin((yaw * Math.PI) / 180);
     const z = lawn0 + 420 + (Math.floor(t / 12) % 3) * 120;
-    out.push(...actorItem({ id: "neighbour", look: "grandpa", ground: g, keys: [{ t: 0, x: xx, z, yaw, pose: "stand", motion: "walk", expr: "happy" }], seed: 5 }, t).draw);
-    const mx = xx + dir * 70;
-    out.push(...box([mx - 34, g, z - 26], [mx + 34, g + 34, z + 26], "#C0392B"));
-    out.push({ kind: "line", a: [mx, g + 30, z], b: [xx + dir * 18, g + 150, z], stroke: "#2B2B2B", width: 5 });
+    // the mower first: from the window it is beside him, and his hands close over its grip
+    out.push(...mower([xx, g, z], yaw, night ? 0.55 : 0, t));
+    out.push(...actorItem({ id: "neighbour", look: "grandpa", ground: g, keys: [{ t: 0, x: xx, z, yaw, pose: "reachForward", motion: "walk", expr: "happy" }], seed: 5, grip: { f: 58, y: 150, w: 54 } }, t).draw);
   }
 
   /* ---------------- the room */
@@ -110,6 +113,36 @@ export const bedroom: Room = (o, t, u) => {
   items.push(solid([-56, 96, 846], [356, 112, 1085], C("#3E7C74"), { top: C("#4A8E84") }, { bias: 120 }));
   items.push(solid([-60, 20, 846], [-52, 104, 1085], C("#336A63"))); // duvet hanging over the side
   items.push(solid([-50, 96, 1085], [350, 118, 1135], C("#F1EADC"), { top: C("#FBF6EC") })); // the sheet turned down over the duvet
+  // someone in the bed (option sleeper: 1 when Pip lies in it): the duvet rises over the body, the turned-down sheet
+  // over the chest, and the arms lie on top of the covers (the actor itself is drawn head only)
+  if (num(o, "sleeper", 0) > 0) {
+    const hump = (z0: number, z1: number, top: number, col: string): Drawable[] => {
+      const b0 = 70, b1 = 230, t0 = 100, t1 = 200, y0 = 112;
+      const P = (pts: V3[], n: V3): Drawable => ({ kind: "poly", pts, fill: lit(col, n), normal: n });
+      return [
+        P([[t0, top, z0], [t1, top, z0], [t1, top, z1], [t0, top, z1]], [0, 1, 0]),
+        P([[b0, y0, z0], [t0, top, z0], [t0, top, z1], [b0, y0, z1]], [-0.6, 0.8, 0]),
+        P([[t1, top, z0], [b1, y0, z0], [b1, y0, z1], [t1, top, z1]], [0.6, 0.8, 0]),
+        P([[b0, y0, z0], [b1, y0, z0], [t1, top, z0], [t0, top, z0]], [0, 0.5, -0.86]),
+      ];
+    };
+    items.push(item([150, 125, 920], hump(860, 990, 128, C("#3E7C74")), { bias: 130 }));
+    items.push(item([150, 135, 1040], hump(990, 1085, 138, C("#3E7C74")), { bias: 130 }));
+    items.push(item([150, 140, 1110], hump(1085, 1118, 140, C("#F1EADC")), { bias: 130 }));
+    // the arms out over the covers, hands resting on the belly
+    const cream = "#F4EBDD";
+    const edge = "#CFC3AE";
+    const arm = (sx: number, ex: number, hx: number): Drawable[] => {
+      const pts: V3[] = [[sx, 143, 1100], [ex, 141, 1052], [hx, 141, 1022]];
+      return [
+        { kind: "line", a: pts[0], b: pts[1], stroke: edge, width: 16 },
+        { kind: "line", a: pts[1], b: pts[2], stroke: edge, width: 16 },
+        { kind: "line", a: pts[0], b: pts[1], stroke: cream, width: 11 },
+        { kind: "line", a: pts[1], b: pts[2], stroke: cream, width: 11 },
+      ];
+    };
+    items.push(item([150, 155, 1050], [...arm(98, 84, 134), ...arm(202, 216, 166)], { bounds: [[70, 138, 1015], [230, 148, 1105]], bias: 150 }));
+  }
   // the cat, curled asleep on the duvet (the rule only changed humans). twitch: its paws; dream: a dream bubble
   if (num(o, "cat", 0) > 0) {
     const twitch = num(o, "twitch", 0);
@@ -170,17 +203,21 @@ export const bedroom: Room = (o, t, u) => {
   const clock = str(o, "clock", "3:00");
   items.push(
     item([465, 140, 1200], [
-      ...box([425, 118, 1185], [505, 158, 1215], "#1C1C20"),
-      {
-        kind: "bill",
-        at: [465, 138, 1184],
-        render: (sx, sy, k) => (
-          <text x={sx} y={sy} textAnchor="middle" dominantBaseline="middle" fontFamily={fonts.display} fontWeight={700} fontSize={30 * k} fill="#FF5A4A" style={{ filter: `drop-shadow(0 0 ${6 * k}px #FF5A4A)` }}>
+      ...box([425, 122, 1188], [505, 164, 1215], "#24262C", { top: "#34373F" }),
+      ...box([430, 118, 1192], [442, 122, 1210], "#17181C"),
+      ...box([488, 118, 1192], [500, 122, 1210], "#17181C"),
+      decal(`clock${u}`, [429, 126, 1187.5], [1, 0, 0], 72, 34, [0, 0, -1], (
+        <g>
+          <rect x={0} y={0} width={72} height={34} rx={4} fill="#0D0D10" />
+          <text x={36} y={18} textAnchor="middle" dominantBaseline="middle" fontFamily={fonts.display} fontWeight={700} fontSize={25} fill="#FF5A4A" opacity={0.35} stroke="#FF5A4A" strokeWidth={3}>
             {clock}
           </text>
-        ),
-      },
-    ], { bounds: [[425, 118, 1183], [505, 158, 1215]] }),
+          <text x={36} y={18} textAnchor="middle" dominantBaseline="middle" fontFamily={fonts.display} fontWeight={700} fontSize={25} fill="#FF6A5A">
+            {clock}
+          </text>
+        </g>
+      )),
+    ], { bounds: [[425, 118, 1187], [505, 164, 1215]] }),
   );
   items.push(solid([470, 118, 1235], [500, 190, 1265], C("#C9B79A")));
   items.push(item([485, 215, 1250], [{ kind: "poly", pts: [[450, 190, 1250], [520, 190, 1250], [505, 240, 1250], [465, 240, 1250]], fill: lampK > 0.5 ? "#FFE2A8" : C("#E9DCC4") }], { bounds: [[450, 190, 1240], [520, 240, 1260]] }));
@@ -224,3 +261,75 @@ export const bedroom: Room = (o, t, u) => {
   };
 };
 
+
+/** A push mower in front of someone at `p` (their hip's x/z on the ground) facing `yaw`: a deck on four wheels,
+ *  the engine and its fuel cap on top, the grass bag behind, and a handle rising to a grip bar where the hands go
+ *  (actor grip { f: 58, y: 150, w: 54 }). `dark` dims it for night. */
+const mower = (p: V3, yaw: number, dark: number, t: number): Drawable[] => {
+  const ry = (yaw * Math.PI) / 180;
+  const f: V3 = [Math.sin(ry), 0, Math.cos(ry)];
+  const r: V3 = [Math.cos(ry), 0, -Math.sin(ry)];
+  // local (forward, up, right) to world
+  const L = (a: number, y: number, b: number): V3 => [p[0] + f[0] * a + r[0] * b, p[1] + y, p[2] + f[2] * a + r[2] * b];
+  const C = (c: string) => mix(c, "#0E1424", dark);
+  const face = (pts: V3[], n: V3, col: string): Drawable => ({ kind: "poly", pts, fill: lit(C(col), n), normal: n });
+  const wn = (a: number, y: number, b: number): V3 => [f[0] * a + r[0] * b, y, f[2] * a + r[2] * b];
+  /** a box in the mower's frame: a0..a1 forward, y0..y1 up, b0..b1 across */
+  const ob = (a0: number, a1: number, y0: number, y1: number, b0: number, b1: number, col: string, topCol = col): Drawable[] => [
+    face([L(a0, y1, b0), L(a1, y1, b0), L(a1, y1, b1), L(a0, y1, b1)], [0, 1, 0], topCol),
+    face([L(a1, y0, b0), L(a1, y0, b1), L(a1, y1, b1), L(a1, y1, b0)], wn(1, 0, 0), col),
+    face([L(a0, y0, b1), L(a0, y0, b0), L(a0, y1, b0), L(a0, y1, b1)], wn(-1, 0, 0), col),
+    face([L(a0, y0, b1), L(a1, y0, b1), L(a1, y1, b1), L(a0, y1, b1)], wn(0, 0, 1), col),
+    face([L(a1, y0, b0), L(a0, y0, b0), L(a0, y1, b0), L(a1, y1, b0)], wn(0, 0, -1), col),
+  ];
+  let out: Drawable[] = [];
+  // wheels: discs in the mower's side planes, the hub turning as it rolls
+  const wheel = (a: number, b: number, rad: number) => {
+    const n = 14;
+    const ring: V3[] = [];
+    for (let i = 0; i < n; i++) {
+      const th = (i / n) * Math.PI * 2;
+      ring.push(L(a + Math.cos(th) * rad, rad + Math.sin(th) * rad, b));
+    }
+    const side = b > 0 ? 1 : -1;
+    out.push({ kind: "poly", pts: ring, fill: C("#1E1F22"), normal: wn(0, 0, side) });
+    out.push({ kind: "poly", pts: ring.map((q) => [q[0] - r[0] * side * 8, q[1], q[2] - r[2] * side * 8] as V3), fill: C("#1E1F22"), normal: wn(0, 0, -side) });
+    const spin = t * 9;
+    out.push({ kind: "line", a: L(a + Math.cos(spin) * rad * 0.5, rad + Math.sin(spin) * rad * 0.5, b + side), b: L(a - Math.cos(spin) * rad * 0.5, rad - Math.sin(spin) * rad * 0.5, b + side), stroke: C("#8E949C"), width: 3 });
+    out.push({ kind: "line", a: L(a, rad, b + side), b: L(a, rad, b + side), stroke: C("#C9CDD2"), width: 9 });
+  };
+  // far-side wheels first, then the body, then the near side: which side is near depends on the camera, so the
+  // parts are put in order at draw time
+  const parts = (near: number): Drawable[] => {
+  out = [];
+  wheel(196, -56 * near, 15);
+  wheel(130, -56 * near, 17);
+  // the deck: a low shell with a sloped skirt, the engine on top
+  out.push(...ob(116, 214, 12, 34, -52, 52, "#C0392B", "#D2473A"));
+  out.push(face([L(214, 34, -52), L(226, 22, -46), L(226, 22, 46), L(214, 34, 52)], wn(0.7, 0.7, 0), "#C0392B"));
+  out.push(...ob(150, 196, 34, 64, -22, 22, "#2E3035", "#3A3D44"));
+  out.push(...ob(158, 188, 64, 70, -14, 14, "#43464D"));
+  out.push(...ob(164, 176, 70, 78, -5, 5, "#E1B12C"));
+  // the grass bag behind the deck
+  out.push(...ob(84, 118, 16, 58, -38, 38, "#3C4A3A", "#4A5A47"));
+  wheel(196, 56 * near, 15);
+  wheel(130, 56 * near, 17);
+  // the handle: two tubes from the deck's back corners up to the grip bar
+  const tube = "#2B2B2B";
+  for (const b of [-30, 30]) out.push({ kind: "line", a: L(118, 36, b * 1.3), b: L(58, 150, b), stroke: C(tube), width: 6 });
+  out.push({ kind: "line", a: L(84, 104, -32), b: L(84, 104, 32), stroke: C(tube), width: 4 });
+  out.push({ kind: "line", a: L(58, 150, -36), b: L(58, 150, 36), stroke: C("#151515"), width: 9 });
+  // the bail lever under the grip
+  out.push({ kind: "line", a: L(62, 140, -26), b: L(62, 140, 26), stroke: C("#C9CDD2"), width: 3 });
+  return out;
+  };
+  return [
+    {
+      kind: "custom",
+      render: (B) => {
+        const near = r[0] * (B.cam.x - p[0]) + r[2] * (B.cam.z - p[2]) >= 0 ? 1 : -1;
+        return <g>{parts(near).map((d, i) => drawOne(B, d, `mw${i}`))}</g>;
+      },
+    },
+  ];
+};

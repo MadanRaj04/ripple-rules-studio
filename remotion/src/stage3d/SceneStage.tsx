@@ -90,5 +90,5 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
       <rect x={-300} y={-300} width={2520} height={1680} fill={`url(#s3sky${u})`} />
     </>
   );
-  return <Stage cam={cam} backdrop={backdrop} under={built.under} items={items} over={built.over} dof={dof} overlay={built.glow?.(B)} />;
+  return <Stage cam={cam} backdrop={backdrop} under={built.under} items={items} over={built.over} dof={dof} overlay={built.glow?.(B)} fog={built.fog} />;
 };

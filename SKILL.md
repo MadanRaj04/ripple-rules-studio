@@ -145,6 +145,10 @@ with depth of field, a crane, and fly-ins through windows.
     terraced houses: Theo's candlelit hall and front door (`theoDoor` 0..1 swings it; `hall`), moon, stars,
     a corner street-name plate whose letters scramble (`sign`, `signFade`). Stars and the Milky Way are
     `starDome()` in `rooms/sky.tsx`.
+  - **Realism kit (EP03 review):** `Room.fog` hides where the world ends (never end a road in the void);
+    mark seats with `seat` so sitters draw on them; put a thing and what sits on it in one custom drawable
+    (`drawOne`); hands on a bar with `grip {f, y, w}`; walkers in file lines so nobody passes through anyone;
+    vehicles need backs, wheels along the axle, and wide front/rear bounds. See lessons 62–73.
   - **Hold numeric keys before a turn.** A yaw set at 2 s and the next at 25 s eases across all 23 s: the
     actor drifts round mid-argument. Add a key with the old value just before every turn.
 - Before calling a 3D scene done, check stills of every shot and during camera moves. Look for:

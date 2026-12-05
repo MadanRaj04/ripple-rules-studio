@@ -82,11 +82,12 @@ export const terrace: Room = (o, t, u) => {
       },
     });
   // ground: road, kerbs, pavements (and the cross street)
-  under.push(quad([-16000, 0, Z0 - 2000], [16000, 0, Z0 - 2000], [16000, 0, ZEND], [-16000, 0, ZEND], night("#3A3C42"), { normal: [0, 1, 0] }));
-  under.push(quad([-KERB, 0.5, Z0 - 2000], [KERB, 0.5, Z0 - 2000], [KERB, 0.5, ZEND], [-KERB, 0.5, ZEND], night("#2C2F36"), { normal: [0, 1, 0] }));
-  under.push(quad([-16000, 0.6, CROSS0 + 200], [16000, 0.6, CROSS0 + 200], [16000, 0.6, CROSS1 - 200], [-16000, 0.6, CROSS1 - 200], night("#2C2F36"), { normal: [0, 1, 0] }));
+  // the ground, the road and the cross street run on to the horizon; fog takes them before they end
+  under.push(quad([-90000, 0, -90000], [90000, 0, -90000], [90000, 0, 90000], [-90000, 0, 90000], night("#3A3C42"), { normal: [0, 1, 0] }));
+  under.push(quad([-KERB, 0.5, -60000], [KERB, 0.5, -60000], [KERB, 0.5, 70000], [-KERB, 0.5, 70000], night("#2C2F36"), { normal: [0, 1, 0] }));
+  under.push(quad([-70000, 0.6, CROSS0 + 200], [70000, 0.6, CROSS0 + 200], [70000, 0.6, CROSS1 - 200], [-70000, 0.6, CROSS1 - 200], night("#2C2F36"), { normal: [0, 1, 0] }));
   for (const s of [-1, 1]) {
-    for (const [za, zb] of [[Z0 - 2000, CROSS0 + 200], [CROSS1 - 200, ZEND]])
+    for (const [za, zb] of [[-60000, CROSS0 + 200], [CROSS1 - 200, 70000]])
       under.push(quad([s * KERB, 0.8, za], [s * (KERB + 26), 0.8, za], [s * (KERB + 26), 0.8, zb], [s * KERB, 0.8, zb], night("#8A8C92"), { normal: [0, 1, 0] }));
     for (let z = Z0; z < ZEND; z += 260) if (z < CROSS0 || z > CROSS1) under.push({ kind: "line", a: [s * (KERB + 26), 0.9, z], b: [s * FRONT, 0.9, z], stroke: night("#2E3036"), width: 3, opacity: 0.5 });
   }
@@ -132,14 +133,50 @@ export const terrace: Room = (o, t, u) => {
     const ups = [130, 600].map((x) => [x, x + 260] as [number, number]);
     for (const [u0, u1] of ups) holes.push(rect(u0, u1, STEP + STOREY + 120, STEP + STOREY + 460));
     const draw: Drawable[] = [];
-    // behind the windows: dark rooms, a few with a candle
+    // behind the windows: rooms (back wall, side walls, floor and ceiling, a curtain), dark, a few with a candle.
+    // The front wall is drawn after them, so they show only through its openings, from any angle. The houses on
+    // the cross street, only ever seen far off, keep a flat dark pane.
     const lit = rnd(h.seed, 61) < 0.18 && !h.theo ? candles : 0;
-    const winBack = (u0: number, u1: number, y0: number, y1: number, k: number) =>
-      quad(...(rect(u0, u1, y0, y1, 70) as [V3, V3, V3, V3]), k > 0 ? mix("#1A1A22", "#E89A4A", 0.55 * k * flick(h.seed)) : mix("#0E1220", "#FFD58A", 0.8 * power), { normal: n });
-    draw.push(winBack(bayU, bayU + 340, STEP + 120, STEP + 500, lit));
-    ups.forEach(([u0, u1], k) => draw.push(winBack(u0, u1, STEP + STOREY + 120, STEP + STOREY + 460, k === 0 ? lit * 0.6 : 0)));
+    const P = (pts: V3[], fill: string, nn: V3, extra: Partial<Drawable> = {}): Drawable => ({ kind: "poly", pts, fill, normal: nn, ...extra }) as Drawable;
+    const na: V3 = [a[0], 0, a[2]];
+    const room = (u0: number, u1: number, y0: number, y1: number, k: number, fl: number, ce: number, si: number) => {
+      const glow = k > 0 ? 0.55 * k * flick(h.seed) : 0;
+      const wall = mix(mix("#1C1A22", "#E89A4A", glow), "#FFD58A", 0.7 * power);
+      if (n[0] === 0) return void draw.push(quad(...(rect(u0, u1, y0, y1, 70) as [V3, V3, V3, V3]), mix("#0E1220", "#FFD58A", 0.8 * power), { normal: n }));
+      const D0 = 30; // the wall's thickness: the window sits in its reveal
+      const D1 = 420; // the room's back wall
+      const r0 = u0 - 120;
+      const r1 = u1 + 120;
+      draw.push(P(rect(r0, r1, fl, ce, D1), wall, n));
+      draw.push(P([W(r0, fl, D0), W(r0, fl, D1), W(r0, ce, D1), W(r0, ce, D0)], mix(wall, "#000000", 0.25), na));
+      draw.push(P([W(r1, fl, D1), W(r1, fl, D0), W(r1, ce, D0), W(r1, ce, D1)], mix(wall, "#000000", 0.25), [-na[0], 0, -na[2]]));
+      draw.push(P([W(r0, fl, D0), W(r1, fl, D0), W(r1, fl, D1), W(r0, fl, D1)], mix(wall, "#000000", 0.4), [0, 1, 0]));
+      draw.push(P([W(r0, ce, D1), W(r1, ce, D1), W(r1, ce, D0), W(r0, ce, D0)], mix(wall, "#000000", 0.15), [0, -1, 0]));
+      // a curtain drawn half across, on one side or the other
+      const cw = (u1 - u0) * (0.25 + 0.3 * rnd(si, 63));
+      const cc = mix(["#6E3B3B", "#3F5A6B", "#8A7A5A", "#4E5E4A"][si % 4], "#0B1020", 0.55 - glow * 0.3);
+      if (rnd(si, 64) < 0.7) draw.push(P(rnd(si, 65) < 0.5 ? rect(u0, u0 + cw, y0, y1, D0 + 14) : rect(u1 - cw, u1, y0, y1, D0 + 14), cc, n));
+      // the reveal round the opening
+      const rv = night(mix(h.col, "#000000", 0.2));
+      draw.push(P([W(u0, y0, 0), W(u0, y0, D0), W(u0, y1, D0), W(u0, y1, 0)], rv, na));
+      draw.push(P([W(u1, y0, D0), W(u1, y0, 0), W(u1, y1, 0), W(u1, y1, D0)], rv, [-na[0], 0, -na[2]]));
+      draw.push(P([W(u0, y0, 0), W(u1, y0, 0), W(u1, y0, D0), W(u0, y0, D0)], night("#C9C1B0"), [0, 1, 0]));
+      draw.push(P([W(u0, y1, D0), W(u1, y1, D0), W(u1, y1, 0), W(u0, y1, 0)], mix(rv, "#000000", 0.3), [0, -1, 0]));
+      // the glass: a faint sheen of the moonlit sky
+      draw.push(P(rect(u0, u1, y0, y1, D0), "#9FB0D0", n, { opacity: 0.08 }));
+    };
+    room(bayU, bayU + 340, STEP + 120, STEP + 500, lit, STEP, STEP + STOREY - 10, h.seed * 3);
+    ups.forEach(([u0, u1], k) => room(u0, u1, STEP + STOREY + 120, STEP + STOREY + 460, k === 0 ? lit * 0.6 : 0, STEP + STOREY + 20, H - 10, h.seed * 3 + 1 + k));
     // a shut door (Theo's is its own item: it swings)
     if (!h.theo) draw.push(quad(...(rect(doorU, doorU + 200, STEP, STEP + 440, 24) as [V3, V3, V3, V3]), night(h.door, dk - 0.06), { normal: n }));
+    // the doorway's reveals (seen at an angle, the house's inside showed past a door set into a wall of no thickness)
+    {
+      const rv = night(mix(h.col, "#000000", 0.2));
+      const dd = h.theo ? 40 : 24;
+      draw.push(P([W(doorU, STEP, 0), W(doorU, STEP, dd), W(doorU, STEP + 440, dd), W(doorU, STEP + 440, 0)], rv, na));
+      draw.push(P([W(doorU + 200, STEP, dd), W(doorU + 200, STEP, 0), W(doorU + 200, STEP + 440, 0), W(doorU + 200, STEP + 440, dd)], rv, [-na[0], 0, -na[2]]));
+      draw.push(P([W(doorU, STEP + 440, dd), W(doorU + 200, STEP + 440, dd), W(doorU + 200, STEP + 440, 0), W(doorU, STEP + 440, 0)], mix(rv, "#000000", 0.3), [0, -1, 0]));
+    }
     // the front, with its openings; sills, a lintel band, the door step
     draw.push({ kind: "poly", pts: rect(0, h.w, 0, H), holes, fill: night(h.col), normal: n });
     draw.push(quad(...(rect(bayU - 20, bayU + 360, STEP + 100, STEP + 120, -2) as [V3, V3, V3, V3]), night("#C9C1B0"), { normal: n }));
@@ -158,10 +195,12 @@ export const terrace: Room = (o, t, u) => {
     // the slate roof, pitched up to a ridge halfway back, and a chimney
     const roof = night("#3A3F48", dk - 0.05);
     const ridge = H + 330;
-    items.push(item(W(h.w / 2, H + 160, DEPTH / 4), [
+    items.push(item(W(h.w / 2, H / 2, DEPTH), [P(rect(0, h.w, 0, H, DEPTH).reverse(), night(mix(h.col, "#000000", 0.2)), [-n[0], 0, -n[2]])], { bounds: (() => { const q0 = W(0, 0, DEPTH - 1); const q1 = W(h.w, H, DEPTH + 1); return [[Math.min(q0[0], q1[0]), 0, Math.min(q0[2], q1[2])], [Math.max(q0[0], q1[0]), H, Math.max(q0[2], q1[2])]] as [V3, V3]; })() }));
+    items.push(item(W(h.w / 2, H + 160, DEPTH / 2), [
+      quad(W(h.w, H, DEPTH + 20), W(0, H, DEPTH + 20), W(0, ridge, DEPTH / 2), W(h.w, ridge, DEPTH / 2), mix(roof, "#000000", 0.15)),
       quad(W(0, H, -20), W(h.w, H, -20), W(h.w, ridge, DEPTH / 2), W(0, ridge, DEPTH / 2), roof),
       ...(h.seed % 2 === 0 ? (() => { const q0 = W(h.w - 180, ridge - 120, DEPTH / 2 - 60); const q1 = W(h.w - 60, ridge + 140, DEPTH / 2 + 60); return box([Math.min(q0[0], q1[0]), q0[1], Math.min(q0[2], q1[2])], [Math.max(q0[0], q1[0]), q1[1], Math.max(q0[2], q1[2])], night(h.col)); })() : []),
-    ], { bounds: (() => { const q0 = W(0, H, -20); const q1 = W(h.w, ridge + 140, DEPTH / 2 + 60); return [[Math.min(q0[0], q1[0]), H, Math.min(q0[2], q1[2])], [Math.max(q0[0], q1[0]), ridge + 140, Math.max(q0[2], q1[2])]] as [V3, V3]; })() }));
+    ], { bounds: (() => { const q0 = W(0, H, -20); const q1 = W(h.w, ridge + 140, DEPTH + 20); return [[Math.min(q0[0], q1[0]), H, Math.min(q0[2], q1[2])], [Math.max(q0[0], q1[0]), ridge + 140, Math.max(q0[2], q1[2])]] as [V3, V3]; })() }));
     // a corner house shows its brick end wall to the cross street
     if (h.end) {
       const zEnd = h.p0[2] === CROSS1 || h.p0[2] + h.a[2] * h.w === CROSS1 ? CROSS1 : CROSS0;
@@ -174,6 +213,25 @@ export const terrace: Room = (o, t, u) => {
       ], { bounds: [[x0, 0, zEnd - 1], [x1, ridge, zEnd + 1]] }));
     }
   }
+
+  /* ---------------- the next streets: terraces back to back with these over 7 m of gardens, rooftops past the
+     roofs (the houses had nothing behind them: past their ridges was the void) */
+  for (const sd of [-1, 1])
+    for (const [za, zb] of [[Z0, CROSS0], [CROSS1, ZEND]]) {
+      const xa = sd * (FRONT + DEPTH + 1400);
+      const xb = sd * (FRONT + 2 * DEPTH + 1400);
+      const lo = Math.min(xa, xb);
+      const hi = Math.max(xa, xb);
+      const mx = (lo + hi) / 2;
+      const col = night("#5E4A42", dk + 0.06);
+      const rf = night("#33383F", dk);
+      items.push(item([mx, H / 2, (za + zb) / 2], [
+        ...box([lo, 0, za], [hi, H, zb], col),
+        quad([lo - 20, H, zb], [lo - 20, H, za], [mx, H + 330, za], [mx, H + 330, zb], rf, { normal: [-0.7, 0.7, 0] }),
+        quad([hi + 20, H, za], [hi + 20, H, zb], [mx, H + 330, zb], [mx, H + 330, za], mix(rf, "#000000", 0.15), { normal: [0.7, 0.7, 0] }),
+        ...Array.from({ length: Math.floor((zb - za) / 2000) }, (_, i) => box([mx - 60, H + 200, za + 600 + i * 2000], [mx + 60, H + 480, za + 720 + i * 2000], col)).flat(),
+      ], { bounds: [[lo - 20, 0, za], [hi + 20, H + 480, zb]] }));
+    }
 
   /* ---------------- Theo's hall: candlelit, seen through the open door */
   const hz0 = THEO_Z0 + 220;
@@ -264,6 +322,7 @@ export const terrace: Room = (o, t, u) => {
     sky,
     under,
     items,
+    fog: { color: sky[2], start: 9000, end: 36000 },
     lamp: { at: [FRONT + 200, 300, THEO_Z0 + 350], color: "#FFB86A", strength: 0.5 * spill },
     defs: (
       <>

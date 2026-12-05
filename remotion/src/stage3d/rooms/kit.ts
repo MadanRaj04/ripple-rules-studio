@@ -1,6 +1,6 @@
 import type React from "react";
 import { mix } from "../../brand/color";
-import type { Basis, Drawable, Item, V3 } from "../stage";
+import type { Basis, Drawable, Fog, Item, V3 } from "../stage";
 import { box, haze, lit, quad } from "../stage";
 
 /**
@@ -27,6 +27,8 @@ export type RoomBuild = {
   glow?: (B: Basis) => React.ReactNode;
   /** extra defs (gradients) the drawables refer to */
   defs?: React.ReactNode;
+  /** ground fog at the horizon, hiding where the world ends (stage Fog; colour = the sky's horizon) */
+  fog?: Fog;
 };
 export type Room = (o: RoomOpts, t: number, u: string) => RoomBuild;
 

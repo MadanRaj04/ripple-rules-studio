@@ -34,18 +34,22 @@ const chapter = (id: string, n: number, title: string, sub: string): SceneSpec =
 });
 const hud = (primary: string, tag?: string) => ({ primary, tag });
 
-/** people running the other way (toward -z) down a pavement, visible from `from` (runners are ~800 units/s) */
+/** people running the other way (toward -z) down a pavement, visible from `from` (runners are ~800 units/s).
+ *  One speed per lane and spaced out along it, so nobody runs through anybody (they did, at their own speeds). */
 const runners = (n: number, seed: number, from: At, t0: number, secs: number, lanes: number[], z0: number, z1: number): Actor3Spec[] =>
   Array.from({ length: n }, (_, i) => {
-    const v = 720 + r01(i + seed, 2) * 120;
-    const zAtT0 = z0 + r01(i + seed, 3) * (z1 - z0);
+    const li = i % lanes.length;
+    const m = Math.ceil((n - li) / lanes.length);
+    const j = Math.floor(i / lanes.length);
+    const v = 760 + li * 40;
+    const zAtT0 = z0 + ((j + 0.2 + 0.6 * r01(i + seed, 3)) / m) * (z1 - z0);
     return {
       id: `r${seed}_${i}`,
       look: LOOKS3[(i + seed) % LOOKS3.length],
       seed: i + seed,
       from,
       keys: [
-        { at: 0, x: lanes[i % lanes.length] + (r01(i + seed, 4) - 0.5) * 60, z: zAtT0 + v * t0, yaw: 180, pose: "stand", expr: "worried", motion: "run" },
+        { at: 0, x: lanes[li] + (r01(i + seed, 4) - 0.5) * 30, z: zAtT0 + v * t0, yaw: 180, pose: "stand", expr: "worried", motion: "run" },
         { at: secs, z: zAtT0 - v * (secs - t0), ease: "linear" },
       ],
     };
@@ -58,22 +62,47 @@ const hammer = (at: string, n: number): Actor3SpecKey[] =>
 /* street crowd (stage3d "street" room). People walk at ~270 a second, the rig's own stride, so feet don't slide. */
 const LOOKS3 = ["neighbor", "office", "jogger", "dad", "crowd", "scientist", "grandpa", "kid", "manager"] as const;
 const r01 = (i: number, k: number) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
-const crowd = (n: number, seed: number, secs: number, lanes: { x: number; spread: number }[]): Actor3Spec[] =>
-  Array.from({ length: n }, (_, i) => {
-    const lane = lanes[i % lanes.length];
-    const dir = r01(i + seed, 1) > 0.5 ? 1 : -1;
-    const v = 250 + r01(i + seed, 2) * 40;
-    const z0 = -3400 + r01(i + seed, 3) * 8000 - dir * v * secs * 0.4;
+/**
+ * People walking both ways along the pavements. No two ever walk through each other: each lane splits into two
+ * file lines 75 apart, one per direction (all the file lines of a crowd pushed at least 75 apart), everyone in a line
+ * walks at that line's one speed, and they are spaced out along it. (With a random speed and x each, people
+ * overtook and met head-on straight through one another.)
+ */
+const crowd = (n: number, seed: number, secs: number, lanes: { x: number; spread: number }[]): Actor3Spec[] => {
+  const GAP = 75;
+  const lines = lanes.flatMap((l, li) => [
+    { x: l.x - GAP / 2, dir: 1, li },
+    { x: l.x + GAP / 2, dir: -1, li },
+  ]);
+  const byX = [...lines].sort((a, b) => a.x - b.x);
+  const mid = byX.reduce((a, l) => a + l.x, 0) / byX.length;
+  for (let k = 0; k < 50; k++)
+    for (let q = 1; q < byX.length; q++)
+      if (byX[q].x - byX[q - 1].x < GAP) {
+        const push = (GAP - (byX[q].x - byX[q - 1].x)) / 2;
+        byX[q].x += push;
+        byX[q - 1].x -= push;
+      }
+  const shift = mid - byX.reduce((a, l) => a + l.x, 0) / byX.length;
+  for (const l of byX) l.x += shift;
+  const who = Array.from({ length: n }, (_, i) => lines[(i % lanes.length) * 2 + (r01(i + seed, 1) > 0.5 ? 0 : 1)]);
+  return who.map((line, i) => {
+    const mates = who.map((w, k) => [w, k] as const).filter(([w]) => w === line).map(([, k]) => k);
+    const j = mates.indexOf(i);
+    const v = 250 + (lines.indexOf(line) % 6) * 8;
+    const dir = line.dir;
+    const z0 = -3400 + ((j + 0.25 + 0.5 * r01(i + seed, 3)) / mates.length) * 8000 - dir * v * secs * 0.4;
     return {
       id: `w${seed}_${i}`,
       look: LOOKS3[(i + seed) % LOOKS3.length],
       seed: i + seed,
       keys: [
-        { at: 0, x: lane.x + (r01(i + seed, 4) - 0.5) * lane.spread, z: z0, yaw: dir > 0 ? 0 : 180, pose: "stand", motion: "walk" },
+        { at: 0, x: Math.round(line.x + (r01(i + seed, 4) - 0.5) * 12), z: z0, yaw: dir > 0 ? 0 : 180, pose: "stand", motion: "walk" },
         { at: secs, z: z0 + dir * v * secs, ease: "linear" },
       ],
     };
   });
+};
 /**
  * people on the street benches (street option benches: z BENCH_Z on both pavements, x ±1180, seatY 112), facing
  * the road. sleep: the word they nod off on; wake: the word they come round on (each a little after it).
@@ -165,7 +194,7 @@ export const noSleep: EpisodeSpec = {
       id: "awake",
       set: "void",
       hud: hud("HOURS AWAKE 20", "3:00 AM"),
-      setProps: { tod: "night", curtain: 0, clock: "3:00" },
+      setProps: { tod: "night", curtain: 0, clock: "3:00", sleeper: 1 },
       stage3d: {
         room: "bedroom",
         cam: [
@@ -825,8 +854,9 @@ export const noSleep: EpisodeSpec = {
               { at: 0, x: 860, z: 2000, yaw: -90, pose: "stand", expr: "neutral", motion: "idle" },
               { at: "L0:one#2", pose: "think", expr: "determined" },
               { at: "L1:hop-0.4", x: 860, z: 2000, yaw: -100, pose: "stand", expr: "happy", motion: "walk" },
-              { at: "L1:hop+0.8", x: 600, z: 1900, ease: "linear" },
-              { at: "L1:hop+1.8", x: 360, z: 1620, yaw: -140, ease: "linear" },
+              { at: "L1:hop+0.8", x: 640, z: 1900, ease: "linear" },
+              { at: "L1:hop+1.5", x: 430, z: 1895, yaw: -96, ease: "linear" },
+              { at: "L1:hop+2.3", x: 420, z: 1660, yaw: -176, ease: "linear" },
               { at: "L1:It's+0.3", x: 490, z: -1400, yaw: 0, pose: "sit", motion: "idle", ride: "tramZ" },
               { at: "L2", x: 490, z: -1400, ride: "tramZ", expr: "happy" },
               { at: "L3:out", x: 490, z: -1400, ride: "tramZ", expr: "shocked" },
@@ -1177,7 +1207,7 @@ export const noSleep: EpisodeSpec = {
       set: "void",
       /* home after the night shift (4 p.m.–8 a.m.), curtains drawn against the morning */
       hud: hud("DAY 6 / 7", "8:30 AM"),
-      setProps: { tod: "day", curtain: 0, clock: "8:30" },
+      setProps: { tod: "day", curtain: 0, clock: "8:30", sleeper: 1 },
       stage3d: {
         room: "bedroom",
         cam: [

@@ -112,9 +112,17 @@ export type Item = {
   bias?: number;
   /** min and max corners of the space it takes up; needed for custom/billboard drawables, else worked out */
   bounds?: [V3, V3];
+  /** a person (actorItem sets it): seats are layered against people by the rule in `seat` */
+  actor?: boolean;
+  /** part of something people sit on, for when a sitter's box overlaps it (it always does: the legs hang in front
+   *  of the cushion, the back leans on the backrest). "base": the cushion, always under the sitter. A vector: a
+   *  backrest's outward normal (from the sitter out through the back): in front of the sitter when the camera is on
+   *  that side, behind otherwise. Without this the pair fell back to distance and swapped as the camera moved. */
+  seat?: "base" | V3;
 };
 
-const drawOne = (B: Basis, d: Drawable, key: string): React.ReactNode => {
+/** draws one drawable (also for a custom drawable that orders its own parts by the camera) */
+export const drawOne = (B: Basis, d: Drawable, key: string): React.ReactNode => {
   if (d.kind === "poly") {
     if (d.normal) {
       const c = d.pts.reduce((a, p) => [a[0] + p[0], a[1] + p[1], a[2] + p[2]] as V3, [0, 0, 0] as V3).map((v) => v / d.pts.length) as V3;
@@ -152,7 +160,52 @@ const drawOne = (B: Basis, d: Drawable, key: string): React.ReactNode => {
   return <React.Fragment key={key}>{d.render(p.s[0], p.s[1], B.f / p.z, p.z)}</React.Fragment>;
 };
 
+/**
+ * Ground fog: a screen-space band at the horizon that hides where the world ends (the far edge of the ground, the
+ * end of a road, cars driving off it). Opaque from the horizon down to where the ground is `end` away, clear again
+ * where it is `start` away, and fading out a little above the horizon (over far rooftops). Its colour should be the
+ * sky's horizon colour, so fog and sky meet without a seam. Draw it after the far world and before anything nearer
+ * than `start` (the stage does this for a room's `fog`; a room can also put fogBand() in its own draw order).
+ */
+export type Fog = {
+  color: string;
+  start: number;
+  end: number;
+  ground?: number;
+  /** drawn just after the fog band: a distant skyline that should rise out of the fog, not drown in it */
+  after?: Drawable[];
+};
+const fogNode = (B: Basis, fog: Fog, key: string): React.ReactNode => {
+  const h = Math.max(1, B.cam.y - (fog.ground ?? 0));
+  const groundY = (d: number) => 540 - (B.f * (-h * B.cp + d * B.sp)) / (h * B.sp + d * B.cp);
+  const hz = 540 - (B.f * B.sp) / B.cp;
+  const yEnd = groundY(fog.end);
+  const yStart = Math.max(yEnd + 2, groundY(fog.start));
+  const up = Math.max(20, Math.min(80, 0.25 * (yStart - hz)));
+  const top = hz - up;
+  if (top > 1400 || yStart < -300) return null;
+  const span = yStart - top;
+  const id = `fog${key}`;
+  return (
+    <g key={key}>
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={0} y1={top} x2={0} y2={yStart}>
+          <stop offset={0} stopColor={fog.color} stopOpacity={0} />
+          <stop offset={(hz - top) / span} stopColor={fog.color} stopOpacity={0.96} />
+          <stop offset={Math.max((hz - top) / span, (yEnd - top) / span)} stopColor={fog.color} stopOpacity={1} />
+          <stop offset={1} stopColor={fog.color} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <rect x={-400} y={top} width={2720} height={span} fill={`url(#${id})`} />
+    </g>
+  );
+};
+/** the fog as a drawable, for a room that places it in its own draw order (outside a window, before the room) */
+export const fogBand = (fog: Fog, key = "fb"): Drawable => ({ kind: "custom", render: (B) => fogNode(B, fog, key) });
+
 export type StageProps = {
+  /** ground fog at the horizon, drawn after the far world (see Fog) */
+  fog?: Fog;
   cam: Cam3;
   /** screen-space backdrop (sky) */
   backdrop?: React.ReactNode;
@@ -213,6 +266,15 @@ const frontOf = (a: [V3, V3], b: [V3, V3], c: V3): number => {
   return best;
 };
 
+/** +1 / -1: seat part `s` (box sb) drawn in front of / behind the person `p`; 0: not a seat-and-sitter pair */
+const seatOrder = (s: Item, sb: [V3, V3], p: Item, c: V3): number => {
+  if (!s.seat || !p.actor) return 0;
+  if (s.seat === "base") return -1;
+  const n = s.seat;
+  const m: V3 = [(sb[0][0] + sb[1][0]) / 2, (sb[0][1] + sb[1][1]) / 2, (sb[0][2] + sb[1][2]) / 2];
+  return (c[0] - m[0]) * n[0] + (c[1] - m[1]) * n[1] + (c[2] - m[2]) * n[2] > 0 ? 1 : -1;
+};
+
 /** screen rectangle of a box (null when part of it is behind the camera: treat as overlapping everything) */
 const screenRect = (B: Basis, bx: [V3, V3]): [number, number, number, number] | null => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -252,7 +314,8 @@ export const orderItems = (B: Basis, items: Item[]) => {
       const Bj = es[j];
       if (!A.b || !Bj.b) continue;
       if (A.rect && Bj.rect && (A.rect[2] < Bj.rect[0] || Bj.rect[2] < A.rect[0] || A.rect[3] < Bj.rect[1] || Bj.rect[3] < A.rect[1])) continue;
-      const f = frontOf(A.b, Bj.b, c);
+      let f = frontOf(A.b, Bj.b, c);
+      if (f === 0) f = seatOrder(A.it, A.b, Bj.it, c) || -seatOrder(Bj.it, Bj.b, A.it, c);
       if (f > 0) {
         after[j].push(i);
         indeg[i]++;
@@ -275,7 +338,7 @@ export const orderItems = (B: Basis, items: Item[]) => {
   return out;
 };
 
-export const Stage: React.FC<StageProps> = ({ cam, backdrop, under, items, over = [], dof, overlay }) => {
+export const Stage: React.FC<StageProps> = ({ cam, backdrop, under, items, over = [], dof, overlay, fog }) => {
   const u = useUid();
   const B = basis(cam);
   const sorted = orderItems(B, items);
@@ -293,7 +356,11 @@ export const Stage: React.FC<StageProps> = ({ cam, backdrop, under, items, over 
       {sorted.slice(0, lead).map(one)}
     </>
   );
-  const rest = sorted.slice(lead).map((s, i) => (s.d > far ? <g key={`r${i}`} filter={blurF}>{one(s, i + lead)}</g> : one(s, i + lead)));
+  const rest0 = sorted.slice(lead).map((s, i) => (s.d > far ? <g key={`r${i}`} filter={blurF}>{one(s, i + lead)}</g> : one(s, i + lead)));
+  // the fog goes in after the leading run of items beyond its start (far buildings, cars off in the distance)
+  let fogAt = 0;
+  if (fog) while (fogAt < rest0.length && sorted[lead + fogAt].d > fog.start) fogAt++;
+  const rest = fog ? [...rest0.slice(0, fogAt), fogNode(B, fog, `fg${u}`), ...(fog.after ?? []).map((d, i) => drawOne(B, d, `fa${i}`)), ...rest0.slice(fogAt)] : rest0;
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
       <defs>

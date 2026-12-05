@@ -212,6 +212,17 @@ Status:
     by default the volume callback's frame restarts at every loop, which put the fades and ducking in
     the wrong places (and left Studio's preview silent).
 
+### EP03 render review fixes (2026-12-06)
+
+- `stage.tsx`: `Fog` with `fogBand()`; `Item.actor` and `Item.seat` with `seatOrder()` in `orderItems` (used
+  when `frontOf` returns 0); `drawOne()` is exported for custom drawables that order their own parts.
+- `actor3d.tsx`: `grip {f, y, w}` (both hands on a bar by two-bone IK).
+- `rooms/decal.tsx`: `decal()` puts flat art on a face in perspective strips (the clock face).
+- Rooms: bedroom `sleeper` and the mower; office desk at 148 with `laptop()` and a one-item bookcase;
+  street and terrace extended to ±90000 with fog; terrace window rooms, door reveals and back rows; tram
+  rear, band and wheel fixes; bus wheels inside the side items.
+- `overlays/earth.tsx`: an orthographic globe from hand-drawn coastlines (used by `World.tsx`).
+
 ## Setup and finishing notes (EP02 steps 1–5 are done; kept as the recipe for the next episodes)
 1. **Narrator: designed voices on accelerated VoxCPM2** (`provider: "voxcpm"`). EP02 uses
    `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }` and `lineGap: 0.9`.

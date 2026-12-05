@@ -297,6 +297,47 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 61. **Let the teaser's picture land on its own word.** The single clock's "!" pops on "clock" because the
     slice starts at the dilemma's "midnight" minus the 0.6 s between "And" and "clock".
 
+### EP03 render review (the user's notes on the full render, 2026-12-06)
+
+62. **A sleeper is more than a head on a pillow.** Shape the duvet over a body (legs, then a higher torso
+    hump) and lay both arms on top of the cover (bedroom option `sleeper: 1`). Only the head showed before.
+63. **Numbers belong on the prop.** The alarm clock was a flat card: its digits stuck out past the edge and
+    shook. A clock is a box with feet, and its digits go through `decal()` (`rooms/decal.tsx`) on its front face,
+    inset from the edges.
+64. **A person pushing something holds it.** `Actor3.grip {f, y, w}` puts both hands on a bar (two-bone IK).
+    The mower is a real model (deck, skirt, engine, grass bag, spinning wheels, handle and grip bar).
+65. **No road may end in the void.** Ground runs to ±90000 and roads from −60000 to 70000. A fog band hides
+    the far edge: the room returns `fog {color, start, end, after}` and the Stage draws a screen-space gradient
+    after the far items. `after` (the skyline) draws over the fog, so it rises out of it. Keep `start` far
+    (street 15000, terrace 9000, bedroom view 6000), or high shots turn into a wall of colour.
+66. **Furniture at real heights.** The office desk was 40 cm high and the manager's thighs went through it.
+    A desk top is ~74 cm (148 units). A laptop is a model: base, keyboard, trackpad, and a tilted lid with its
+    screen facing the person using it.
+67. **Things that sit on or in other things flicker** when they are separate items with overlapping boxes:
+    the laptop on the desk, books in the bookcase, the mower's wheels. Make them ONE custom drawable that
+    draws its parts in camera order with `drawOne()`.
+68. **Crowds need collision.** People walked through each other. Now each walk lane holds two file lines
+    (one per direction, at least 75 apart), with one speed per line and people spaced along it, so nobody
+    overtakes or passes through anyone (`crowd()` and `runners()` in `no-sleep.ts`).
+69. **Vehicles need every face.**
+    - The tram had no back: it now has a rear wall with windows, the band and a number board.
+    - Glass goes only in the windows; the cream band covered the door opening.
+    - Wheels turn along the axle: a tread disc in the side plane, never facing the camera.
+    - Wheels go inside the side-wall item; as separate items they lost the depth sort to the body.
+    - Front and rear bounds must cover the bumpers, or bodies slide through them.
+70. **The seat rule.** Sitters on benches and bus seats drew behind them. Mark seats: `seat: "base"` for a
+    cushion (always under the sitter) and `seat: [nx, ny, nz]` for a backrest (its outward normal: in front of
+    the sitter only when the camera is on that side). The sort uses it only when the box test can't decide.
+71. **Boarding through a door:** a person in the doorway straddles the side wall, so the sort can't decide.
+    Bias the side walls back (`bias: -4000`) so whoever is in the opening draws over the wall. Watch for sort
+    cycles too: wall, a passenger by the door and Pip made one, and Pip vanished; the row by the door is empty.
+72. **Buildings need depth.** Flat house fronts showed the void when the camera swung round. Windows now open
+    on rooms (back wall, sides, floor, ceiling, curtains, sill), doors sit in reveals, houses have back walls
+    and back roofs, and a second row of houses stands behind.
+73. **The globe needs real continents.** `overlays/earth.tsx` has hand-simplified lon/lat outlines
+    (continents, big islands, the Caspian, city lights) drawn as an orthographic globe. Far-side points fold
+    onto the rim and edges are cut every 3°. Earth turns west to east: `lon = 170 - t*4`.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.
@@ -337,6 +378,9 @@ of field), fly-in zooms, and characters that live in the space. These were the r
   edits that contain backticks, `${}` or regex escapes, use the Edit tool.
 - **Shell basics:** Node 22.18+ (scripts import the `.ts` episode files directly) and ffmpeg are on PATH. The
   Bash tool's working directory resets after commands that `cd` outside the project; use absolute paths.
+- **Script arguments:** `frames.mjs` uses real scene names and `scene@anchor` (`day6@end-0.2`, not
+  `day6.end-0.2`). `filmstrip.mjs` now makes its output name file-safe (a ':' in an anchor broke it on
+  Windows). For a quick strip, render stills and join them with ffmpeg `xstack`.
 - **ffmpeg `drawtext` crashes** (no fontconfig): make contact sheets without text, or label them in Remotion.
 - **Rendering speed:** render on the GPU. `remotion.config.ts` uses `angle` with concurrency 12, which is
   6.6x faster than software drawing (the 10-minute EP02 takes ~14 min).

@@ -131,6 +131,15 @@ bounces with a burst on each contact.
 `facing` changes play as a quick turn (0.35 s) and `motion` changes cross-fade (0.8 s); pose springs are
 slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.6 s unless it's an impact.
 
+### 3D stage: holding a bar, seats, fog (`stage3d`)
+
+- An `actor3d` key can carry `grip: { f, y, w }`: both hands close on a bar `f` units in front of the body, at
+  height `y`, `w` wide (a mower handle, a pram, a trolley). The arms bend by IK.
+- Room items can set `seat: "base"` (a cushion, always drawn under the sitter) or `seat: [nx, ny, nz]` (a
+  backrest's outward normal). Actor items carry `actor: true`.
+- A room can return `fog: { color, start, end, ground?, after? }`. Items farther than `start` fade into a
+  screen-space band; `after` drawables (a skyline) are drawn over it. `fogBand()` places the band by hand.
+
 ### Action poses
 
 `floorSit` (on the floor, legs out — not on an invisible chair), `sitKnees` (knees up, arms around them),

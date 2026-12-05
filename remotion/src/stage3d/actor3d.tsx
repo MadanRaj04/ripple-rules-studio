@@ -50,6 +50,9 @@ export type Actor3 = {
   ground?: number;
   /** draw only the head (the body is under a duvet) */
   headOnly?: boolean;
+  /** both hands hold a bar in front of the body (a mower's or a pram's handle): `f` ahead of the hip, `y` above
+   *  the ground, hands `w` apart. The arms reach for it by IK, whatever the pose or the walk swing. */
+  grip?: { f: number; y: number; w: number };
 };
 
 /** the seated pose on the 3D stage: a slight forward lean, thighs sloping gently down to the knee (a person
@@ -190,6 +193,15 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
       pts.elB = lerp3(pts.elB, rb.elbow, restK);
       pts.haB = lerp3(pts.haB, rb.hand, restK);
     }
+    // holding a bar: each hand on it, elbows bent down and out
+    if (a.grip) {
+      const c: V3 = [x + f[0] * a.grip.f * s, g0 + a.grip.y * s, z + f[2] * a.grip.f * s];
+      for (const side of [1, -1]) {
+        const target = add(c, mul(r, (side * near * a.grip.w * s) / 2));
+        const q = ik2(side > 0 ? pts.shF : pts.shB, target, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
+        if (side > 0) { pts.elF = q.elbow; pts.haF = q.hand; } else { pts.elB = q.elbow; pts.haB = q.hand; }
+      }
+    }
     // lying back: the whole skeleton turns about the hip on the body's left-right axis (up tips to -forward)
     if (tilt) {
       const th = (tilt * Math.PI) / 180;
@@ -224,6 +236,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
 
   return {
     at: [x, hipY, z],
+    actor: true,
     bias: 40,
     bounds: [lo, hi],
     draw: [
