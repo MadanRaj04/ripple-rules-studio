@@ -134,7 +134,8 @@ export type PropKind =
   | "tapeStrip"
   | "towel"
   | "coffeePot"
-  | "toaster";
+  | "toaster"
+  | "facade";
 
 /** v: the prop's own state 0 … 1 (door open, tape length, towel stuffed, pot tilt …), see world/props.tsx */
 export type PropKey = { at: At; x?: number; y?: number; rot?: number; scale?: number; opacity?: number; v?: number; ease?: Ease };
@@ -195,7 +196,9 @@ export type OverlaySpec =
   /** big centre countdown / clock */
   | { type: "countdown"; at: At; until?: At; label: string; from: number; to: number; unit?: string; decimals?: number; /** centre of the ring on screen and its size (default centre, 1) */ x?: number; y?: number; size?: number }
   /** arrow + label pointing at an actor or a world point */
-  | { type: "callout"; at: At; until?: At; text: string; actor?: string; x?: number; y?: number; side?: "left" | "right"; dy?: number }
+  /** a label with a pointer. Anything that moves must be followed: `actor` (points at the head) or `prop`
+   *  (a prop's id; points at its centre + dx/dy). x/y are only for things that stay put. */
+  | { type: "callout"; at: At; until?: At; text: string; actor?: string; prop?: string; x?: number; y?: number; side?: "left" | "right"; dx?: number; dy?: number }
   /** numbered list that builds up (top-N style) */
   | { type: "list"; at: At; until?: At; title: string; items: string[]; step?: number }
   /** a full-width fact banner with an icon dot */
@@ -262,6 +265,9 @@ export type SceneSpec = {
   camera?: CameraKey[];
   /** camera tracks an actor between at/until (blends in and out over ~0.8s), overriding camera x/y */
   follow?: { actor: string; at: At; until?: At; dx?: number; dy?: number }[];
+  /** px the camera may rise above the top of the set (y < 0) into open sky, for climbs and lift-offs on
+   *  outdoor sets whose sky reaches up (street, park, rooftop). The ground drops out of frame by parallax. */
+  headroom?: number;
   actors?: ActorSpec[];
   props?: PropSpec[];
   overlays?: OverlaySpec[];

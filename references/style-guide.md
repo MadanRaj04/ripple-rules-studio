@@ -172,6 +172,26 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   around −30 to −40 dB, faded in/out on each cut. Thunder lands on lightning; a whoosh on insert cuts.
   Regenerate the beds with `npm run sfx` (writes `public/amb/*.wav`).
 
+## Staging checklist (mistakes already made once; check every scene for them)
+
+- **Labels follow movers.** A callout on anything that moves (a bus, a toast, a satellite) uses `actor` or `prop`,
+  never fixed x/y. Point it at what the line is about (the toast in "the toast keeps going", not the coffee).
+- **Shadows sit under their owner, not on top of props in front.** Floor shadows are their own pass before each
+  layer's props; never draw a shadow inside the actor's group.
+- **Sitting needs a seat.** A tucked pose on bare floor reads as squatting. Give them a bench/chair and put the hip
+  on the seat.
+- **Stage the action where the narration puts it.** "Drifting up the side of your building" happens beside a
+  building with floors you can count, not in the middle of the street. Floors / landmarks pass on the words that
+  name them.
+- **Falling things are fast.** Water, rain and debris falling under gravity cross the frame in under a second,
+  stretched into streaks, and splash. A slow drift reads as floating, which is the opposite of the line.
+- **Every SVG `<defs>` id carries `useUid()`.** Studio premounts neighbouring scenes; duplicate ids made walls vanish.
+- **Sets are finite.** The camera is clamped to the set (a 1920-wide set cannot pan at all); place things inside
+  it, or give the scene `headroom` for a climb into open sky.
+- **Measure, don't guess.** Loudness (LUFS) before claiming a mix level, a short timed render before quoting a
+  render ETA, and stills of every changed scene before calling it fixed.
+- **Looping music** needs `loopVolumeCurveBehavior="extend"` and an integer frame index in the volume callback.
+
 ## Don't
 
 - No coral outside Pip. No outlines on characters. No gradients on characters.

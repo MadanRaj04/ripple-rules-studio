@@ -758,8 +758,10 @@ export const Callout: React.FC<OverlayTime & { text: string; x: number; y: numbe
   const lbl = out(clamp((lt - 0.3) / 0.35));
   const dir = side === "right" ? 1 : -1;
   const lx = x + dir * 230;
-  const ly = y - 150;
-  const path = `M ${lx - dir * 20} ${ly + 30} Q ${x + dir * 160} ${y - 40} ${x + dir * 26} ${y - 14}`;
+  // the label rides above what it points at, but never leaves the top of the frame (a mover heading up
+  // pulls the pointer short instead of dragging its label off screen); continuous, so it never pops
+  const ly = Math.max(80, y - 150);
+  const path = `M ${lx - dir * 20} ${ly + 30} Q ${x + dir * 160} ${(ly + 30 + y - 14) / 2} ${x + dir * 26} ${y - 14}`;
   return (
     <div style={{ position: "absolute", inset: 0, opacity: o, pointerEvents: "none" }}>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>

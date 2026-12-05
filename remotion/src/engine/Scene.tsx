@@ -5,7 +5,7 @@ import { palette } from "../brand/tokens";
 import { fonts } from "../brand/fonts";
 import { SETS } from "../world/sets";
 import { Bokeh, ColorGrade, Dust, Finish, GodRays, Particles, Rain, RippleRing, SpeedLines } from "../world/fx";
-import { Actor, Prop, actorSize, actorState, sceneLight } from "./Entities";
+import { Actor, ActorShadow, Prop, actorSize, actorState, propFrame, sceneLight } from "./Entities";
 import { BUILDS, figureHeight } from "../character/rig";
 import { LOOKS, Look } from "../character/looks";
 import { Burst, Weather } from "../world/weather";
@@ -140,7 +140,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
     const hw = 960 / cam.zoom;
     const hh = 540 / cam.zoom;
     cam.x = Math.min(set.w - hw, Math.max(hw, cam.x));
-    cam.y = Math.min(set.h - hh, Math.max(hh, cam.y));
+    cam.y = Math.min(set.h - hh, Math.max(hh - (spec.headroom ?? 0), cam.y));
   };
   keepInSet();
 
@@ -221,6 +221,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
   const byLayer = <T extends { layer?: string }>(arr: T[], l: string) => arr.filter((a) => (a.layer ?? "mid") === l);
   const renderActors = (arr: ActorSpec[]) => arr.map((a) => <Actor key={a.id} a={a} seed={actors.indexOf(a) + 1} />);
   const renderProps = (arr: PropSpec[]) => arr.map((p) => <Prop key={props.indexOf(p)} p={p} seed={props.indexOf(p) + 1} />);
+  const renderShadows = (arr: ActorSpec[]) => arr.map((a) => <ActorShadow key={a.id} a={a} />);
 
   // depth of field: wide shots stay sharp, pushing in throws the background out of focus.
   // scene.dof scales it (0 = always sharp); `focus` hooks pull focus on demand.
@@ -261,16 +262,19 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
               <set.Back />
               <Weather spec={spec.weather} pass="back" lightningHooks={lightningHooks} floorY={floorY} />
               <Layer depth={1}>
+                {renderShadows(byLayer(actors, "back"))}
                 {renderProps(byLayer(props, "back"))}
                 {renderActors(byLayer(actors, "back"))}
                 {(spec.ripples ?? []).map((r, i) => (
                   <RippleRing key={i} x={r.x} y={r.y} t={t - resolveAt(r.at, timing)} scale={r.scale ?? 1} flat={r.flat ?? true} />
                 ))}
+                {renderShadows(byLayer(actors, "mid"))}
                 {renderProps(byLayer(props, "mid"))}
                 {renderActors(byLayer(actors, "mid"))}
               </Layer>
               {set.Front ? <set.Front /> : null}
               <Layer depth={1}>
+                {renderShadows(byLayer(actors, "front"))}
                 {renderProps(byLayer(props, "front"))}
                 {renderActors(byLayer(actors, "front"))}
                 {bursts.map((b) => (
@@ -527,6 +531,15 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
           const p = worldToScreen(cam, st.x, (st.y - headAbove(actor, spec, st.scale, grounded) * 0.72) + (o.dy ?? 0));
           x = p.x;
           y = p.y;
+        }
+      } else if (o.prop) {
+        const props = spec.props ?? [];
+        const p = props.find((q) => q.id === o.prop);
+        if (p) {
+          const f = propFrame(p, props.indexOf(p) + 1, t, timing);
+          const s = worldToScreen(cam, f.x + (o.dx ?? 0), f.y + (o.dy ?? 0));
+          x = s.x;
+          y = s.y;
         }
       } else {
         const p = worldToScreen(cam, x, y);

@@ -1,9 +1,13 @@
 import React from "react";
+import { random } from "remotion";
 import { useUid } from "./uid";
 import { shade, tint } from "../brand/color";
 import { palette as c, wardrobe as w } from "../brand/tokens";
 import type { PropKind } from "../engine/types";
 import { mat } from "./palettes";
+
+/** height of one floor of the "facade" prop (ground floor = 1, floor n spans y -n*F … -(n-1)*F) */
+export const FACADE_FLOOR = 280;
 
 /**
  * Prop library. Every prop is drawn around (0,0) = its centre (lampPost/bench/bike/tree/chair/table/fridge: base),
@@ -466,6 +470,70 @@ export const PropShape: React.FC<{ kind: PropKind; t: number; seed?: number; col
           </g>
           {/* the gap under the door, where air leaks */}
           <rect x={-60} y={-6} width={120} height={6} fill="#141018" opacity={0.7} />
+        </g>
+      );
+    }
+    case "facade": {
+      // the side of an apartment building, close up. Origin = BOTTOM-LEFT corner (the edge a climber floats
+      // beside); it runs 900 px to the right. 7 floors of FACADE_FLOOR px (ground floor = 1) with a number
+      // plate by the left edge of each, so "fourth floor … fifth … sixth" reads on screen, then the roof
+      // parapet at y = -7 * FACADE_FLOOR. Windows are lit warm (it is dusk in EP02).
+      const FH = FACADE_FLOOR;
+      const W = 900;
+      const top = -7 * FH;
+      return (
+        <g>
+          <rect x={0} y={top} width={W} height={-top} fill={color ?? mat.brick} />
+          {/* brick courses */}
+          {Array.from({ length: Math.floor(-top / 28) }).map((_, i) => (
+            <rect key={`bc${i}`} x={0} y={top + i * 28} width={W} height={2} fill={mat.brickDark} opacity={0.25} />
+          ))}
+          {/* the left edge catches the light, the far side falls into shade */}
+          <rect x={0} y={top} width={22} height={-top} fill={c.cream} opacity={0.1} />
+          <rect x={W - 160} y={top} width={160} height={-top} fill="#000000" opacity={0.12} />
+          {Array.from({ length: 7 }).map((_, k) => {
+            const y0 = -(k + 1) * FH; // top of floor k+1
+            const lit = random(`fw${k}`) > 0.35;
+            return (
+              <g key={`fl${k}`}>
+                {/* floor ledge */}
+                <rect x={-14} y={y0 - 6} width={W + 14} height={16} fill={mat.brickDark} />
+                <rect x={-14} y={y0 - 6} width={W + 14} height={4} fill={c.cream} opacity={0.18} />
+                {k === 0 ? (
+                  <>
+                    <rect x={250} y={-230} width={130} height={230} fill="#3A2C26" />
+                    <rect x={430} y={-200} width={330} height={150} fill={mat.glassDark} />
+                    <rect x={430} y={-200} width={330} height={150} fill={c.creamGlow} opacity={0.35} />
+                  </>
+                ) : (
+                  [0, 1, 2].map((j) => {
+                    const on = random(`fw${k}_${j}`) > 0.4 || (lit && j === 1);
+                    const wx = 180 + j * 230;
+                    return (
+                      <g key={j}>
+                        <rect x={wx - 8} y={y0 + 62} width={156} height={160} fill={mat.brickDark} />
+                        <rect x={wx} y={y0 + 70} width={140} height={144} fill={on ? "#F2C77A" : mat.glassDark} />
+                        {on ? <rect x={wx} y={y0 + 70} width={140} height={144} fill={c.creamGlow} opacity={0.35} /> : null}
+                        <rect x={wx + 67} y={y0 + 70} width={6} height={144} fill={mat.brickDark} />
+                        <rect x={wx - 12} y={y0 + 214} width={164} height={12} fill={mat.concreteLight} />
+                      </g>
+                    );
+                  })
+                )}
+                {/* floor number plate */}
+                <rect x={40} y={y0 + 110} width={84} height={70} rx={10} fill="#22262B" />
+                <text x={82} y={y0 + 162} textAnchor="middle" fontFamily="Space Grotesk" fontWeight={700} fontSize={50} fill={c.cream}>
+                  {k + 1}
+                </text>
+              </g>
+            );
+          })}
+          {/* roof parapet + a water tank on top */}
+          <rect x={-20} y={top - 40} width={W + 40} height={40} fill={mat.concreteDark} />
+          <rect x={-20} y={top - 40} width={W + 40} height={8} fill={c.cream} opacity={0.2} />
+          <rect x={560} y={top - 200} width={150} height={150} rx={10} fill={mat.oakDark} />
+          <rect x={570} y={top - 50} width={10} height={14} fill={mat.iron} />
+          <rect x={690} y={top - 50} width={10} height={14} fill={mat.iron} />
         </g>
       );
     }

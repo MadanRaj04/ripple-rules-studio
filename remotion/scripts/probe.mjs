@@ -2,8 +2,8 @@
 /** Print an actor's solved rig (body, shoulder, hands, grip reach, hang pull) at given scene times:
  *   node scripts/probe.mjs <scene> <actor> 1.5 2 2.5 */
 import { build } from "esbuild";
-import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [sceneId, actorId, ...ts] = process.argv.slice(2);
 const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".pr-")); const out = path.join(tmp, "p.mjs");
 await build({ stdin: { contents: `export { EPISODES } from "./src/episodes/index"; export { resolveTiming } from "./src/engine/timing"; export { solveActor } from "./src/engine/Entities";`, resolveDir: root, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error", jsx: "automatic", external: ["remotion", "@remotion/*", "react", "react-dom", "react/jsx-runtime"] });

@@ -59,6 +59,7 @@ and `node scripts/retention.mjs <episode>` resolves every anchor, so run it afte
 | `lines` | narration, one sentence each |
 | `camera` | keys `{ at, x, y, zoom?, roll?, ease? }`; x/y = world point at frame centre |
 | `follow` | `[{ actor, at, until?, dx?, dy? }]` camera tracks an actor |
+| `headroom` | px the camera may rise above the top of the set into open sky (outdoor sets). Use it for climbs and lift-offs so the camera really goes up with the actor and the ground drops away by parallax |
 | `actors` | see below |
 | `props` | `{ kind, keys, drift?, spin?, layer?, seed? }` |
 | `overlays` | see below |
@@ -137,7 +138,10 @@ slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.
 (hands up at a window), `workLow` (crouched, hands at the floor), `brace` (pushing something heavy),
 `holdHead` (after a bonk), `crouchFloat` (tucked, ready to push off). New expressions: `hurt`, `relief`.
 
-Seated characters must sit on something you can see: the floor, a bed, a bench.
+Seated characters must sit on something you can see: a bench, chair, bed or sofa with pose `sit`. Put the seat
+under the hip: with `sit` the hip is 75 px above the actor's y, so for a `bench` at scale s on floor F the actor y is
+`F - 62*s + 75` (bench at scale 1.25 on the roof floor 900: actors at y 898). `floorSit` on bare floor reads as
+squatting at video size: use it only when the script says "on the floor", and then legs out, never tucked.
 
 ## Overlays
 
@@ -158,7 +162,7 @@ Seated characters must sit on something you can see: the floor, a bed, a bench.
 | `stamp` | `text`, `x?`, `y?`, `rot?`, `color?`: `mint`/`cream`/`alert` | 2 s |
 | `compare` | `title?`, `left {label,value}`, `right {label,value}`, `winner?`, `place?` (`center` default, `top` keeps the middle of the frame clear when an actor is there) | 5 s |
 | `countdown` | `label`, `from`, `to`, `unit?`, `decimals?`, `x?`, `y?`, `size?` (move/shrink the ring off the cast) | 4 s |
-| `callout` | `text`, `actor?` or `x`/`y`, `side?`, `dy?` | 3 s |
+| `callout` | `text`, `actor?` / `prop?` (a prop id) or `x`/`y`, `side?`, `dx?`, `dy?`. Anything that moves must be followed with `actor` or `prop`; fixed `x`/`y` only for things that stay put. The label never leaves the top of the frame | 3 s |
 | `list` | `title`, `items[]`, `step?` (builds up) | 8 s |
 | `fact` | `text`, `label?` (full-width banner) | 4.5 s |
 | `question` | `text` (one line to the viewer) | 3.5 s |
@@ -229,7 +233,7 @@ Use one wherever a story scene sits on one framing for a long time.
 | `rooftop` | 1920×1080 | roof floor y 880 · railing top y 756 · water tank x 1600 | `tod` |
 | `kitchen` | 1920×1080 | counter top y 720 (items sit at y≈690) · floor y 980 · fridge x 1440 · window x 1300–1760, y 170–520 · hanging lamp x 1062 · wall clock x 1196 · side walls | `tod`, `zeroG` (counter items float), `fridge: false` (hide the set's fridge when the scene animates a `fridge` prop instead) |
 | `park` | 3200×1080 | grass from y 800 (stand at y≈860) · path y≈900–950 · pond centre x 0.72·w, y 1000 | `tod`; setKey `uproot` 0–1 (trees lift) |
-| `ocean` | 2400×1080 | horizon y 600 · wave rows y 680–890 · near water y 900 | `tod`; setKey `lift` 0–1 (water rises into blobs) |
+| `ocean` | 2400×1080 | horizon y 600 · wave rows y 680–890 · near water y 900 | `tod`; setKeys `lift` 0–1 (water rises into blobs; to bring it back, key it to 0 in under a second, never over the whole scene) and `fall` 0–1 (ocean rain: fast falling drops with streaks and splashes) |
 | `orbit` | 1920×1080 | black space + stars | `earthX`, `earthY`, `earthR` (Earth scale, prop is 400 px wide at 1), `moon` (bool), `moonX`, `moonY` |
 | `void` | 1920×1080 | abstract backdrop for graphics (the only set in brand colours) | `rings` (bool), `grid` (bool), `tone`: `midnight`/`indigo`/`alert` |
 
@@ -237,8 +241,12 @@ Use one wherever a story scene sits on one framing for a long time.
 
 ## Props
 
-`mug coffeeBlob book pillow alarm car ball plant bird phone lampPost bench bike water cat plane tree dog fish flame toast cereal bus umbrella balloon chair table cloud moon earth satellite boat leaf rope kettle fridge rock wave`
-(lampPost/bench/bike/tree/chair/table/fridge are drawn from their base; the rest from their centre).
+`mug coffeeBlob book pillow alarm car ball plant bird phone lampPost bench bike water cat plane tree dog fish flame toast cereal bus umbrella balloon chair table cloud moon earth satellite boat leaf rope kettle fridge rock wave door roofDoor tapeRoll tapeStrip towel coffeePot toaster facade`
+(lampPost/bench/bike/tree/chair/table/fridge/roofDoor are drawn from their base; `facade` from its bottom-LEFT corner; the rest from their centre).
+`facade` is the side of an apartment building close up: 900 px wide, 7 floors of 280 px (`FACADE_FLOOR`) with a
+number plate by the left edge of each, roof parapet + water tank on top. Floor n is centred on `y - (n - 0.5) * 280`.
+Use it whenever the script climbs, falls or floats past "the side of the building"; key the actor so his body (key y
+~130 below the floor centre) passes each floor on the word that names it.
 Props are drawn in real materials (`mat` in `world/palettes.ts`); `color` overrides the main colour of car, bus, book, boat, balloon, umbrella, tree, leaf, cloud, wave.
 `drift: true` or `drift: "L2"` adds zero-g bob and spin from that moment; `spin` sets degrees/second.
 

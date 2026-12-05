@@ -606,6 +606,7 @@ const OceanBack: React.FC = () => {
   const { setValues, setW, t } = useScene();
   const tod = (setValues.tod as TimeOfDay) ?? "day";
   const lift = Number(setValues.lift ?? 0); // 0..1 water rising into floating blobs
+  const fall = Number(setValues.fall ?? 0); // 0..1 ocean rain coming back down
   const horizon = 600;
   return (
     <>
@@ -643,10 +644,39 @@ const OceanBack: React.FC = () => {
             const by = 820 - lift * (200 + random(`wby${i}`) * 700) + Math.sin(t * 0.8 + i) * 12;
             const r = 20 + random(`wbr${i}`) * 60;
             return (
-              <g key={i} opacity={Math.min(1, lift * 2)}>
+              <g key={i} opacity={Math.min(1, lift * 5)}>
                 <circle cx={bx} cy={by} r={r} fill={env.ocean.blob} opacity={0.8} />
                 <circle cx={bx + r * 0.2} cy={by + r * 0.25} r={r * 0.65} fill={env.ocean.blobCore} opacity={0.5} />
                 <circle cx={bx - r * 0.35} cy={by - r * 0.35} r={r * 0.22} fill={c.cream} opacity={0.6} />
+              </g>
+            );
+          })}
+        </Layer>
+      ) : null}
+      {/* ocean rain (0..1): water coming back down. Falling water is FAST: each drop crosses the frame in
+          under a second, stretched into a streak, and splashes on the surface. Never a slow drift. */}
+      {fall > 0 ? (
+        <Layer depth={0.9}>
+          {Array.from({ length: 46 }).map((_, i) => {
+            const period = 0.55 + random(`orp${i}`) * 0.4; // seconds to fall ~1400 px
+            const ph = (t / period + random(`orf${i}`)) % 1;
+            const x = random(`orx${i}`) * (setW + 600) - 300 + ph * 60;
+            const y = -350 + ph * ph * 1400; // accelerating
+            const r = 10 + random(`orr${i}`) * 26;
+            const v = (2 * ph * 1400) / period; // px/s, sets the streak length
+            const tail = Math.min(320, 40 + v * 0.09);
+            const hit = y > 860;
+            return (
+              <g key={i} opacity={fall * (random(`oro${i}`) > 1 - fall ? 1 : 0)}>
+                {hit ? (
+                  <ellipse cx={x} cy={890} rx={r * 2.2} ry={r * 0.5} fill={c.cream} opacity={0.5} />
+                ) : (
+                  <>
+                    <path d={`M ${x - r * 0.35} ${y - tail} L ${x + r * 0.35} ${y - tail} L ${x + r * 0.7} ${y} L ${x - r * 0.7} ${y} Z`} fill={env.ocean.blob} opacity={0.35} />
+                    <ellipse cx={x} cy={y} rx={r * 0.75} ry={r * 1.5} fill={env.ocean.blob} opacity={0.9} />
+                    <ellipse cx={x - r * 0.2} cy={y - r * 0.5} rx={r * 0.18} ry={r * 0.4} fill={c.cream} opacity={0.6} />
+                  </>
+                )}
               </g>
             );
           })}

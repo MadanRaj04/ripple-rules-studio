@@ -311,6 +311,29 @@ const gripWorld = (g: GripTarget, spec: SceneSpec, t: number, scene: TimedScene,
   return solveActor(other, spec, t, scene, depth + 1).hands[g.hand ?? "B"];
 };
 
+/** an actor's contact shadow on the floor (null when it has none) */
+const contactShadow = (a: ActorSpec, rig: ActorRig): React.ReactNode => {
+  if (a.shadowY === null) return null;
+  const st = { ...rig.st, x: rig.frame.x, y: rig.frame.y - rig.layer.bob * rig.frame.sy };
+  const s = rig.frame.sy;
+  const sy = a.shadowY ?? (rig.grounded ? st.y : undefined);
+  if (sy === undefined) return null;
+  const lift = Math.max(0, sy - st.y - (rig.grounded ? 0 : 110 * s));
+  const k = Math.max(0.15, 1 - lift / 600);
+  return (
+    <g opacity={st.opacity}>
+      <ellipse cx={st.x} cy={sy + 2} rx={48 * s * k} ry={9 * s * k} fill={palette.ink} opacity={0.45 * k * st.opacity} />
+    </g>
+  );
+};
+
+/** Floor shadows are drawn in their own pass, before the props of their layer: a shadow lies on the
+ *  floor, so a car or table standing in front of it covers it (it used to be drawn over the car). */
+export const ActorShadow: React.FC<{ a: ActorSpec }> = ({ a }) => {
+  const { t, scene, spec } = useScene();
+  return <>{contactShadow(a, solveActor(a, spec, t, scene))}</>;
+};
+
 export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => {
   const { t, scene, spec } = useScene();
   const rig = solveActor(a, spec, t, scene);
@@ -339,16 +362,6 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
   const g = gravityAt(spec, scene, t);
   const w = windAt(spec, t, scene);
   const airLocal = worldToBody({ x: w.x - rig.kin.vx, y: w.y - rig.kin.vy }, frame.rot, rig.facing);
-  // contact shadow
-  let shadow: React.ReactNode = null;
-  if (a.shadowY !== null) {
-    const sy = a.shadowY ?? (grounded ? st.y : undefined);
-    if (sy !== undefined) {
-      const lift = Math.max(0, sy - st.y - (grounded ? 0 : 110 * s));
-      const k = Math.max(0.15, 1 - lift / 600);
-      shadow = <ellipse cx={st.x} cy={sy + 2} rx={48 * s * k} ry={9 * s * k} fill={palette.ink} opacity={0.45 * k * st.opacity} />;
-    }
-  }
 
   const ripples = (a.ripples ?? []).map((r, i) => {
     const rt = t - resolveAt(r, scene);
@@ -397,7 +410,6 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
 
   return (
     <g opacity={st.opacity}>
-      {shadow}
       {ripples}
       {ghosts}
       {figure(rig, "main")}

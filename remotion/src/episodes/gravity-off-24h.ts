@@ -327,8 +327,8 @@ export const gravityOff24h: EpisodeSpec = {
       props: [
         P("door", [{ at: 0, x: 70, y: 990, scale: 1.8, v: 1 }], { layer: "back" }),
         P("coffeePot", [{ at: 0, x: 720, y: 676 }, { at: "L1:pour-0.2", x: 720, y: 676, rot: 0 }, { at: "L1:pour+0.6", x: 730, y: 640, rot: 100 }, { at: "L1.end", x: 732, y: 638, rot: 102 }, { at: "end", x: 760, y: 610, rot: 115 }], { id: "pot", drift: "L1.end" }),
-        P("coffeeBlob", [{ at: 0, x: 830, y: 610, opacity: 0, scale: 0.6 }, { at: "L1:leaves-0.3", x: 830, y: 610, opacity: 0, scale: 0.6 }, { at: "L1:leaves+0.3", x: 860, y: 590, opacity: 1, scale: 2.4, ease: "out" }, { at: "end", x: 960, y: 480 }], { drift: "L1:leaves" }),
-        P("toast", [{ at: 0, x: 1000, y: 650, scale: 0.8 }, { at: "L2:pops", x: 1000, y: 650, rot: 0 }, { at: "L2:pops+2.6", x: 1040, y: -160, rot: 160, ease: "push" }], { drift: "L2:keeps", spin: 30 }),
+        P("coffeeBlob", [{ at: 0, x: 830, y: 610, opacity: 0, scale: 0.6 }, { at: "L1:leaves-0.3", x: 830, y: 610, opacity: 0, scale: 0.6 }, { at: "L1:leaves+0.3", x: 860, y: 590, opacity: 1, scale: 2.4, ease: "out" }, { at: "end", x: 960, y: 480 }], { drift: "L1:leaves", id: "blob" }),
+        P("toast", [{ at: 0, x: 1000, y: 650, scale: 0.8 }, { at: "L2:pops", x: 1000, y: 650, rot: 0 }, { at: "L2:pops+2.6", x: 1040, y: -160, rot: 160, ease: "push" }], { drift: "L2:keeps", spin: 30, id: "toast" }),
         P("toaster", [{ at: 0, x: 1000, y: 722 }]),
         P("cereal", [{ at: 0, x: 760, y: 600, opacity: 0, scale: 0.4 }, { at: "L3", opacity: 0, scale: 0.4 }, { at: "L3+0.4", opacity: 1 }, { at: "end", x: 800, y: 520, scale: 2.2 }]),
       ],
@@ -338,7 +338,7 @@ export const gravityOff24h: EpisodeSpec = {
         { type: "punch", at: "L1:leaves", zoom: 1.2, dur: 1.2 },
         { type: "burst", at: "L4:crumb", x: 800, y: 520, kind: "debris", count: 14, scale: 0.6 },
         { type: "punch", at: "L4:never", zoom: 1.1, dur: 1.4 }],
-      overlays: [{ type: "callout", at: "L2:keeps", until: "L2.end+0.6", text: "Nothing stops it", x: 1010, y: 380, side: "right" }],
+      overlays: [{ type: "callout", at: "L2:keeps", until: "L2.end+0.6", text: "Nothing stops it", prop: "toast", dy: 30, side: "right" }],
       sfx: [
         { at: "L1+0.7", src: "sfx/pop.wav", volume: 0.6 },
         { at: "L2+0.2", src: "sfx/pop.wav", volume: 0.5 },
@@ -546,7 +546,7 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       props: [
         P("car", [{ at: 0, x: 700, y: 968 }, { at: "L1", x: 1000, y: 968 }, { at: "L2.end", x: 2100, y: 940, rot: -2, ease: "linear" }, { at: "end", x: 3000, y: 910, rot: -4, ease: "linear" }], { color: "#B8BEC6" }),
-        P("bus", [{ at: 0, x: -200, y: 990, scale: 0.9 }, { at: "L3", x: -200, y: 990, scale: 0.9 }, { at: "end", x: 3100, y: 970, rot: -1, ease: "push" }]),
+        P("bus", [{ at: 0, x: -200, y: 990, scale: 0.9 }, { at: "L3", x: -200, y: 990, scale: 0.9 }, { at: "end", x: 3100, y: 970, rot: -1, ease: "push" }], { id: "bus" }),
         P("lampPost", [{ at: 0, x: 1400, y: 850 }], { layer: "back", id: "pipLamp" }),
       ],
       actors: [
@@ -555,7 +555,7 @@ export const gravityOff24h: EpisodeSpec = {
       overlays: [
         { type: "meter", at: "L3+3.4", until: "end", actor: "pip", label: "Panic", from: 30, to: 88, tone: "alert" },
         { type: "stamp", at: "L1+2.6", until: "L1.end+0.5", text: "No grip", x: 1300, y: 330, rot: -6, color: "alert" },
-        { type: "callout", at: "L3+1.2", until: "end", text: "Brakes: useless", x: 1700, y: 830, side: "right" },
+        { type: "callout", at: "L3+1.2", until: "end", text: "Brakes: useless", prop: "bus", dy: -120, side: "left" },
       ],
       hooks: [
         { type: "speedlines", at: "L3+0.4", until: "L3+2.4" },
@@ -625,11 +625,11 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       props: [
         P("satellite", [{ at: 0, x: 420, y: 520, rot: -20, scale: 0.6 }, { at: "L1+1", x: 470, y: 470, rot: -20 }, { at: "end", x: -80, y: 160, rot: -30, ease: "in" }]),
-        P("satellite", [{ at: 0, x: 960, y: 300, rot: 0, scale: 0.6 }, { at: "L1+1", x: 960, y: 290 }, { at: "end", x: 1060, y: -100, rot: 10, ease: "in" }]),
+        P("satellite", [{ at: 0, x: 960, y: 300, rot: 0, scale: 0.6 }, { at: "L1+1", x: 960, y: 290 }, { at: "end", x: 1060, y: -100, rot: 10, ease: "in" }], { id: "gps" }),
         P("satellite", [{ at: 0, x: 1500, y: 520, rot: 20, scale: 0.6 }, { at: "L1+1", x: 1450, y: 470, rot: 20 }, { at: "end", x: 2050, y: 200, rot: 30, ease: "in" }]),
         P("phone", [{ at: 0, x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L0.end-0.3", x: 960, y: 640, scale: 3, opacity: 1 }, { at: "L1+0.4", x: 960, y: 720, scale: 2.6, opacity: 0 }]),
       ],
-      overlays: [{ type: "callout", at: "L1+0.6", until: "L1.end+0.4", text: "GPS satellite", x: 960, y: 290, side: "right" }],
+      overlays: [{ type: "callout", at: "L1+0.6", until: "L1.end+0.4", text: "GPS satellite", prop: "gps", side: "right" }],
       hooks: [
         { type: "insert", at: "L0+0.6", until: "L1", shot: "phone", screen: "map", title: "GPS signal lost", tone: "day" },
         { type: "glitch", at: "L2+2", dur: 0.4 },
@@ -995,7 +995,7 @@ export const gravityOff24h: EpisodeSpec = {
       weather: { kind: "wind", intensity: 0.7, wind: 0.7 },
       setProps: { tod: "dusk", crowd: "float", crowdCount: 9 },
       grade: "cool",
-      hud: { primary: "HOUR 0 / 24", tag: "MINUTE 2", secondary: "ALTITUDE {n} M", count: { from: 20, to: 70, ease: "linear" } },
+      hud: { primary: "HOUR 0 / 24", tag: "MINUTE 2", secondary: "ALTITUDE {n} M", count: { from: 1, to: 23, ease: "linear" } },
       overlays: [
         { type: "meter", at: "L1+3", until: "L2+1", actor: "pip", label: "Panic", from: 40, to: 97, tone: "alert" },
       ],
@@ -1004,11 +1004,14 @@ export const gravityOff24h: EpisodeSpec = {
         "And you are not in one. You let go of the lamp post to grab your phone, and now you are drifting up the side of your building.",
         "Fourth floor. Fifth. Sixth. The roof is coming up fast.",
       ],
+      // the climb happens BESIDE his building: the camera rises with him (headroom lets it leave the street),
+      // framed so the wall and its floor numbers sit right of him and floors 4 / 5 / 6 pass on the words.
       camera: [
         { at: 0, x: 1800, y: 600, zoom: 1 },
-        { at: "end", x: 1800, y: 300, zoom: 1.1 },
+        { at: "end", x: 1800, y: 600, zoom: 1.1 },
       ],
-      follow: [{ actor: "pip", at: "L1:drifting", dx: 0, dy: -40 }],
+      headroom: 1800,
+      follow: [{ actor: "pip", at: "L1:drifting", dx: 260, dy: -20 }],
       actors: [
         F("pip", "pip", [
           // both hands on the lamp post, streaming in the wind ...
@@ -1020,14 +1023,34 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L1:grab-0.2", x: 1803, y: 482, rot: -56, grip: { F: null } },
           { at: "L1:phone", pose: "reachUp", expr: "happy", grip: { F: { prop: "phone" } }, hang: false },
           { at: "L1:phone+0.5", x: 2150, y: 520, rot: -30, ease: "push" },
-          // ... and nothing holds him any more: up the side of the building
+          // ... and nothing holds him any more: up the side of the building (facade floor n is centred on
+          // y = 840 - (n - 0.5) * 280; his key y sits ~130 below that so his BODY, not his feet, is on the floor): floor 4 under the freeze, then 5 / 6 / 7 on "Fifth" / "Sixth" / "roof",
+          // and he is level with the parapet, a hand's width off the wall, as the scene cuts to the roof.
           { at: "L1:drifting", x: 2160, y: 470, expr: "scared", pose: "starfish", motion: "flail" },
-          { at: "end", x: 2190, y: -60, rot: -10, ease: "in" },
+          { at: "L1:building", x: 2170, y: -10, rot: -14, ease: "linear" },
+          { at: "L1:building+1.6", x: 2170, y: -10 },
+          { at: "L2:Fifth", x: 2175, y: -290, rot: -8, ease: "linear" },
+          { at: "L2:Sixth", x: 2180, y: -570, ease: "linear" },
+          { at: "L2:roof", x: 2185, y: -850, rot: -12, ease: "linear" },
+          { at: "end", x: 2200, y: -1200, rot: -10, ease: "in" },
         ]),
       ],
       props: [
         P("lampPost", [{ at: 0, x: 1700, y: 850 }], { layer: "back", id: "driftLamp" }),
-        P("phone", [{ at: 0, x: 2080, y: 560, rot: 20 }, { at: "L1:phone", x: 2060, y: 420, rot: 30, ease: "linear" }, { at: "L1:drifting", x: 2065, y: 410 }, { at: "end", x: 2095, y: -115, rot: 40, ease: "in" }], { drift: true, id: "phone" }),
+        // his building, close up: 7 floors with number plates, left edge just right of his path
+        P("facade", [{ at: 0, x: 2290, y: 840 }], { layer: "back", id: "facade" }),
+        // the phone stays in his hand: same keys as Pip, offset (-95, -60)
+        P("phone", [
+          { at: 0, x: 2080, y: 560, rot: 20 },
+          { at: "L1:phone", x: 2060, y: 420, rot: 30, ease: "linear" },
+          { at: "L1:drifting", x: 2065, y: 410 },
+          { at: "L1:building", x: 2075, y: -70, ease: "linear" },
+          { at: "L1:building+1.6", x: 2075, y: -70 },
+          { at: "L2:Fifth", x: 2080, y: -350, ease: "linear" },
+          { at: "L2:Sixth", x: 2085, y: -630, ease: "linear" },
+          { at: "L2:roof", x: 2090, y: -910, ease: "linear" },
+          { at: "end", x: 2105, y: -1260, rot: 40, ease: "in" },
+        ], { drift: true, id: "phone" }),
       ],
       hooks: [
         { type: "insert", at: "L1:phone+0.3", dur: 1.5, shot: "phone", screen: "message", title: "Theo", text: "where are you??|HOLD ON TO SOMETHING", tone: "dusk" },
@@ -1387,8 +1410,12 @@ export const gravityOff24h: EpisodeSpec = {
       weather: { kind: "storm", intensity: 1 },
       setProps: { tod: "dusk" },
       setKeys: [
-        { at: 0, lift: 1 },
-        { at: "end", lift: 0.05, ease: "in" },
+        // the lifted water hangs there until "water", then drops in well under a second (falling water is
+        // never a slow drift), and the ocean rain keeps coming down through the rest of the scene.
+        { at: 0, lift: 1, fall: 0 },
+        { at: "L2:water", lift: 1, fall: 0 },
+        { at: "L2:water+0.4", fall: 1 },
+        { at: "L2:water+0.7", lift: 0, ease: "in" },
       ],
       grade: "alarm",
       hud: hud("HOUR 24 / 24", "7:01 AM"),
@@ -1444,8 +1471,8 @@ export const gravityOff24h: EpisodeSpec = {
         "And the tides on every beach will be a little different, forever.",
       ],
       camera: [{ at: 0, x: 960, y: 540, zoom: 1 }, { at: "end", x: 1100, y: 500, zoom: 1.1 }],
-      props: [P("satellite", [{ at: 0, x: 1500, y: 300, rot: -14, scale: 0.35 }, { at: "end", x: 1900, y: 180, rot: -20, scale: 0.25 }])],
-      overlays: [{ type: "callout", at: "L0+1", until: "L0.end", text: "Space station", x: 1560, y: 290, side: "left" }],
+      props: [P("satellite", [{ at: 0, x: 1500, y: 300, rot: -14, scale: 0.35 }, { at: "end", x: 1900, y: 180, rot: -20, scale: 0.25 }], { id: "station" })],
+      overlays: [{ type: "callout", at: "L0+1", until: "L0.end", text: "Space station", prop: "station", dx: -40, side: "left" }],
       hold: 0.8,
     },
     {
@@ -1470,9 +1497,11 @@ export const gravityOff24h: EpisodeSpec = {
         { at: "end", x: 960, y: 640, zoom: 1.2 },
       ],
       actors: [
-        A("pip", "pip", [{ at: 0, x: 860, y: 885, pose: "sitKnees", motion: "idle", expr: "calm", facing: 1 }, { at: "L2:you", expr: "happy" }]),
-        A("theo", "theo", [{ at: 0, x: 1060, y: 885, pose: "sitKnees", motion: "idle", expr: "calm", facing: 1 }, { at: "L2:Theo", expr: "happy" }]),
+        // sitting ON something: a bench on the roof (on the bare floor the tucked pose read as squatting)
+        A("pip", "pip", [{ at: 0, x: 890, y: 898, pose: "sit", motion: "idle", expr: "calm", facing: 1 }, { at: "L2:you", expr: "happy" }]),
+        A("theo", "theo", [{ at: 0, x: 1060, y: 898, pose: "sit", motion: "idle", expr: "calm", facing: 1 }, { at: "L2:Theo", expr: "happy" }]),
       ],
+      props: [P("bench", [{ at: 0, x: 975, y: 900, scale: 1.25 }], { layer: "back" })],
       hooks: [
         { type: "focus", at: "L1", until: "L1.end", amount: 0.7 },
         { type: "punch", at: 4.4, zoom: 1.06, dur: 2.4 },

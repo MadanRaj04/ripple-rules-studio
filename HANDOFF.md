@@ -1,6 +1,13 @@
 # Handoff: EP02 "What If Earth's Gravity Switched Off for 24 Hours?" (updated 2026-12-04)
 
 ## Done
+- **Post-upload fixes (2026-12-05, EP02 already on YouTube, not re-rendered):** callouts follow moving props
+  (`prop` on callouts, label clamped on screen; toast/bus/GPS/station); actor floor shadows drawn in their own pass
+  before props so they no longer paint over a car in front; roof sitters on a bench with `sit`; the "fourth floor,
+  fifth, sixth" climb restaged beside a new `facade` prop (numbered floors on the words, camera rises via the new
+  scene `headroom`); ocean rain is now fast falling drops (`fall` set key on the ocean set) and the lifted water
+  drops in 0.7 s on "water". Lessons: "Staging checklist" in `references/style-guide.md`. `scripts/probe.mjs`
+  path fixed for Windows.
 - **Natural colours everywhere.** `remotion/src/world/palettes.ts` holds real materials (`mat`) and one
   palette per set (`env`). Bedroom = warm wood/cream, kitchen = white + sage tiles, street = brick/concrete/
   blue sky, park = greens, ocean = blues, orbit = black space + blue Earth, rooftop = tar/concrete/iron.
