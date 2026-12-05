@@ -14,8 +14,12 @@ import { Basis, Ease, Item, V3, floorEllipse, project, track } from "./stage";
  * the world: limbs on their own side of a body with real width and depth (shoulders at the edges of the
  * torso, hips apart), turned to the actor's yaw, feet on the floor or hip on the seat. Seated, the arms
  * are solved by 3D IK so the hands rest on the knees. Every joint goes through the real camera and the
- * body is drawn part by part in depth order: torso as a box (front and side faces, so a turn shows), each
- * limb segment, hands, shoes, hood and head. Only the head is drawn by StickFigure (face, cap, hair).
+ * body is drawn in a fixed LAYER ORDER worked out from which way the body faces the lens (never re-sorted
+ * per frame by depth, which made hands and legs flicker in front of and behind the body):
+ *   facing the lens:  far arm, far leg, hood, torso, near leg, head, near arm
+ *   seated, facing:   hood, (far upper arm when turned well away), torso, far leg, near leg, far arm, head, near arm
+ *   back to the lens: far arm, legs, torso, hood, head, near arm
+ * Only the head is drawn by StickFigure (face, cap, hair).
  */
 export type Actor3Key = {
   t: number;
@@ -89,10 +93,11 @@ const ik2 = (S: V3, T: V3, a: number, b: number, pole: V3): { elbow: V3; hand: V
 const bodyOf = (look: Look) =>
   look.outfit ? { sw: 27, hw: 14, topW: 31, botW: 26, depth: 13, splay: 5 } : { sw: 7, hw: 6, topW: 0, botW: 0, depth: 0, splay: 3 };
 
-type Part = { z: number; node: React.ReactNode };
 type S2 = { x: number; y: number; z: number };
 const f1 = (n: number) => n.toFixed(1);
 const poly = (pts: { x: number; y: number }[]) => pts.map((c, j) => `${j ? "L" : "M"} ${f1(c.x)} ${f1(c.y)}`).join(" ");
+/** the head is drawn this much lower than the rig's head joint, so it sits on the collar instead of floating */
+const HEAD_DROP = 8;
 
 export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const x = num(a.keys, "x", t, 0);
@@ -125,57 +130,79 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const f: V3 = [Math.sin(ry), 0, Math.cos(ry)]; // forward
   const r: V3 = [Math.cos(ry), 0, -Math.sin(ry)]; // the body's right
 
+  /** the skeleton in the world; `near` puts the rig's front limbs on the camera's side of the body */
+  const build = (near: number) => {
+    const W = (q: { x: number; y: number }, lat: number): V3 => [
+      x + (f[0] * q.x + r[0] * lat * near) * s,
+      hipY - q.y * s,
+      z + (f[2] * q.x + r[2] * lat * near) * s,
+    ];
+    // seated knees part a little wider than the hips, feet tucked just inside the knees
+    const kl = (q: { x: number; y: number }) => body.hw + Math.max(0, q.x) * (0.08 + 0.22 * sitK);
+    const neck = W(sk.neck, 0);
+    const headJ = W(sk.headC, 0);
+    const pts = {
+      hip: W(sk.hip, 0),
+      neck,
+      shoulder: W(sk.shoulder, 0),
+      headC: add(headJ, mul(norm(sub(headJ, neck)), -HEAD_DROP * s)),
+      shF: W(sk.shoulder, body.sw),
+      shB: W(sk.shoulder, -body.sw),
+      hipF: W(sk.hip, body.hw),
+      hipB: W(sk.hip, -body.hw),
+      kneeF: W(sk.kneeF, kl(sk.kneeF)),
+      kneeB: W(sk.kneeB, -kl(sk.kneeB)),
+      footF: W(sk.footF, kl(sk.kneeF) * (1 - 0.15 * sitK)),
+      footB: W(sk.footB, -kl(sk.kneeB) * (1 - 0.15 * sitK)),
+      // arms as posed by the rig, hanging a little out from the body
+      elF: W(sk.elbowF, body.sw + body.splay),
+      haF: W(sk.handF, body.sw + body.splay * 1.6),
+      elB: W(sk.elbowB, -body.sw - body.splay),
+      haB: W(sk.handB, -body.sw - body.splay * 1.6),
+    };
+    // seated and idle: hands rest on the knees (3D IK, elbows out and back)
+    if (sitK > 0 && motion === "idle") {
+      const reach = (sh: V3, hp: V3, kn: V3, side: number) => {
+        const target = add(lerp3(hp, kn, 0.78), [0, 9 * s, 0]);
+        return ik2(sh, target, L.upperArm * s, L.foreArm * s, add(add(mul(r, side * near), mul(f, -0.6)), [0, -0.2, 0]));
+      };
+      const rf = reach(pts.shF, pts.hipF, pts.kneeF, 1);
+      const rb = reach(pts.shB, pts.hipB, pts.kneeB, -1);
+      pts.elF = lerp3(pts.elF, rf.elbow, sitK);
+      pts.haF = lerp3(pts.haF, rf.hand, sitK);
+      pts.elB = lerp3(pts.elB, rb.elbow, sitK);
+      pts.haB = lerp3(pts.haB, rb.hand, sitK);
+    }
+    return pts;
+  };
+
+  // the space the body takes up, for the stage's depth sort against furniture (head kept slim in depth so a
+  // sitter's head doesn't count as "inside" the sofa back)
+  const bp = build(1);
+  const lo: V3 = [Infinity, 0, Infinity];
+  const hi: V3 = [-Infinity, -Infinity, -Infinity];
+  for (const [key, q] of Object.entries(bp)) {
+    const m = key === "headC" ? L.headR * s : 14 * s;
+    const mz = key === "headC" ? 18 * s : 14 * s;
+    lo[0] = Math.min(lo[0], q[0] - m);
+    lo[2] = Math.min(lo[2], q[2] - mz);
+    hi[0] = Math.max(hi[0], q[0] + m);
+    hi[1] = Math.max(hi[1], q[1] + (key === "headC" ? L.headR * s : 10));
+    hi[2] = Math.max(hi[2], q[2] + mz);
+  }
+
   return {
     at: [x, hipY, z],
     bias: 40,
+    bounds: [lo, hi],
     draw: [
       floorEllipse(x + f[0] * 34 * sitK, z + f[2] * 34 * sitK, 50 * s, 32 * s, "#1A1410", 0.3),
       {
         kind: "custom",
         render: (B: Basis) => {
-          // the rig's "front" limbs are the ones on the camera's side of the body
-          const toCam: V3 = [B.cam.x - x, 0, B.cam.z - z];
-          const near = dot(r, toCam) >= 0 ? 1 : -1;
-          const W = (q: { x: number; y: number }, lat: number): V3 => [
-            x + (f[0] * q.x + r[0] * lat * near) * s,
-            hipY - q.y * s,
-            z + (f[2] * q.x + r[2] * lat * near) * s,
-          ];
-          // seated knees part a little wider than the hips, feet tucked just inside the knees
-          const kl = (q: { x: number; y: number }) => body.hw + Math.max(0, q.x) * (0.08 + 0.22 * sitK);
-          const pts = {
-            hip: W(sk.hip, 0),
-            neck: W(sk.neck, 0),
-            shoulder: W(sk.shoulder, 0),
-            headC: W(sk.headC, 0),
-            shF: W(sk.shoulder, body.sw),
-            shB: W(sk.shoulder, -body.sw),
-            hipF: W(sk.hip, body.hw),
-            hipB: W(sk.hip, -body.hw),
-            kneeF: W(sk.kneeF, kl(sk.kneeF)),
-            kneeB: W(sk.kneeB, -kl(sk.kneeB)),
-            footF: W(sk.footF, kl(sk.kneeF) * (1 - 0.15 * sitK)),
-            footB: W(sk.footB, -kl(sk.kneeB) * (1 - 0.15 * sitK)),
-            // arms as posed by the rig, hanging a little out from the body
-            elF: W(sk.elbowF, body.sw + body.splay),
-            haF: W(sk.handF, body.sw + body.splay * 1.6),
-            elB: W(sk.elbowB, -body.sw - body.splay),
-            haB: W(sk.handB, -body.sw - body.splay * 1.6),
-          };
-          // seated and idle: hands rest on the knees (3D IK, elbows out and back)
-          if (sitK > 0 && motion === "idle") {
-            const reach = (sh: V3, hp: V3, kn: V3, side: number) => {
-              const target = add(lerp3(hp, kn, 0.78), [0, 9 * s, 0]);
-              return ik2(sh, target, L.upperArm * s, L.foreArm * s, add(add(mul(r, side * near), mul(f, -0.6)), [0, -0.2, 0]));
-            };
-            const rf = reach(pts.shF, pts.hipF, pts.kneeF, 1);
-            const rb = reach(pts.shB, pts.hipB, pts.kneeB, -1);
-            pts.elF = lerp3(pts.elF, rf.elbow, sitK);
-            pts.haF = lerp3(pts.haF, rf.hand, sitK);
-            pts.elB = lerp3(pts.elB, rb.elbow, sitK);
-            pts.haB = lerp3(pts.haB, rb.hand, sitK);
-          }
-
+          const camP: V3 = [B.cam.x, B.cam.y, B.cam.z];
+          const near = dot(r, sub(camP, [x, 0, z])) >= 0 ? 1 : -1;
+          const pts = build(near);
           const pr = (q: V3): S2 | null => {
             const c = project(B, q);
             return c ? { x: c.s[0], y: c.s[1], z: c.z } : null;
@@ -188,10 +215,19 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
           }
           const kk = (B.f / S.hip.z) * s;
 
+          // which way the body faces the lens
+          const viewYaw = Math.atan2(x - B.cam.x, z - B.cam.z);
+          const rel = ry - viewYaw;
+          const fx = Math.sin(rel);
+          const fz = Math.cos(rel);
+          const front = fz < 0.1; // the camera sees the front (or the body is near profile)
+          const sideways = Math.abs(fx);
+          const seated = sitK > 0.5;
+
           // the lap "cheated" to the lens: a thigh pointing at the camera is foreshortened to a stub, so show at
           // least ~60% of its length (knee and foot slide down the screen together, which reads as feet set a
           // little further forward; the hand resting on that knee rides along)
-          if (sitK > 0.5) {
+          if (seated && front) {
             const w = Math.min(1, (sitK - 0.5) * 2);
             for (const [h, kn, ft, ha, el] of [["hipF", "kneeF", "footF", "haF", "elF"], ["hipB", "kneeB", "footB", "haB", "elB"]] as const) {
               const v = { x: S[kn].x - S[h].x, y: S[kn].y - S[h].y };
@@ -213,74 +249,75 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             }
           }
 
-          const parts: Part[] = [];
           // a limb is one piece (no seam at the elbow or knee), drawn as layers: [points, colour, width], each
           // with a thin darker outline that keeps limbs of one colour apart where they cross (arms over a lap)
           type Layer = [S2[], string, number];
-          const limb = (layers: Layer[], key: string, z: number) =>
-            parts.push({
-              z,
-              node: (
-                <g key={key}>
-                  {layers.map(([q, c, w], i) => (
-                    <g key={i}>
-                      <path d={poly(q)} stroke={shade(c, 0.28)} strokeWidth={(w + 3) * kk} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                      <path d={poly(q)} stroke={c} strokeWidth={w * kk} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                    </g>
-                  ))}
+          const limb = (layers: Layer[], extra: React.ReactNode = null) => (
+            <g>
+              {layers.map(([q, c, w], i) => (
+                <g key={i}>
+                  <path d={poly(q)} stroke={shade(c, 0.28)} strokeWidth={(w + 3) * kk} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  <path d={poly(q)} stroke={c} strokeWidth={w * kk} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 </g>
-              ),
-            });
-          const zOf = (...q: S2[]) => q.reduce((m, c) => m + c.z, 0) / q.length;
-          const camDir = (q: V3): V3 => norm(sub([B.cam.x, B.cam.y, B.cam.z], q));
-          const farSide = (q: V3) => dot(sub(q, pts.hip), camDir(pts.hip)) < -2;
+              ))}
+              {extra}
+            </g>
+          );
+          const back = (key: "F" | "B") => key === "B" && sideways > 0.25; // the far limbs sit in shade
 
-          /* arms: skin, sleeve over it; hands */
-          for (const [sh, el, ha, side] of [["shF", "elF", "haF", "F"], ["shB", "elB", "haB", "B"]] as const) {
-            const back = farSide(pts[el]);
-            const skin = back ? look.limbBack : look.limb;
-            const chain = [S[sh], S[el], S[ha]];
-            const top = o ? (back ? shade(o.topColor, 0.14) : tint(o.topColor, 0.08)) : skin;
-            const layers: Layer[] = !o ? [[chain, skin, L.limbWidth]] : o.longSleeves ? [[chain, top, 18]] : [[chain, skin, L.limbWidth], [[S[sh], S[el]], top, 19]];
-            limb(layers, `arm${side}`, zOf(...chain));
-            parts.push({ z: S[ha].z - 3, node: <circle key={`h${side}`} cx={S[ha].x} cy={S[ha].y} r={9 * kk} fill={skin} stroke={shade(skin, 0.28)} strokeWidth={1.5 * kk} /> });
-          }
-          /* legs: trousers over skin; shoes point the way the feet point */
-          for (const [hp2, kn, ft, side] of [["hipF", "kneeF", "footF", "F"], ["hipB", "kneeB", "footB", "B"]] as const) {
-            const back = farSide(pts[kn]);
-            const skin = back ? look.limbBack : look.limb;
-            const pants = o && o.bottom !== "none" && o.bottom !== "skirt" ? (back ? shade(o.bottomColor, 0.16) : o.bottomColor) : null;
+          /* arms (and the far arm split at the elbow, for when its shoulder is behind the body and its hand in front) */
+          const arm = (side: "F" | "B", part: "all" | "upper" | "fore" = "all") => {
+            const [sh, el, ha] = side === "F" ? (["shF", "elF", "haF"] as const) : (["shB", "elB", "haB"] as const);
+            const skin = back(side) ? look.limbBack : look.limb;
+            const top = o ? (back(side) ? shade(o.topColor, 0.14) : tint(o.topColor, 0.08)) : skin;
+            const chain = part === "upper" ? [S[sh], S[el]] : part === "fore" ? [S[el], S[ha]] : [S[sh], S[el], S[ha]];
+            const layers: Layer[] = !o
+              ? [[chain, skin, L.limbWidth]]
+              : o.longSleeves
+                ? [[chain, top, 18]]
+                : part === "fore"
+                  ? [[chain, skin, L.limbWidth]]
+                  : [[chain, skin, L.limbWidth], [[S[sh], S[el]], top, 19]];
+            const hand = part === "upper" ? null : <circle cx={S[ha].x} cy={S[ha].y} r={9 * kk} fill={skin} stroke={shade(skin, 0.28)} strokeWidth={1.5 * kk} />;
+            return limb(layers, hand);
+          };
+          /* legs: trousers over skin; the shoe points the way the foot points */
+          const leg = (side: "F" | "B") => {
+            const [hp2, kn, ft] = side === "F" ? (["hipF", "kneeF", "footF"] as const) : (["hipB", "kneeB", "footB"] as const);
+            const skin = back(side) ? look.limbBack : look.limb;
+            const pants = o && o.bottom !== "none" && o.bottom !== "skirt" ? (back(side) ? shade(o.bottomColor, 0.16) : o.bottomColor) : null;
             const shorts = o?.bottom === "shorts";
             const chain = [S[hp2], S[kn], S[ft]];
             const layers: Layer[] = !pants ? [[chain, skin, L.limbWidth]] : shorts ? [[chain, skin, L.limbWidth], [[S[hp2], S[kn]], pants, 19]] : [[chain, pants, 19]];
-            // standing, the legs sit just behind the hem of the top; seated, the lap comes forward on its own
-            limb(layers, `leg${side}`, zOf(...chain) + 6 * (1 - sitK));
+            let shoe: React.ReactNode = null;
             if (o) {
+              const base = pr(pts[ft]);
               const toe = pr(add(pts[ft], mul(f, 16 * s)));
-              const heel = S[ft];
-              if (toe) {
-                const vx = toe.x - pr(pts[ft])!.x;
-                const vy = toe.y - pr(pts[ft])!.y;
+              if (base && toe) {
+                const vx = toe.x - base.x;
+                const vy = toe.y - base.y;
                 const vl = Math.hypot(vx, vy);
-                const rx = Math.max(vl * 0.75, 9 * kk);
-                const cx = heel.x + vx * 0.45;
-                const cy = heel.y + vy * 0.45 + 2 * kk;
+                const cx = S[ft].x + vx * 0.45;
+                const cy = S[ft].y + vy * 0.45 + 2 * kk;
                 const ang = vl > 0.5 ? (Math.atan2(vy, vx) * 180) / Math.PI : 0;
-                parts.push({
-                  z: Math.min(heel.z, toe.z) - 1,
-                  node: <ellipse key={`s${side}`} cx={cx} cy={cy} rx={rx} ry={7.5 * kk} fill={back ? shade(o.shoes, 0.2) : o.shoes} transform={`rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`} />,
-                });
+                shoe = (
+                  <ellipse cx={cx} cy={cy} rx={Math.max(vl * 0.75, 9 * kk)} ry={7.5 * kk} fill={back(side) ? shade(o.shoes, 0.2) : o.shoes} transform={`rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`} />
+                );
               }
             }
-          }
+            // seen from the front a shoe is in front of its own trouser leg; from behind it is under it
+            return front ? limb(layers, shoe) : <g>{shoe}{limb(layers)}</g>;
+          };
 
           /* torso: a box with real width and depth, so turning the body shows its side */
           const upv = norm(sub(pts.shoulder, pts.hip));
           const fwd0 = norm(cross(r, upv));
           const fw = dot(fwd0, f) < 0 ? mul(fwd0, -1) : fwd0;
+          let torso: React.ReactNode = null;
+          let hood: React.ReactNode = null;
           if (o) {
-            const ext = sitK > 0.5 ? 4 : 12;
-            const topC = add(pts.neck, mul(upv, -4 * s));
+            const ext = seated ? 4 : 12;
+            const topC = pts.neck;
             const botC = add(pts.hip, mul(upv, -ext * s));
             const corner = (c: V3, wdt: number, lat: number, dp: number): V3 => add(add(c, mul(r, lat * wdt * s)), mul(fw, dp * body.depth * s));
             const box = {
@@ -302,6 +339,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
               { q: ["tlb", "trb", "trf", "tlf"], n: upv, color: shade(o.topColor, 0.06) },
             ];
             const center = lerp3(topC, botC, 0.5);
+            const camDir = norm(sub(camP, center));
             const sp = {} as Record<BK, S2>;
             for (const key of Object.keys(box) as BK[]) {
               const q = pr(box[key]);
@@ -310,44 +348,41 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             }
             const nodes: React.ReactNode[] = [];
             for (const [i, fc] of faces.entries()) {
-              if (dot(fc.n, camDir(center)) <= 0) continue;
-              const d = poly(fc.q.map((c) => sp[c])) + " Z";
-              nodes.push(<path key={`f${i}`} d={d} fill={fc.color} stroke={fc.color} strokeWidth={9 * kk} strokeLinejoin="round" />);
+              if (dot(fc.n, camDir) <= 0) continue;
+              nodes.push(<path key={`f${i}`} d={poly(fc.q.map((c) => sp[c])) + " Z"} fill={fc.color} stroke={fc.color} strokeWidth={9 * kk} strokeLinejoin="round" />);
               if (fc.front && o.top === "hoodie") {
                 // drawstrings and the front pocket, laid on the front face
                 const at = (u2: number, v2: number) => pr(lerp3(lerp3(box.tlf, box.trf, u2), lerp3(box.blf, box.brf, u2), v2));
                 const acc = o.accent ?? tint(o.topColor, 0.5);
-                const st = [at(0.42, 0.06), at(0.42, 0.3), at(0.56, 0.06), at(0.55, 0.28)];
+                const st = [at(0.42, 0.08), at(0.42, 0.32), at(0.56, 0.08), at(0.55, 0.3)];
                 const pk = [at(0.24, 0.62), at(0.76, 0.62), at(0.8, 0.86), at(0.2, 0.86)];
                 if (st.every(Boolean)) nodes.push(<path key="str" d={`${poly([st[0]!, st[1]!])} ${poly([st[2]!, st[3]!])}`} stroke={acc} strokeWidth={2.6 * kk} strokeLinecap="round" />);
                 if (pk.every(Boolean)) nodes.push(<path key="pk" d={poly(pk as S2[]) + " Z"} fill={shade(o.topColor, 0.16)} />);
               }
             }
-            parts.push({ z: pr(center)!.z + 4, node: <g key="torso">{nodes}</g> });
+            torso = <g>{nodes}</g>;
             if (o.top === "hoodie") {
-              // the hood bunched behind the neck
-              const hd = pr(add(add(pts.neck, mul(fw, -15 * s)), mul(upv, 3 * s)));
-              if (hd) parts.push({ z: hd.z + 2, node: <ellipse key="hood" cx={hd.x} cy={hd.y} rx={24 * kk} ry={13 * kk} fill={shade(o.topColor, 0.22)} /> });
+              // the hood bunched at the back of the neck
+              const hd = pr(add(add(pts.neck, mul(fw, -14 * s)), mul(upv, -2 * s)));
+              if (hd) hood = <ellipse cx={hd.x} cy={hd.y} rx={24 * kk} ry={12 * kk} fill={shade(o.topColor, 0.22)} />;
             }
           } else {
-            limb([[[S.hip, S.neck], look.limb, L.torsoWidth]], "torso", zOf(S.hip, S.neck) + 3);
+            torso = limb([[[S.hip, S.neck], look.limb, L.torsoWidth]]);
           }
+          let scarfBand: React.ReactNode = null;
+          let scarfTail: React.ReactNode = null;
           if (look.scarf) {
             const a1 = pr(add(pts.neck, mul(r, -15 * s)));
             const b1 = pr(add(pts.neck, mul(r, 15 * s)));
             const t0 = pr(add(add(pts.neck, mul(r, -9 * s)), mul(fw, 6 * s)));
             const t1 = pr(add(add(add(pts.neck, mul(r, -16 * s)), mul(fw, 9 * s)), [0, -40 * s, 0]));
             if (a1 && b1 && t0 && t1) {
-              parts.push({ z: t0.z - 1, node: <path key="sct" d={poly([t0, t1])} stroke={shade(look.scarf, 0.12)} strokeWidth={13 * kk} strokeLinecap="round" /> });
-              parts.push({ z: S.neck.z - 2, node: <path key="scb" d={poly([a1, b1])} stroke={look.scarf} strokeWidth={17 * kk} strokeLinecap="round" /> });
+              scarfTail = <path d={poly([t0, t1])} stroke={shade(look.scarf, 0.12)} strokeWidth={13 * kk} strokeLinecap="round" />;
+              scarfBand = <path d={poly([a1, b1])} stroke={look.scarf} strokeWidth={17 * kk} strokeLinecap="round" />;
             }
           }
 
           /* head: StickFigure draws it (face, cap, hair), turned by the angle between yaw and the lens */
-          const viewYaw = Math.atan2(x - B.cam.x, z - B.cam.z);
-          const rel = ry - viewYaw;
-          const fx = Math.sin(rel);
-          const fz = Math.cos(rel);
           const facing: 1 | -1 = fx >= 0 ? 1 : -1;
           const turn = fz < 0 ? Math.min(1, Math.atan2(-fz, Math.abs(fx)) / (Math.PI / 2)) : 0;
           const map: Record<keyof Joints, keyof typeof S> = {
@@ -360,28 +395,52 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             joints[key] = { x: (facing * (q.x - S.hip.x)) / kk, y: (q.y - S.hip.y) / kk };
           }
           const side = light ? (((light.x > S.hip.x ? 1 : -1) * facing) as 1 | -1) : null;
-          parts.push({
-            z: S.headC.z - 6,
-            node: (
-              <g key="head" transform={`translate(${f1(S.hip.x)} ${f1(S.hip.y)}) scale(${(kk * facing).toFixed(4)} ${kk.toFixed(4)})`}>
-                <StickFigure
-                  part="head"
-                  pose={p}
-                  expression={expr}
-                  look={a.look}
-                  t={t}
-                  seed={seed}
-                  grounded={false}
-                  turn={turn}
-                  joints={joints}
-                  light={light && side ? { side, color: light.color, strength: light.strength ?? 0.8 } : null}
-                  life={{ blink: blinkAmount(t, seed), look: saccade(t, seed) }}
-                />
-              </g>
-            ),
-          });
-          parts.sort((p1, p2) => p2.z - p1.z);
-          return <g>{parts.map((q) => q.node)}</g>;
+          const head = (
+            <g transform={`translate(${f1(S.hip.x)} ${f1(S.hip.y)}) scale(${(kk * facing).toFixed(4)} ${kk.toFixed(4)})`}>
+              <StickFigure
+                part="head"
+                pose={p}
+                expression={expr}
+                look={a.look}
+                t={t}
+                seed={seed}
+                grounded={false}
+                turn={turn}
+                joints={joints}
+                light={light && side ? { side, color: light.color, strength: light.strength ?? 0.8 } : null}
+                life={{ blink: blinkAmount(t, seed), look: saccade(t, seed) }}
+              />
+            </g>
+          );
+
+          /* the layer order (see the note at the top) */
+          let order: React.ReactNode[];
+          if (front && seated) {
+            const splitFar = sideways > 0.55; // turned well away: the far shoulder is behind the body
+            order = [
+              hood,
+              splitFar ? arm("B", "upper") : null,
+              torso,
+              scarfTail,
+              leg("B"),
+              leg("F"),
+              splitFar ? arm("B", "fore") : arm("B"),
+              scarfBand,
+              head,
+              arm("F"),
+            ];
+          } else if (front) {
+            order = [arm("B"), leg("B"), hood, scarfTail, torso, leg("F"), scarfBand, head, arm("F")];
+          } else {
+            order = [arm("B"), leg("B"), leg("F"), scarfTail, torso, hood, scarfBand, head, arm("F")];
+          }
+          return (
+            <g>
+              {order.map((n, i) => (
+                <React.Fragment key={i}>{n}</React.Fragment>
+              ))}
+            </g>
+          );
         },
       },
     ],

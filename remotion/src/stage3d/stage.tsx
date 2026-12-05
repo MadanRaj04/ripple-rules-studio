@@ -98,8 +98,21 @@ export type Bill = { kind: "bill"; at: V3; render: (sx: number, sy: number, k: n
 /** anything that needs the camera itself (a character posed in 3D, joint by joint) */
 export type Custom3 = { kind: "custom"; render: (B: Basis) => React.ReactNode };
 export type Drawable = Poly | Line3 | Bill | Custom3;
-/** a piece of the set drawn as one unit, sorted with the others by its distance from the camera */
-export type Item = { at: V3; draw: Drawable[]; /** drawn as if this much nearer (sitters in front of their seat) */ bias?: number };
+/**
+ * A piece of the set drawn as one unit. Items are layered by their 3D bounds (worked out from their polygons,
+ * or given): when two boxes are apart along some axis and the camera is on one side, the box on the camera's
+ * side is drawn later, so a mug on a table, a table in front of a sofa or a leg under a table top are always
+ * right whatever the camera does. Items whose bounds overlap (a sitter in a sofa) fall back to distance.
+ * Keep each item a simple solid (a table top and its legs are separate items).
+ */
+export type Item = {
+  at: V3;
+  draw: Drawable[];
+  /** drawn as if this much nearer when the bounds can't decide (sitters in front of their seat) */
+  bias?: number;
+  /** min and max corners of the space it takes up; needed for custom/billboard drawables, else worked out */
+  bounds?: [V3, V3];
+};
 
 const drawOne = (B: Basis, d: Drawable, key: string): React.ReactNode => {
   if (d.kind === "poly") {
@@ -155,22 +168,109 @@ export type StageProps = {
   overlay?: React.ReactNode;
 };
 
+/** bounds from an item's own polygons and lines (none if it has billboards or custom drawings) */
+const autoBounds = (it: Item): [V3, V3] | undefined => {
+  if (it.bounds) return it.bounds;
+  const lo: V3 = [Infinity, Infinity, Infinity];
+  const hi: V3 = [-Infinity, -Infinity, -Infinity];
+  for (const d of it.draw) {
+    const pts = d.kind === "poly" ? d.pts : d.kind === "line" ? [d.a, d.b] : null;
+    if (!pts) return undefined;
+    for (const q of pts) for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k], q[k]);
+      hi[k] = Math.max(hi[k], q[k]);
+    }
+  }
+  return lo[0] <= hi[0] ? [lo, hi] : undefined;
+};
+
+/** +1: a is in front of b (drawn after it), -1: behind, 0: the boxes can't tell (they overlap) */
+const frontOf = (a: [V3, V3], b: [V3, V3], c: V3): number => {
+  const EPS = 0.5;
+  for (let k = 0; k < 3; k++) {
+    if (a[1][k] <= b[0][k] + EPS) {
+      if (c[k] <= a[1][k]) return 1;
+      if (c[k] >= b[0][k]) return -1;
+    } else if (b[1][k] <= a[0][k] + EPS) {
+      if (c[k] >= a[0][k]) return 1;
+      if (c[k] <= b[1][k]) return -1;
+    }
+  }
+  return 0;
+};
+
+/** screen rectangle of a box (null when part of it is behind the camera: treat as overlapping everything) */
+const screenRect = (B: Basis, bx: [V3, V3]): [number, number, number, number] | null => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const p = project(B, [bx[i & 1][0], bx[(i >> 1) & 1][1], bx[(i >> 2) & 1][2]]);
+    if (!p) return null;
+    x0 = Math.min(x0, p.s[0]);
+    y0 = Math.min(y0, p.s[1]);
+    x1 = Math.max(x1, p.s[0]);
+    y1 = Math.max(y1, p.s[1]);
+  }
+  return [x0, y0, x1, y1];
+};
+
+/** painter's order from box separation, falling back to distance; cycles broken by distance */
+export const orderItems = (B: Basis, items: Item[]) => {
+  const c: V3 = [B.cam.x, B.cam.y, B.cam.z];
+  const es = items.map((it) => {
+    const b = autoBounds(it);
+    return { it, d: dist(B, it.at) - (it.bias ?? 0), b, rect: b ? screenRect(B, b) : null };
+  });
+  const n = es.length;
+  const after: number[][] = es.map(() => []);
+  const indeg = new Array(n).fill(0);
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const A = es[i];
+      const Bj = es[j];
+      if (!A.b || !Bj.b) continue;
+      if (A.rect && Bj.rect && (A.rect[2] < Bj.rect[0] || Bj.rect[2] < A.rect[0] || A.rect[3] < Bj.rect[1] || Bj.rect[3] < A.rect[1])) continue;
+      const f = frontOf(A.b, Bj.b, c);
+      if (f > 0) {
+        after[j].push(i);
+        indeg[i]++;
+      } else if (f < 0) {
+        after[i].push(j);
+        indeg[j]++;
+      }
+    }
+  const done = new Array(n).fill(false);
+  const out: typeof es = [];
+  for (let step = 0; step < n; step++) {
+    let pick = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && indeg[i] === 0 && (pick < 0 || es[i].d > es[pick].d)) pick = i;
+    if (pick < 0) for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || es[i].d > es[pick].d)) pick = i;
+    done[pick] = true;
+    out.push(es[pick]);
+    for (const j of after[pick]) indeg[j]--;
+  }
+  // items without bounds (billboards) have no constraints: they come out when they are the farthest left
+  return out;
+};
+
 export const Stage: React.FC<StageProps> = ({ cam, backdrop, under, items, over = [], dof, overlay }) => {
   const u = useUid();
   const B = basis(cam);
-  const sorted = items.map((it) => ({ it, d: dist(B, it.at) - (it.bias ?? 0) })).sort((a, b) => b.d - a.d);
+  const sorted = orderItems(B, items);
   const far = dof && dof.blur > 0.3 ? dof.focus + (dof.range ?? 250) : Infinity;
-  const back = sorted.filter((s) => s.d > far);
-  const front = sorted.filter((s) => s.d <= far);
-  const draw = (list: typeof sorted, tag: string) =>
-    list.map((s, i) => <g key={`${tag}${i}`}>{s.it.draw.map((d, j) => drawOne(B, d, `${tag}${i}_${j}`))}</g>);
+  // depth of field: the leading run of far items goes under the blur with the room; any far item that has to
+  // be drawn after a sharp one (it stands in front of it) gets its own blurred group, so the layering holds
+  let lead = 0;
+  while (lead < sorted.length && sorted[lead].d > far) lead++;
+  const one = (s: (typeof sorted)[number], i: number) => <g key={`i${i}`}>{s.it.draw.map((d, j) => drawOne(B, d, `i${i}_${j}`))}</g>;
+  const blurF = `url(#stageDof${u})`;
   const bg = (
     <>
       {backdrop}
       {under.map((d, i) => drawOne(B, d, `u${i}`))}
-      {draw(back, "b")}
+      {sorted.slice(0, lead).map(one)}
     </>
   );
+  const rest = sorted.slice(lead).map((s, i) => (s.d > far ? <g key={`r${i}`} filter={blurF}>{one(s, i + lead)}</g> : one(s, i + lead)));
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
       <defs>
@@ -179,8 +279,8 @@ export const Stage: React.FC<StageProps> = ({ cam, backdrop, under, items, over 
         </filter>
       </defs>
       <g transform={cam.roll ? `rotate(${cam.roll} 960 540)` : undefined}>
-        {far < Infinity ? <g filter={`url(#stageDof${u})`}>{bg}</g> : bg}
-        {draw(front, "f")}
+        {far < Infinity ? <g filter={blurF}>{bg}</g> : bg}
+        {rest}
         {over.map((d, i) => drawOne(B, d, `o${i}`))}
       </g>
       {overlay}

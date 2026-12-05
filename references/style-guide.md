@@ -209,6 +209,9 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   sideways legs), bodies turned 40-50 degrees toward each other (a 3/4 view, as in a conversation), both arms visible with
   hands resting on the knees, rather than square to the lens. A lap pointed straight at
   the camera reads as tiny legs: angle the body or raise the camera.
+- Layering must hold from every camera angle: a prop on a table stays on top of it, table legs stay under
+  the top, hands resting on knees stay in front of the legs, the far arm of a turned body goes behind it,
+  heads sit on the collar. Check stills from each shot and during camera moves, not just one angle.
 - The engine for this is `src/stage3d/` (see HANDOFF); the pilot is the `Pilot25D` composition.
 
 ## Don't

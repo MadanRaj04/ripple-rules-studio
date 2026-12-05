@@ -140,26 +140,30 @@ const furniture = (t: number, u: string): Item[] => {
   // sofa facing the camera
   const sx0 = -400;
   const sx1 = 100;
-  // seat top at 80: a sitter's lower leg (~75) reaches the floor from there. Sorted from its backrest, so
-  // anyone sitting on it draws in front of it
-  items.push({ at: [(sx0 + sx1) / 2, 120, 1245], draw: [...box([sx0, 14, 1130], [sx1, 84, 1250], C.sofa, { top: tint(C.sofa, 0.12) }), ...box([sx0, 84, 1210], [sx1, 236, 1260], shade(C.sofa, 0.05))] });
+  // seat (top at 84: a sitter's feet reach the floor) and backrest are separate solids, so the stage can layer
+  // each against the sitters and the table; sitters sort from the backrest, so they draw in front of the sofa
+  items.push({ at: [(sx0 + sx1) / 2, 50, 1190], draw: box([sx0, 14, 1130], [sx1, 84, 1250], C.sofa, { top: tint(C.sofa, 0.12) }) });
+  items.push({ at: [(sx0 + sx1) / 2, 160, 1245], draw: box([sx0, 84, 1210], [sx1, 236, 1260], shade(C.sofa, 0.05)) });
   items.push({ at: [sx0 - 20, 70, 1190], draw: box([sx0 - 44, 0, 1120], [sx0, 160, 1262], shade(C.sofa, 0.08)) });
   items.push({ at: [sx1 + 20, 70, 1190], draw: box([sx1, 0, 1120], [sx1 + 44, 160, 1262], shade(C.sofa, 0.08)) });
   // seat cushions seam
   items.push({ at: [-150, 81, 1240], draw: [{ kind: "line", a: [-150, 84.5, 1132], b: [-150, 84.5, 1210], stroke: shade(C.sofa, 0.3), width: 3 }] });
   // coffee table
-  const table: Drawable[] = [...box([-360, 56, 820], [60, 70, 980], mat.walnut, { top: mat.oak })];
-  for (const [x, z] of [[-340, 840], [40, 840], [-340, 960], [40, 960]] as [number, number][]) table.push(...box([x - 8, 0, z - 8], [x + 8, 56, z + 8], mat.walnutDark));
-  items.push({ at: [-150, 50, 900], draw: table });
-  // mugs + a plate on the table
-  items.push({ at: [-250, 76, 880], draw: [...box([-270, 70, 870], [-240, 104, 898], "#E9E4DA"), ...box([-90, 70, 900], [-60, 100, 926], "#5F7A64")] });
+  // coffee table: the top and each leg are their own solids (legs are under the top from any angle)
+  items.push({ at: [-150, 63, 900], draw: box([-360, 56, 820], [60, 70, 980], mat.walnut, { top: mat.oak }) });
+  for (const [x, z] of [[-340, 840], [40, 840], [-340, 960], [40, 960]] as [number, number][]) items.push({ at: [x, 28, z], draw: box([x - 8, 0, z - 8], [x + 8, 56, z + 8], mat.walnutDark) });
+  // two mugs on the table
+  items.push({ at: [-255, 87, 884], draw: box([-270, 70, 870], [-240, 104, 898], "#E9E4DA") });
+  items.push({ at: [-75, 85, 913], draw: box([-90, 70, 900], [-60, 100, 926], "#5F7A64") });
   // cabinet on the left wall + lamp on it
   items.push({ at: [-960, 190, 600], draw: box([-1000, 0, 320], [-920, 380, 880], mat.walnut, { top: mat.oak }) });
-  items.push({ at: [-960, 420, 760], draw: [...box([-980, 380, 740], [-940, 470, 780], "#E9DFCB"), ...box([-990, 470, 728], [-930, 520, 792], "#F2D9A4")] });
+  items.push({ at: [-960, 425, 760], draw: box([-980, 380, 740], [-940, 470, 780], "#E9DFCB") });
+  items.push({ at: [-960, 495, 760], draw: box([-990, 470, 728], [-930, 520, 792], "#F2D9A4") });
   // kitchenette counter (back right) + coffee machine
-  items.push({ at: [800, 100, 1650], draw: [...box([560, 0, 1520], [1000, 190, 1800], "#E9E4DA", { top: "#A9A9A2" }), ...box([700, 190, 1690], [800, 300, 1770], "#36383C")] });
+  items.push({ at: [780, 95, 1660], draw: box([560, 0, 1520], [1000, 190, 1800], "#E9E4DA", { top: "#A9A9A2" }) });
+  items.push({ at: [750, 245, 1730], draw: box([700, 190, 1690], [800, 300, 1770], "#36383C") });
   // plants in pots (billboards)
-  for (const [x, z, s] of [[-860, 1640, 1.2], [860, 1300, 1.0], [-820, 300, 1.4]] as [number, number, number][]) items.push({ at: [x, 80, z], draw: [floorEllipse(x, z, 70 * s, 36 * s, "#1A1410", 0.3), plantBill([x, 0, z], s, t)] });
+  for (const [x, z, s] of [[-860, 1640, 1.2], [860, 1300, 1.0], [-820, 300, 1.4]] as [number, number, number][]) items.push({ at: [x, 80, z], bounds: [[x - 60 * s, 0, z - 36 * s], [x + 60 * s, 230 * s, z + 36 * s]], draw: [floorEllipse(x, z, 70 * s, 36 * s, "#1A1410", 0.3), plantBill([x, 0, z], s, t)] });
   // pendant lamps: cord, shade, warm glow
   for (const x of [-450, 450]) {
     const z = 950;

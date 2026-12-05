@@ -4,11 +4,17 @@
 - **2.5D stage + pilot (2026-12-05).** `remotion/src/stage3d/stage.tsx` is a true perspective renderer for flat-
   coloured 3D sets: camera with position, yaw, pitch, fov; near-plane clipping (the camera can fly through a
   window); back-face culling and one-light flat shading; boxes, quads with holes (windows), floor ellipses;
-  painter's sort of furniture and characters by distance; depth of field (everything past focus + range is
+  painter's sort by 3D bounding boxes (`orderItems`: two boxes apart along an axis with the camera on
+  one side are ordered by that, then a topological sort; overlapping boxes fall back to distance + bias), so
+  each item must be ONE simple solid (table top and legs, mugs, sofa seat and back are separate items; give
+  `bounds` for billboards and custom drawings); depth of field (everything past focus + range is
   blurred). `stage3d/actor3d.tsx` is a 3D rig: the rig's pose angles give the skeleton in the body's plane,
   then it is built in the world with real body width and depth (shoulders at the torso's edges, hips apart),
   turned to the actor's yaw, feet on the floor or hip on the seat. Seated + idle, 3D two-bone IK rests the
-  hands on the knees. Every joint is projected and the body is drawn part by part in depth order: torso as a
+  hands on the knees. Every joint is projected and the body is drawn in a FIXED layer order chosen from which way it faces
+  the lens (facing: far arm, far leg, hood, torso, near leg, head, near arm; seated: torso, legs, then arms
+  resting on the knees, the far upper arm behind the body when turned well away; back to the lens: arms and
+  legs behind the torso) - never re-sorted per frame by depth, which made hands and legs flicker. Parts: torso as a
   box (front + side faces, so a 3/4 turn shows; hoodie strings/pocket on the front face, hood behind the
   neck), each arm and leg as one outlined piece, hands, shoes pointing along the feet. Only the head comes
   from StickFigure (`part="head"`). Seated pose SIT3: thighs slope to the knee, default seat height puts the
