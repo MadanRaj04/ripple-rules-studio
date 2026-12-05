@@ -64,6 +64,34 @@ const queue = (n: number, skip: number[] = []): Actor3Spec[] =>
       keys: [{ at: 0, x: 1100 + (r01(i, 7) - 0.5) * 60, z: 820 - i * 160, yaw: (r01(i, 8) - 0.5) * 30, pose: r01(i, 9) > 0.7 ? "think" : "stand", motion: "idle" }],
     }));
 
+/**
+ * Tram riders climbing out after the blackout (street room, tram stopped with its front at `zf`): each steps out of a
+ * right-hand door (x 600, doors at zf-1000 and zf-3000), then walks to its spot: round the front of the tram into
+ * the road, or along the pavement. They walk at ~290/s and stop where they are; all look up on "L6:look".
+ */
+const riders = (zf: number, n: number): Actor3Spec[] =>
+  Array.from({ length: n }, (_, i) => {
+    const door = zf + (i % 2 ? -3000 : -1000);
+    const t0 = 0.2 + Math.floor(i / 2) * 0.35;
+    const front = i % 2 === 0; // the front door's riders go round the front, into the middle of the street
+    const tx = front ? -420 + r01(i, 52) * 620 : 840 + r01(i, 53) * 300;
+    const tz = front ? zf + 500 + r01(i, 54) * 600 : door - 200 + r01(i, 55) * 1000;
+    const pts: [number, number][] = [[520, door], [760, door + 40]];
+    if (front) pts.push([760, zf + 140]);
+    pts.push([tx, tz]);
+    let t = t0;
+    const keys: Actor3Spec["keys"] = [{ at: `L4:climbs+${t.toFixed(2)}`, x: pts[0][0], z: pts[0][1], yaw: 90, pose: "stand", expr: "neutral", motion: "walk" }];
+    for (let k = 1; k < pts.length; k++) {
+      const [ax, az] = pts[k - 1];
+      const [bx, bz] = pts[k];
+      t += Math.hypot(bx - ax, bz - az) / 290;
+      keys.push({ at: `L4:climbs+${t.toFixed(2)}`, x: bx, z: bz, yaw: (Math.atan2(bx - ax, bz - az) * 180) / Math.PI, ease: "linear" });
+    }
+    keys.push({ at: `L4:climbs+${(t + 0.05).toFixed(2)}`, motion: "idle", yaw: front ? (r01(i, 56) - 0.5) * 100 : -90 + (r01(i, 57) - 0.5) * 90 });
+    keys.push({ at: `L6:look+${(r01(i, 58) * 0.5).toFixed(2)}`, pose: "lookUp", expr: "awe" });
+    return { id: `rider${i}`, look: LOOKS3[(i * 5 + 2) % LOOKS3.length], seed: 200 + i, from: `L4:climbs+${t0.toFixed(2)}`, keys };
+  });
+
 export const noSleep: EpisodeSpec = {
   id: "no-sleep",
   title: "What If Nobody Ever Needed Sleep?",
@@ -684,8 +712,105 @@ export const noSleep: EpisodeSpec = {
     chapter("ch3", 3, "One Free Hour", "Sixty minutes to win back a friend"),
     {
       id: "tram",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 3 / 7", "8:50 PM"),
+      set: "void",
+      hud: { primary: "DAY 3 / 7", tag: "8:50 PM", tags: [{ at: "L2", tag: "8:59 PM" }, { at: "L2:nine", tag: "9:00 PM" }] },
+      setProps: { sky: "night", tram: 1, tramStop: 1, tramMin: 59 },
+      // The tram pulls in to the stop (front at z 2900, its door at 1900 by Pip), waits, and sets off: ease "in"
+      // up to 1000 a second, steady, then the power dies and it brakes to a dead stop (front at 8324). A cubic
+      // ramp of T s covers v·T/3, so the speed never jumps. The blackout rolls down the street as a wave (darkZ).
+      setKeys: [
+        { at: 0, tramZ: -50, tramPax: 1, darkZ: 1e9, power: 1, stars: 0, milky: 0, tramMin: 59 },
+        { at: "L1:hop-4.0", tramZ: 1500, ease: "linear" },
+        { at: "L1:hop-0.5", tramZ: 2900, ease: "out" },
+        { at: "L1:twenty+0.4", tramZ: 2900 },
+        { at: "L2-0.6", tramZ: 3557, ease: "in" },
+        { at: "L3:out", tramZ: 7957, ease: "linear", darkZ: 16000, stars: 0 },
+        { at: "L3:out+1", darkZ: -6000, ease: "linear" },
+        { at: "L3:dead", tramZ: 8324, ease: "out" },
+        { at: "L2", tramMin: 59 },
+        { at: "L2:nine", tramMin: 60 },
+        { at: "L4-0.01", tramPax: 1 },
+        { at: "L4", tramPax: 0, stars: 0.3 },
+        { at: "L5:quiet", stars: 0.6 },
+        { at: "L6", stars: 0.75, milky: 0 },
+        { at: "L7:stars", stars: 1, milky: 1 },
+      ],
+      ambienceOut: "L3:out",
+      stage3d: {
+        room: "street",
+        cam: [
+          // the stop, looking back down the street: Pip under the shelter, the tram pulling in toward us
+          { at: 0, x: 1150, y: 320, z: 3600, yaw: 190, pitch: 3, fov: 52 },
+          { at: "L1:minutes", x: 1150, y: 320, z: 3450, yaw: 192, pitch: 3, fov: 50 },
+          // inside, riding with the tram, from the empty door bay: Pip by the window, the street sliding past
+          { at: "L1:minutes", x: 330, y: 330, z: -930, yaw: 161, pitch: 8, fov: 64, ride: "tramZ", cut: true },
+          { at: "L2-0.1", x: 333, y: 328, z: -950, yaw: 161, pitch: 8, fov: 61, ride: "tramZ", ease: "linear" },
+          // the board over the cab: 8:59 ... 9:00
+          { at: "L2", x: 350, y: 440, z: -1500, yaw: 0, pitch: -5, fov: 44, ride: "tramZ", cut: true },
+          { at: "L2:nine+0.2", x: 350, y: 444, z: -1380, yaw: 0, pitch: -6, fov: 40, ride: "tramZ" },
+          // behind and above the tram as the dark rolls down the street toward us; it stops dead
+          { at: "L3-0.4", x: 350, y: 1000, z: -5900, yaw: 0, pitch: 9, fov: 58, ride: "tramZ", cut: true },
+          { at: "L3:dead+0.6", x: 350, y: 1040, z: -6000, yaw: 0, pitch: 9, fov: 56, ride: "tramZ", ease: "linear" },
+          // everyone climbs out (pavement side)
+          { at: "L4", x: 1150, y: 360, z: 2600, yaw: -12, pitch: 2, fov: 54, cut: true },
+          { at: "L4:panic-0.3", x: 1150, y: 360, z: 2720, yaw: -12, pitch: 2, fov: 52 },
+          // Pip, braced for chaos
+          { at: "L4:panic-0.3", x: 1150, y: 330, z: 7700, yaw: 216, pitch: 2, fov: 52, cut: true },
+          { at: "L5", x: 1140, y: 330, z: 7680, yaw: 216, pitch: 2, fov: 49 },
+          // quiet: high over the pavement, the dead tram, people drifting round its front into the street
+          { at: "L5", x: 1150, y: 900, z: 6300, yaw: -12, pitch: 14, fov: 58, cut: true },
+          { at: "L6", x: 1150, y: 980, z: 6200, yaw: -12, pitch: 15, fov: 58 },
+          // in the middle of the street, in front of the dark tram; they look up ... and so do we
+          { at: "L6", x: 150, y: 170, z: 10500, yaw: 180, pitch: -9, fov: 46, cut: true },
+          { at: "L7:stars", x: 150, y: 170, z: 10420, yaw: 180, pitch: -9, fov: 46 },
+          { at: "L7:back+0.6", x: 150, y: 170, z: 10420, yaw: 180, pitch: -58, fov: 70 },
+          // low behind Pip among them, the sky full of stars; then Pip walks the last two stops
+          { at: "L8", x: 720, y: 200, z: 8420, yaw: -14, pitch: -9, fov: 60, cut: true },
+          { at: "end", x: 720, y: 200, z: 8480, yaw: -13, pitch: -10, fov: 58 },
+        ],
+        actors: [
+          ...crowd(14, 11, 16, [{ x: -1150, spread: 100 }, { x: -880, spread: 60 }]).map((a) => ({ ...a, until: "L4" })),
+          ...riders(8324, 12),
+          {
+            id: "pip",
+            look: "pip",
+            // seated on the tram (floor 12): hip on the seat
+            seatY: 98,
+            keys: [
+              { at: 0, x: 860, z: 2000, yaw: -90, pose: "stand", expr: "neutral", motion: "idle" },
+              { at: "L0:one#2", pose: "think", expr: "determined" },
+              { at: "L1:hop-0.4", x: 860, z: 2000, yaw: -100, pose: "stand", expr: "happy", motion: "walk" },
+              { at: "L1:hop+0.8", x: 600, z: 1900, ease: "linear" },
+              { at: "L1:hop+1.8", x: 360, z: 1620, yaw: -140, ease: "linear" },
+              { at: "L1:It's+0.3", x: 490, z: -1400, yaw: 0, pose: "sit", motion: "idle", ride: "tramZ" },
+              { at: "L2", x: 490, z: -1400, ride: "tramZ", expr: "happy" },
+              { at: "L3:out", x: 490, z: -1400, ride: "tramZ", expr: "shocked" },
+              // out of the front door, onto the pavement
+              { at: "L4", x: 490, z: -1400, yaw: 0, ride: "tramZ", pose: "stand", expr: "worried" },
+              { at: "L4+0.5", x: 380, z: -1300, ride: "tramZ", yaw: 30, motion: "walk" },
+              { at: "L4+1.5", x: 520, z: -1000, ride: "tramZ", yaw: 70 },
+              { at: "L4:panic-0.4", x: 820, z: 7250, yaw: 60 },
+              { at: "L4:panic-0.3", motion: "idle", expr: "scared" },
+              { at: "L4:car", yaw: 15 },
+              { at: "L4:horns", yaw: 100, expr: "worried" },
+              // ... and nothing happens. Round the front of the tram into the street
+              { at: "L4:horns+0.6", x: 820, z: 7250, yaw: 10, expr: "think", motion: "walk" },
+              { at: "L4:horns+4.4", x: 760, z: 8400, ease: "linear" },
+              { at: "L4:horns+7.2", x: 520, z: 9200, yaw: -16, ease: "linear" },
+              { at: "L4:horns+7.3", motion: "idle", yaw: 10, expr: "calm" },
+              { at: "L6:look", pose: "lookUp", expr: "awe" },
+              { at: "L8:walk-0.3", pose: "stand", expr: "calm", yaw: 6 },
+              { at: "L8:walk", x: 520, z: 9200, motion: "walk" },
+              { at: "end", x: 570, z: 9720, ease: "linear" },
+            ],
+          },
+        ],
+      },
+      sfx: [
+        { at: "L2:nine", src: "sfx/tick.wav", volume: 0.5 },
+        { at: "L3:out", src: "sfx/impact.wav", volume: 0.4 },
+        { at: "L3:dead", src: "sfx/impact.wav", volume: 0.25 },
+      ],
       lines: [
         "Eight fifty. You have one hour, and one best friend to win back.",
         "You hop on the tram to Theo's. It's twenty minutes. You'll even be early.",
@@ -700,8 +825,108 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "doorstep",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 3 / 7", "9:24 PM"),
+      set: "void",
+      hud: hud("DAY 3 / 7", "9:24 PM"),
+      // Theo's street in the blackout: stars, the moon, a candle in his hall. The door opens as you arrive, the
+      // warm light spills out onto the step; on "slams" it swings shut and the light goes with it.
+      setProps: { stars: 1, moon: 1, hall: 1 },
+      setKeys: [
+        { at: 0, theoDoor: 0 },
+        { at: "L0:late-0.4", theoDoor: 0 },
+        { at: "L0:late+0.3", theoDoor: 1, ease: "out" },
+        { at: "L6:slams", theoDoor: 1 },
+        { at: "L6:door", theoDoor: 0, ease: "in" },
+      ],
+      stage3d: {
+        room: "terrace",
+        cam: [
+          // from up the street: Pip hurrying along the pavement toward us, Theo's door opening beside them
+          { at: 0, x: -200, y: 320, z: 2200, yaw: 152, pitch: 2, fov: 50 },
+          { at: "L1", x: -160, y: 320, z: 2050, yaw: 152, pitch: 2, fov: 46 },
+          // over Pip's shoulder: Theo in his candlelit doorway, checking his watch
+          { at: "L1", x: 380, y: 420, z: 40, yaw: 64, pitch: 4, fov: 46, cut: true },
+          { at: "L2", x: 400, y: 420, z: 55, yaw: 64, pitch: 4, fov: 43 },
+          // closer on Theo as it all comes out
+          { at: "L2", x: 540, y: 410, z: 110, yaw: 60, pitch: 2, fov: 52, cut: true },
+          { at: "L3", x: 560, y: 410, z: 122, yaw: 60, pitch: 2, fov: 48 },
+          // Pip, from the pavement up the street: the dark road behind
+          { at: "L3", x: 820, y: 360, z: 700, yaw: -168, pitch: 2, fov: 44, cut: true },
+          { at: "L4", x: 810, y: 360, z: 660, yaw: -168, pitch: 2, fov: 40 },
+          // both of them, from the road, turned a little toward Theo's front: him in his doorway, Pip on the pavement
+          { at: "L4", x: 10, y: 340, z: 620, yaw: 114, pitch: 2, fov: 40, cut: true },
+          { at: "L5", x: 40, y: 340, z: 600, yaw: 114, pitch: 2, fov: 38 },
+          // crane up and away: one warm doorway in a dark street, two small people who can't stop
+          { at: "L5", x: -700, y: 500, z: 320, yaw: 90, pitch: 6, fov: 50, cut: true },
+          { at: "L5.end", x: -760, y: 1400, z: 300, yaw: 90, pitch: 32, fov: 50 },
+          // the slam, from up the street; then Pip, alone in the dark
+          { at: "L6", x: 300, y: 340, z: 900, yaw: 142, pitch: 2, fov: 50, cut: true },
+          { at: "L6:Your", x: 330, y: 340, z: 840, yaw: 145, pitch: 2, fov: 44 },
+          { at: "end", x: 420, y: 340, z: 600, yaw: 149, pitch: 2, fov: 36 },
+        ],
+        actors: [
+          {
+            id: "theo",
+            look: "theo",
+            ground: 60,
+            until: "L6:door+0.5",
+            keys: [
+              { at: 0, x: 1250, z: 350, yaw: -110, pose: "stand", expr: "cross", motion: "idle" },
+              { at: "L0:late-0.6", x: 1250, z: 350, motion: "walk" },
+              { at: "L0:late+0.3", x: 960, z: 350, ease: "linear" },
+              { at: "L0:late+0.35", motion: "idle", yaw: -129 },
+              { at: "L1:looks", pose: "watch" },
+              { at: "L1:Four", pose: "stand", expr: "cross" },
+              { at: "L1:explodes", pose: "shout", expr: "angry" },
+              { at: "L2:cancelled", pose: "point" },
+              { at: "L2:years", pose: "armsOut" },
+              { at: "L2:last", pose: "shout" },
+              { at: "L3", pose: "stand", expr: "cross" },
+              { at: "L3:shout+0.2", expr: "shocked" },
+              { at: "L3:back+0.3", expr: "angry", pose: "shout" },
+              { at: "L4:So", pose: "point", expr: "angry" },
+              { at: "L5:Neither", pose: "armsOut" },
+              { at: "L5:started", pose: "shout" },
+              { at: "L5:Neither#2", pose: "point" },
+              { at: "L5:stop", pose: "shout" },
+              // he steps back and slams it (hold his facing until then: numeric keys ease across the whole gap)
+              { at: "L6-0.05", yaw: -129 },
+              { at: "L6", x: 960, z: 350, yaw: 90, pose: "stand", expr: "angry", motion: "walk" },
+              { at: "L6:door-0.15", x: 1200, z: 350, ease: "linear" },
+              { at: "L6:door-0.1", motion: "idle" },
+            ],
+          },
+          {
+            id: "pip",
+            look: "pip",
+            keys: [
+              { at: 0, x: 700, z: -350, yaw: 0, pose: "stand", expr: "worried", motion: "walk" },
+              { at: "L0:late+0.2", x: 700, z: 140, ease: "linear" },
+              { at: "L0:late+0.25", motion: "idle", yaw: 51, expr: "happy" },
+              { at: "L1:Four", expr: "worried" },
+              { at: "L1:explodes", expr: "shocked" },
+              { at: "L2:years", expr: "hurt" },
+              { at: "L3:should", pose: "sad", expr: "sad" },
+              { at: "L3:Instead", pose: "stand", expr: "cross" },
+              { at: "L3:shout", pose: "shout", expr: "angry" },
+              { at: "L4:say", pose: "point" },
+              { at: "L4:mean", pose: "shout" },
+              { at: "L4:So", pose: "stand", expr: "cross" },
+              { at: "L5:Neither", pose: "shout", expr: "angry" },
+              { at: "L5:remember", pose: "armsOut" },
+              { at: "L5:stop", pose: "shout" },
+              { at: "L6:slams", pose: "stand", expr: "shocked" },
+              { at: "L6:door+0.3", expr: "hurt" },
+              { at: "L6:best-0.4", yaw: 51 },
+              { at: "L6:best", pose: "sad", expr: "sad", yaw: -20 },
+            ],
+          },
+        ],
+      },
+      hooks: [
+        { type: "shake", at: "L1:explodes", dur: 0.4, amp: 5 },
+        { type: "shake", at: "L6:door", dur: 0.45, amp: 9 },
+      ],
+      sfx: [{ at: "L6:door", src: "sfx/impact.wav", volume: 0.6 }],
       lines: [
         "You reach Theo's door four minutes late.",
         "He looks at his watch. \"Four minutes,\" he says. Then he *explodes*.",
@@ -714,8 +939,51 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "lost",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 3 / 7", "9:40 PM"),
+      set: "void",
+      hud: hud("DAY 3 / 7", "9:40 PM"),
+      // The same dark street, further along: the corner of the cross street, where Pip lives. The name plate's
+      // letters scramble as the dolly zoom stretches the street away behind Pip ("It's gone").
+      setProps: { stars: 1, moon: 1, hall: 0, sign: "MAPLE ROAD" },
+      setKeys: [
+        { at: 0, signFade: 0 },
+        { at: "L2:years", signFade: 0 },
+        { at: "L2:gone+0.3", signFade: 1 },
+      ],
+      stage3d: {
+        room: "terrace",
+        cam: [
+          // walking beside Pip, from the road (the camera travels at Pip's pace)
+          { at: 0, x: 150, y: 360, z: 2750, yaw: 58, pitch: 2, fov: 54 },
+          { at: "L1", x: 150, y: 360, z: 3990, yaw: 58, pitch: 2, fov: 54, ease: "linear" },
+          // the corner, from across the cross street: Pip stops, looks one way, then the other
+          { at: "L1", x: -300, y: 300, z: 5900, yaw: 146, pitch: 3, fov: 44, cut: true },
+          { at: "L2", x: -280, y: 300, z: 5800, yaw: 146, pitch: 3, fov: 40 },
+          // the name plate: your own street
+          { at: "L2", x: 690, y: 330, z: 4300, yaw: 3, pitch: 12, fov: 40, cut: true },
+          { at: "L2:The", x: 692, y: 326, z: 4330, yaw: 3, pitch: 12, fov: 37 },
+          // the dolly zoom: the camera pulls away as the lens closes in, Pip stays the same size and the street
+          // behind stretches away; the plate's letters scramble
+          { at: "L2:The", x: 600, y: 320, z: 4260, yaw: 0, pitch: 2, fov: 70, cut: true },
+          { at: "L2:gone+0.5", x: 600, y: 320, z: 3450, yaw: 0, pitch: 1, fov: 22 },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            keys: [
+              { at: 0, x: 720, z: 2950, yaw: 0, pose: "stand", expr: "hurt", motion: "walk" },
+              { at: "L0:know", expr: "think" },
+              { at: "L0:angry", expr: "sad" },
+              { at: "L1:stop", x: 480, z: 4560, yaw: -4, ease: "linear" },
+              { at: "L1:stop+0.05", motion: "idle" },
+              { at: "L1:can't", yaw: -80, expr: "worried" },
+              { at: "L1:way", yaw: 80 },
+              { at: "L1:home", yaw: 175, expr: "scared" },
+              { at: "L2:gone", expr: "shocked" },
+            ],
+          },
+        ],
+      },
       lines: [
         "You walk away, shaking. You don't even know why you were so angry.",
         "Then, at the corner, you stop. You can't remember the way home.",

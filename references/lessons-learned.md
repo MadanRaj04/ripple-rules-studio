@@ -192,6 +192,35 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 25. **A dusk sky built from dark blues read as purple.** The glow sky is warm orange-brown
     (`#6A3A24 → #A9582E → #E8904E`).
 
+### EP03 Part 3: tram, doorstep, lost (my own still checks, 2026-12-05)
+
+26. **Never block two people on the camera's line.** Pip stood on the pavement straight in front of Theo's door,
+    so every camera on the road saw one behind the other (wide, over-the-shoulder, two-shot, reverse). Put
+    them at an angle to each other and the road, and shoot a two-shot from beside their axis.
+27. **Numeric keys ease across the whole gap.** Theo's yaw was set as he opened the door and next when he turned
+    to slam it 23 s later: he slowly turned his back on Pip all through the row (the two-shot showed the back of
+    his head). Pip turned 30° in a tram seat and walked sideways to the corner. Add a hold key before each turn.
+28. **Camera and props on its path.** A streetlight in front of Theo's door sliced Pip in four shots; the dolly
+    zoom pulled back through a lamp post 25 cm from the lens (a grey slab across the frame); a stopped tram
+    filled the lens of a camera beside its track. Keep street furniture off the marks and check what lies on
+    and beside a moving camera's path.
+29. **Walkers past the lens.** Tram riders walked their route right past the close-up camera (a giant head) and
+    stopped 50 cm from the last shot's lens. Check every walker's path and end mark against each camera.
+30. **Time the walks.** Riders sent round the far end of a 22 m tram needed 11 s and were still walking when
+    everyone should "stop and look up". Distance / 270-290 a second, per leg.
+31. **A camera inside a vehicle rides it.** Camera keys with `ride: "tramZ"`; inside, shoot from the empty door
+    bay, not from a seat (the first try sat on the row in front). Seated passengers need the vehicle's floor:
+    the tram's low floor (6 cm) lets everyone keep ground 0.
+32. **A narrow lens on small text cuts it.** The departure board at fov 28 lost "9:00" off the edge: frame the
+    board with room (fov 40-44).
+33. **One box round a streetlight reaches over the road** and tangles with anything driving under the arm: the
+    pole and the arm are separate items now.
+34. **3D scenes were silent.** Their set is `void`, which has no ambience bed; the bed now comes from the room,
+    and `ambienceOut` lets the city fall quiet on a word.
+35. **"L1:hop-4" does not parse.** Write whole-number offsets with a decimal ("L1:hop-4.0").
+36. **The blackout wave reads best from behind a moving vehicle:** keep the lit part of the street in frame; a
+    wide that looks past the near buildings only shows the dark half.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

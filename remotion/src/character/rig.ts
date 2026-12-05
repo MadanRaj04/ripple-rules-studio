@@ -105,6 +105,14 @@ export const POSES = {
   holdHead: P({ lean: 14, head: 12, sF: 193, eF: -48, sB: -40, eB: 20, hF: -6, kF: -8, hB: 8, kB: -10, hc: 0 }),
   /** kicking off a surface with the feet: legs bent, ready to spring */
   crouchFloat: P({ lean: 20, head: -10, sF: 120, eF: 20, sB: 100, eB: 30, hF: 110, kF: -120, hB: 96, kB: -110 }),
+  /** chin up, looking at the sky (the stars coming back) */
+  lookUp: P({ lean: -8, head: -30, sB: 6, eB: 8, sF: -2, eF: 10 }),
+  /** front wrist raised across the body, head down: checking a watch */
+  watch: P({ lean: 4, head: 20, sF: 46, eF: 104, sB: 34, eB: 70 }),
+  /** leaning in, fists low and forward: shouting at someone */
+  shout: P({ lean: 10, head: -6, sF: 28, eF: 34, sB: 22, eB: 30, hF: -9, kF: 0, hB: 9, kB: -4 }),
+  /** arms flung out wide, palms up: "for YEARS" */
+  armsOut: P({ lean: 2, head: -8, sF: 70, eF: 10, sB: -64, eB: -10, hF: -9, kF: 0, hB: 9, kB: -4 }),
 } satisfies Record<string, Pose>;
 
 export type PoseName = keyof typeof POSES;

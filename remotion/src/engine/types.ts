@@ -169,6 +169,8 @@ export type HudSpec = {
   primary: string;
   /** e.g. "7:00 AM" — inline small tag after primary */
   tag?: string;
+  /** the tag changes on a word (a clock passing nine): each key replaces it from its time on */
+  tags?: { at: At; tag: string }[];
   /** second line, may contain {n} which is replaced by an animated counter */
   secondary?: string;
   /** animated {n}: either from/to over at..until, or explicit keys for multi-stage counts */
@@ -300,6 +302,8 @@ export type SceneSpec = {
   enter?: "cut" | "ripple" | "fade" | "whip";
   /** ambient sound bed: a file under public/amb (no extension), or false for silence. Default: from weather/set */
   ambience?: string | false;
+  /** fade the ambience bed out from this word over ~2 s (the city goes quiet) */
+  ambienceOut?: At;
   /** minimum scene length in seconds (for silent beats) */
   minSeconds?: number;
   /** extra seconds after the last line */
@@ -324,6 +328,8 @@ export type Cam3Key = {
   roll?: number;
   ease?: "linear" | "inOut" | "in" | "out";
   cut?: boolean;
+  /** ride a moving set value ("tramZ"): z is relative to it, so the camera travels inside a vehicle */
+  ride?: string;
   /** depth of field: distance in focus and the blur beyond it (px) */
   focus?: number;
   blur?: number;
@@ -339,6 +345,8 @@ export type Actor3SpecKey = {
   expr?: ExpressionName;
   motion?: Motion;
   ease?: "linear" | "inOut" | "in" | "out";
+  /** ride a moving set value ("tramZ"): z is relative to it (a passenger in a moving tram) */
+  ride?: string;
 };
 export type Actor3Spec = {
   id: string;

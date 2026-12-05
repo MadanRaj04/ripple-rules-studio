@@ -118,7 +118,7 @@ with depth of field, a crane, and fly-ins through windows.
   - Default seat height is ~86, with the feet flat on the floor.
 - The reference scene is `src/compositions/Pilot25D.tsx` (Dev folder).
 - **In an episode, a scene uses the stage with `stage3d: { room, cam, actors }`** (set `set: "void"`):
-  - `room` names a builder in `src/stage3d/rooms/` (`bedroom`, `office`, `street`). The scene's `setProps`/`setKeys`
+  - `room` names a builder in `src/stage3d/rooms/` (`bedroom`, `office`, `street`, `terrace`). The scene's `setProps`/`setKeys`
     are the room's options (a curtain opening on a word, the wall clock's `hour` racing for a time-lapse).
   - `cam` is a list of word-anchored keys `{at, x, y, z, yaw, pitch, fov, ease, cut, focus, blur}`. A key
     eases in from the one before; `cut: true` is a hard cut. Punch-ins and the retention creep narrow fov.
@@ -133,6 +133,17 @@ with depth of field, a crane, and fly-ins through windows.
     Wide decals (signs, screens) go through `decal()`, which splits them into ~50-unit perspective strips.
   - Crowds walk at 250–290 units/s with linear keys (the rig's walk cycle covers ~270–290/s).
   - Scene `hold` adds seconds after the last line (a reply on the last word needs ~1.2 s before the iris).
+  - **Riding a vehicle:** a camera key or actor key with `ride: "tramZ"` takes its z relative to that moving set
+    value, so the camera travels inside the tram and a seated passenger stays in their seat. Never hand-sync.
+    Keep a vehicle's speed continuous: ease "in" to cruise, "linear" at cruise, "out" to stop (a cubic ramp
+    of T s covers v·T/3).
+  - The street also has the tram (`tram`, `tramZ`, `tramPax`, `tramMin`, `tramStop`) and the blackout as a wave
+    (`darkZ`: lights beyond it are off; key it down the street). `terrace` is a dark residential street of
+    terraced houses: Theo's candlelit hall and front door (`theoDoor` 0..1 swings it; `hall`), moon, stars,
+    a corner street-name plate whose letters scramble (`sign`, `signFade`). Stars and the Milky Way are
+    `starDome()` in `rooms/sky.tsx`.
+  - **Hold numeric keys before a turn.** A yaw set at 2 s and the next at 25 s eases across all 23 s: the
+    actor drifts round mid-argument. Add a key with the old value just before every turn.
 - Before calling a 3D scene done, check stills of every shot and during camera moves. Look for:
   - feet on the floor and hips on seats;
   - heads on collars;

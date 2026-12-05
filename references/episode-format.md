@@ -36,7 +36,7 @@ The episode file must keep **type-only imports** (`import type ...`) so `scripts
 | `"L2.end"` | when line 2 finishes |
 | `"L2:phone"` | when the word "phone" is spoken in line 2 (first match, case-insensitive, punctuation ignored) |
 | `"L1:next#2"` | the 2nd "next" in line 1 |
-| `"L2:Together+0.3"` | offset from a word (several offsets are summed: `"L2:pull+0.5-0.1"`) |
+| `"L2:Together+0.3"` | offset from a word (several offsets are summed: `"L2:pull+0.5-0.1"`). Write a whole-number offset with a decimal: `"L1:hop-4.0"` (`"L1:hop-4"` does not parse) |
 | `"end"`, `"end-1"` | scene end |
 | `"start+1"` | same as `1` |
 
@@ -55,7 +55,7 @@ and `node scripts/retention.mjs <episode>` resolves every anchor, so run it afte
 | `set` | `bedroom` `street` `sky` `rooftop` `void` |
 | `setProps` | static options (see sets below) |
 | `setKeys` | animated numeric set options: `[{ at: 0, altitude: 0 }, { at: "end", altitude: 1, ease: "in" }]` |
-| `hud` | `{ primary, tag?, secondary?, count? }`. `secondary` may contain `{n}`; `count` animates it (`from/to`, or `keys: [{at, v, ease}]` for multi-stage) |
+| `hud` | `{ primary, tag?, tags?, secondary?, count? }`. `tags: [{at, tag}]` changes the time tag on a word (a clock passing nine). `secondary` may contain `{n}`; `count` animates it (`from/to`, or `keys: [{at, v, ease}]` for multi-stage) |
 | `lines` | narration, one sentence each |
 | `camera` | keys `{ at, x, y, zoom?, roll?, ease? }`; x/y = world point at frame centre |
 | `follow` | `[{ actor, at, until?, dx?, dy? }]` camera tracks an actor |
@@ -183,7 +183,7 @@ are stripped before text-to-speech.
 | field | what it does |
 |---|---|
 | `hooks` | edit punctuation: `punch` (zoom, `zoom?` `dur?` `x?` `y?`), `shake` (`dur?` `amp?`), `flash` (`color?` `dur?`), `letterbox` (`until?`), `freeze` (`dur?` `label?` `sub?`), `speedlines` (`until?`), `glitch` (`dur?`), `focus` (rack focus: background goes soft, `until?` `amount?`), `burst` (particles at `x`,`y`: `kind?` `sparks` `debris` `confetti` `dust` `splash` `glass`, `count?` `scale?`), `lightning` (bolt + flash), `insert` (cutaway shot, see below) |
-| `ambience` | sound bed: picked automatically (storm/rain/wind weather first, else by set: street/rooftop `city`, park `park`, kitchen/bedroom `room`, ocean `ocean`, sky `wind`, orbit `space`). Give a name under `public/amb` to override, `false` for silence. Storms also get thunder on every lightning strike |
+| `ambience` | sound bed: picked automatically (storm/rain/wind weather first, else by set: street/rooftop `city`, park `park`, kitchen/bedroom `room`, ocean `ocean`, sky `wind`, orbit `space`). 3D (`stage3d`) scenes take it from the room: street/terrace `city`, bedroom/office `room`. Give a name under `public/amb` to override, `false` for silence. `ambienceOut: At` fades the bed out over 2 s from that word (the city going quiet). Storms also get thunder on every lightning strike |
 | `physics` | `{ gravity?, wind?, gust? }`. gravity 0 (weightless) … 1 (Earth), a number or keys `[{ at, g, ease? }]` (e.g. gravity coming back). Default 0 when `setProps.zeroG` or weather `zeroG`, else 1. wind −1 … 1 (+ blows right), default from `weather`. Scarves, long clothes, floating limbs, ropes and crowds all follow it. `updraft: [{ at, v, ease? }]` (v 0 … 1) adds air rushing straight up (e.g. the atmosphere leaving) |
 | `weather` | `{ kind, intensity?, wind? }`. kind: `clear` `rain` `storm` (rain + dim + auto lightning) `snow` `wind` (streaks + tumbling leaves) `fog` `dust` (glinting motes) `zeroG` (weightless debris rising). Drawn at three depths: behind, around and in front of the actors |
 | `dof` | depth-of-field strength (default 1). The background softens automatically as the camera zooms in; `0` keeps everything sharp |

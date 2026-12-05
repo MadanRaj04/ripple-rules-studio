@@ -8,15 +8,25 @@ Status:
   file `src/episodes/no-sleep.ts` scaffolded from the script (35 scenes, 134 lines, narration only), voiced 2026-12-05: 457.4 s of narration, runtime 10:03.0 with holds,
   same voice settings as EP02. Alignment is clean; the 10 takes scoring 84–92% were checked with Whisper and
   were all word-perfect.
-- EP03 staging in progress: the `stage3d` scene type is built, with three rooms (bedroom, office, street).
+- EP03 staging in progress: the `stage3d` scene type is built, with four rooms (bedroom, office, street, terrace).
   Staged: the cold open (awake, window, teaser, rule), Part 1 "The Job" (interview, contract, birthday) and
-  Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), checked in stills. All other
-  scenes are still narration-only placeholders.
-- Next: Part 3 "One Free Hour" (tram, doorstep, lost), then the science part (brain, adenosine diagrams), day
-  six, midnight and the report; then rebuild the teaser montage from the later shots (the midnight bus clock).
+  Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts) and Part 3 "One Free Hour" (tram,
+  doorstep, lost), checked in stills. All other scenes are still narration-only placeholders.
+- Next: Part 4 "The Science" (brain, adenosine diagrams), then day six, midnight and the report; then rebuild
+  the teaser montage from the later shots (the midnight bus clock).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
+- **EP03 Part 3: tram, `terrace` room, riding cameras (2026-12-05).** The street gained a tram (rails, overhead
+  wire, shelter, lit cabin with seated passengers and a driver, a departure board `tramMin`) and the blackout
+  as a wave (`darkZ`); the sky clears and stars come out as the power goes. New `terrace` room: terraced houses
+  in the blackout, Theo's candlelit hall and swinging front door (`theoDoor`), moon, stars and the Milky Way
+  (`rooms/sky.tsx` `starDome`), a corner street-name plate whose letters scramble (`signFade`). Engine: `ride`
+  on camera and 3D-actor keys (z relative to a moving set value); `hud.tags` (the time tag changes on a word);
+  3D scenes take their ambience from the room, and `ambienceOut` fades it on a word. Rig: poses `lookUp`,
+  `watch`, `shout`, `armsOut`; expressions `angry`, `cross`. Streetlights are two items (pole, arm). Scenes:
+  tram (the stop, the ride, 9:00, the wave of dark, everyone climbing out, the stars), doorstep (the row, the
+  slam), lost (the corner, a dolly zoom as the street name scrambles). Episode helper `riders()`.
 - **`street` room + EP03 Part 2 (2026-12-05).** `src/stage3d/rooms/street.tsx`: a night street at real scale
   (200 units = 1 m) with fixed shops both sides (gym, bakery, coffee, laundry with lit interiors and neon
   signs), random buildings beyond, lamps with radial light pools, a big screen (ad, or a BREAKING layout via

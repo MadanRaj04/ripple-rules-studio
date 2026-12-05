@@ -30,6 +30,10 @@ export const EXPRESSIONS = {
   calm: { eyes: "half", brows: [-2, 0], mouth: "smile", look: [0, 0] },
   hurt: { eyes: "closed", brows: [14, 2], mouth: "wobble", look: [0, 0] },
   relief: { eyes: "closed", brows: [-6, -4], mouth: "grin", look: [0, 0] },
+  /** shouting: brows hard down, mouth wide open */
+  angry: { eyes: "dot", brows: [26, 4], mouth: "open", look: [2, 0] },
+  /** furious but silent between shouts */
+  cross: { eyes: "dot", brows: [24, 4], mouth: "frown", look: [2, 0] },
 } satisfies Record<string, Face>;
 
 export type ExpressionName = keyof typeof EXPRESSIONS;

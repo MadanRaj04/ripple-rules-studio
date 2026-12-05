@@ -19,8 +19,9 @@ type Props = { spec: SceneSpec; timing: TimedScene; t: number; opts: RoomOpts; z
 
 const FIELDS = ["x", "y", "z", "yaw", "pitch", "fov", "roll"] as const;
 
-export const sampleCam3 = (keys: Cam3Key[], timing: TimedScene, t: number): { cam: Cam3; dof?: { focus: number; blur: number } } => {
-  const ks = keys.map((k, i) => ({ ...k, t: resolveAt(k.at, timing), i })).sort((a, b) => a.t - b.t || a.i - b.i);
+export const sampleCam3 = (keys: Cam3Key[], timing: TimedScene, t: number, opts: RoomOpts = {}): { cam: Cam3; dof?: { focus: number; blur: number } } => {
+  // a riding key's z is relative to a moving set value, read now (so the camera travels with the vehicle)
+  const ks = keys.map((k, i) => ({ ...k, z: k.z + (k.ride ? Number(opts[k.ride] ?? 0) : 0), t: resolveAt(k.at, timing), i })).sort((a, b) => a.t - b.t || a.i - b.i);
   let i = 0;
   while (i + 1 < ks.length && ks[i + 1].t <= t) i++;
   const a = ks[i];
@@ -44,7 +45,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
   const room = ROOMS[s3.room];
   if (!room) throw new Error(`stage3d: no room "${s3.room}" (src/stage3d/rooms)`);
   const built = room(opts, t, u);
-  const { cam: c0, dof } = sampleCam3(s3.cam, timing, t);
+  const { cam: c0, dof } = sampleCam3(s3.cam, timing, t, opts);
   // a hand-held operator: slow, layered, never a loop
   const h = s3.handheld ?? 1;
   const cam: Cam3 = {
@@ -68,7 +69,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
   const items = [
     ...built.items,
     ...actors.map((a) => {
-      const actor: Actor3 = { id: a.id, look: a.look, seed: a.seed, scale: a.scale, seatY: a.seatY, bedY: a.bedY, ground: a.ground, headOnly: a.headOnly, keys: a.keys.map(({ at, ...k }) => ({ ...k, t: resolveAt(at, timing) })) };
+      const actor: Actor3 = { id: a.id, look: a.look, seed: a.seed, scale: a.scale, seatY: a.seatY, bedY: a.bedY, ground: a.ground, headOnly: a.headOnly, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: resolveAt(at, timing) })) };
       return actorItem(actor, t, light);
     }),
   ];

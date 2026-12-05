@@ -31,6 +31,7 @@ All values live in `remotion/src/brand/tokens.ts`. Change them there, never inli
 | sky | real sky gradient, green ground far below, blue atmosphere rim at altitude |
 | orbit | near-black space, faint navy nebula, blue-and-green Earth |
 | rooftop | tar roof, concrete ledge, iron railing, wooden water tank, steel AC unit |
+| 3D `terrace` (EP03) | the blackout: brick terraces (warm reds, browns, a cream and a sage-grey) under slate roofs, varied doors (Theo's is teal, like his bus), dark windows with the odd candle, a clean navy sky with stars and a pale moon; Theo's hall is the one warm light |
 | 3D `street` (EP03) | night: navy sky to warm brown horizon, sodium-warm lamp pools, cream lit windows, teal night bus, neon shop signs in mint/cream/amber; "glow" (a city that never switches off): orange-brown sky `#6A3A24 → #A9582E → #E8904E` |
 
 **No purple in the real world.** No lavender people, purple cars, purple props or purple skies.

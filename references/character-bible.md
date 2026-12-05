@@ -40,6 +40,8 @@ Add a recurring character by adding a look with a `SKIN` tone and an outfit; giv
 ## Poses (`POSES` in `rig.ts`)
 
 `stand relaxed wave shock think point reachUp reachDown reachForward celebrate sad shrug sit lie float starfish holdOn curl anchor hug chainLink grab`
+and (EP03) `lookUp` (chin up at the sky), `watch` (checking a wristwatch), `shout` (leaning in, fists low), `armsOut`
+(arms flung wide: "for YEARS").
 
 For holding objects or people, see "Holding things (grips)" in `episode-format.md`.
 
@@ -53,7 +55,8 @@ Defaults: grounded actors `idle`, floating actors `float`.
 
 ## Expressions (`EXPRESSIONS`)
 
-`neutral happy shocked scared think determined sad worried sleep smug awe calm`
+`neutral happy shocked scared think determined sad worried sleep smug awe calm hurt relief angry cross`
+(`angry`: brows hard down, mouth open, shouting; `cross`: the same brows, mouth shut, between shouts).
 
 Emotion comes from eyes + brows + mouth only. Big white eyes (`shocked`, `scared`, `awe`) are for
 peaks — use them on thumbnails and at most once or twice per scene.

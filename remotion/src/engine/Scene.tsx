@@ -239,6 +239,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
   const bursts = hooks.flatMap((h, i) => (h.type === "burst" ? [{ ...h, a: resolveAt(h.at, timing), i }] : []));
   const floorY = set.floor ?? 900;
   const amb = sceneAmbience(spec);
+  const ambOut = spec.ambienceOut !== undefined ? resolveAt(spec.ambienceOut, timing) * fps : null;
   const thunder = [...lightningHooks, ...(spec.weather?.kind === "storm" ? autoStrikes(timing.seconds) : [])];
   const insertCuts = hooks.filter((h) => h.type === "insert").map((h) => resolveAt(h.at, timing));
   // insert shot (cutaway) active right now?
@@ -332,7 +333,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
           <Hud
             t={tReal}
             primary={spec.hud.primary}
-            tag={spec.hud.tag}
+            tag={(spec.hud.tags ?? []).reduce((v, k) => (resolveAt(k.at, timing) <= t ? k.tag : v), spec.hud.tag)}
             secondary={spec.hud.secondary}
             decimals={spec.hud.count?.decimals}
             value={
@@ -380,7 +381,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
           <Audio
             src={staticFile(amb.src)}
             loop
-            volume={(f) => amb.volume * Math.min(1, f / (fps * 0.6), Math.max(0, (timing.seconds * fps - f) / (fps * 0.6)))}
+            volume={(f) => amb.volume * Math.min(1, f / (fps * 0.6), Math.max(0, (timing.seconds * fps - f) / (fps * 0.6)), ambOut === null ? 1 : Math.max(0, 1 - (f - ambOut) / (fps * 2)))}
           />
         ) : null}
         {!preview

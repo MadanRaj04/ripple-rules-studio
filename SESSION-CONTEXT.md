@@ -9,9 +9,9 @@ session to the laptop (2026-12-04) and updated on 2026-12-05.
 - The 2.5D 3D stage pilot (`Pilot25D`) has gone through five rounds of user feedback.
 - The story-loop method is saved (`references/story-loop.md` v2.1, with long-form rules). The EP03 story v3.1 ("What If Nobody Ever
   Needed Sleep?", `stories/ep03-no-sleep/`) is approved and voiced (runtime 10:03.0).
-- The `stage3d` scene type is built (rooms: bedroom, office, street). EP03's cold open, Part 1 and Part 2
-  ("The City That Never Sleeps") are staged.
-- **Next:** stage EP03 Part 3 on (tram, doorstep, lost; then the science part, day six, midnight, report).
+- The `stage3d` scene type is built (rooms: bedroom, office, street, terrace). EP03's cold open and Parts 1-3
+  are staged.
+- **Next:** stage EP03 Part 4 on (the science part: brain, adenosine; then day six, midnight, report).
 
 Read `SKILL.md` first. It lists the reference docs in order, starting with `references/lessons-learned.md`
 (every correction so far) and `references/project-history.md` (the full story). Detailed feature notes are
