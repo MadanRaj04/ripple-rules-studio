@@ -8,7 +8,16 @@ export const myEpisode: EpisodeSpec = {
   title: "What If Nobody Needed Sleep?",
   voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }, // designed voice (remotion/voices/), accelerated VoxCPM2; sentencePause = real silence between a line's sentences; seeds: { "<scene>:<line>": n } re-rolls one take
   lineGap: 0.9,                         // seconds between narration lines (default 0.28): slower rhythm, no stretching
-  music: { src: "music/pad.wav", volume: 0.12 },
+  music: {                              // beds from scripts/music.mjs, all -16 LUFS
+    volume: 0.22,                       // master level (default 0.15)
+    duck: 0.4,                          // level under the narrator (gaps under ~1 s stay ducked: no pumping)
+    beds: [                             // each loops from its scene until the next bed; fade = crossfade in, s (1.5)
+      { from: "wake", src: "music/curious.wav" },
+      { from: "ch5", src: "music/danger.wav" },
+      { from: "drop", src: null, fade: 0.05 },   // null = silence (a dead stop under an impact)
+      { from: "fallback", src: "music/resolve.wav", fade: 4 },
+    ],
+  },                                    // or the old form: { src: "music/pad.wav", volume: 0.12 }
   captions: true,
   scenes: [ /* SceneSpec[] */ ],
 };
@@ -217,7 +226,7 @@ Use one wherever a story scene sits on one framing for a long time.
 | `street` | 3600×1080 | sidewalk y 800–906 (stand at y≈860) · kerb 906 · road y 922+ (car y≈968) · lamp posts: place `lampPost` props at y 850 | `tod` |
 | `sky` | 1920×1080 | open sky; city below | `tod`; setKey `altitude` 0–1 (>0.5 = stars/space, curved horizon) |
 | `rooftop` | 1920×1080 | roof floor y 880 · railing top y 756 · water tank x 1600 | `tod` |
-| `kitchen` | 1920×1080 | counter top y 720 (items sit at y≈690) · floor y 980 · fridge x 1440 · window x 1300–1760, y 170–520 · hanging lamp x 1062 | `tod`, `zeroG` (counter items float) |
+| `kitchen` | 1920×1080 | counter top y 720 (items sit at y≈690) · floor y 980 · fridge x 1440 · window x 1300–1760, y 170–520 · hanging lamp x 1062 · wall clock x 1196 · side walls | `tod`, `zeroG` (counter items float), `fridge: false` (hide the set's fridge when the scene animates a `fridge` prop instead) |
 | `park` | 3200×1080 | grass from y 800 (stand at y≈860) · path y≈900–950 · pond centre x 0.72·w, y 1000 | `tod`; setKey `uproot` 0–1 (trees lift) |
 | `ocean` | 2400×1080 | horizon y 600 · wave rows y 680–890 · near water y 900 | `tod`; setKey `lift` 0–1 (water rises into blobs) |
 | `orbit` | 1920×1080 | black space + stars | `earthX`, `earthY`, `earthR` (Earth scale, prop is 400 px wide at 1), `moon` (bool), `moonX`, `moonY` |

@@ -103,7 +103,8 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
     jerks, spins, arm snaps, elbow flips, out-of-reach grips, sitting or walking in mid-air, and hands
     hidden by the head for more than 0.4 s. **Every finished scene must pass it.**
   - `probe.mjs <scene> <actor> t...`: the solved rig at given moments.
-  - `words.mjs`, `reel.mjs`, `filmstrip.mjs`, `retention.mjs`, `storyboard.mjs`, `voice.mjs`, `sfx.mjs`.
+  - `words.mjs`, `reel.mjs`, `filmstrip.mjs`, `retention.mjs`, `storyboard.mjs`, `voice.mjs`, `sfx.mjs`,
+    `music.mjs` (the original music beds; see HANDOFF.md).
 
 ## 5. Known, accepted audit findings (12, after the explainer voice-over)
 - `pulled`: Theo hauling Pip in (anchor), the chain settling.

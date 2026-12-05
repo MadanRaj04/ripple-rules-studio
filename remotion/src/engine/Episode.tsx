@@ -1,5 +1,5 @@
-import React from "react";
-import { AbsoluteFill, CalculateMetadataFunction, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import React, { useMemo } from "react";
+import { AbsoluteFill, CalculateMetadataFunction, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { palette } from "../brand/tokens";
@@ -9,6 +9,7 @@ import { EpisodeCtx } from "./EpisodeContext";
 import { ChapterProgress } from "../overlays/Overlays";
 import { resolveTiming } from "./timing";
 import { presentationFor } from "./transitions";
+import { planMusic } from "./music";
 import type { EpisodeTiming, VoManifest } from "./types";
 
 export type EpisodeProps = {
@@ -52,6 +53,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episodeId, captions, timing })
   const { fps, durationInFrames } = useVideoConfig();
   const frame = useCurrentFrame();
   const ep = EPISODES[episodeId];
+  const music = useMemo(() => (ep && timing ? planMusic(ep, timing, fps, durationInFrames) : []), [ep, timing, fps, durationInFrames]);
   if (!ep || !timing) return <AbsoluteFill style={{ background: palette.midnight }} />;
 
   // chapter progress bar (episode chrome)
@@ -91,7 +93,11 @@ export const Episode: React.FC<EpisodeProps> = ({ episodeId, captions, timing })
         })}
       </TransitionSeries>
       <ChapterProgress chapters={chapters} frame={frame} total={durationInFrames} visible={Math.max(0, chromeVis)} />
-      {ep.music ? <Audio src={staticFile(ep.music.src)} volume={ep.music.volume ?? 0.15} loop /> : null}
+      {music.map((b) => (
+        <Sequence key={b.key} from={b.from} durationInFrames={b.frames} name={`Music ${b.src}`} layout="none">
+          <Audio src={staticFile(b.src)} volume={b.volume} loop />
+        </Sequence>
+      ))}
     </AbsoluteFill>
     </EpisodeCtx.Provider>
   );

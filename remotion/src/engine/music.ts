@@ -1,0 +1,75 @@
+import type { EpisodeSpec, EpisodeTiming } from "./types";
+
+export type PlannedBed = { key: string; src: string; from: number; frames: number; volume: (frame: number) => number };
+
+/** The episode's music, laid out on its frames: one looping bed per stretch of scenes, crossfaded,
+ *  ducked under the narrator and faded out at the very end. */
+export const planMusic = (ep: EpisodeSpec, timing: EpisodeTiming, fps: number, total: number): PlannedBed[] => {
+  const m = ep.music;
+  if (!m) return [];
+  const beds = m.beds ?? (m.src ? [{ from: ep.scenes[0].id, src: m.src }] : []);
+  if (!beds.length) return [];
+  const starts = beds.map((b) => {
+    const i = ep.scenes.findIndex((s) => s.id === b.from);
+    if (i < 0) throw new Error(`music bed from "${b.from}": no scene with that id`);
+    return timing.scenes[i].startFrame ?? 0;
+  });
+
+  // ducking: 1 in the clear, `duck` under speech. A line's duck starts 0.3 s before it and holds 0.7 s
+  // after it, so the usual gap between lines stays ducked; then a ~0.5 s smoothing.
+  const duck = m.duck ?? 1;
+  const g = new Float32Array(total + 1).fill(1);
+  if (duck < 1) {
+    const d = new Float32Array(total + 1);
+    ep.scenes.forEach((_, i) => {
+      const s0 = timing.scenes[i].startFrame ?? 0;
+      for (const l of timing.scenes[i].lines) {
+        if (!l.audio) continue;
+        const a = Math.max(0, Math.floor(s0 + (l.start - 0.3) * fps));
+        const b = Math.min(total, Math.ceil(s0 + (l.start + l.dur + 0.7) * fps));
+        for (let f = a; f <= b; f++) d[f] = 1;
+      }
+    });
+    // two box blurs of +-0.25 s
+    const r = Math.round(0.25 * fps);
+    const blur = (src: Float32Array) => {
+      const ps = new Float64Array(total + 2);
+      for (let f = 0; f <= total; f++) ps[f + 1] = ps[f] + src[f];
+      const nx = new Float32Array(total + 1);
+      for (let f = 0; f <= total; f++) {
+        const lo = Math.max(0, f - r);
+        const hi = Math.min(total, f + r);
+        nx[f] = (ps[hi + 1] - ps[lo]) / (hi - lo + 1);
+      }
+      return nx;
+    };
+    const cur = blur(blur(d));
+    for (let f = 0; f <= total; f++) g[f] = 1 - (1 - duck) * cur[f];
+  }
+
+  const master = m.volume ?? 0.15;
+  const out: PlannedBed[] = [];
+  beds.forEach((b, k) => {
+    if (!b.src) return;
+    const from = starts[k];
+    const fadeIn = Math.max(1, Math.round((b.fade ?? 1.5) * fps));
+    const last = k === beds.length - 1;
+    const next = last ? total : starts[k + 1];
+    const fadeOut = last ? Math.round(2 * fps) : Math.max(1, Math.round((beds[k + 1].fade ?? 1.5) * fps));
+    const end = last ? total : Math.min(total, next + fadeOut);
+    const level = master * (b.volume ?? 1);
+    out.push({
+      key: `${k}-${b.src}`,
+      src: b.src,
+      from,
+      frames: Math.max(1, end - from),
+      volume: (f: number) => {
+        const a = from + f;
+        const fin = Math.min(1, (f + 1) / fadeIn);
+        const fout = last ? Math.min(1, Math.max(0, (total - a) / fadeOut)) : Math.min(1, Math.max(0, 1 - (a - next) / fadeOut));
+        return level * fin * fout * g[Math.min(total, Math.max(0, Math.floor(a)))];
+      },
+    });
+  });
+  return out;
+};

@@ -331,12 +331,26 @@ export type VoiceConfig = {
   rate?: number;
 };
 
+/** One music bed: starts on scene `from` (crossfading from the bed before) and loops until the next
+ *  bed. `src: null` is silence (e.g. a hard cut to nothing for an impact). */
+export type MusicBed = { from: string; src: string | null; volume?: number; /** crossfade in, seconds (default 1.5) */ fade?: number };
+export type MusicSpec = {
+  /** one bed for the whole episode (older form; `beds` wins) */
+  src?: string;
+  /** master music level (default 0.15). Beds from scripts/music.mjs are all -16 LUFS. */
+  volume?: number;
+  /** level under the narrator, as a fraction of `volume` (default 1 = no ducking). The music rises
+   *  between lines only for gaps longer than ~1 s, so it doesn't pump on every sentence. */
+  duck?: number;
+  beds?: MusicBed[];
+};
+
 export type EpisodeSpec = {
   id: string;
   /** "What If Gravity Switched Off?" */
   title: string;
   voice: VoiceConfig;
-  music?: { src: string; volume?: number };
+  music?: MusicSpec;
   captions?: boolean;
   /** show the chapter progress bar */
   progress?: boolean;

@@ -53,7 +53,7 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 - One idea per shot. Pip readable at all times (at least ~250 px tall on screen, or a close-up).
 - Captions stay on (burned in, mint active word). Keep overlays out of the bottom 200 px.
 - Every episode ends with **Ripple Report** (one true, checkable fact + a 3-option question) and the **end card** teasing the next rule.
-- Never use someone else's characters, logos, music or footage. The SFX/music in `public/` are synthesised in-house by `scripts/sfx.mjs`.
+- Never use someone else's characters, logos, music or footage. The SFX in `public/` are synthesised in-house by `scripts/sfx.mjs` and the music beds composed in-house by `scripts/music.mjs`.
 
 ## Extending the system
 

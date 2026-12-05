@@ -365,6 +365,28 @@ const KitchenBack: React.FC = () => {
           </linearGradient>
         </defs>
         <path d="M -400 -300 H 2320 V 1400 H -400 Z M 1300 170 H 1760 V 520 H 1300 Z" fillRule="evenodd" fill="url(#kWall)" />
+        {/* skirting where the wall meets the floor (right of the counter) */}
+        <rect x={1240} y={966} width={1080} height={16} fill={env.kitchen.skirting} />
+        <rect x={1240} y={964} width={1080} height={3} fill="#000000" opacity={0.08} />
+        {/* wall clock, between the lamp and the window */}
+        <g transform="translate(1196 330)">
+          <circle r={58} fill={env.kitchen.clockRim} />
+          <circle r={50} fill={env.kitchen.clockFace} />
+          {Array.from({ length: 12 }).map((_, i) => (
+            <rect key={i} x={-2} y={-44} width={4} height={i % 3 ? 6 : 11} fill={env.kitchen.clockRim} transform={`rotate(${i * 30})`} />
+          ))}
+          <rect x={-3} y={-30} width={6} height={32} rx={3} fill={env.kitchen.clockRim} transform="rotate(62)" />
+          <rect x={-2} y={-40} width={4} height={42} rx={2} fill={env.kitchen.clockRim} transform={`rotate(${(t * 6) % 360})`} />
+          <circle r={5} fill={env.kitchen.calendarTop} />
+        </g>
+        {/* calendar by the fridge */}
+        <g transform="translate(1832 300)">
+          <rect x={-46} y={-60} width={92} height={120} rx={6} fill={env.kitchen.calendar} />
+          <rect x={-46} y={-60} width={92} height={28} rx={6} fill={env.kitchen.calendarTop} />
+          {Array.from({ length: 12 }).map((_, i) => (
+            <rect key={i} x={-34 + (i % 4) * 18} y={-18 + Math.floor(i / 4) * 22} width={12} height={12} rx={2} fill="#D9CFBC" />
+          ))}
+        </g>
         {/* window */}
         <rect x={1290} y={160} width={480} height={370} fill="none" stroke={env.kitchen.windowFrame} strokeWidth={18} rx={6} />
         <rect x={1522} y={170} width={14} height={350} fill={env.kitchen.windowFrame} />
@@ -398,12 +420,14 @@ const KitchenBack: React.FC = () => {
           </>
         )}
       </Ground>
-      <RoomShell horizon={620} gy={1000} baseY={980} ceilY={56} left={60} right={1860} wall={env.kitchen.wallB} ceiling={env.kitchen.wallA} trim={env.kitchen.floorEdge} lights={[520]} />
+      <RoomShell horizon={620} gy={1000} baseY={980} ceilY={56} left={60} right={1860} wall={env.kitchen.wallSide} ceiling={env.kitchen.ceiling} trim={env.kitchen.skirting} lights={[520]} />
       <Layer depth={1}>
-        {/* fridge */}
-        <g transform="translate(1440 980)">
-          <PropShape kind="fridge" t={t} />
-        </g>
+        {/* fridge (setProps.fridge: false when the scene moves it as a prop, so there is only one) */}
+        {setValues.fridge === false ? null : (
+          <g transform="translate(1440 980)">
+            <PropShape kind="fridge" t={t} />
+          </g>
+        )}
         {/* things on the counter (float in zero-g) */}
         <g transform={`translate(240 ${690 + fy(1)}) rotate(${fr(1)})`}>
           <PropShape kind="kettle" t={t} />

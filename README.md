@@ -11,7 +11,8 @@ This folder is laid out so it can become a Claude Code skill as-is (see `SKILL.m
 ```powershell
 cd remotion
 npm install
-npm run sfx                      # synthesise sound effects + music bed (once)
+npm run sfx                      # synthesise sound effects + ambience beds (once)
+npm run music                    # compose the original music beds (once)
 npm run voice -- gravity-off     # generate voice-over + timing manifest
 npm run dev                      # open Remotion Studio to preview / tweak
 npm run storyboard -- EP01-GravityOff   # contact sheet of every scene -> out/storyboard

@@ -35,6 +35,7 @@
     "still": "remotion still",
     "voice": "node scripts/voice.mjs",
     "sfx": "node scripts/sfx.mjs",
+    "music": "node scripts/music.mjs",
     "storyboard": "node scripts/storyboard.mjs",
     "typecheck": "tsc --noEmit",
     "upgrade": "remotion upgrade",

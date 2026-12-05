@@ -127,7 +127,21 @@ export const gravityOff24h: EpisodeSpec = {
   // between lines (default 0.28 s).
   voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 },
   lineGap: 0.9,
-  music: { src: "music/pad.wav", volume: 0.1 },
+  // original beds from scripts/music.mjs (all -16 LUFS; the narrator is ~-17 LUFS): ~12 dB under the
+  // voice in the gaps, ~20 dB under it while he speaks
+  music: {
+    volume: 0.22,
+    duck: 0.4,
+    beds: [
+      { from: "wake", src: "music/curious.wav" },
+      { from: "ch2", src: "music/wander.wav" },
+      { from: "ch5", src: "music/danger.wav" },
+      { from: "ch6", src: "music/countdown.wav", fade: 0.8 },
+      // gravity comes back: the music stops dead under the slam
+      { from: "drop", src: null, fade: 0.05 },
+      { from: "fallback", src: "music/resolve.wav", fade: 4 },
+    ],
+  },
   captions: true,
   progress: true,
   scenes: [
@@ -370,22 +384,29 @@ export const gravityOff24h: EpisodeSpec = {
         "Nothing curves anymore. Whatever direction you push, you go, until you hit something.",
         "It twists in the air, trying to land on its feet. But there's no down to land on.",
       ],
+      // the bedroom set is one frame wide (the camera never shows past x 0..1920): on screen its side
+      // walls fill the outer ~70 px, so Pip pushes off at x ~1965 and bonks at x ~40
       camera: [
         { at: 0, x: 960, y: 560, zoom: 1.15 },
+        { at: "L1+2.4", x: 960, y: 560, zoom: 1.15 },
+        { at: "L1.end", x: 1240, y: 560, zoom: 1.15 },
+        { at: "L2:push", x: 1240, y: 560, zoom: 1.15 },
+        { at: "L2:hit", x: 835, y: 560, zoom: 1.15 },
+        { at: "L3", x: 940, y: 530, zoom: 1.08 },
         { at: "end", x: 1100, y: 520, zoom: 1.05 },
       ],
       actors: [
         F("pip", "pip", [
           { at: 0, x: 1350, y: 520, rot: 10, pose: "shrug", motion: "float", expr: "smug", facing: -1 },
           { at: "L1", expr: "happy" },
-          // drifts back to the wall, then shows it: push off, glide dead straight, bonk
-          { at: "L1.end", x: 1730, y: 590, rot: 0, pose: "crouchFloat", expr: "determined", grip: { B: { x: 1795, y: 500 } }, hang: false },
+          // drifts back to the right-hand wall, then shows it: push off, glide dead straight across, bonk into the far wall
+          { at: "L1.end", x: 1965, y: 590, rot: 0, pose: "crouchFloat", expr: "determined", grip: { B: { x: 2030, y: 500 } }, hang: false },
           { at: "L2:push-0.15", rot: 0 },
-          { at: "L2:push", x: 1730, y: 590, pose: "glide", grip: null, motion: "none" },
+          { at: "L2:push", x: 1965, y: 590, pose: "glide", grip: null, motion: "none" },
           { at: "L2:push+0.7", rot: -70 },
-          { at: "L2:hit", x: 760, y: 540, ease: "push" },
+          { at: "L2:hit", x: 105, y: 560, ease: "push" },
           { at: "L2:hit+0.05", pose: "holdHead", expr: "hurt" },
-          { at: "L2:hit+0.7", x: 840, y: 515, rot: -50, ease: "out", motion: "float" },
+          { at: "L2:hit+0.7", x: 230, y: 535, rot: -50, ease: "out", motion: "float" },
           { at: "L3:twists", expr: "sad", pose: "float" },
           { at: "L3:down", expr: "awe" },
         ]),
@@ -397,17 +418,17 @@ export const gravityOff24h: EpisodeSpec = {
       hooks: [
         { type: "freeze", at: "L1+1.6", dur: 1.6, label: "Zero regrets", sub: "a cat, currently in orbit around your lamp" },
         { type: "shake", at: "L2:hit", dur: 0.4, amp: 12 },
-        { type: "burst", at: "L2:hit", x: 470, y: 470, kind: "sparks", count: 10, scale: 0.8 },
+        { type: "burst", at: "L2:hit", x: 30, y: 480, kind: "sparks", count: 10, scale: 0.8 },
       ],
       overlays: [{ type: "stamp", at: "L3:down", until: "end", text: "Down: not found", x: 1380, y: 430, rot: -6, color: "mint" }],
       hold: 1,
-      sfx: [{ at: "L1+0.4", src: "sfx/whoosh.wav", volume: 0.5 }],
+      sfx: [{ at: "L1+0.4", src: "sfx/whoosh.wav", volume: 0.5 }, { at: "L2:hit", src: "sfx/impact.wav", volume: 0.45 }],
     },
     {
       id: "mass",
       set: "kitchen",
       weather: { kind: "zeroG", intensity: 0.3 },
-      setProps: { tod: "day", zeroG: true },
+      setProps: { tod: "day", zeroG: true, fridge: false }, // the fridge below is the kitchen's own
       hud: hud("HOUR 0 / 24", "7:02 AM"),
       lines: [
         "And when you do hit something, it still *hurts*.",
@@ -431,7 +452,7 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L2+1.2", expr: "scared", motion: "tremble" },
         ]),
       ],
-      props: [P("fridge", [{ at: 0, x: 1540, y: 980, rot: 0 }, { at: "L2", x: 1540, y: 980, rot: 0 }, { at: "end", x: 1120, y: 900, rot: -8, ease: "in" }])],
+      props: [P("fridge", [{ at: 0, x: 1440, y: 980, rot: 0 }, { at: "L2", x: 1440, y: 980, rot: 0 }, { at: "end", x: 1100, y: 900, rot: -8, ease: "in" }])],
       overlays: [
         { type: "compare", at: "L1", until: "L1.end+0.3", title: "You, right now", left: { label: "Weight", value: "0 kg" }, right: { label: "Mass", value: "62 kg" }, winner: "right", place: "top" },
         { type: "stamp", at: "L2+0.8", until: "end", text: "Still heavy", x: 1260, y: 300, color: "alert" },
@@ -1200,6 +1221,8 @@ export const gravityOff24h: EpisodeSpec = {
       hud: hud("HOURS 1 → 23 / 24"),
       hooks: [
         { type: "insert", at: "L2+0.3", dur: 3, shot: "headline", title: "Oceans lift off the seafloor", text: "Hour 12 of the day without gravity" },
+        // Pip slaps the far wall first
+        { type: "burst", at: "L3.end+0.5", x: 1895, y: 430, kind: "confetti", count: 8, scale: 0.6 },
       ],
       lines: [
         "The hours crawl past.",
@@ -1208,20 +1231,22 @@ export const gravityOff24h: EpisodeSpec = {
         "Hour sixteen. Theo invents a game: push off one wall, and race to the other.",
         "Hour twenty. Everyone sits down on the floor, holds on to something, and waits.",
       ],
+      // the whole room at the race, both side walls in frame
       camera: [
         { at: 0, x: 600, y: 480, zoom: 1.2 },
-        { at: "L3", x: 900, y: 600, zoom: 1 },
+        { at: "L3", x: 960, y: 540, zoom: 1 },
       ],
       actors: [
         F("pip", "pip", [
           { at: 0, x: 560, y: 520, rot: 0, pose: "float", motion: "float", expr: "worried", facing: -1 },
           // hour sixteen: drifts to the wall, a hand on it, pushes off and glides across the room
           { at: "L3", x: 560, y: 520 },
-          { at: "L3:push-0.4", x: 250, y: 500, rot: 0, facing: 1, pose: "crouchFloat", motion: "none", expr: "determined", grip: { B: { x: 165, y: 420 } }, hang: false },
-          { at: "L3:push", x: 250, y: 500, pose: "glide", grip: null, expr: "happy" },
+          { at: "L3:push-0.4", x: 130, y: 500, rot: 0, facing: 1, pose: "crouchFloat", motion: "none", expr: "determined", grip: { B: { x: 40, y: 420 } }, hang: false },
+          { at: "L3:push", x: 130, y: 500, pose: "glide", grip: null, expr: "happy" },
           { at: "L3:push+0.6", rot: 70 },
-          { at: "L3.end+0.5", x: 1640, y: 440, ease: "push" },
-          { at: "L4", x: 1640, y: 440, rot: 0, pose: "float", motion: "float", expr: "worried" },
+          { at: "L3.end+0.5", x: 1830, y: 440, ease: "push" },
+          { at: "L4", x: 1830, y: 440, rot: 0, pose: "float", motion: "float", expr: "worried" },
+          { at: "L4+0.6", x: 1830, y: 445 },
           { at: "L4:sits+0.8", x: 935, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
           { at: "L4:holds", expr: "calm", grip: { F: { actor: "theo", hand: "B" } }, hang: false },
           { at: "L4:waits", expr: "worried" },
@@ -1229,11 +1254,12 @@ export const gravityOff24h: EpisodeSpec = {
         F("theo", "theo", [
           { at: 0, x: 380, y: 560, rot: 8, pose: "float", motion: "float", expr: "sad", facing: 1 },
           { at: "L3:invents", expr: "happy" },
-          { at: "L3:push-0.5", x: 205, y: 610, rot: 0, pose: "crouchFloat", motion: "none", expr: "determined", grip: { B: { x: 160, y: 590 } }, hang: false },
-          { at: "L3:push+0.1", x: 205, y: 610, pose: "glide", grip: null },
+          { at: "L3:push-0.5", x: 110, y: 610, rot: 0, pose: "crouchFloat", motion: "none", expr: "determined", grip: { B: { x: 62, y: 590 } }, hang: false },
+          { at: "L3:push+0.1", x: 110, y: 610, pose: "glide", grip: null },
           { at: "L3:push+0.7", rot: 70 },
-          { at: "L3.end+0.9", x: 1540, y: 620, ease: "push" },
-          { at: "L4", x: 1540, y: 620, rot: 0, pose: "float", motion: "float", expr: "sad" },
+          { at: "L3.end+0.9", x: 1845, y: 620, ease: "push" },
+          { at: "L4", x: 1845, y: 620, rot: 0, pose: "float", motion: "float", expr: "sad" },
+          { at: "L4+0.7", x: 1845, y: 622 },
           { at: "L4:sits+0.9", x: 1090, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
           { at: "L4:holds-0.1", expr: "determined", grip: { F: { x: 1192, y: 880 } }, hang: false },
           { at: "L4:waits", expr: "calm" },

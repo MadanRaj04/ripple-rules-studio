@@ -80,6 +80,21 @@
     one, Pip pushing off the post to the phone, Theo anchored at the roof hut hauling Pip in and through
     the door, bottles tossed hand to hand, hovering (not sitting) at the countdown, a real fall and
     landing, Pip swinging round his grip in the updraft.
+  - Review fixes (2026-12-05, from watching EP02 in Studio):
+    - Kitchen repainted with real walls: warm wall colour, shaded side walls, ceiling, skirting, a wall
+      clock (its second hand runs) and a calendar. Before, the white cabinets on a pale wall read as no walls.
+    - `setProps: { fridge: false }` hides the kitchen's own fridge; the `mass` scene animates a fridge prop,
+      and both were showing (two fridges at 1:56).
+    - The cat-scene bonk (1:42) and the Pip/Theo race (hour sixteen) now push off and hit the bedroom's
+      side walls, not empty air. The bedroom set is one frame wide (1920), and the camera never shows
+      past a set's edge, so its side walls are the outer ~70 px of the frame: wall contacts sit at
+      x ≈ 40 (left) and x ≈ 1890 (right) on the actor plane.
+  - Music: `scripts/music.mjs` (`npm run music`) composes five original beds sample by sample (no samples,
+    no AI model, free to monetise): `curious`, `wander`, `danger`, `countdown`, `resolve`, each looping
+    seamlessly and normalised to -16 LUFS. Episodes take `music.beds` (one bed per stretch of scenes,
+    crossfaded, `src: null` for silence) and `music.duck` (level under the narrator), planned per frame
+    by `src/engine/music.ts`. EP02: `volume: 0.22, duck: 0.4`, beds change on the chapter cards and stop
+    dead when gravity returns.
 
 ## Next steps
 1. **Narrator: designed voices on accelerated VoxCPM2** (`provider: "voxcpm"`). EP02 uses

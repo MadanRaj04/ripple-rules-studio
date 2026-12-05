@@ -160,7 +160,11 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 ## Sound
 
 - `sfx/ripple.wav` plays on every rule change and big reveal. `pop.wav` for cards/stats, `whoosh.wav` for fast moves.
-- Music bed `music/pad.wav` at 0.10–0.15 volume under the voice.
+- Music: original beds from `scripts/music.mjs` (`npm run music`), one per stretch of the story, changing on
+  chapter cards: `curious` (cold open, part 1), `wander` (the big middle), `danger` (the real danger),
+  `countdown` (an accelerating heartbeat), silence for the slam, `resolve` (aftermath to the end).
+  All -16 LUFS; EP02 plays them at `volume: 0.22, duck: 0.4`: ~12 dB under the voice in the gaps,
+  ~20 dB under it while the narrator speaks. (The old `pad.wav` at 0.1 sat ~25 dB under: too quiet to feel.)
 - VO is loudness-normalised to −16 LUFS by `scripts/voice.mjs`.
 - Every scene has a quiet ambience bed (city, park birds, room tone, wind, rain, storm, ocean, space)
   around −30 to −40 dB, faded in/out on each cut. Thunder lands on lightning; a whoosh on insert cuts.

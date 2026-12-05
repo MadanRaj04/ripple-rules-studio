@@ -123,8 +123,17 @@ export const env = {
     cord: "#5A4A3E",
   },
   kitchen: {
-    wallA: "#EEF1EA",
-    wallB: "#D9DED3",
+    // painted wall: warm butter, so the white cabinets/fridge/window read against it (it used to be
+    // near-white like them, and the room washed out into one white space)
+    wallA: "#EBD9A4",
+    wallB: "#DDC58A",
+    wallSide: "#CFB57A", // side walls: a shade darker, so the corners read
+    ceiling: "#F3EEE2",
+    skirting: "#F5F1E8",
+    clockFace: "#FBF8F1",
+    clockRim: "#3E3B38",
+    calendar: "#F8F4EA",
+    calendarTop: "#C4553E",
     tile: "#A7C4B2", // sage tiles
     tileFace: "#C9DCCF",
     windowFrame: "#FFFFFF",
