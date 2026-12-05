@@ -202,6 +202,7 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - **Real sizes and real holds.** Desks ~74 cm, a sleeper's body and arms show under the duvet, anyone pushing
   something holds its handle, and text on a prop is a decal on its face.
 
+- **Full 3D checklist:** `references/3d-qa-checklist.md` (issue log, build rules, stills check S1–S8).
 - **Layering is checked, not eyeballed.** `scripts/sort-debug.mjs <episode> --scan` must come back clean (or every
   moment it lists checked in a still) before a 3D render. Vehicles: walls in panels between doors, an inside face
   on every wall, windows along every stretch of wall.

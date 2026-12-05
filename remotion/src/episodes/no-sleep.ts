@@ -1434,7 +1434,8 @@ export const noSleep: EpisodeSpec = {
               { at: "L2", z: 30000 },
               { at: "L3-0.02", x: -950, z: 30000, yaw: 0 },
               { at: "L3", x: 660, z: 2160, yaw: -90, motion: "idle", pose: "stand", expr: "worried" },
-              ...hammer("L3:hammer", 12),
+              // 11 knocks: a 12th landed 0.07 s after "face" and overrode the stand pose there (check-anchors key order)
+              ...hammer("L3:hammer", 11),
               { at: "L3:face", pose: "stand", expr: "sad" },
             ],
           },

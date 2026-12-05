@@ -364,6 +364,11 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     **Run `node scripts/sort-debug.mjs <episode> --scan` before rendering a 3D episode**; inspect any moment it
     lists with `node scripts/sort-debug.mjs <episode> <scene>@<t>` (it prints the cycle).
 
+79. **Guards, not memory.** Every fault above is logged with its rule and guard in `3d-qa-checklist.md`.
+    `npm run preflight -- <episode>` gates every render: typecheck, anchors, key order (it caught one more: a
+    12th knock landing after "face"), motion audit and the sort scan. The sort also no longer depends on argument
+    order when the camera sits on a seam between two boxes.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

@@ -5,7 +5,12 @@
  *
  *   node scripts/check-anchors.mjs no-sleep [--scene=id]
  *
- * Exit code 1 when an anchor does not resolve.
+ * It also checks KEY ORDER: in every list of keys (actor keys, camera keys, setKeys) the times must not go
+ * backwards in the order the keys are written. The engine sorts keys by time, so a key whose word lands earlier
+ * than the one written above it silently jumps the queue (EP03: Pip's sit key at "It's+0.3" fell before his walk
+ * key at "hop+2.3", so he sat down, stood up and walked back to the tram door).
+ *
+ * Exit code 1 when an anchor does not resolve or keys are out of order.
  */
 import { build } from "esbuild";
 import fs from "node:fs";
@@ -30,8 +35,46 @@ const ep = E.EPISODES[epId];
 const timing = E.resolveTiming(ep, manifest);
 let bad = 0;
 let n = 0;
+const safeAt = (x, sc) => {
+  try {
+    const r = E.resolveAt(x, sc);
+    return typeof r === "number" && Number.isFinite(r) ? r : null;
+  } catch {
+    return null;
+  }
+};
+let order = 0;
 const walk = (v, where, sc, sid) => {
-  if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}[${i}]`, sc, sid));
+  if (Array.isArray(v)) {
+    // a list of keys: for each value they set (x, z, pose, tramZ ...), the keys that set it must run forward in
+    // time in the order they are written (keys for different values may interleave: the engine samples each value
+    // from the keys that carry it)
+    if (/\.(keys|setKeys|cam)$/.test(where) && v.length > 1 && v.every((x) => x && typeof x === "object" && "at" in x)) {
+      const meta = new Set(["at", "ease", "cut", "ride", "until", "from"]);
+      const props = new Set(v.flatMap((x) => Object.keys(x).filter((k) => !meta.has(k))));
+      const seen = new Set();
+      for (const p of props) {
+        let prev = -Infinity;
+        let prevAt = null;
+        v.forEach((x, i) => {
+          if (!(p in x)) return;
+          const t = safeAt(x.at, sc);
+          if (t === null) return;
+          if (t < prev - 1e-6 && !seen.has(i)) {
+            seen.add(i);
+            bad++;
+            order++;
+            console.log(`✗ ${sid} ${where}[${i}] at ${JSON.stringify(x.at)} = ${t.toFixed(2)} s sets "${p}" BEFORE the key written above it (${JSON.stringify(prevAt)} = ${prev.toFixed(2)} s): keys play in time order, so it jumps the queue`);
+          }
+          if (t >= prev) {
+            prev = t;
+            prevAt = x.at;
+          }
+        });
+      }
+    }
+    return v.forEach((x, i) => walk(x, `${where}[${i}]`, sc, sid));
+  }
   if (v && typeof v === "object") {
     for (const [k, x] of Object.entries(v)) {
       if ((k === "at" || k === "until" || k === "from") && (typeof x === "string" || typeof x === "number")) {
@@ -76,5 +119,5 @@ ep.scenes.forEach((s, i) => {
   if (only && s.id !== only) return;
   walk(s, "", timing.scenes[i], s.id);
 });
-console.log(`${n} anchors checked, ${bad} bad`);
+console.log(`${n} anchors checked, ${bad} bad${order ? ` (${order} keys out of order)` : ""}`);
 process.exit(bad ? 1 : 0);

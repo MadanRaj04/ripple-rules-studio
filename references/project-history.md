@@ -151,6 +151,9 @@ not an episode.
   full check of every tram and bus shot found sort cycles at the root of the layering faults; the sort was
   fixed and `scripts/sort-debug.mjs` added to scan for them before rendering.
 
+- **2026-12-06, guards:** all EP03 3D faults logged in `references/3d-qa-checklist.md`; `npm run preflight`
+  (typecheck, anchors, key order, motion audit, sort scan) now gates every render.
+
 ## 6. Next (agreed with the user)
 
 1. **3D rooms in episodes:** done 2026-12-05. The `stage3d` scene type (room builders plus word-anchored

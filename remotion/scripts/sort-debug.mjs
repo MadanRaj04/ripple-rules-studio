@@ -112,7 +112,7 @@ if (scan) {
     if (!hits) console.log(`${s.id}: clean`);
   });
   console.log(total ? `\n${total} moment(s) with broken pairs: inspect them with  node scripts/sort-debug.mjs ${epId} <scene>@<t>` : "\nNo sort cycles.");
-  process.exit(0);
+  process.exit(total ? 1 : 0);
 }
 
 const [sid, at = "0"] = ask.split("@");

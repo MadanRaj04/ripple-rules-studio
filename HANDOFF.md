@@ -293,6 +293,10 @@ Status:
   slices against the scene they show); fails on misspelled words, missing lines, times past the scene end.
 - `node scripts/frames.mjs <episodeId> scene@anchor ...`: episode frame numbers for stills.mjs.
 
+- `npm run preflight -- <episodeId>`: typecheck + check-anchors (with key order) + motion audit + sort scan;
+  exit 1 on any failure. Run before every render.
+- `node scripts/check-anchors.mjs` also fails when keys setting the same value are written out of time order
+  (the engine plays keys by time, so such a key jumps the queue).
 - `node scripts/sort-debug.mjs <episodeId> --scan [--step=0.5] [--scene=id]`: samples every stage3d scene and lists
   moments where the painter's sort had to break a cycle (something may draw in the wrong layer). With
   `<scene>@<t>` instead of `--scan` it prints that moment's draw order, the broken pairs and the cycle behind each.

@@ -39,7 +39,8 @@
     "storyboard": "node scripts/storyboard.mjs",
     "typecheck": "tsc --noEmit",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "preflight": "node scripts/preflight.mjs"
   },
   "allowScripts": {
     "esbuild": false

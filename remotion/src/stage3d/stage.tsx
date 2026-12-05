@@ -254,14 +254,16 @@ const frontOf = (a: [V3, V3], b: [V3, V3], c: V3): number => {
   for (let k = 0; k < 3; k++) {
     let r = 0;
     let gap = -Infinity;
+    // the camera must be strictly on one side of the gap: on the plane between two touching boxes (a camera at a
+    // building seam) each box tested as "in front" of the other, depending on which was asked first
     if (a[1][k] <= b[0][k] + EPS) {
       gap = b[0][k] - a[1][k];
-      if (c[k] <= a[1][k]) r = 1;
-      else if (c[k] >= b[0][k]) r = -1;
+      if (c[k] < Math.min(a[1][k], b[0][k])) r = 1;
+      else if (c[k] > Math.max(a[1][k], b[0][k])) r = -1;
     } else if (b[1][k] <= a[0][k] + EPS) {
       gap = a[0][k] - b[1][k];
-      if (c[k] >= a[0][k]) r = 1;
-      else if (c[k] <= b[1][k]) r = -1;
+      if (c[k] > Math.max(a[0][k], b[1][k])) r = 1;
+      else if (c[k] < Math.min(a[0][k], b[1][k])) r = -1;
     }
     if (r === 0) continue;
     if (gap > EPS) {

@@ -95,6 +95,9 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
     order), a convoy bus lost its roof and the desk covered the laptop (sort cycles). Fixed at the root in the
     sort; `sort-debug.mjs --scan` now guards it. See lessons 74–78.
 
+12. **Guards (2026-12-06):** `references/3d-qa-checklist.md` logs all 36 issues with rules and guards;
+    `npm run preflight -- <episode>` must pass before any render.
+
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:
   - sets, weather passes, actors and props, effects, colour grade, `Finish` (grain and vignette), overlays;

@@ -44,6 +44,8 @@ ripple-rules-studio/
 ## Read first (in this order)
 
 1. `references/lessons-learned.md`: every correction the user has made. Never repeat one.
+   `references/3d-qa-checklist.md`: every 3D stage fault found so far, its rule and its guard. Read it before building
+   or changing any 3D room, prop, vehicle or shot.
 2. `references/channel-brand-kit.md`: the channel's founding kit (identity, Pip, thumbnails, titles, upload).
 3. `references/project-history.md`: how the engine got here, and what is next.
 4. `references/style-guide.md` (look, staging checklist, 2.5D staging), `character-bible.md`,
@@ -79,7 +81,11 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 6. **Storyboard check:** `node scripts/storyboard.mjs <CompositionId>` → `out/storyboard/<comp>/sheet.jpg`. Look at it. Check that Pip is on screen and readable in every shot, that overlays don't collide with each other or with captions (bottom 200 px), that nothing important falls off-frame during camera moves, and that each scene shows what its narration says. For a single scene, add `--scene=<sceneId> --per=8 --scale=0.6`. To check motion (a grab, a landing, a pose change), use `node scripts/filmstrip.mjs <CompositionId> --scene=<id> --at=L1 --n=12` instead of rendering video. Fix and repeat.
 6a. **Motion audit:** `node scripts/motion-audit.mjs <id> [--scene=<id>] [--grips]` steps every actor at 30 fps and reports teleports, jerks, spins, arm snaps, elbow flips, out-of-reach grips, sitting/walking in mid-air and hands hidden by the head. Every finished scene must pass, apart from deliberate findings that are documented. Then check stills of every changed beat: `node scripts/stills.mjs <CompositionId> <outDir> <frame...> [--scale=0.5]`, tiled with ffmpeg `xstack`. Go through the Staging checklist in `references/style-guide.md` scene by scene.
 6b. **Retention check:** `node scripts/retention.mjs <episodeId>` lists every stretch over 6 s with nothing new on screen. In story scenes, fill the long ones with a beat: a `meter` on a character, a `burst`, a `punch`, a `focus` pull, an expression change or a new camera key. Give each outdoor/emotional scene a `weather`.
-7. **Render** only when the user asks: `npx remotion render <CompositionId> out/<id>.mp4`. Or let them use Studio (`npm run dev`).
+6c. **Preflight (gates every render):** `npm run preflight -- <id>` (in `remotion/`) runs the typecheck, anchors and key
+   order, the motion audit and the 3D layering scan. All four must PASS, then the stills check in
+   `references/3d-qa-checklist.md` (vehicles and doorways frame by frame). A Studio render skips npm, so run it
+   before telling the user an episode is ready.
+7. **Render** only when the user asks, and only after 6c: `npx remotion render <CompositionId> out/<id>.mp4`. Or let them use Studio (`npm run dev`).
    On a machine that can't download Remotion's Chrome (cloud/offline), pass an installed one: `--browser-executable=<path>` for `remotion render`/`still`, and `REMOTION_BROWSER=<path>` for `scripts/storyboard.mjs`.
 7b. **Finish and upload:**
    - **Peak limiter:** audio only, video copied; see `HANDOFF.md`.
