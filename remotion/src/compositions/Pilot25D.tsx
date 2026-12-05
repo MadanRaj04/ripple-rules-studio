@@ -188,18 +188,63 @@ const furniture = (t: number, u: string): Item[] => {
   return items;
 };
 
+/**
+ * A potted plant (billboard): every leaf grows out of the soil on its own stem, so nothing floats above the
+ * pot. Drawn back to front: pot body, soil, stems and leaves (tallest first), then the pot's rim over the
+ * stem bases.
+ */
 const plantBill = (at: V3, s: number, t: number): Drawable => ({
   kind: "bill",
   at,
-  render: (sx, sy, k) => (
-    <g transform={`translate(${sx} ${sy}) scale(${k * s})`}>
-      {[-60, -30, 0, 25, 55].map((a, i) => (
-        <ellipse key={i} cx={Math.sin((a * Math.PI) / 180) * 60} cy={-130 - Math.cos((a * Math.PI) / 180) * 60} rx={20} ry={66} fill={i % 2 ? "#4E7A45" : "#3E6638"} transform={`rotate(${a + Math.sin(t * 0.8 + i) * 2} ${Math.sin((a * Math.PI) / 180) * 60} ${-130 - Math.cos((a * Math.PI) / 180) * 60})`} />
-      ))}
-      <path d="M -44 -78 L 44 -78 L 34 0 L -34 0 Z" fill="#B0624A" />
-      <rect x={-48} y={-86} width={96} height={14} rx={4} fill="#C2725A" />
-    </g>
-  ),
+  render: (sx, sy, k) => {
+    const SOIL = -82;
+    // [angle from upright in degrees, stem length, leaf length, leaf width, x where the stem leaves the soil]
+    const leaves: [number, number, number, number, number][] = [
+      [-8, 70, 118, 48, -6],
+      [16, 60, 110, 46, 8],
+      [-34, 46, 108, 44, -14],
+      [40, 42, 102, 42, 14],
+      [-60, 26, 96, 40, -20],
+      [64, 24, 92, 40, 20],
+      [2, 30, 96, 42, 0],
+    ];
+    const P = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    return (
+      <g transform={`translate(${sx} ${sy}) scale(${k * s})`}>
+        <path d="M -44 -78 L 44 -78 L 34 0 L -34 0 Z" fill="#B0624A" />
+        <ellipse cx={0} cy={SOIL} rx={42} ry={8} fill="#4A3426" />
+        {leaves.map(([deg, stem, ll, lw, x0], i) => {
+          const sway = Math.sin(t * 0.8 + i * 1.7) * 2.5;
+          const r = ((deg + sway) * Math.PI) / 180;
+          const dx = Math.sin(r);
+          const dy = -Math.cos(r);
+          // the stem bends outward a little: base in the soil, tip where the leaf starts
+          const bx = x0 + dx * stem;
+          const by = SOIL + dy * stem;
+          const cx = x0 + dx * stem * 0.25;
+          const cy = SOIL + dy * stem * 0.7;
+          // leaf: a pointed lens along the stem's direction
+          const tx = bx + dx * ll;
+          const ty = by + dy * ll;
+          const nx = -dy * lw * 0.5;
+          const ny = dx * lw * 0.5;
+          const m1x = bx + dx * ll * 0.45 + nx;
+          const m1y = by + dy * ll * 0.45 + ny;
+          const m2x = bx + dx * ll * 0.45 - nx;
+          const m2y = by + dy * ll * 0.45 - ny;
+          const col = i % 2 ? "#4E7A45" : "#3E6638";
+          return (
+            <g key={i}>
+              <path d={`M ${P(x0, SOIL)} Q ${P(cx, cy)} ${P(bx, by)}`} stroke="#3B5A33" strokeWidth={5} fill="none" strokeLinecap="round" />
+              <path d={`M ${P(bx, by)} Q ${P(m1x, m1y)} ${P(tx, ty)} Q ${P(m2x, m2y)} ${P(bx, by)} Z`} fill={col} />
+              <path d={`M ${P(bx, by)} L ${P(bx + dx * ll * 0.85, by + dy * ll * 0.85)}`} stroke="#6E9A5E" strokeWidth={2.2} strokeOpacity={0.7} strokeLinecap="round" />
+            </g>
+          );
+        })}
+        <rect x={-48} y={-88} width={96} height={14} rx={4} fill="#C2725A" />
+      </g>
+    );
+  },
 });
 
 /* ------------------------------------------------------------------ cast */
