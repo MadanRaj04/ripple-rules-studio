@@ -146,7 +146,7 @@ Seated characters must sit on something you can see: the floor, a bed, a bench.
 | `chapter` | `number`, `title`, `sub?` (full-screen card; mark the scene with `chapter`) | 3.2 s |
 | `teaser` | `text`, `sub?` ("BUT THAT'S NOT THE WORST PART") | 2.6 s |
 | `stamp` | `text`, `x?`, `y?`, `rot?`, `color?`: `mint`/`cream`/`alert` | 2 s |
-| `compare` | `title?`, `left {label,value}`, `right {label,value}`, `winner?` | 5 s |
+| `compare` | `title?`, `left {label,value}`, `right {label,value}`, `winner?`, `place?` (`center` default, `top` keeps the middle of the frame clear when an actor is there) | 5 s |
 | `countdown` | `label`, `from`, `to`, `unit?`, `decimals?`, `x?`, `y?`, `size?` (move/shrink the ring off the cast) | 4 s |
 | `callout` | `text`, `actor?` or `x`/`y`, `side?`, `dy?` | 3 s |
 | `list` | `title`, `items[]`, `step?` (builds up) | 8 s |

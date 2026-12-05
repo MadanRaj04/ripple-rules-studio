@@ -191,7 +191,7 @@ export type OverlaySpec =
   /** rubber stamp slammed on screen */
   | { type: "stamp"; at: At; until?: At; text: string; x?: number; y?: number; rot?: number; color?: "mint" | "cream" | "alert" }
   /** side-by-side comparison panel */
-  | { type: "compare"; at: At; until?: At; title?: string; left: { label: string; value: string }; right: { label: string; value: string }; winner?: "left" | "right" }
+  | { type: "compare"; at: At; until?: At; title?: string; left: { label: string; value: string }; right: { label: string; value: string }; winner?: "left" | "right"; /** "top": under the HUD, leaving the middle of the frame (and the actor there) clear */ place?: "center" | "top" }
   /** big centre countdown / clock */
   | { type: "countdown"; at: At; until?: At; label: string; from: number; to: number; unit?: string; decimals?: number; /** centre of the ring on screen and its size (default centre, 1) */ x?: number; y?: number; size?: number }
   /** arrow + label pointing at an actor or a world point */

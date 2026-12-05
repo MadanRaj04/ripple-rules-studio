@@ -433,7 +433,7 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       props: [P("fridge", [{ at: 0, x: 1540, y: 980, rot: 0 }, { at: "L2", x: 1540, y: 980, rot: 0 }, { at: "end", x: 1120, y: 900, rot: -8, ease: "in" }])],
       overlays: [
-        { type: "compare", at: "L1", until: "L1.end+0.3", title: "You, right now", left: { label: "Weight", value: "0 kg" }, right: { label: "Mass", value: "62 kg" }, winner: "right" },
+        { type: "compare", at: "L1", until: "L1.end+0.3", title: "You, right now", left: { label: "Weight", value: "0 kg" }, right: { label: "Mass", value: "62 kg" }, winner: "right", place: "top" },
         { type: "stamp", at: "L2+0.8", until: "end", text: "Still heavy", x: 1260, y: 300, color: "alert" },
       ],
       hooks: [{ type: "punch", at: "L1+3", zoom: 1.1, dur: 2 },
@@ -868,7 +868,7 @@ export const gravityOff24h: EpisodeSpec = {
       props: [P("moon", [{ at: 0, x: 1400, y: 420, scale: 0.9 }, { at: "end", x: 1560, y: 400, scale: 0.85 }])],
       overlays: [
         { type: "compare", at: "L1+0.6", until: "L1.end+0.3", title: "Moving away in 24 hours", left: { label: "Space station", value: "660,000 km" }, right: { label: "The Moon", value: "+10,000 km" }, winner: "left" },
-        { type: "stamp", at: "L2+1.4", until: "end", text: "Orbit: unchanged", x: 980, y: 820, rot: -4, color: "mint" },
+        { type: "stamp", at: "L2+1.4", until: "end", text: "Orbit: unchanged", x: 1120, y: 220, rot: -4, color: "mint" },
       ],
       hold: 0.8,
     },

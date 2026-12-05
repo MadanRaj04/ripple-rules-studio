@@ -677,13 +677,14 @@ export const Stamp: React.FC<OverlayTime & { text: string; x?: number; y?: numbe
 
 /* ------------------------------------------------------------ COMPARE */
 
-export const Compare: React.FC<OverlayTime & { title?: string; left: { label: string; value: string }; right: { label: string; value: string }; winner?: "left" | "right" }> = ({
+export const Compare: React.FC<OverlayTime & { title?: string; left: { label: string; value: string }; right: { label: string; value: string }; winner?: "left" | "right"; place?: "center" | "top" }> = ({
   lt,
   life,
   title,
   left,
   right,
   winner,
+  place = "center",
 }) => {
   const o = fadeIO(lt, life, 0.35);
   const card = (side: "left" | "right", d: { label: string; value: string }, k: number) => {
@@ -711,7 +712,7 @@ export const Compare: React.FC<OverlayTime & { title?: string; left: { label: st
   };
   const vs = out(clamp((lt - 0.5) / 0.4));
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: o, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", paddingBottom: 140 }}>
+    <div style={{ position: "absolute", inset: 0, opacity: o, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: place === "top" ? "flex-start" : "center", paddingTop: place === "top" ? 96 : 0, paddingBottom: place === "top" ? 0 : 140 }}>
       {title ? <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 44, letterSpacing: 10, color: c.cream, marginBottom: 34, textShadow: shadow }}>{title.toUpperCase()}</div> : null}
       <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
         {card("left", left, 0)}
