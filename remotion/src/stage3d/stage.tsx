@@ -186,17 +186,31 @@ const autoBounds = (it: Item): [V3, V3] | undefined => {
 
 /** +1: a is in front of b (drawn after it), -1: behind, 0: the boxes can't tell (they overlap) */
 const frontOf = (a: [V3, V3], b: [V3, V3], c: V3): number => {
+  // Boxes can be apart on more than one axis (a desk's modesty panel is below a chair seat AND nearer the lens).
+  // Each such axis gives a true answer for the pair, but they can disagree, and the answer also feeds the
+  // topological sort, so the wrong one drags a third item along: the seat drew over its sitter. Use the axis
+  // with the widest gap (the clearest separation); touching faces only decide when nothing else does.
   const EPS = 0.5;
+  let best = 0;
+  let bestGap = -Infinity;
   for (let k = 0; k < 3; k++) {
+    let r = 0;
+    let gap = -Infinity;
     if (a[1][k] <= b[0][k] + EPS) {
-      if (c[k] <= a[1][k]) return 1;
-      if (c[k] >= b[0][k]) return -1;
+      gap = b[0][k] - a[1][k];
+      if (c[k] <= a[1][k]) r = 1;
+      else if (c[k] >= b[0][k]) r = -1;
     } else if (b[1][k] <= a[0][k] + EPS) {
-      if (c[k] >= a[0][k]) return 1;
-      if (c[k] <= b[1][k]) return -1;
+      gap = a[0][k] - b[1][k];
+      if (c[k] >= a[0][k]) r = 1;
+      else if (c[k] <= b[1][k]) r = -1;
+    }
+    if (r !== 0 && gap > bestGap) {
+      best = r;
+      bestGap = gap;
     }
   }
-  return 0;
+  return best;
 };
 
 /** screen rectangle of a box (null when part of it is behind the camera: treat as overlapping everything) */

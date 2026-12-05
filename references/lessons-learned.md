@@ -154,6 +154,10 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 12. **Overlays were sized for EP02's short values.** "8 HOURS" → "CANCELLED" wrapped and spilled off the
     rule card (it now stacks long values), and a 25-character title line was clipped (split it: kicker
     "What if nobody ever", line "Needed sleep?"). Check every overlay with this episode's real text.
+14. **The manager wasn't sitting on her chair** (user, 2026-12-05): the seat drew over her lap. Cause: the desk's
+    modesty panel was apart from the seat on two axes (below it, and nearer the lens), the sort took the first
+    axis, and that wrong pair order dragged the seat after the sitter. Fix in `stage.tsx` `frontOf`: decide by
+    the axis with the widest gap. After a sort change, re-check every 3D shot, pilot included.
 13. **The motion audit only covers 2D actors.** 3D actors are not audited yet: check them with stills and
     filmstrips.
 
