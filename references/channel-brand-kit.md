@@ -101,7 +101,7 @@ changed a rule, the change is marked **Now:** with a pointer to the doc that rep
 
 Target length: 6–8 minutes, with chapters in the description.
 
-**Now:** EP02 runs 10:08. The full 9-beat structure is in `writing-guide.md`.
+**Now:** at least 7 minutes, target 8–10, for teens and adults (not kids). EP02 runs 10:08. The full 9-beat structure is in `writing-guide.md`.
 
 ## 7. Episode ideas (first 10)
 

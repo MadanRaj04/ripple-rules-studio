@@ -1,7 +1,7 @@
 ---
 name: story-loop
 description: Write or rewrite Ripple Rules what-if scripts for high retention with the 4-step Dopamine Loop (Stakes, Big Question, Head Fake, Re-Hook), cascaded through the channel's 9-beat episode structure. Use when drafting, auditing or punching up an episode script, a Short, a cold open or a hook.
-status: DRAFT v0.2. The user's original skill, adapted to Ripple Rules; waiting for the user's review (first test, the EP03 story in stories/ep03-no-sleep/)
+status: v1 (saved 2026-12-05). The user's original skill, adapted to Ripple Rules, with the user's answers on audience, length and endings built in. First test, the EP03 story in stories/ep03-no-sleep/. Refine it whenever the user reviews a script.
 ---
 
 # Story Loop (Ripple Rules edition)
@@ -11,6 +11,18 @@ status: DRAFT v0.2. The user's original skill, adapted to Ripple Rules; waiting 
 Dopamine peaks when an outcome is **uncertain**, not when the reward arrives. A script keeps the viewer
 uncertain with cascading loops: the moment one question resolves, the next is already open. Like a casino
 dealing the next hand, never let the story feel "over" or predictable before the next loop has opened.
+
+## The user's rules (2026-12-05)
+
+- **Audience: teens and adults, not kids.** Stakes come from adult life: jobs, interviews, rent, bosses,
+  friendships, cities. Never school exams or parents as the main stakes. Keep it clean (no gore, no swearing).
+  Danger may feel real (Day 6 in EP03) as long as it is honest and resolves.
+- **Length: at least 7 minutes; 8–10 is the target** (10 is fine). Write ~1,200–1,550 words. At EP02's pace
+  that is ~8:00–10:00 once voiced with pauses. A draft that estimates under 7:30 gets another loop before it
+  goes to the user, because the voice-over can come in shorter than the estimate.
+- **Any topic or ending is fine, as long as it hooks viewers and holds them.** Choose the ending for retention
+  (see "Endings that hold" below).
+- **Twists are welcome,** including a science twist that reframes the rule.
 
 ## The 4-step loop
 
@@ -56,6 +68,26 @@ Where each beat gets its loop:
 | Ripple Report | Re-hook to the comments (a 3-option vote) |
 | End card | Re-hook to the next episode (tease the next rule) |
 
+### Why the stakes chapter escalates (for retention)
+
+Viewers leave when they feel they know how a story ends. Late in an episode (about 70% through) the risk of
+leaving is highest, so the stakes chapter raises the danger to its peak *just before* the finale. Then the
+viewer has to stay to see how it resolves. In EP03 this is Day 6: pilots grounded, the 11-day record,
+nothing works. The rules for this chapter:
+- it must be honest (real science);
+- it must be personal (it hits "you" and the friend);
+- it must end on a clock (every phone buzzes: midnight, everyone at once).
+
+### Endings that hold
+
+Do not end with a summary. Chain three loops:
+1. **A dilemma:** you can't have both ("get home, or find Theo; not *both*").
+2. **A twist on the choice:** the plan fails, and a planted character pays it off ("He came looking for
+   *you*").
+3. **A quiet payoff** that resolves Loop 0 and reframes the premise ("the superpower was *sleep*").
+
+Then go straight into the Ripple Report (a true fact and a 3-option vote) and the next-episode tease.
+
 **Short (30–60 s):** 2–3 tight loops. Loop 1 hooks in 3–5 s, and the first head fake lands by 10–15 s. Pay
 off the main question only in the final seconds, or loop back to the opening line.
 
@@ -69,7 +101,7 @@ off the main question only in the final seconds, or loop back to the opening lin
 - **Every head fake is seen.** Write a `[V]` note for it: what is on screen, and the word it lands on. In
   the episode file the action is keyed to that word anchor (e.g. `"L2:frozen"`).
 - **Plant and pay off.** Plant 2–4 details early (an object, a person, a fear) and pay them off in the
-  twist. EP03 draft: the exam, the lost dream, Theo, the bench.
+  twist. EP03: the interview, the lost dream, Theo and the fight, the lost stars.
 - **Ear-first lines.** Second person, present tense. One sentence per line, 6–16 words. Two- to five-word
   punch lines are allowed at head fakes ("Every light in the city is *on*."). Numbers are spelled out.
   Emphasis is marked `*word*`.
@@ -98,8 +130,8 @@ off the main question only in the final seconds, or loop back to the opening lin
 
 ### B. Write from scratch (a topic or rule)
 
-The default is a **full episode** (6–8 min, ~900–1,100 words; EP02's pace is ~2.5 words per second of
-runtime, with pauses). Write a Short only if asked.
+The default is a **full episode**: at least 7 min, target 8–10, ~1,200–1,550 words. EP02's pace is
+~2.5 words per second of runtime, with pauses (1,544 words ran 10:08). Write a Short only if asked.
 
 Deliver, as files in `stories/<ep-id>/`:
 - `README.md`: the loop map, plants and payoffs, the HUD clock, two alternative hooks, honesty notes
@@ -111,6 +143,10 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 ## Checks before handing a script over
 
 - [ ] Stakes (you, the risk, the clock) within the first 3 s; the rule visibly broken within 5 s.
+- [ ] Adult stakes (teens and adults, not kids).
+- [ ] The estimated runtime is at least 7:30 (words ÷ 2.5 ≈ seconds); after voicing, the real runtime is at
+      least 7:00 (`scripts/runtime.mjs`).
+- [ ] The stakes chapter peaks the danger and ends on a clock; the ending runs dilemma → twist → payoff.
 - [ ] Loop 0 opened in the cold open and closed only in the twist.
 - [ ] A head fake every 20–45 s. No loop resolves without the next one opening.
 - [ ] Every head fake has a `[V]` note and follows from the rule.
@@ -118,7 +154,7 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 - [ ] Lines are 6–16 words (punch lines excepted), second person, numbers spelled out.
 - [ ] The Ripple Report has a true fact and a 3-option vote; the end card teases the next rule.
 
-## Changes from the user's original skill (for review)
+## Changes from the user's original skill
 
 1. The default output is a full Ripple Rules episode, not a 45–60 s Short. The Short is still supported.
 2. Three levels of loops (episode, chapter, micro) mapped onto the 9-beat structure.
@@ -127,3 +163,6 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 5. Plants and payoffs added as a step.
 6. Two- to five-word punch lines allowed at head fakes, otherwise 6–16 words per line.
 7. Output goes into files (`stories/<ep-id>/`) per the house rule, with a review checklist.
+8. The user's rules: teens and adults, not kids; at least 7 minutes (target 8–10); endings chosen for
+   retention.
+9. Two named patterns: the escalating stakes chapter, and the dilemma → twist → payoff ending.

@@ -123,11 +123,17 @@ not an episode.
 - It was adapted to the channel in `references/story-loop.md` (draft).
 - It was tested on a first EP03 draft, "What If Nobody Ever Needed Sleep?" (`stories/ep03-no-sleep/`:
   12 loops plus an episode loop, ~6:50).
-- Both are waiting for the user's notes before being saved as final.
+- The user's answers on v1: teens and adults, not kids; twists are welcome; the Day 6 tone is fine if it
+  helps retention; at least 7 minutes (10 is fine); any ending, as long as it holds viewers.
+- **EP03 v2** followed them: the exam became a job interview, and coffee, night-sky and friendship loops were
+  added, with a dilemma → twist → payoff ending (~1,200 words, ~8:00).
+- `story-loop.md` was **saved as v1** with these rules, plus two named patterns: the escalating stakes chapter
+  and the dilemma ending.
+- EP03 v2 is waiting for the user's approval before it is built.
 
 ## 6. Next (agreed with the user)
 
 1. **3D rooms in episodes:** a `stage3d` scene type (room builders plus a shot list) so episode scenes can use
    the 3D stage, with word-anchored camera moves.
-2. **Story improvements** (writing), after the 2.5D work.
+2. **Build EP03** once the user approves the v2 story (voice, word anchors, scenes; 3D rooms where they help).
 3. The next episodes from the idea list in `channel-brand-kit.md`.

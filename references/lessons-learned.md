@@ -29,6 +29,17 @@ by area. Before calling any scene, voice or render done, check the work against 
   - the 2D billboard sitting became a 3D rig;
   - the per-frame depth sort became fixed layer rules.
 
+## Story and script (EP03 story review, 2026-12-05)
+
+1. **Audience is teens and adults, not kids.** The v1 school exam read too young; use adult stakes (a job
+   interview, a boss, a best friend).
+2. **Length is at least 7 minutes; 8–10 is the target.** v1 estimated ~6:50, too short. Aim each draft's
+   estimate at 7:30 or more (words ÷ 2.5 ≈ seconds) so the real voice-over clears 7:00.
+3. **Every choice serves retention.** The user is happy with any topic, twist or ending that hooks viewers
+   and holds them. When proposing something unfamiliar (like the Day 6 escalation), explain in one line how it
+   keeps viewers watching.
+4. **Story first:** a script is approved in `stories/<ep-id>/` before anything is built.
+
 ## Motion and acting (EP02 reviews)
 
 1. **No teleporting or snapping.** Grabs pull the body in at a believable speed and release gently. Grips start

@@ -13,7 +13,7 @@ ripple-rules-studio/
 ├── README.md                 ← human quick-start + folder map
 ├── references/
 │   ├── lessons-learned.md    ← every correction so far (read first)
-│   ├── story-loop.md         ← retention method for scripts (draft): Stakes → Big Question → Head Fake → Re-Hook
+│   ├── story-loop.md         ← retention method for scripts (v1): Stakes → Big Question → Head Fake → Re-Hook
 │   ├── channel-brand-kit.md  ← the founding kit: identity, Pip, thumbnails, titles, upload
 │   ├── project-history.md    ← how it was built, step by step, and what is next
 │   ├── reference-analysis.md ← what the reference videos do, and how we adapted them
@@ -68,7 +68,7 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 
 0. **Story first:** draft the script with `references/story-loop.md` into `stories/<ep-id>/` (loop map, tagged script, honesty notes) and get the user's approval before building anything.
 1. **Pick the rule** and the angle. Read `references/writing-guide.md`. Decide the one physical/social consequence that carries the episode, plus a real science fact for the Ripple Report. Check the fact.
-2. **Write the narration** as scenes → lines (one short sentence per line, second person, present tense). Follow the 9-beat structure in the writing guide. Target 6–8 min for a full episode (about 900–1,100 words), 45–60 s for a Short.
+2. **Write the narration** as scenes → lines (one short sentence per line, second person, present tense). Follow the 9-beat structure in the writing guide. Audience is teens and adults, not kids. A full episode is at least 7 min, target 8–10 (about 1,200–1,550 words); a Short is 45–60 s, only when asked.
 3. **Author the episode** as `src/episodes/<id>.ts` (copy `gravity-off.ts` as the template), then register it in `src/episodes/index.ts` and add a `<Composition>` block in `src/Root.tsx` (copy EP01; set `id` and `episodeId`). Use only poses, expressions, looks, sets, props and overlays that exist (see `references/episode-format.md`); anchor every visual to narration with `"L<n>"` anchors, never raw seconds, so VO edits don't break sync.
 4. **Type-check:** `npx tsc --noEmit`. Fix every error.
 5. **Voice:** `node scripts/voice.mjs <id>` → writes `public/episodes/<id>/vo/*.wav` + `manifest.json`. Lines are cached by text hash; editing one line re-voices only that line. Provider is set in the episode. The channel narrator is `voxcpm`: a designed voice from `remotion/voices/<name>/` (`ref: "voices/explainer"`), cloned per line by `scripts/clone_narration.py` on accelerated VoxCPM2 (setup in HANDOFF.md; close VoiceStudio first, one model fits the GPU). Cloning copies the reference's pace, so never time-stretch or style-prompt the narrator; pace it with `sentencePause` (voice) and `lineGap` (episode) and, if still short, more script. Other providers: `voicestudio` (OmniVoice/VoxCPM2 through the VoiceStudio app), `sapi`, `elevenlabs`. Takes are saved one by one, so re-run to resume; `--limit=N` voices just N lines as a test. New takes are then aligned word by word (`scripts/align-words.py`: wav2vec2 forced alignment of the script, starts snapped to the sound after pauses) into the manifest's `words`, so `"L2:phone"` anchors and the caption highlight hit the spoken word; `--realign` redoes every take's timing without re-voicing, `--no-align` skips it. New voice: `clone_narration.py --design "<description>" --script sample.txt --seed N --out voices/<name>/ref.flac`.

@@ -9,10 +9,16 @@
 - Numbers are spoken in words in `lines` ("one thousand six hundred and seventy") and written
   as digits in overlays ("1,670 KM/H"). TTS reads digits inconsistently.
 
-## Retention: story loops (draft)
+## Audience and length (the user's rules)
+
+- **Teens and adults, not kids.** Adult stakes (jobs, interviews, bosses, friends, the city), kept clean.
+- **At least 7 minutes; 8–10 is the target.** About 1,200–1,550 words at EP02's pace (~2.5 words per second
+  of runtime, with pauses). Shorts only when asked.
+
+## Retention: story loops
 
 Write every script with the story-loop method in `story-loop.md` (Stakes → Big Question → Head Fake →
-Re-Hook, cascaded through the 9 beats). It is a DRAFT awaiting the user's review; the first test is EP03 in
+Re-Hook, cascaded through the 9 beats). It was saved as v1 on 2026-12-05; the first test is EP03 in
 `stories/ep03-no-sleep/`.
 
 ## Episode structure (9 beats)

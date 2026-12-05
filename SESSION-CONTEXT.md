@@ -7,7 +7,9 @@ session to the laptop (2026-12-04) and updated on 2026-12-05.
 - EP02 is voiced, rendered, finished and **uploaded to YouTube**. Never re-render it.
 - Post-upload staging fixes are done in the engine.
 - The 2.5D 3D stage pilot (`Pilot25D`) has gone through five rounds of user feedback.
-- **Next:** a `stage3d` scene type so episodes can use 3D rooms; then story improvements.
+- The story-loop method is saved (`references/story-loop.md` v1). The EP03 story v2 ("What If Nobody Ever
+  Needed Sleep?", `stories/ep03-no-sleep/`) is waiting for the user's approval.
+- **Next:** build EP03 once the story is approved, using a `stage3d` scene type so episodes can use 3D rooms.
 
 Read `SKILL.md` first. It lists the reference docs in order, starting with `references/lessons-learned.md`
 (every correction so far) and `references/project-history.md` (the full story). Detailed feature notes are
