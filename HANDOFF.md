@@ -13,11 +13,16 @@ Status:
   Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), Part 3 "One Free Hour" (tram,
   doorstep, lost), Part 4 "The Science" (brain, adenosine diagrams), Part 5 "Day Six" (day6, sheep, news) and
   Part 6 "Midnight" (drop, dilemma, run, busdoors, midnight, wake), checked in stills. All other scenes are still narration-only placeholders.
-- Next: the Ripple Report and the end card; then rebuild the teaser montage from the later shots (the midnight
-  bus clock, the city going dark), then a full render.
+- EP03 is fully staged (cold open to end card), checked in stills. Next: a full render, then the user's review.
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
+- **EP03 Ripple Report, end card, teaser (2026-12-05).** `reportSleep` in `World.tsx`: a column beside the report
+  panel (the 1964 student's sleep clock filling to 14 h 40 min over the bed; the dolphin under its brain seen from
+  above, one half asleep, one eye opening on "open"; the three answers lighting in turn; Pip waving at the
+  comments). The end card was already complete. The teaser now cuts window → the run against the crowd → the
+  dilemma's midnight clock ("!" on "clock"), with the title moved to "choice"; montage slices now play their
+  diagrams. Runtime 10:06.0.
 - **EP03 Part 6: midnight (2026-12-05).** Boards `drop` (the news isn't gently, a drop meter, wheel/stairs/street,
   wiping up into 3D) and `dilemma` (WORK between YOUR BED and THEO'S LAST STOP, 3 km each way, a midnight clock:
   ONLY TIME FOR ONE) in `World.tsx`, and `dream` (two 11-year-olds on a hill under the stars, a shooting star).

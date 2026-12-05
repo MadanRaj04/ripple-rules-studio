@@ -7,10 +7,10 @@ import type { EpisodeSpec, SceneSpec, Actor3Spec, Actor3SpecKey, At } from "../e
  * the plants and payoffs, the continuity ledger with every in-scene clock, and the honesty notes).
  * Written with references/story-loop.md v2.1: six domino-chained scene loops, two spoken questions.
  *
- * STATUS: narration only. The lines are final and voiced; staging (sets, actors, props, overlays,
- * word-anchored actions) is the next pass. Scenes on "void" are interiors that need a set or a
- * stage3d room (office, tram, bus, brain diagram, news studio). Keep every line in step with
- * script.md: edit both, and re-voice (voice.mjs caches by text, so only changed lines re-voice).
+ * STATUS: fully staged (2026-12-05), checked in stills; next is a full render. Every scene is a stage3d
+ * room (bedroom, office, street, terrace) or a word-keyed board (src/overlays/Science.tsx, World.tsx).
+ * Keep every line in step with script.md: edit both, and re-voice (voice.mjs caches by text, so only
+ * changed lines re-voice); then re-run check-anchors, since actions hang on words.
  *
  * Science (see the README's honesty notes): glymphatic clearance in sleeping mice ~60% wider gaps
  * (Xie 2013); amygdala ~60% more reactive after one sleepless night (Yoo 2007); adenosine builds
@@ -253,18 +253,18 @@ export const noSleep: EpisodeSpec = {
       id: "teaser",
       set: "void",
       enter: "cut",
-      // muted slices cut on the narration (no spoilers: the mystery only). Cuts land at 4.0 ("Seven") and 7.9 ("And").
-      // Revisit once the later chapters are staged: the midnight bus clock is the "single clock".
+      // muted slices cut on the narration (no spoilers: the mystery only). Cuts land at 4.0 ("Seven") and 7.9 ("And"):
+      // the city awake → you running against the crowd → the single clock (the dilemma map's midnight clock, its "!"
+      // landing on "clock"). The title card is opaque, so it waits for "choice" and the clock gets its line.
       montage: [
         { scene: "window", at: "L3", seconds: 4.0 },
-        { scene: "window", at: "L2:neighbour-0.2", seconds: 3.9 },
-        { scene: "interview", at: "L2:lasts-0.2", seconds: 2.0 },
-        { scene: "awake", at: "L2:perfect-0.6", seconds: 2.1 },
+        { scene: "run", at: "L0:run-0.3", seconds: 3.9 },
+        { scene: "dilemma", at: "L2:midnight-0.6", seconds: 4.1 },
       ],
       overlays: [
         { type: "teaser", at: "L0:Eight", until: "L0.end+0.5", text: "8 extra hours a day", sub: "for everyone · forever" },
         { type: "teaser", at: "L1:Seven", until: "L1.end+0.5", text: "7 days", sub: "to find out what they were for" },
-        { type: "title", at: "L2:clock", until: "end", kicker: "What if nobody ever", line: "Needed sleep?", highlight: "SLEEP" },
+        { type: "title", at: "L2:choice-0.1", until: "end", kicker: "What if nobody ever", line: "Needed sleep?", highlight: "SLEEP" },
       ],
       sfx: [
         { at: "L0:Eight", src: "sfx/impact.wav", volume: 0.35 },
@@ -1739,6 +1739,25 @@ export const noSleep: EpisodeSpec = {
           question: "If sleep vanished, what breaks first?",
           options: ["The power grid", "Our memories", "Our friendships"],
         },
+        // the right half: the student's long sleep, the dolphin's half-brain, the three answers, you asking
+        {
+          type: "diagram",
+          name: "reportSleep",
+          at: "L1-0.4",
+          until: "end",
+          beats: {
+            student: "L1:student", eleven: "L1:eleven", slept: "L1:slept", hours: "L1:hours",
+            dolphins: "L2:dolphins", half: "L3:half", eye: "L3:eye", open: "L3:open",
+            so: "L4:So", grid: "L4:grid", memories: "L4:memories", friendships: "L4:friendships", tell: "L5:Tell",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L1:hours", src: "sfx/tick.wav", volume: 0.3 },
+        { at: "L3:open", src: "sfx/pop.wav", volume: 0.3 },
+        { at: "L4:grid", src: "sfx/pop.wav", volume: 0.2 },
+        { at: "L4:memories", src: "sfx/pop.wav", volume: 0.2 },
+        { at: "L4:friendships", src: "sfx/pop.wav", volume: 0.2 },
       ],
     },
     {

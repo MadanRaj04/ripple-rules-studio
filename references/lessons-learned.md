@@ -284,6 +284,19 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     darkened, windows reflecting the sky) rather than building a second set, and repeat a framing (the high
     wide at midnight and at 2 p.m.) so the change reads at once.
 
+### EP03 Ripple Report, end card, teaser (my own still checks, 2026-12-05)
+
+58. **Measure an existing overlay before putting a board beside it.** The report panel and its answer pills
+    run to x ≈ 1390, not the x 1000 I assumed: the first report board sat on top of the facts. Render the
+    scene bare first, then lay the board out in the space that is really free (here a 480-wide column).
+59. **A montage slice hides overlays, so a board scene plays as an empty void.** Slices now keep their
+    `diagram` overlays (text overlays still stay out): for a board scene the diagram is the picture.
+60. **An opaque title card swallows the slices under it.** The teaser's last two slices played behind the
+    title from "clock" on. Time the title to start after the slice it should follow ("choice"), and cut the
+    slices it would hide.
+61. **Let the teaser's picture land on its own word.** The single clock's "!" pops on "clock" because the
+    slice starts at the dilemma's "midnight" minus the 0.6 s between "And" and "clock".
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

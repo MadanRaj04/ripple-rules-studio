@@ -159,7 +159,7 @@ Actor key `turn` (0 … 1) turns the body toward the camera: 0 = profile (defaul
 | `bigWord` | `text`, `sub?`, `y?` | 2.6 s |
 | `ruleCard` | `rule`, `oldValue`, `newValue`, `number?` (strike + stamp + ripples) | 3.6 s |
 | `diagram` | `name: "earthSpin"`, `tangentAt?`, `departAt?` | to scene end |
-| `diagram` | `name: "sleepBrain"`, `"adenosine"` (`src/overlays/Science.tsx`), `"daySix"`, `"trySleep"`, `"newsDam"`, `"drop"`, `"dilemma"`, `"dream"` (`src/overlays/World.tsx`); `beats: { name: At }` (every step keyed to a word; each component lists the beat names it reads). Works over a `stage3d` scene too (`trySleep` is a thought bubble over the bedroom) | to scene end |
+| `diagram` | `name: "sleepBrain"`, `"adenosine"` (`src/overlays/Science.tsx`), `"daySix"`, `"trySleep"`, `"newsDam"`, `"drop"`, `"dilemma"`, `"dream"`, `"reportSleep"` (`src/overlays/World.tsx`); `beats: { name: At }` (every step keyed to a word; each component lists the beat names it reads). Works over a `stage3d` scene too (`trySleep` is a thought bubble over the bedroom) | to scene end |
 | `report` | `fact`, `source?`, `question`, `options[3]` | to scene end |
 | `endCard` | `nextRule` | to scene end |
 | `logoSting` | — (2.4 s) | 2.4 s |
@@ -194,7 +194,7 @@ are stripped before text-to-speech.
 | `fx` | `rain dust stars floaters rays bokeh leaves snow bubbles` (booleans; older, flat; prefer `weather`) |
 | `chapter` | marks the first scene of a chapter (drives the progress bar) |
 | `chrome: false` | hides the HUD and progress bar (stings, end card) |
-| `montage` | cold open: `[{ scene, at?, seconds, label? }]` plays muted slices of other scenes |
+| `montage` | cold open: `[{ scene, at?, seconds, label? }]` plays muted slices of other scenes (no HUD, captions or text overlays; their `diagram` overlays do play). A `title` overlay is opaque: start it after the last slice that should be seen |
 | `enter` | `cut` (default), `ripple`, `fade`, `whip` |
 | `minSeconds`, `hold` | minimum length / extra air after the last line |
 

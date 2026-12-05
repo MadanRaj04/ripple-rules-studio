@@ -911,3 +911,161 @@ export const DreamDiagram: React.FC<OverlayTime & { t: number; beats: Beats }> =
     </svg>
   );
 };
+
+/* ------------------------------------------------------------ RIPPLE REPORT: the real numbers */
+/** a side-view dolphin, nose to the right, about 300 wide at s 1 (origin mid-body) */
+const Dolphin: React.FC<{ x: number; y: number; s?: number; eye: number }> = ({ x, y, s = 1, eye }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -150 6 C -110 -40 -20 -62 60 -50 C 100 -44 130 -30 150 -12 L 186 -6 C 190 2 184 8 172 8 L 140 10 C 100 34 20 44 -60 34 C -100 28 -130 22 -150 18 Z" fill="#6F8FA8" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M -130 22 C -100 28 -40 36 20 38 C 70 38 110 26 140 10" fill="none" stroke="#C9D6DE" strokeWidth={10} strokeLinecap="round" opacity={0.7} />
+    <path d="M -10 -56 C 0 -96 30 -110 40 -112 C 34 -90 34 -70 40 -52 Z" fill="#5D7C94" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M -148 10 L -200 -26 C -192 0 -194 14 -206 40 Z" fill="#5D7C94" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M 20 26 L 0 60 L 50 32 Z" fill="#5D7C94" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+    {/* the eye: open (a dark pupil with a glint) or shut (a line) */}
+    {eye > 0.5 ? (
+      <g>
+        <circle cx={112} cy={-14} r={10} fill="#FFFFFF" stroke={INK} strokeWidth={3} />
+        <circle cx={115} cy={-14} r={6} fill={INK} />
+        <circle cx={117} cy={-17} r={2} fill="#FFFFFF" />
+      </g>
+    ) : (
+      <path d="M 102 -14 Q 112 -8 122 -14" fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+    )}
+  </g>
+);
+
+/**
+ * reportSleep: a column down the right of the Ripple Report (the report panel and its answer pills fill x < 1390):
+ *   the 1964 student: a sleep clock filling to 14 h 40 min over the bed → a dolphin under its brain seen from
+ *   above, one half asleep, one eye open → the three answers (grid, memories, friendships) lighting in turn →
+ *   you, waving at the comments.
+ * Beats: student, eleven, slept, hours, dolphins, half, eye, open, so, grid, memories, friendships, tell.
+ */
+export const ReportSleepDiagram: React.FC<OverlayTime & { t: number; beats: Beats }> = ({ lt, life, t, beats }) => {
+  const k = ctx(lt, t, beats);
+  const { B, p } = k;
+  const all = clamp(Math.min(lt / 0.4, life / 0.4));
+  const cx = 1640;
+  const oA = win(lt, B("student") - 0.3, B("dolphins") - 0.2, 0.35);
+  const oB = win(lt, B("dolphins") - 0.25, B("so") - 0.2, 0.35);
+  const oC = win(lt, B("so") - 0.25, 1e6, 0.35);
+  // the sleep clock: 0 → 14 h 40 min across "slept … hours"
+  const fill = inOut(clamp((lt - B("slept")) / (B("hours") + 0.2 - B("slept"))));
+  const mins = Math.round(fill * 880);
+  const ang = (fill * 880 * Math.PI * 2) / 720; // a 12-hour face: once round and on to 2:40
+  const arc = (a0: number, a1: number, r: number) => {
+    const p0 = [Math.sin(a0) * r, -Math.cos(a0) * r];
+    const p1 = [Math.sin(a1) * r, -Math.cos(a1) * r];
+    return `M ${p0[0]} ${p0[1]} A ${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0]} ${p1[1]}`;
+  };
+  const half = p("half", 0.5, -0.2);
+  const eye = lt > B("eye") - 0.1 ? 1 : 0;
+  const bob = Math.sin(t * 2.2) * 6;
+  const pipO = p("tell", 0.35, -0.25);
+  return (
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: all }}>
+      {oA > 0 ? (
+        <g opacity={oA}>
+          <Txt x={cx} y={175} text="1964 · 11 DAYS AWAKE" size={30} color={AMBER} o={p("eleven", 0.3, -0.3)} />
+          {/* the clock */}
+          <g transform={`translate(${cx} 370)`}>
+            <circle r={130} fill={c.indigo800} stroke={c.cream} strokeWidth={6} />
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i / 12) * Math.PI * 2;
+              return <line key={i} x1={Math.sin(a) * 110} y1={-Math.cos(a) * 110} x2={Math.sin(a) * 122} y2={-Math.cos(a) * 122} stroke={c.creamDim} strokeWidth={4} />;
+            })}
+            {fill > 0 ? <path d={arc(0, Math.min(ang, Math.PI * 2 - 0.001), 94)} fill="none" stroke={w.teal} strokeWidth={20} strokeLinecap="round" opacity={0.9} /> : null}
+            {ang > Math.PI * 2 ? <path d={arc(0, ang - Math.PI * 2, 70)} fill="none" stroke={GOLD} strokeWidth={16} strokeLinecap="round" /> : null}
+            <line x1={0} y1={0} x2={Math.sin(ang) * 82} y2={-Math.cos(ang) * 82} stroke={c.cream} strokeWidth={7} strokeLinecap="round" />
+            <circle r={8} fill={c.cream} />
+          </g>
+          <Txt x={cx} y={560} text={`${Math.floor(mins / 60)} H ${String(mins % 60).padStart(2, "0")} MIN`} size={44} color={GOLD} o={p("slept", 0.3, -0.2)} />
+          <Txt x={cx} y={602} text="ASLEEP" size={26} color={c.creamDim} o={p("slept", 0.3, -0.2)} />
+          {/* the bed, and the student fast asleep */}
+          <g transform={`translate(${cx - 150} 0)`}>
+            <rect x={0} y={790} width={300} height={40} rx={10} fill="#8C6A48" stroke={INK} strokeWidth={5} />
+            <rect x={0} y={720} width={24} height={140} rx={6} fill="#6B4E36" stroke={INK} strokeWidth={4} />
+            <rect x={8} y={758} width={286} height={36} rx={14} fill={c.cream} stroke={INK} strokeWidth={4} />
+            <rect x={26} y={740} width={62} height={28} rx={12} fill="#F4EBD0" stroke={INK} strokeWidth={3} />
+            <g transform="rotate(-90 160 764)">
+              <Fig x={160} y={764} s={0.38} pose="lie" expr="sleep" look="crowd" t={t} seed={17} />
+            </g>
+            <rect x={110} y={756} width={186} height={34} rx={12} fill={w.denim} stroke={INK} strokeWidth={4} />
+            {[0, 1, 2].map((i) => {
+              const ph = (lt * 0.6 + i / 3) % 1;
+              return <Txt key={i} x={70 + ph * 50 + i * 10} y={700 - ph * 80} text="z" size={30 + i * 6} color={c.cream} o={Math.sin(ph * Math.PI) * p("slept", 0.4, -0.2)} />;
+            })}
+          </g>
+        </g>
+      ) : null}
+      {oB > 0 ? (
+        <g opacity={oB}>
+          {/* the brain from above: two halves */}
+          <g transform={`translate(${cx} 300) scale(0.8)`}>
+            <path d="M -8 -130 C -110 -130 -190 -70 -190 10 C -190 90 -120 140 -8 140 Z" fill={half > 0.5 ? "#2A3558" : c.cream} stroke={INK} strokeWidth={6} />
+            <path d="M 8 -130 C 110 -130 190 -70 190 10 C 190 90 120 140 8 140 Z" fill={c.cream} stroke={INK} strokeWidth={6} />
+            {[-1, 1].map((sd) =>
+              [0, 1, 2].map((i) => <path key={`${sd}${i}`} d={`M ${sd * 40} ${-80 + i * 70} q ${sd * 50} -20 ${sd * 110} 10`} fill="none" stroke={sd < 0 && half > 0.5 ? "#3E4A70" : "#C9B99E"} strokeWidth={6} strokeLinecap="round" />),
+            )}
+            {half > 0
+              ? [0, 1].map((i) => {
+                  const ph = (lt * 0.5 + i / 2) % 1;
+                  return <Txt key={i} x={-130 - ph * 40} y={-120 - ph * 60} text="z" size={40} color={c.cream} o={Math.sin(ph * Math.PI) * half} />;
+                })
+              : null}
+          </g>
+          <Txt x={cx - 80} y={450} text="ASLEEP" size={28} color={c.creamDim} o={half} />
+          <Txt x={cx + 80} y={450} text="AWAKE" size={28} color={GOLD} o={half} />
+          {/* the water and the dolphin */}
+          <rect x={1410} y={600} width={460} height={240} rx={30} fill="#1F4E6E" opacity={0.85} />
+          <path d={`M 1410 ${612 + Math.sin(t * 2) * 4} q 29 -14 58 0 t 58 0 t 58 0 t 58 0 t 58 0 t 58 0 t 58 0 t 58 0`} fill="none" stroke="#8FC3DC" strokeWidth={5} opacity={0.7} />
+          <Dolphin x={cx - 10} y={730 + bob} s={0.95} eye={eye} />
+          <Txt x={cx} y={560} text="ONE EYE OPEN" size={30} color={GOLD} o={p("open", 0.3, -0.25)} />
+        </g>
+      ) : null}
+      {oC > 0 ? (
+        <g opacity={oC}>
+          <Txt x={cx} y={175} text="WHAT BREAKS FIRST?" size={34} color={GOLD} o={p("so", 0.4, -0.2)} />
+          {/* the three answers, lighting in turn (dimmed while you ask) */}
+          {[
+            { key: "grid", y: 290, label: "THE GRID", l: "A" },
+            { key: "memories", y: 450, label: "MEMORIES", l: "B" },
+            { key: "friendships", y: 610, label: "FRIENDSHIPS", l: "C" },
+          ].map((o, i) => {
+            const on = p(o.key, 0.3, -0.15);
+            return (
+              <g key={i} opacity={(0.35 + 0.65 * on) * (1 - 0.5 * pipO)}>
+                <g transform={`translate(1500 ${o.y}) scale(${0.92 + 0.08 * on})`}>
+                  <circle r={66} fill={c.indigo800} stroke={on > 0.5 ? w.teal : c.indigo400} strokeWidth={5} />
+                  {o.key === "grid" ? (
+                    <g stroke={c.cream} strokeWidth={5} fill="none" strokeLinejoin="round" transform="scale(0.6)">
+                      <path d="M -40 80 L -12 -70 L 12 -70 L 40 80 M -26 10 L 26 10 M -32 45 L 32 45 M -60 -40 L 60 -40 M -48 -70 L 48 -70" />
+                    </g>
+                  ) : null}
+                  {o.key === "memories" ? <Brain x={0} y={4} s={0.16} t={t} /> : null}
+                  {o.key === "friendships" ? (
+                    <g>
+                      <Fig x={-20} y={50} s={0.22} pose="stand" expr="happy" look="pip" t={t} seed={2} />
+                      <Fig x={22} y={50} s={0.22} pose="stand" expr="happy" look="theo" t={t} seed={4} flip />
+                    </g>
+                  ) : null}
+                </g>
+                <Txt x={1590} y={o.y + 2} text={o.l} size={30} color={w.teal} anchor="start" />
+                <Txt x={1626} y={o.y + 2} text={o.label} size={30} color={on > 0.5 ? c.cream : c.creamDim} anchor="start" />
+              </g>
+            );
+          })}
+          {/* you, asking the comments */}
+          <g opacity={pipO}>
+            <Fig x={cx - 40} y={930} s={0.5} pose="wave" expr="happy" look="pip" t={t} seed={1} />
+            <rect x={cx + 40} y={720} width={160} height={90} rx={24} fill={c.cream} stroke={INK} strokeWidth={5} />
+            <path d={`M ${cx + 60} 806 L ${cx + 44} 836 L ${cx + 90} 808 Z`} fill={c.cream} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            {[0, 1, 2].map((i) => (
+              <circle key={i} cx={cx + 82 + i * 38} cy={765} r={10} fill={INK} opacity={0.4 + 0.6 * Math.max(0, Math.sin(t * 5 - i))} />
+            ))}
+          </g>
+        </g>
+      ) : null}
+    </svg>
+  );
+};

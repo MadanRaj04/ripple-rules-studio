@@ -18,7 +18,7 @@ import { Layer, SceneProvider, layerWindow, worldToScreen, Cam } from "./SceneCo
 import { resolveAt, sampleNumber } from "./timing";
 import type { ActorSpec, HookSpec, OverlaySpec, PropSpec, SceneSpec, TimedScene } from "./types";
 import { SleepBrainDiagram, AdenosineDiagram } from "../overlays/Science";
-import { DaySixDiagram, DilemmaDiagram, DreamDiagram, DropDiagram, NewsDamDiagram, TrySleepDiagram } from "../overlays/World";
+import { DaySixDiagram, DilemmaDiagram, DreamDiagram, DropDiagram, NewsDamDiagram, ReportSleepDiagram, TrySleepDiagram } from "../overlays/World";
 import {
   BigWord,
   Callout,
@@ -76,7 +76,7 @@ const env = (t: number, a: number, hold: number, atk = 0.08, rel = 0.35) => {
   return 1 - Easing.bezier(0.45, 0, 0.25, 1)((t - a - atk - hold) / rel);
 };
 
-type Props = { spec: SceneSpec; timing: TimedScene; captions: boolean; /** montage slice: no audio, captions or HUD */ preview?: boolean };
+type Props = { spec: SceneSpec; timing: TimedScene; captions: boolean; /** montage slice: no audio, captions, HUD or text overlays (diagrams still play) */ preview?: boolean };
 
 /** world px from an actor's anchor (feet if grounded, hip if floating) up to the top of the head */
 const headAbove = (actor: ActorSpec, spec: SceneSpec, keyScale: number, grounded: boolean) => {
@@ -354,7 +354,8 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
             }
           />
         ) : null}
-        {!preview && !insert ? (spec.overlays ?? []).map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} spec={spec} />) : null}
+        {/* in a montage slice only the diagrams play (for a board scene they are the picture); text overlays stay out */}
+        {!insert ? (spec.overlays ?? []).filter((o) => !preview || o.type === "diagram").map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} spec={spec} />) : null}
         {frozen ? <FreezeLabel lt={frozenLt} dur={frozen.dur ?? 1.4} label={frozen.label} sub={frozen.sub} /> : null}
 
         {/* letterbox + flash sit above everything but captions */}
@@ -522,7 +523,7 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       if (o.name === "earthSpin")
         return <EarthSpinDiagram lt={lt} life={life} t={t} tangentAt={resolveAt(o.tangentAt, timing, a + 1.2) - a} departAt={resolveAt(o.departAt, timing, a + 2.2) - a} />;
       const beats = Object.fromEntries(Object.entries(o.beats).map(([k, v]) => [k, resolveAt(v, timing) - a]));
-      const D = { sleepBrain: SleepBrainDiagram, adenosine: AdenosineDiagram, daySix: DaySixDiagram, trySleep: TrySleepDiagram, newsDam: NewsDamDiagram, drop: DropDiagram, dilemma: DilemmaDiagram, dream: DreamDiagram }[o.name];
+      const D = { sleepBrain: SleepBrainDiagram, adenosine: AdenosineDiagram, daySix: DaySixDiagram, trySleep: TrySleepDiagram, newsDam: NewsDamDiagram, drop: DropDiagram, dilemma: DilemmaDiagram, dream: DreamDiagram, reportSleep: ReportSleepDiagram }[o.name];
       return <D lt={lt} life={life} t={t} beats={beats} />;
     }
     case "report":
