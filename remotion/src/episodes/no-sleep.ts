@@ -995,7 +995,46 @@ export const noSleep: EpisodeSpec = {
     {
       id: "brain",
       set: "void",
+      setProps: { rings: false },
       hud: hud("DAY 5 / 7"),
+      /* one full-frame explainer; each step lands on its word (src/overlays/Science.tsx) */
+      overlays: [
+        {
+          type: "diagram",
+          name: "sleepBrain",
+          at: 0,
+          until: "end",
+          beats: {
+            forget: "L0:forgetting", angry: "L0:angry",
+            shops: "L1:shops", buses: "L1:buses", speaking: "L1:speaking",
+            q: "L2", breaking: "L2:breaking",
+            l3: "L3", tired: "L3:tiredness", job: "L3:job",
+            l4: "L4", cells: "L4:cells", waste: "L4:waste",
+            gaps: "L5:gaps", open: "L5:open", fluid: "L5:fluid", washes: "L5:washes", away: "L5:away",
+            l6: "L6", mice: "L6:mice", sixty: "L6:sixty", wider: "L6:wider",
+            l7: "L7", files: "L7:files", memories: "L7:memories", storage: "L7:storage",
+            l8: "L8", calms: "L8:calms", alarm: "L8:alarm",
+            sleepless: "L9:sleepless", alarm2: "L9:alarm", sixty2: "L9:sixty", strongly: "L9:strongly",
+            l10: "L10", theo: "L10:Theo", exploded: "L10:exploded", you: "L10:you",
+            l11: "L11", librarian: "L11:librarian", books: "L11:books", floor: "L11:floor",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L1:shops", src: "sfx/pop.wav", volume: 0.35 },
+        { at: "L1:buses", src: "sfx/pop.wav", volume: 0.35 },
+        { at: "L1:speaking", src: "sfx/pop.wav", volume: 0.35 },
+        { at: "L2:breaking", src: "sfx/glitch.wav", volume: 0.35 },
+        { at: "L4-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L5:fluid", src: "sfx/ripple.wav", volume: 0.3 },
+        { at: "L7-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L7:memories", src: "sfx/pop.wav", volume: 0.3 },
+        { at: "L8-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
+        { at: "L9:alarm", src: "sfx/alarm.wav", volume: 0.22 },
+        { at: "L10:exploded", src: "sfx/impact.wav", volume: 0.4 },
+        { at: "L10:you", src: "sfx/impact.wav", volume: 0.35 },
+        { at: "L11:floor", src: "sfx/impact.wav", volume: 0.45 },
+      ],
       lines: [
         "By day five, it isn't just you. The whole city is forgetting. And everyone is *angry*.",
         "Fights in shops. Fights on buses. Old friends who suddenly stop speaking.",
@@ -1014,7 +1053,31 @@ export const noSleep: EpisodeSpec = {
     {
       id: "adenosine",
       set: "void",
+      setProps: { rings: false },
       hud: hud("DAY 5 / 7"),
+      overlays: [
+        {
+          type: "diagram",
+          name: "adenosine",
+          at: 0,
+          until: "end",
+          beats: {
+            piling: "L0:piling", adenosine: "L0:adenosine",
+            hour: "L1:hour", sleepy: "L1:sleepy",
+            l2: "L2", caffeine: "L2:caffeine", blocking: "L2:blocking",
+            l3: "L3", feeling: "L3:feeling", chemical: "L3:chemical",
+            l4: "L4", climbing: "L4:climbing",
+          },
+        },
+      ],
+      sfx: [
+        { at: "L0:adenosine", src: "sfx/pop.wav", volume: 0.3 },
+        { at: "L1:sleepy", src: "sfx/tick.wav", volume: 0.3 },
+        { at: "L2:caffeine", src: "sfx/pop.wav", volume: 0.3 },
+        { at: "L2:blocking", src: "sfx/impact.wav", volume: 0.25 },
+        { at: "L3:feeling", src: "sfx/tick.wav", volume: 0.35 },
+        { at: "L4-0.3", src: "sfx/riser.wav", volume: 0.3 },
+      ],
       lines: [
         "So something else is piling up too. A chemical called adenosine.",
         "Every hour you're awake, it builds up in your brain. It's what used to make you sleepy.",

@@ -149,6 +149,6 @@ not an episode.
    camera and actor keys); first rooms: bedroom and office. EP03's cold open and Part 1 are staged with it. Then the `street` room
    (real scale, 200 units = 1 m: shops, lamps, big screen, night bus, dog, robin) and Part 2 "The City That
    Never Sleeps". Then the tram, the `terrace` room (Theo's street in the blackout) and Part 3 "One Free Hour".
-2. **Stage EP03** (in progress: Part 4 onward). The story was approved (v3.1) and the narration voiced on 2026-12-05 (runtime 10:03.0 with holds). Next come sets,
+2. **Stage EP03** (in progress: Part 5 onward; Part 4 "The Science" was drawn as two full-frame diagrams with word-anchored beats on 2026-12-05). The story was approved (v3.1) and the narration voiced on 2026-12-05 (runtime 10:03.0 with holds). Next come sets,
    actors and word-anchored actions, with 3D rooms for the interiors (office, tram, bus, news studio).
 3. The next episodes from the idea list in `channel-brand-kit.md`.

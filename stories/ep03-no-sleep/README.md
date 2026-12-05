@@ -3,7 +3,7 @@
 **Status:** third draft plus the v3 review fixes (v3.1), written with `references/story-loop.md` v2.1. Approved by the
 review on 2026-12-05 after two polishes (no repeated "cars pull over"; Theo's driver cap planted in
 the `[V]` notes). Built as `remotion/src/episodes/no-sleep.ts` (composition `EP03-NoSleep`): narration
-voiced (457.4 s of narration, runtime 10:03.0 with holds); staging in progress (cold open, Parts 1–3 done).
+voiced (457.4 s of narration, runtime 10:03.0 with holds); staging in progress (cold open, Parts 1–4 done).
 
 - **Script:** `script.md`. It is tagged with the loop steps and with on-screen notes (`[V]`). The clean
   voice-over text is every line without its tags and notes.

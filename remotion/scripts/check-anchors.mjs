@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Anchor check: resolves every word anchor (`at`, `until`, `from`) in an episode against the real VO timing,
+ * Anchor check: resolves every word anchor (`at`, `until`, `from`, diagram `beats`) in an episode against the real VO timing,
  * so a typo ("L2:lasts" when the line says "last") fails here instead of mid-render.
  *
  *   node scripts/check-anchors.mjs no-sleep [--scene=id]
@@ -56,6 +56,9 @@ const walk = (v, where, sc, sid) => {
           bad++;
           console.log(`✗ ${sid} ${where}.${k} = ${JSON.stringify(x)} resolves to ${r.toFixed(2)} s, after the scene ends (${sc.seconds.toFixed(2)} s)`);
         }
+      } else if (k === "beats" && x && typeof x === "object") {
+        // a science diagram's named beats are anchors too
+        for (const [bk, bv] of Object.entries(x)) walk({ at: bv }, `${where}.beats.${bk}`, sc, sid);
       } else if (k === "montage" && Array.isArray(x)) {
         // a montage slice's `at` is a time in the scene it shows, not in this one
         x.forEach((m, mi) => {

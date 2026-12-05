@@ -17,6 +17,7 @@ import { SceneStage } from "../stage3d/SceneStage";
 import { Layer, SceneProvider, layerWindow, worldToScreen, Cam } from "./SceneContext";
 import { resolveAt, sampleNumber } from "./timing";
 import type { ActorSpec, HookSpec, OverlaySpec, PropSpec, SceneSpec, TimedScene } from "./types";
+import { SleepBrainDiagram, AdenosineDiagram } from "../overlays/Science";
 import {
   BigWord,
   Callout,
@@ -516,10 +517,12 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       return <BigWord lt={lt} life={life} text={o.text} sub={o.sub} y={o.y} />;
     case "ruleCard":
       return <RuleCard lt={lt} life={life} rule={o.rule} oldValue={o.oldValue} newValue={o.newValue} number={o.number} />;
-    case "diagram":
-      return o.name === "earthSpin" ? (
-        <EarthSpinDiagram lt={lt} life={life} t={t} tangentAt={resolveAt(o.tangentAt, timing, a + 1.2) - a} departAt={resolveAt(o.departAt, timing, a + 2.2) - a} />
-      ) : null;
+    case "diagram": {
+      if (o.name === "earthSpin")
+        return <EarthSpinDiagram lt={lt} life={life} t={t} tangentAt={resolveAt(o.tangentAt, timing, a + 1.2) - a} departAt={resolveAt(o.departAt, timing, a + 2.2) - a} />;
+      const beats = Object.fromEntries(Object.entries(o.beats).map(([k, v]) => [k, resolveAt(v, timing) - a]));
+      return o.name === "sleepBrain" ? <SleepBrainDiagram lt={lt} life={life} t={t} beats={beats} /> : <AdenosineDiagram lt={lt} life={life} t={t} beats={beats} />;
+    }
     case "report":
       return <RippleReport lt={lt} life={life} fact={o.fact} source={o.source} question={o.question} options={o.options} />;
     case "endCard":

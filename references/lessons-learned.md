@@ -221,6 +221,23 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 36. **The blackout wave reads best from behind a moving vehicle:** keep the lit part of the street in frame; a
     wide that looks past the near buildings only shows the dark half.
 
+### EP03 Part 4: the science diagrams (my own still checks, 2026-12-05)
+
+37. **A science part is one full-frame diagram with named beats.** `{ type: "diagram", name, beats }`: each
+    beat is a word anchor ("L5:fluid"), resolved to seconds and passed to the component, so every step lands
+    on its word and the phases cross-fade on line starts (`l4`, `l7`…). Keep the beats in the episode file,
+    not hard-coded seconds in the component, so a re-voice moves them. The anchor checker now walks `beats`.
+38. **Two figures facing each other with arms forward read as a handshake.** A row of alternating "shout"
+    figures looked friendly. Group arguers in pairs with a clear gap between pairs, and add anger marks.
+39. **Keep diagram text out of the top band** (HUD and chapter bar, y < 110) and above the captions
+    (y > 880). The scope's "BRAIN CELLS" label touched the chapter bar until the circle shrank to r 330.
+40. **Show the order of a mechanism.** Adenosine sat in the receptors before the caffeine arrived, which says
+    the opposite of the line. The blocked molecule must hover until the blocker has docked, then bounce.
+41. **Two labels for one state overlap.** "SLEEPY (FEELING OFF)" on the line and a separate "THE FEELING: OFF"
+    switch said the same thing twice and collided: one state, one label.
+42. **Small specks vanish at 0.4 scale.** Waste dots of radius 5 were invisible in the contact sheet: anything
+    the line names must survive the thumbnail (radius 8+).
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

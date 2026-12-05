@@ -10,13 +10,20 @@ Status:
   were all word-perfect.
 - EP03 staging in progress: the `stage3d` scene type is built, with four rooms (bedroom, office, street, terrace).
   Staged: the cold open (awake, window, teaser, rule), Part 1 "The Job" (interview, contract, birthday) and
-  Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts) and Part 3 "One Free Hour" (tram,
-  doorstep, lost), checked in stills. All other scenes are still narration-only placeholders.
-- Next: Part 4 "The Science" (brain, adenosine diagrams), then day six, midnight and the report; then rebuild
+  Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), Part 3 "One Free Hour" (tram,
+  doorstep, lost) and Part 4 "The Science" (brain, adenosine diagrams), checked in stills. All other scenes are still narration-only placeholders.
+- Next: Part 5 "Day Six" (day6, sheep), then news, the dilemma, midnight and the report; then rebuild
   the teaser montage from the later shots (the midnight bus clock).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
+- **EP03 Part 4: science diagrams (2026-12-05).** `src/overlays/Science.tsx`: `sleepBrain` (the city turning
+  angry in pairs and panels, the brain cracking, tiredness vs the job, a microscope view of cells with waste
+  washed out by fluid as the gaps open, the sleeping mouse and +60% wider, memory cards filed into a
+  long-term cabinet, the alarm (amygdala) calm then +60%, Theo and you shouting, the library with books piling
+  on the floor) and `adenosine` (the level rising inside a brain silhouette as the hours tick, caffeine
+  blocking the receptors, the feeling switched off while the chemical keeps rising, a five-day chart still
+  climbing). Both take `beats` (named word anchors); `check-anchors.mjs` walks them.
 - **EP03 Part 3: tram, `terrace` room, riding cameras (2026-12-05).** The street gained a tram (rails, overhead
   wire, shelter, lit cabin with seated passengers and a driver, a departure board `tramMin`) and the blackout
   as a wave (`darkZ`); the sky clears and stars come out as the power goes. New `terrace` room: terraced houses
