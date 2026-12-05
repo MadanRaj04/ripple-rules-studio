@@ -133,7 +133,7 @@
      --seed N --out voices/<name>/ref.flac`, then copy sample.txt to `ref.txt`.
    - Older providers still work: `voicestudio` (OmniVoice with `tempo`/`durations`), `sapi`, `elevenlabs`.
 2. Re-run `npm run storyboard -- EP02-GravityOff24h` after voicing (real timing shifts scenes), check it.
-3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (≈40–45 min on 4 cores).
+3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (`remotion.config.ts` renders on the GPU with `angle` and 12 tabs: 150 frames in 21 s on the RTX 3070 laptop vs 139 s with Chrome's default software drawing; the full episode ≈ 45 min instead of ≈ 3.5 h).
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
 5. Done: `voice.mjs` writes per-word timings into the manifest (`words`) via `scripts/align-words.py`,
    and both word anchors and the caption highlight use them. Needs VoiceStudio's venv python (or
