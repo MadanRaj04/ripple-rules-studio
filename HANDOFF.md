@@ -134,6 +134,13 @@
    - Older providers still work: `voicestudio` (OmniVoice with `tempo`/`durations`), `sapi`, `elevenlabs`.
 2. Re-run `npm run storyboard -- EP02-GravityOff24h` after voicing (real timing shifts scenes), check it.
 3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (`remotion.config.ts` renders on the GPU with `angle` and 12 tabs: 150 frames in 21 s on the RTX 3070 laptop vs 139 s with Chrome's default software drawing; the full episode ≈ 45 min instead of ≈ 3.5 h).
+   Then finish the file (EP02, 2026-12-05: render 14 min, limiter seconds, upscale 6 min):
+   - **Peak limiter** (the render's true peak hit +0.5 dBFS where sfx stack up): audio only, video copied —
+     `ffmpeg -i out/X.mp4 -map 0 -c:v copy -af "aresample=192000,alimiter=limit=0.84:attack=5:release=60:level=disabled,aresample=48000" -c:a aac -b:a 320k -movflags +faststart out/X-fixed.mp4`
+     (peaks -1.5 dBFS, loudness unchanged).
+   - **4K upload copy** (YouTube gives 4K uploads a better codec and bitrate, which also cleans up the 1080p
+     stream): `ffmpeg -i out/X.mp4 -vf scale=3840:2160:flags=lanczos -c:v h264_nvenc -preset p7 -tune hq -rc vbr -cq 18 -b:v 0 -maxrate 80M -bufsize 160M -profile:v high -pix_fmt yuv420p -c:a copy -movflags +faststart out/X-4K.mp4`
+     (~24 Mbps, 1.8 GB for 10 min). A native `--scale=2` render would be a little crisper but several times slower.
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
 5. Done: `voice.mjs` writes per-word timings into the manifest (`words`) via `scripts/align-words.py`,
    and both word anchors and the caption highlight use them. Needs VoiceStudio's venv python (or
