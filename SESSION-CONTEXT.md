@@ -100,6 +100,8 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
 13. **Far buildings (2026-12-06):** the user saw a wall of towers across the end of the street. Street rows
     now run on into the fog; window views (bedroom, office) are solid blocks in rows facing the viewer, under
     the fog. Checklist issue 37, lesson 80.
+14. **Bus ceiling (2026-12-06):** the bus had no roof from inside; it has a ceiling now (issue 38, lesson 81).
+    Render scripts now clean up their temp bundles (188 had filled C:).
 
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:

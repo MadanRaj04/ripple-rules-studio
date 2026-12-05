@@ -232,6 +232,11 @@ Status:
   faces on the bus front/back and tram front; dim unlit bus cabin; bench legs in the seat item.
 - Office: chair stem in the cushion item, post in the backrest item; desk legs and top one `table` item.
 
+### Bus ceiling and temp bundles (2026-12-06)
+
+- Street bus: the roof is one item with a ceiling face under it (and a strip light while `busLights` is on).
+- `stills`, `filmstrip`, `storyboard`, `reel` scripts delete their temp bundle on exit (they filled C:).
+
 ### Far buildings (2026-12-06)
 
 - Street: the building rows run from `B_NEAR` (-34000) to `B_FAR` (52000), shops between `Z_NEAR` and `Z_FAR`,

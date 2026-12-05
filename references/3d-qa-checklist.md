@@ -5,7 +5,7 @@ of its first full render, and my recheck after fixing it, found the faults below
 building new scenes and a **guard**: an automatic check (`npm run preflight -- <episode>`) or a named item in the
 stills check at the end of this file. Read this before building or changing any 3D room, prop, vehicle or shot.
 
-Short history: lessons 62–80 in `lessons-learned.md`; engine notes in `HANDOFF.md`.
+Short history: lessons 62–81 in `lessons-learned.md`; engine notes in `HANDOFF.md`.
 
 ---
 
@@ -64,6 +64,7 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
 
 | # | Issue | Found | Cause | Fix | Rule | Guard |
 |---|---|---|---|---|---|---|
+| 38 | The bus had no roof from inside (the sky showed through the windscreen shot) | U | The roof was a box with no bottom face, culled from below; I had added inside faces to the walls (#17) but not the roof | A ceiling face under the roof (with a strip light while the engine runs) | "Every wall has two faces" includes the roof and floor: check a shot from inside or through the windscreen | S7 |
 | 19 | The bus/tram had no back | U | Rear never built | Rear wall with windows, band, lights, number board, and an inside face | Model all six sides of a vehicle | S7 |
 | 20 | The white strip covered the door opening | U | The band ran the full length | Band cut at the doorways; glass only in windows | Trim, bands and glass stop at openings | S7 |
 | 21 | Bus wheels sideways | U | Wheels were screen circles (always facing the camera) | Tread discs in the side plane, hub bolts turning with distance | Wheels turn along the axle; never billboards | S7 |
@@ -94,6 +95,7 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
 
 | # | Issue | Cause | Fix |
 |---|---|---|---|
+| 39 | The C: drive filled up and stills stopped rendering (ENOSPC) | Every `stills.mjs` / `filmstrip.mjs` / `storyboard.mjs` / `reel.mjs` run left its bundle (a full copy of the project with `public/`) in the temp folder: 188 of them | Each script now removes its bundle on exit |
 | 34 | `filmstrip.mjs` failed on Windows | ':' from an anchor in the output path | File-safe output names |
 | 35 | Layering faults were found only by eye, one still at a time | No tool | `sort-debug.mjs`: draw order, broken pairs and the cycle behind each; `--scan` for a whole episode |
 | 36 | Key-order bugs invisible until watched | No check | `check-anchors.mjs` checks key order per value |
@@ -107,7 +109,8 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
 - **Supports** (legs, stems, posts) go in the item they hold up. Seats carry `seat`; tables someone's knees go
   under carry `table`.
 - **No big `bias`.** If two things layer wrong, find the cycle (`sort-debug.mjs <ep> <scene>@<t>`) and split or merge items.
-- **Walls with doorways** are split at the doors. Every wall of anything enterable has an inside face.
+- **Walls with doorways** are split at the doors. Every wall of anything enterable has an inside face, and so
+  do its roof (a ceiling) and floor.
 - **Vehicles** have six sides, windows along every stretch of wall, glass only in windows, trim cut at openings,
   wheels along the axle (inside the side-wall item), and bounds that cover every protruding part.
 - **The world never ends in shot:** long ground and roads plus `fog` in every outdoor room; buildings have
@@ -133,7 +136,7 @@ Render stills of every shot (`frames.mjs` → `stills.mjs`, scale 0.25–0.33, g
 - **S5 Sitting:** every sitter on, not behind, their seat; legs not through tables.
 - **S6 Props:** nothing floating, flickering or poking through; text on faces; real parts at real scale.
 - **S7 Vehicles and doorways, frame by frame** (every 4–8 frames through boarding, alighting, passing, and
-  inside shots): all sides present, no see-through walls, wheels along the axle, people visible through door
+  inside shots): all sides present, no see-through walls or roof (look up: a ceiling from inside), wheels along the axle, people visible through door
   and windows as they move, nobody through bumpers or shelters.
 - **S8 Overlays:** maps, globes and diagrams correct and readable.
 

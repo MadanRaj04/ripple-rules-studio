@@ -33,6 +33,9 @@ const scale = Number(arg("scale", crop ? 1 : 0.33));
 const browserExecutable = process.env.REMOTION_BROWSER || null;
 
 const serveUrl = await bundle({ entryPoint: path.join(root, "src", "index.ts"), publicDir: path.join(root, "public") });
+// the bundle is a full copy of the project (public/ included) in the temp folder: remove it when done, or every
+// run leaves one behind (188 of them filled the C: drive, 2026-12-06)
+process.on("exit", () => fs.rmSync(serveUrl, { recursive: true, force: true }));
 const comp = await selectComposition({ serveUrl, id: compId, inputProps: {}, browserExecutable });
 const scenes = comp.props.timing.scenes;
 const s = sceneId ? scenes.find((x) => x.id === sceneId) : scenes[0];

@@ -552,7 +552,12 @@ export const street: Room = (o, t, u) => {
       items.push(item([x1 - 20, (floor + winY1) / 2, (DOOR0 + DOOR1) / 2], [leaf(DOOR0, 1), leaf(DOOR1, -1)], { bounds: [[x1 - 150, floor, DOOR0], [x1 + 10, winY1, DOOR1]] }));
     }
     // roof and floor
-    items.push(solid([x0, top, zr], [x1 + 8, top + 26, zf], body, { top: mix(body, "#FFFFFF", 0.1) }));
+    // (the roof needs its inside face, the ceiling: without it the sky showed through from the door)
+    items.push(item([(x0 + x1) / 2, top + 13, (zf + zr) / 2], [
+      ...box([x0, top, zr], [x1 + 8, top + 26, zf], body, { top: mix(body, "#FFFFFF", 0.1) }),
+      quad([x0, top - 0.5, zr], [x1 + 8, top - 0.5, zr], [x1 + 8, top - 0.5, zf], [x0, top - 0.5, zf], mix(inside, "#FFFFFF", 0.08), { normal: [0, -1, 0] }),
+      ...(busOn > 0.05 ? [quad([(x0 + x1) / 2 - 16, top - 1, zr + 200], [(x0 + x1) / 2 + 16, top - 1, zr + 200], [(x0 + x1) / 2 + 16, top - 1, zf - 400], [(x0 + x1) / 2 - 16, top - 1, zf - 400], "#FFF8E6", { normal: [0, -1, 0], opacity: busOn })] : []),
+    ], { bounds: [[x0, top - 1, zr], [x1 + 8, top + 26, zf]] }));
     items.push(solid([x0, 30, zr], [x1 + 8, floor, zf], mix(body, "#000000", 0.3)));
     // the inside of the road-side wall (seen through the kerb-side door and windows)
     items.push(item([x0 + 3, (floor + top) / 2, (zf + zr) / 2], [{ kind: "poly", pts: [[x0 + 3, floor, zr], [x0 + 3, floor, zf], [x0 + 3, top, zf], [x0 + 3, top, zr]], holes: winHoles(x0 + 3), fill: inside, normal: [1, 0, 0] }], { bounds: [[x0 + 2, floor, zr], [x0 + 4, top, zf]] }));

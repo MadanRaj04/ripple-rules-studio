@@ -378,6 +378,11 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     along streets, fronts toward the viewer (`facing`), far rows under the fog band. A blackout wave
     (`darkZ`) now starts out in the fog so the far blocks go dark first. Also: an anchor like `L3:out-1` does
     not parse (the word swallows "-1"): write `L3:out-1.0`.
+81. **Two faces means the roof too.** The bus walls got inside faces (lesson 77) but the roof was a box with no
+    bottom face, so from inside and through the windscreen the sky showed where the ceiling should be. It now
+    has a ceiling with a strip light. Also: every render script left its bundle (a full project copy) in the
+    temp folder; 188 of them filled the C: drive. The scripts now delete their bundle on exit; if a still ever
+    fails with ENOSPC, clear `%TEMP%/remotion-webpack-bundle-*`.
 
 ## Voice, timing, mix
 
