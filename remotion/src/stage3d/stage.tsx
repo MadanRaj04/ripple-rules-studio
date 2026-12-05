@@ -95,9 +95,11 @@ export type Poly = {
 export type Line3 = { kind: "line"; a: V3; b: V3; stroke: string; width: number; opacity?: number };
 /** a 2D drawing stood in the world: render gets the screen point and the scale at that depth */
 export type Bill = { kind: "bill"; at: V3; render: (sx: number, sy: number, k: number, d: number) => React.ReactNode };
-export type Drawable = Poly | Line3 | Bill;
+/** anything that needs the camera itself (a character posed in 3D, joint by joint) */
+export type Custom3 = { kind: "custom"; render: (B: Basis) => React.ReactNode };
+export type Drawable = Poly | Line3 | Bill | Custom3;
 /** a piece of the set drawn as one unit, sorted with the others by its distance from the camera */
-export type Item = { at: V3; draw: Drawable[] };
+export type Item = { at: V3; draw: Drawable[]; /** drawn as if this much nearer (sitters in front of their seat) */ bias?: number };
 
 const drawOne = (B: Basis, d: Drawable, key: string): React.ReactNode => {
   if (d.kind === "poly") {
@@ -131,6 +133,7 @@ const drawOne = (B: Basis, d: Drawable, key: string): React.ReactNode => {
     const z = (c[0][2] + c[1][2]) / 2;
     return <line key={key} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={d.stroke} strokeWidth={(d.width * B.f) / z} opacity={d.opacity} strokeLinecap="round" />;
   }
+  if (d.kind === "custom") return <React.Fragment key={key}>{d.render(B)}</React.Fragment>;
   const p = project(B, d.at);
   if (!p) return null;
   return <React.Fragment key={key}>{d.render(p.s[0], p.s[1], B.f / p.z, p.z)}</React.Fragment>;
@@ -155,7 +158,7 @@ export type StageProps = {
 export const Stage: React.FC<StageProps> = ({ cam, backdrop, under, items, over = [], dof, overlay }) => {
   const u = useUid();
   const B = basis(cam);
-  const sorted = items.map((it) => ({ it, d: dist(B, it.at) })).sort((a, b) => b.d - a.d);
+  const sorted = items.map((it) => ({ it, d: dist(B, it.at) - (it.bias ?? 0) })).sort((a, b) => b.d - a.d);
   const far = dof && dof.blur > 0.3 ? dof.focus + (dof.range ?? 250) : Infinity;
   const back = sorted.filter((s) => s.d > far);
   const front = sorted.filter((s) => s.d <= far);

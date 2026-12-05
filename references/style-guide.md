@@ -204,6 +204,9 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   two parts of the same shot.
 - Characters keep their depth order with the furniture (a table in front hides their legs) and their size
   falls off with distance.
+- Sitters sit IN the seat: hip over the cushion (not at its front edge), feet flat on the floor, knees apart in
+  a V, bodies angled 20-30 degrees toward each other rather than square to the lens. A lap pointed straight at
+  the camera reads as tiny legs: angle the body or raise the camera.
 - The engine for this is `src/stage3d/` (see HANDOFF); the pilot is the `Pilot25D` composition.
 
 ## Don't

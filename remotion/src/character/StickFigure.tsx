@@ -41,7 +41,12 @@ export type StickFigureProps = {
    *  The skeleton is treated as 3D (limbs get their own side: back limbs on one side of the body, front
    *  limbs on the other) and rotated about the vertical axis, so a seated figure faces out of the screen. */
   turn?: number;
+  /** joints already posed in 3D and projected by a real camera (figure units, hip-relative). When given they
+   *  replace the rig's own 2D solve; `turn` then only sets the face and garment widths. */
+  joints?: Joints;
 };
+
+export type Joints = Record<"hip" | "neck" | "shoulder" | "headC" | "elbowB" | "handB" | "elbowF" | "handF" | "kneeB" | "footB" | "kneeF" | "footF" | "shoulderB" | "shoulderF" | "hipB" | "hipF", { x: number; y: number }>;
 
 const L = PROPORTIONS;
 type Pt = { x: number; y: number };
@@ -119,6 +124,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   fists,
   life,
   turn = 0,
+  joints,
 }) => {
   const uid = useId().replace(/:/g, "");
   const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
@@ -165,7 +171,9 @@ export const StickFigure: React.FC<StickFigureProps> = ({
       if (typeof v !== "number") (skT as Record<string, unknown>)[k] = { x: v.x, y: v.y - dy };
     });
   }
-  const sk = skT;
+  const sk = joints
+    ? { ...skT, ...joints, headAngle: (Math.atan2(joints.headC.x - joints.neck.x, joints.neck.y - joints.headC.y) * 180) / Math.PI }
+    : skT;
 
   const rim = light ? { dx: light.side * 3.4, dy: -1.6, color: light.color, op: light.strength ?? 0.9 } : null;
   const rimBack = rim ? { ...rim, op: rim.op * 0.45 } : null;

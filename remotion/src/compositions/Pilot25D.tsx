@@ -140,11 +140,13 @@ const furniture = (t: number, u: string): Item[] => {
   // sofa facing the camera
   const sx0 = -400;
   const sx1 = 100;
-  items.push({ at: [(sx0 + sx1) / 2, 60, 1200], draw: [...box([sx0, 14, 1130], [sx1, 96, 1250], C.sofa, { top: tint(C.sofa, 0.12) }), ...box([sx0, 96, 1210], [sx1, 250, 1260], shade(C.sofa, 0.05))] });
+  // seat top at 80: a sitter's lower leg (~75) reaches the floor from there. Sorted from its backrest, so
+  // anyone sitting on it draws in front of it
+  items.push({ at: [(sx0 + sx1) / 2, 120, 1245], draw: [...box([sx0, 14, 1130], [sx1, 74, 1250], C.sofa, { top: tint(C.sofa, 0.12) }), ...box([sx0, 74, 1210], [sx1, 236, 1260], shade(C.sofa, 0.05))] });
   items.push({ at: [sx0 - 20, 70, 1190], draw: box([sx0 - 44, 0, 1120], [sx0, 160, 1262], shade(C.sofa, 0.08)) });
   items.push({ at: [sx1 + 20, 70, 1190], draw: box([sx1, 0, 1120], [sx1 + 44, 160, 1262], shade(C.sofa, 0.08)) });
   // seat cushions seam
-  items.push({ at: [-150, 97, 1195], draw: [{ kind: "line", a: [-150, 96.5, 1132], b: [-150, 96.5, 1210], stroke: shade(C.sofa, 0.3), width: 3 }] });
+  items.push({ at: [-150, 81, 1240], draw: [{ kind: "line", a: [-150, 80.5, 1132], b: [-150, 80.5, 1210], stroke: shade(C.sofa, 0.3), width: 3 }] });
   // coffee table
   const table: Drawable[] = [...box([-360, 78, 820], [60, 94, 980], mat.walnut, { top: mat.oak })];
   for (const [x, z] of [[-340, 840], [40, 840], [-340, 960], [40, 960]] as [number, number][]) table.push(...box([x - 8, 0, z - 8], [x + 8, 78, z + 8], mat.walnutDark));
@@ -203,12 +205,13 @@ const PIP: Actor3 = {
   look: "pip",
   seed: 1,
   keys: [
-    { t: 0, x: -270, z: 1105, yaw: 180, pose: "sit", expr: "calm", motion: "idle" },
-    // looks round at the door when Theo comes in, then back out at us
-    { t: 7.4, yaw: 180 },
-    { t: 8.2, yaw: 120 },
-    { t: 10.6, yaw: 120 },
-    { t: 11.4, yaw: 170, expr: "happy" },
+    // x/z = where the hip rests on the cushion. People on a sofa sit a little turned toward each other
+    { t: 0, x: -270, z: 1182, yaw: 155, pose: "sit", expr: "calm", motion: "idle" },
+    // looks round at the door when Theo comes in, then settles back
+    { t: 7.4, yaw: 155 },
+    { t: 8.2, yaw: 125 },
+    { t: 10.6, yaw: 125 },
+    { t: 11.4, yaw: 152, expr: "happy" },
     { t: 17.2, expr: "awe" },
     { t: 18.6, expr: "happy" },
   ],
@@ -226,7 +229,8 @@ const THEO: Actor3 = {
     { t: 9.9, x: -30, z: 1095, ease: "out" },
     { t: 9.9, motion: "idle", yaw: -77 },
     // turns to face out of the sofa and sits, in the wide, before the cut
-    { t: 10.35, yaw: -180, pose: "sit" },
+    { t: 10.35, yaw: -152, pose: "sit" },
+    { t: 10.85, z: 1182, x: -20 },
     { t: 11.6, expr: "happy" },
   ],
 };
@@ -267,7 +271,7 @@ const SHOTS: Shot[] = [
     from: 16,
     to: 20,
     cam: (t) => ({ x: -200, y: 215, z: track(t, [[16, 170], [20, 250]]), yaw: -4, pitch: 0, fov: 40 }),
-    dof: (t) => ({ focus: 1105 - track(t, [[16, 170], [20, 250]]), blur: 6 }),
+    dof: (t) => ({ focus: 1182 - track(t, [[16, 170], [20, 250]]), blur: 6 }),
   },
   {
     // 5: crane up and back to a high wide view
@@ -304,7 +308,7 @@ export const Pilot25D: React.FC = () => {
     </>
   );
   const light = { x: project(B, [-450, H - 120, 950])?.s[0] ?? -4000, color: C.lamp, strength: 0.75 };
-  const items = [...furniture(t, u), actorItem(PIP, t, cam.yaw, light), actorItem(THEO, t, cam.yaw, light)];
+  const items = [...furniture(t, u), actorItem(PIP, t, light), actorItem(THEO, t, light)];
   // Theo is only in the room once he is through the door
   if (t < 6.6) items.pop();
   const under: Drawable[] = [...city(), ...shell(), ...lightPools(u)];

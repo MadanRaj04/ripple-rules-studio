@@ -5,8 +5,12 @@
   coloured 3D sets: camera with position, yaw, pitch, fov; near-plane clipping (the camera can fly through a
   window); back-face culling and one-light flat shading; boxes, quads with holes (windows), floor ellipses;
   painter's sort of furniture and characters by distance; depth of field (everything past focus + range is
-  blurred). `stage3d/actor3d.tsx` stands a StickFigure on the floor as a billboard, sorted with the furniture,
-  and works out profile / 3/4 / front from the angle between its yaw and the camera's. Pilot:
+  blurred). `stage3d/actor3d.tsx` poses the rig's skeleton in 3D (limbs get their side of the body, the body
+  turns to the actor's yaw), stands it with feet on the floor or the hip on the seat, and projects every joint
+  through the camera; StickFigure then draws from those projected `joints`. Sitting actors' x/z is the hip on
+  the seat; default seat height = the build's knee height (adult ~70) so feet rest flat; seated knees part
+  into a V so thighs don't vanish when they point at the lens (the old billboard sat in front of the sofa with
+  stub legs). Profile / 3/4 / front comes from the angle between its yaw and the camera's. Pilot:
   `src/compositions/Pilot25D.tsx` (Dev folder, 24 s): fly-in from the street through a floor-3 window, wide push
   with drift, Theo walks in and sits, tilted 3/4 orbit, medium close-up with DOF, crane up. Output
   `out/Pilot25D.mp4` (renders in ~40 s). Not yet wired into episode SceneSpecs: next step is a `stage3d` scene
