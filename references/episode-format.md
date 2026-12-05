@@ -8,8 +8,9 @@ export const myEpisode: EpisodeSpec = {
   title: "What If Nobody Needed Sleep?",
   voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }, // designed voice (remotion/voices/), accelerated VoxCPM2; sentencePause = real silence between a line's sentences; seeds: { "<scene>:<line>": n } re-rolls one take
   lineGap: 0.9,                         // seconds between narration lines (default 0.28): slower rhythm, no stretching
+  voiceVolume: 0.8,                     // narration level in the mix (default 1)
   music: {                              // beds from scripts/music.mjs, all -16 LUFS
-    volume: 0.5,                        // master level (default 0.15)
+    volume: 0.32,                       // master level (default 0.15)
     duck: 0.5,                          // level under the narrator (gaps under ~1 s stay ducked: no pumping)
     beds: [                             // each loops from its scene until the next bed; fade = crossfade in, s (1.5)
       { from: "wake", src: "music/curious.wav" },

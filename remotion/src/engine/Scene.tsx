@@ -83,6 +83,7 @@ const headAbove = (actor: ActorSpec, spec: SceneSpec, keyScale: number, grounded
 };
 
 export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false }) => {
+  const voiceVolume = useEpisode()?.ep.voiceVolume ?? 1;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const tReal = frame / fps;
@@ -350,7 +351,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
           ? timing.lines.map((l, i) =>
               l.audio ? (
                 <Sequence key={i} from={Math.round(l.start * fps)} durationInFrames={Math.ceil((l.dur + 0.2) * fps)} name={`VO ${spec.id}:${i}`}>
-                  <Audio src={staticFile(l.audio)} />
+                  <Audio src={staticFile(l.audio)} volume={voiceVolume} />
                 </Sequence>
               ) : null,
             )

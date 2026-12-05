@@ -357,6 +357,8 @@ export type EpisodeSpec = {
   /** silence between narration lines in seconds (default motion.lineGap, 0.28). A slower narrator
    *  rhythm without stretching the voice. */
   lineGap?: number;
+  /** narration level in the mix (default 1; takes are -16 LUFS). Music, ambience and sfx are set on their own. */
+  voiceVolume?: number;
   scenes: SceneSpec[];
 };
 

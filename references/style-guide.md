@@ -163,9 +163,10 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - Music: original beds from `scripts/music.mjs` (`npm run music`), one per stretch of the story, changing on
   chapter cards: `curious` (cold open, part 1), `wander` (the big middle), `danger` (the real danger),
   `countdown` (an accelerating heartbeat), silence for the slam, `resolve` (aftermath to the end).
-  All -16 LUFS; EP02 plays them at `volume: 0.5, duck: 0.5`: ~8 dB under the voice in the gaps,
-  ~14 dB under it while the narrator speaks. At `0.22, 0.4` (~18 dB under speech) the user couldn't hear
-  it at all; the old `pad.wav` at 0.1 sat ~25 dB under.
+  All -16 LUFS. The balance the user settled on (EP02): `voiceVolume: 0.8` (narration 2 dB down) and
+  music `volume: 0.32, duck: 0.5`. Measured on a render: music ~17 dB under the voice while the narrator
+  speaks, rising to ~10 dB under in longer pauses; whole mix -16 LUFS integrated. (Music at 0.5 was
+  too loud; the old `pad.wav` at 0.1, ~25 dB under, couldn't be heard.)
 - VO is loudness-normalised to −16 LUFS by `scripts/voice.mjs`.
 - Every scene has a quiet ambience bed (city, park birds, room tone, wind, rain, storm, ocean, space)
   around −30 to −40 dB, faded in/out on each cut. Thunder lands on lightning; a whoosh on insert cuts.
