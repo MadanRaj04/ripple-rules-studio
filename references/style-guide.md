@@ -162,7 +162,12 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 ## Sound
 
 - `sfx/ripple.wav` plays on every rule change and big reveal. `pop.wav` for cards/stats, `whoosh.wav` for fast moves.
-- Music: original beds from `scripts/music.mjs` (`npm run music`), one per stretch of the story, changing on
+- **Music follows the stakes (EP02 feedback: a calm lo-fi bed kept rolling under cars losing their brakes and
+  the 10-second countdown, which costs watch time).** From EP03 each stretch gets its own scored cue
+  (`scripts/music-score.mjs`, ACE-Step on the local GPU): curious and light early, darker and tenser from the
+  midpoint, a chase at the climax, silence for the big moment, relief after. Tense cues sit a little louder
+  (bed `volume` ~1.2), sad ones softer. Write the cue prompts from what the scene feels like, with a tempo.
+- EP02 music: original beds from `scripts/music.mjs` (`npm run music`), one per stretch of the story, changing on
   chapter cards: `curious` (cold open, part 1), `wander` (the big middle), `danger` (the real danger),
   `countdown` (an accelerating heartbeat), silence for the slam, `resolve` (aftermath to the end).
   All -16 LUFS. The balance the user settled on (EP02): `voiceVolume: 0.8` (narration 2 dB down) and

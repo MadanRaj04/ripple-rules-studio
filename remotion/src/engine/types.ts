@@ -411,7 +411,21 @@ export type VoiceConfig = {
 
 /** One music bed: starts on scene `from` (crossfading from the bed before) and loops until the next
  *  bed. `src: null` is silence (e.g. a hard cut to nothing for an impact). */
-export type MusicBed = { from: string; src: string | null; volume?: number; /** crossfade in, seconds (default 1.5) */ fade?: number };
+export type MusicBed = {
+  from: string;
+  src: string | null;
+  volume?: number;
+  /** crossfade in, seconds (default 1.5) */
+  fade?: number;
+  /** a scored cue: scripts/music-score.mjs composes it (ACE-Step locally, or ElevenLabs) to `src`, made to the
+   *  length of its stretch so it plays through once */
+  prompt?: string;
+  /** for a scored cue: tempo, key ("D minor": pin minor keys on dark cues, the planner may pick major) and
+   *  generation seed (default 7) */
+  bpm?: number;
+  key?: string;
+  seed?: number;
+};
 export type MusicSpec = {
   /** one bed for the whole episode (older form; `beds` wins) */
   src?: string;

@@ -102,6 +102,9 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
     the fog. Checklist issue 37, lesson 80.
 14. **Bus ceiling (2026-12-06):** the bus had no roof from inside; it has a ceiling now (issue 38, lesson 81).
     Render scripts now clean up their temp bundles (188 had filled C:).
+15. **Scored music (2026-12-06):** EP02's feedback said the music stayed calm through the danger. EP03 now has
+    13 cues made by ACE-Step 1.5 on the local GPU (`scripts/music-score.mjs`), one per stretch, following
+    the stakes. Lesson 82; setup in HANDOFF.md.
 
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:

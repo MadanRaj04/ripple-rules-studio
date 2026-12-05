@@ -34,7 +34,7 @@ ripple-rules-studio/
     ├── src/episodes/         one .ts file per episode + index.ts registry
     ├── src/stage3d/          the true-perspective 3D stage (stage.tsx) and 3D-rigged actors (actor3d.tsx)
     ├── src/compositions/     thumbnails, logo, banner, intro sting, character sheet, Pilot25D
-    ├── scripts/              voice.mjs (+ clone_narration.py, align-words.py), music.mjs, sfx.mjs, storyboard.mjs,
+    ├── scripts/              voice.mjs (+ clone_narration.py, align-words.py), music-score.mjs (+ music_acestep.py), music.mjs, sfx.mjs, storyboard.mjs,
     │                         filmstrip.mjs, reel.mjs, stills.mjs, runtime.mjs, words.mjs, motion-audit.mjs,
     │                         probe.mjs, retention.mjs
     ├── voices/               designed narrator voices (ref.flac + ref.txt + voice.json)
@@ -105,7 +105,7 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 - One idea per shot. Pip readable at all times (at least ~250 px tall on screen, or a close-up).
 - Captions stay on (burned in, mint active word). Keep overlays out of the bottom 200 px.
 - Every episode ends with **Ripple Report** (one true, checkable fact + a 3-option question) and the **end card** teasing the next rule.
-- Never use someone else's characters, logos, music or footage. The SFX in `public/` are synthesised in-house by `scripts/sfx.mjs` and the music beds composed in-house by `scripts/music.mjs`.
+- Never use someone else's characters, logos, music or footage. The SFX in `public/` are synthesised in-house by `scripts/sfx.mjs` and the music is scored on our own GPU by `scripts/music-score.mjs` (ACE-Step 1.5, MIT licence; EP02's beds by `scripts/music.mjs`).
 
 ## 2.5D / 3D stage (`remotion/src/stage3d/`)
 

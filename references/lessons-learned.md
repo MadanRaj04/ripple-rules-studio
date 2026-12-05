@@ -383,6 +383,12 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     has a ceiling with a strip light. Also: every render script left its bundle (a full project copy) in the
     temp folder; 188 of them filled the C: drive. The scripts now delete their bundle on exit; if a still ever
     fails with ENOSPC, clear `%TEMP%/remotion-webpack-bundle-*`.
+82. **Music has to follow the stakes.** EP02's feedback: the narrator stayed calm and a chill piano bed kept
+    rolling under the countdown and the cars losing their brakes. The in-house beds loop one mood per
+    chapter. From EP03 every stretch gets a scored cue made to its length (ACE-Step 1.5 locally), darker and
+    louder where the story is tense. Pin each cue's tempo (`bpm`): the planner chose 70 BPM for a city rush.
+    The narrator's emphasis still comes from the script and sound design (short lines on twists, stingers,
+    the music dropping out before a reveal), never from style-prompting the voice.
 
 ## Voice, timing, mix
 

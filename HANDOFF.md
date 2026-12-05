@@ -202,7 +202,21 @@ Status:
       fixed SVG ids (`kWall`, `kTile`, ...) were duplicated and `url(#kWall)` picked a copy in a hidden
       scene, which paints nothing. Every `<defs>` id now carries `useUid()` (`src/world/uid.ts`); new
       sets, props and overlays must do the same.
-  - Music: `scripts/music.mjs` (`npm run music`) composes five original beds sample by sample (no samples,
+  - **Scored music (from EP03): `scripts/music-score.mjs <episode>`** makes one instrumental cue per stretch
+    of scenes with **ACE-Step 1.5** on the local GPU (MIT licence, free to monetise), each cue made to its
+    stretch's length so it plays through once, normalised to -16 LUFS. The cues are the `music.beds` with a
+    `prompt` (mood, instruments, tempo; never an artist or song name) and a `bpm` (pin it: left alone, the
+    planner picked 70 BPM for the city rush) and, on dark cues, a minor `key` (it gave the chase E♭ major); `--dry` lists them, `--only=a,b` remakes some, unchanged cues
+    are cached (`public/episodes/<id>/music/cues.json`). `--provider=elevenlabs` uses ElevenLabs Music instead
+    (needs `ELEVENLABS_API_KEY` and a paid plan for commercial use).
+    - Setup: ACE-Step 1.5 cloned to `D:/AI/What If/ace-step-1.5`, `uv sync --python 3.11` (the default
+      Python 3.14/3.15 is too new), uv cache on D: (`UV_CACHE_DIR`). Weights in its `checkpoints/` (~10 GB,
+      first run). The driver `scripts/music_acestep.py` uses the 2B turbo DiT and the **0.6B** planner LM with
+      CPU offload (the 1.7B planner ran out of memory on the 8 GB GPU). About 40-80 s per cue; close
+      VoiceStudio / the narrator model first. Override paths with `RR_ACESTEP_DIR`, `RR_ACESTEP_PYTHON`.
+    - I can't listen: check each cue's shape on a spectrogram (`showspectrumpic`) and its loudness
+      (`ebur128`), and ask the user to listen in Studio.
+  - Music (EP02): `scripts/music.mjs` (`npm run music`) composes five original beds sample by sample (no samples,
     no AI model, free to monetise): `curious`, `wander`, `danger`, `countdown`, `resolve`, each looping
     seamlessly and normalised to -16 LUFS. Episodes take `music.beds` (one bed per stretch of scenes,
     crossfaded, `src: null` for silence) and `music.duck` (level under the narrator), planned per frame

@@ -8,3 +8,9 @@ dist/
 
 # third-party reference videos (study only, never committed)
 references/*.mp4
+
+# music-score.mjs working files (the finished cue wavs are committed)
+remotion/public/episodes/*/music/*.raw.wav
+remotion/public/episodes/*/music/*.mp3
+remotion/public/episodes/*/music/jobs.json
+remotion/.cache/

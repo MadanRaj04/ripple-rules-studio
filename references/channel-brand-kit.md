@@ -134,6 +134,7 @@ Target length: 6–8 minutes, with chapters in the description.
 - Check titles and thumbnails against this kit before upload.
 - Read analytics after 28 days and double down on the top 2 topics.
 - Original music and visuals only.
-  - **Now:** all music is composed in-house by `scripts/music.mjs`;
+  - **Now:** music is scored per episode by ACE-Step 1.5 on our own GPU (`scripts/music-score.mjs`; MIT
+    licence, nobody else's tracks); EP02's beds were composed in-house by `scripts/music.mjs`;
   - SFX are synthesised by `scripts/sfx.mjs`;
   - the narrator is a designed voice (`remotion/voices/`).

@@ -176,15 +176,26 @@ export const noSleep: EpisodeSpec = {
   music: {
     volume: 0.32,
     duck: 0.5,
+    // Scored cues (scripts/music-score.mjs: ACE-Step 1.5 on the local GPU), one per stretch, each made to its stretch's
+    // length so it plays through once. The energy follows the stakes: curious and light early, the city
+    // restless, tension building from the blackouts, dark from Day Six, a chase to midnight, silence, relief.
+    // The tense cues sit a little louder (volume), the doorstep a little softer.
     beds: [
-      { from: "awake", src: "music/curious.wav" },
-      { from: "ch2", src: "music/wander.wav" },
-      { from: "ch3", src: "music/pad.wav" },
-      { from: "ch4", src: "music/danger.wav" },
-      { from: "news", src: "music/countdown.wav", fade: 0.8 },
-      // the world falls asleep: the music stops under "still", then the resolve bed wakes with you
+      { from: "awake", src: "episodes/no-sleep/music/awake.wav", prompt: "Mysterious, curious 3 a.m. stillness: soft felt piano ostinato, gentle pizzicato strings, airy pad, 80 BPM, sparse, a quiet sense that something is off, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 80 },
+      { from: "ch1", src: "episodes/no-sleep/music/ch1.wav", prompt: "Light optimistic quirky office mood: plucked marimba, muted guitar, soft brushed kit, 100 BPM, warm and bouncy, turning slightly uneasy and minor in the last third, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 100 },
+      { from: "ch2", src: "episodes/no-sleep/music/ch2.wav", prompt: "Nocturnal city that never sleeps: neon synth arpeggios, soft four-on-the-floor pulse, busy restless energy, 112 BPM, slowly getting more strained and anxious, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 112 },
+      { from: "blackouts", src: "episodes/no-sleep/music/blackouts.wav", volume: 1.2, prompt: "Power grid failing: low droning synth bass, stuttering flickering arpeggio, ticking hi-hats, tense and building, a sudden cut to near silence at the end, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 100, fade: 0.8 },
+      { from: "ch3", src: "episodes/no-sleep/music/ch3.wav", prompt: "Racing against the clock, hopeful but urgent: ticking clock percussion, staccato strings, light piano, 120 BPM; halfway it drops into a dark, quiet, suspended drone as the lights go out, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 120 },
+      { from: "doorstep", src: "episodes/no-sleep/music/doorstep.wav", volume: 0.85, prompt: "Emotional and regretful: solo piano with soft cello, slow 68 BPM, tender, sad, an argument between old friends, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 68, key: "A minor", fade: 2 },
+      { from: "ch4", src: "episodes/no-sleep/music/ch4.wav", prompt: "Curious documentary science underscore: gentle pulsing synths, glassy mallets, soft bass, a sense of wonder and discovery, 92 BPM, steady, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 92 },
+      { from: "ch5", src: "episodes/no-sleep/music/ch5.wav", volume: 1.1, prompt: "Uneasy, sleep-deprived and unravelling: detuned warbling piano, low drone, off-kilter rhythm, dark and queasy, 76 BPM, getting heavier, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 76 },
+      { from: "news", src: "episodes/no-sleep/music/news.wav", volume: 1.25, prompt: "Breaking-news thriller countdown: ticking clock, rising string ostinato, heartbeat kick, ominous synth swell, tension climbing to a peak, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 120, fade: 0.8 },
+      { from: "ch6", src: "episodes/no-sleep/music/ch6.wav", volume: 1.2, prompt: "Dark suspense at the edge of midnight: deep sub-bass hits, slow heartbeat, tense held strings, a dramatic decision hanging in the air, 70 BPM, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 70, key: "D minor" },
+      { from: "run", src: "episodes/no-sleep/music/run.wav", volume: 1.3, prompt: "Desperate chase against midnight: driving taiko and toms, urgent staccato strings, pulsing bass, 140 BPM, relentless, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 140, key: "E minor", fade: 0.4 },
+      { from: "busdoors", src: "episodes/no-sleep/music/busdoors.wav", prompt: "Fragile hope under pressure: soft pulsing piano, warm pad, a quiet clock tick, tender and tense, 84 BPM, easing down toward stillness, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 84, fade: 1.2 },
+      // the world falls asleep: the music stops under "still", then the resolve cue wakes with you
       { from: "midnight", src: null, fade: 1.5 },
-      { from: "wake", src: "music/resolve.wav", fade: 4 },
+      { from: "wake", src: "episodes/no-sleep/music/wake.wav", prompt: "Warm sunrise relief, waking after a long sleep: gentle acoustic guitar and soft piano, then a light upbeat playful outro with plucks and claps, 100 BPM, happy and resolved, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 100, fade: 4 },
     ],
   },
   captions: true,
