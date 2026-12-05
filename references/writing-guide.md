@@ -9,6 +9,12 @@
 - Numbers are spoken in words in `lines` ("one thousand six hundred and seventy") and written
   as digits in overlays ("1,670 KM/H"). TTS reads digits inconsistently.
 
+## Retention: story loops (draft)
+
+Write every script with the story-loop method in `story-loop.md` (Stakes → Big Question → Head Fake →
+Re-Hook, cascaded through the 9 beats). It is a DRAFT awaiting the user's review; the first test is EP03 in
+`stories/ep03-no-sleep/`.
+
 ## Episode structure (9 beats)
 
 | # | Beat | Length (full ep) | Purpose |

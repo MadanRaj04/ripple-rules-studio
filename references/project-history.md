@@ -116,6 +116,15 @@ not an episode.
    sort, and the furniture was split into simple solids (mug on the table, legs under the top).
 6. **Props:** plants grow from the soil on stems.
 
+## 5b. Story improvements begin (2026-12-05)
+
+- The user supplied a "story-loop" skill (the Dopamine Addiction Loop: Stakes, Big Question, Head Fake,
+  Re-Hook).
+- It was adapted to the channel in `references/story-loop.md` (draft).
+- It was tested on a first EP03 draft, "What If Nobody Ever Needed Sleep?" (`stories/ep03-no-sleep/`:
+  12 loops plus an episode loop, ~6:50).
+- Both are waiting for the user's notes before being saved as final.
+
 ## 6. Next (agreed with the user)
 
 1. **3D rooms in episodes:** a `stage3d` scene type (room builders plus a shot list) so episode scenes can use

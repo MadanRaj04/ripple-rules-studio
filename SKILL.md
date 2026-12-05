@@ -13,6 +13,7 @@ ripple-rules-studio/
 ├── README.md                 ← human quick-start + folder map
 ├── references/
 │   ├── lessons-learned.md    ← every correction so far (read first)
+│   ├── story-loop.md         ← retention method for scripts (draft): Stakes → Big Question → Head Fake → Re-Hook
 │   ├── channel-brand-kit.md  ← the founding kit: identity, Pip, thumbnails, titles, upload
 │   ├── project-history.md    ← how it was built, step by step, and what is next
 │   ├── reference-analysis.md ← what the reference videos do, and how we adapted them
@@ -20,6 +21,7 @@ ripple-rules-studio/
 │   ├── character-bible.md    ← Pip, cast, poses, expressions, how to extend the rig
 │   ├── episode-format.md     ← EpisodeSpec schema, time anchors, set coordinates, overlay types
 │   └── writing-guide.md      ← narration voice, episode structure, Ripple Report honesty, titles
+├── stories/<ep-id>/          ← script drafts: README.md (loop map, notes) + script.md (tagged)
 └── remotion/                 ← the engine (Remotion 4, React, TypeScript)
     ├── src/brand/            tokens.ts (single source of truth), fonts, Logo
     ├── src/character/        rig (poses + motion cycles, arm IK), motion.ts (springs, secondary motion, blinks), expressions, looks, StickFigure
@@ -64,6 +66,7 @@ ripple-rules-studio/
 
 Work inside `remotion/`. Do the steps in order; each one has a check.
 
+0. **Story first:** draft the script with `references/story-loop.md` into `stories/<ep-id>/` (loop map, tagged script, honesty notes) and get the user's approval before building anything.
 1. **Pick the rule** and the angle. Read `references/writing-guide.md`. Decide the one physical/social consequence that carries the episode, plus a real science fact for the Ripple Report. Check the fact.
 2. **Write the narration** as scenes → lines (one short sentence per line, second person, present tense). Follow the 9-beat structure in the writing guide. Target 6–8 min for a full episode (about 900–1,100 words), 45–60 s for a Short.
 3. **Author the episode** as `src/episodes/<id>.ts` (copy `gravity-off.ts` as the template), then register it in `src/episodes/index.ts` and add a `<Composition>` block in `src/Root.tsx` (copy EP01; set `id` and `episodeId`). Use only poses, expressions, looks, sets, props and overlays that exist (see `references/episode-format.md`); anchor every visual to narration with `"L<n>"` anchors, never raw seconds, so VO edits don't break sync.
