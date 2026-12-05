@@ -95,7 +95,8 @@ export const Episode: React.FC<EpisodeProps> = ({ episodeId, captions, timing })
       <ChapterProgress chapters={chapters} frame={frame} total={durationInFrames} visible={Math.max(0, chromeVis)} />
       {music.map((b) => (
         <Sequence key={b.key} from={b.from} durationInFrames={b.frames} name={`Music ${b.src}`} layout="none">
-          <Audio src={staticFile(b.src)} volume={b.volume} loop />
+          {/* "extend": the volume callback gets frames on the episode timeline, not restarted at every loop */}
+          <Audio src={staticFile(b.src)} volume={b.volume} loop loopVolumeCurveBehavior="extend" />
         </Sequence>
       ))}
     </AbsoluteFill>

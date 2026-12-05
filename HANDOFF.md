@@ -97,8 +97,10 @@
     no AI model, free to monetise): `curious`, `wander`, `danger`, `countdown`, `resolve`, each looping
     seamlessly and normalised to -16 LUFS. Episodes take `music.beds` (one bed per stretch of scenes,
     crossfaded, `src: null` for silence) and `music.duck` (level under the narrator), planned per frame
-    by `src/engine/music.ts`. EP02: `volume: 0.22, duck: 0.4`, beds change on the chapter cards and stop
-    dead when gravity returns.
+    by `src/engine/music.ts`. EP02: `volume: 0.5, duck: 0.5`, beds change on the chapter cards and stop
+    dead when gravity returns. Looping beds need `loopVolumeCurveBehavior="extend"` on the `<Audio>`:
+    by default the volume callback's frame restarts at every loop, which put the fades and ducking in
+    the wrong places (and left Studio's preview silent).
 
 ## Next steps
 1. **Narrator: designed voices on accelerated VoxCPM2** (`provider: "voxcpm"`). EP02 uses

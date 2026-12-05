@@ -127,11 +127,11 @@ export const gravityOff24h: EpisodeSpec = {
   // between lines (default 0.28 s).
   voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 },
   lineGap: 0.9,
-  // original beds from scripts/music.mjs (all -16 LUFS; the narrator is ~-17 LUFS): ~12 dB under the
-  // voice in the gaps, ~20 dB under it while he speaks
+  // original beds from scripts/music.mjs (all -16 LUFS; the mix with the narrator is ~-14 LUFS): ~8 dB under the
+  // voice in the gaps, ~14 dB under it while he speaks (quieter than that was inaudible on laptop speakers)
   music: {
-    volume: 0.22,
-    duck: 0.4,
+    volume: 0.5,
+    duck: 0.5,
     beds: [
       { from: "wake", src: "music/curious.wav" },
       { from: "ch2", src: "music/wander.wav" },
