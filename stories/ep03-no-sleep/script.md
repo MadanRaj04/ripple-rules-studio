@@ -1,4 +1,4 @@
-# EP03 "What If Nobody Ever Needed Sleep?" (tagged script, draft v3)
+# EP03 "What If Nobody Ever Needed Sleep?" (tagged script, draft v3.1)
 
 v3 follows the review of v2 and `story-loop.md` v2 (long-form rules):
 - **Six main loops of 60–110 s** instead of 13 thirty-second loops. The fight, the dilemma and the ending get
@@ -10,6 +10,8 @@ v3 follows the review of v2 and `story-loop.md` v2 (long-form rules):
 - **No message from nowhere:** sleep returns through the rule's own logic, planted in the cold open.
 - **The continuity ledger** is in `README.md`: the blackouts are rolling, one hour per district.
 - **You choose Theo** at the climax, and he turns out to have chosen you too.
+- **v3.1:** scene clocks add up (the office shuts at 8:45; Theo is still driving at 11:58), and the caffeine line
+  no longer contradicts the coffee joke.
 
 Each line is one voice-over clip and one caption. Lines starting with `[V]`, and notes fully inside brackets,
 are not voiced. `*word*` marks spoken emphasis.
@@ -41,7 +43,6 @@ Now you get all of it back. Eight free hours, every single day.
 You make a list. Learn guitar. Write a book. Finally get fit.
 [V] HUD: `DAY 1 / 7`. Office lobby, 9 a.m.
 [STAKES] Nine a.m. This job means the rent paid, and a flat of your own at last.
-For once in your life, you walk in perfectly rested.
 The manager smiles. "Since nobody gets tired anymore, we've made the interview a little longer."
 It lasts six *hours*.
 Then she shakes your hand. You got the job.
@@ -71,7 +72,6 @@ Without mornings, coffee is the only way to tell when your day has started.
 [V] A night bus glides past, packed; Theo at the wheel.
 Theo's night bus goes past. For years, he was the only one awake at this hour.
 He always drives the last bus of the night, so nobody gets left behind.
-Now every bus is packed, all night long.
 [V] 8 a.m., back home: the cat, curled on Pip's unused bed, twitches in its sleep.
 When you get home at eight, only one of you still sleeps.
 The rule only changed humans. The cat still sleeps sixteen hours a day.
@@ -87,22 +87,24 @@ Under the streetlights, robins start singing at three a.m. They think it's dawn.
 [V] HUD: `DAY 3 / 7`. Every screen: `ROLLING BLACKOUTS: EACH DISTRICT DARK 1 HOUR A NIGHT`.
 [HEAD FAKE] On day three, the power company gives up keeping everything on.
 Every district will go dark for one hour a night, taking turns.
-Yours is tonight at nine. And with no power, your office has to close.
+Yours is tonight at nine. Your office shuts at eight forty-five, so nobody gets stuck inside.
 [RE-HOOK] For the first time all week, you have one free hour.
-You text Theo. "Free at nine. Can I come over?"
+You text Theo. "I'm free tonight. I'll be there at twenty past nine."
 He sends back one word. "Fine."
 
 ## Chapter 4: One free hour (Loop 4)
 
-[V] 9 p.m. Pip's district blacks out, street by street.
-[STAKES] Nine p.m. You have one hour, and one best friend to win back.
-Theo's flat is twenty minutes away by tram.
-Then the lights go out, and the tram stops dead in the dark.
+[V] HUD: `8:50 PM`. Pip boards a tram; the city is still lit.
+[STAKES] Eight fifty. You have one hour, and one best friend to win back.
+You hop on the tram to Theo's. It's twenty minutes. You'll even be early.
+[V] HUD: `9:00 PM`. The district blacks out, street by street; the tram stops.
+You're two stops away when the clock hits nine.
+The lights go out, and the tram stops dead in the dark.
 Everyone climbs out. You brace for shouting, panic, car horns.
 [HEAD FAKE] Instead, it's *quiet*. For the first time in three days.
 People stop in the middle of the street, and look up.
 The stars are *back*.
-You stand there with everyone, much longer than you meant to.
+You stand there with everyone, much longer than you meant to. Then you walk the last two stops.
 [V] Theo's doorstep. HUD: `9:24 PM`. Theo checks his watch.
 You reach Theo's door four minutes late.
 He looks at his watch. "Four minutes," he says. Then he *explodes*.
@@ -135,7 +137,7 @@ Your brain is a library with no librarian. And the books are piling up on the *f
 [V] A meter labelled `ADENOSINE` rising in a brain silhouette.
 [RE-HOOK] So something else is piling up too. A chemical called adenosine.
 Every hour you're awake, it builds up in your brain. It's what used to make you sleepy.
-That coffee queue makes sense now. Caffeine works by blocking it.
+Normally, caffeine keeps you awake by blocking it.
 The rule switched off the *feeling*. It didn't stop the chemical.
 After five days, it's still *climbing*.
 [BIG QUESTION (implied): what happens when it gets too high?]
@@ -180,11 +182,15 @@ You turn your back on your bed, and you *run*.
 Through streets jammed with people racing the other way.
 Eleven fifty-eight. Theo's bus pulls into the last stop. Empty.
 You hammer on the door, ready for him to shut it in your face.
-[HEAD FAKE] The doors open. Theo is already on his feet, with his coat on.
-"I was coming to find you," he says. "Right after this stop."
-He looks at his watch. "We're not going to make it home." He points at the bench. "*Sit*."
+[HEAD FAKE] The doors open. Theo's hands are still on the wheel, the engine running.
+"I was driving straight to your office," he says. "Soon as the last passenger got off."
+[V] HUD: `11:59 PM`. Theo kills the engine.
+He kills the engine and checks his watch. "We're not going to make it home."
+He points at the bench by the stop. "*Sit*."
 He says sorry. You say it too.
 Neither of you can remember what the fight was even about.
+[V] Up and down the street, cars pull to the curb, hazard lights blinking.
+Up and down the street, cars pull over, hazard lights blinking.
 [BIG QUESTION (implied): what happens when eight billion brains switch off at once?]
 [V] Midnight. Wide of the city: traffic stops, music stops, every window goes still. Pip and Theo on the bench, heads tipping together.
 [HEAD FAKE] Midnight. There's no crash. No chaos. The whole city just goes *still*.

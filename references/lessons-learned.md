@@ -52,6 +52,12 @@ by area. Before calling any scene, voice or render done, check the work against 
 9. **Loop 0 must not spoil later twists.** v2's cold open gave away the fight and the race to bed.
 10. **Story logic:** no message from nowhere (v2's phone alert); keep a continuity ledger (v2 blacked out the
     city, then showed green traffic lights); let "you" make the kind choice at the climax.
+11. **Check the clock and the map inside scenes, not just day by day** (EP03 v3 review): a tram running before
+    the office closed, and a friend on foot 3 km away with two minutes left. Write scene times into the ledger.
+12. **Callbacks must not contradict earlier jokes or the rule.** "Caffeine explains the coffee queue" broke the
+    Day 2 joke that nobody feels tired.
+13. **Don't hardcode one ending into the skill.** Vary the twist type (mutual loyalty, ironic reversal, quiet
+    realisation, a cost paid) so every episode doesn't end the same way.
 
 ## Motion and acting (EP02 reviews)
 

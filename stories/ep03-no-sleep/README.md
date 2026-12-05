@@ -1,15 +1,15 @@
-# EP03 "What If Nobody Ever Needed Sleep?": story draft v3 (for review)
+# EP03 "What If Nobody Ever Needed Sleep?": story draft v3.1 (for review)
 
-**Status:** third draft, written with `references/story-loop.md` v2 (long-form rules). Nothing is built yet:
+**Status:** third draft plus the v3 review fixes (v3.1), written with `references/story-loop.md` v2.1. Nothing is built yet:
 no episode file, no voice-over.
 
 - **Script:** `script.md`. It is tagged with the loop steps and with on-screen notes (`[V]`). The clean
   voice-over text is every line without its tags and notes.
 - **Title:** "What If Nobody Ever Needed Sleep?" (34 characters).
 - **Thumbnail idea:** "NEVER SLEEP AGAIN?", with Pip wide-eyed in front of a lit-up night city.
-- **Length:** ~1,530 words, 134 voiced lines, about **10:00** at EP02's pace (EP02: 1,544 words ran 10:08 with
+- **Length:** ~1,560 words, 135 voiced lines, about **10:10** at EP02's pace (EP02: 1,544 words ran 10:08 with
   pauses and visual holds). The real runtime comes from the voice-over (`scripts/runtime.mjs`). There is room
-  to trim to ~9:00 if a scene drags.
+  to trim to ~9:00 if a scene drags (the Day 2 city beats are the easiest cut).
 - **Story clock (HUD):**
   - `HOURS AWAKE 20` in the cold open;
   - then `DAY 1 / 7` … `DAY 7 · 11:30 PM`;
@@ -34,6 +34,16 @@ minutes, and the ending was chosen for retention.
 | Loop 0 spoiled the fight and the race to bed | Loop 0 teases the mystery only: "what those hours were really *for*" and "a single clock will force the hardest choice of your life" |
 | Rushed drama, a magic phone alert, blackout continuity, Pip choosing home | Six scenes with room; the fight has 9 lines; sleep returns through the rule's own logic (same start second → same limit second, measured by scientists); rolling blackouts with a stated scope; Pip chooses Theo |
 
+### v3 → v3.1: the review of v3 (2026-12-05)
+
+The review found the domino chain sound, with three timing and logic snags:
+
+| Snag in v3 | Fix in v3.1 |
+|---|---|
+| Pip was already on a tram when the 9 p.m. blackout closed the office, then still arrived only 4 minutes late | The office shuts at 8:45 before the cut; the tram leaves at 8:50; the lights die two stops away; Pip lingers under the stars and walks; Theo was told 9:20, so 9:24 is four minutes late |
+| "That coffee queue makes sense now" contradicted the Day 2 joke (nobody feels tired, so caffeine can't be why they queue) | "Normally, caffeine keeps you awake by blocking it." The coffee joke stands on its own |
+| Theo, on foot with his coat on, "coming to find you" 3 km away with two minutes left | Theo is still at the wheel, engine running: "I was driving straight to your office. Soon as the last passenger got off." He kills the engine at 11:59. A seen beat of cars pulling over, hazard lights blinking, comes before midnight |
+
 ## Loop map
 
 Times are estimates; the voice-over will set the real ones. Big Questions in quotes are spoken; the rest are
@@ -48,7 +58,7 @@ implied.
 | 4 | 4:00 | One free hour | One hour to win back your best friend | Will he forgive you? | A: the blackout means panic → B: quiet, stars (a beat); A: "four minutes" is nothing → B: he explodes; you shout back | Because you're lost after the fight, you can't remember the way home |
 | 5 | 5:35 | The science | The whole city forgetting and angry | "Why are our brains *breaking*?" | A: no sleep needed, so the brain is fine → B: the rule removed the *tiredness*, not sleep's *job* (waste, filing, the alarm: that's why Theo exploded) | So adenosine keeps climbing, with no feeling to warn you |
 | 6 | 6:50 | The stakes | Day 6: pilots, surgeons, drivers; the 11-day record | Is sleep gone forever? | A: nothing works, sleep is gone → B: sleep was dammed up, and every brain hits its limit at the same second | So sleep returns at midnight for everyone, all at once |
-| 7 | 7:50 | The twist: the dilemma | People will drop where they stand; Theo is driving the last bus | "Your bed, or your best friend?" | A: you choose safety → B: you run to Theo; A: he'll slam the door → B: "I was coming to find you" | So you'll fall asleep on a bench, together, after you both say sorry |
+| 7 | 7:50 | The twist: the dilemma | People will drop where they stand; Theo is driving the last bus | "Your bed, or your best friend?" | A: you choose safety → B: you run to Theo; A: he'll slam the door → B: he was driving straight to you | So you'll fall asleep on a bench, together, after you both say sorry |
 | 8 | 8:55 | The twist: midnight | Midnight on a bench | What happens when eight billion brains switch off? | A: chaos → B: stillness; you *dream* | Because you slept, you wake up 14 h later, and Loop 0 resolves |
 | Report | 9:30 | Ripple Report | – | Vote: grid, memories or friendships | – | Next: what if you remembered *everything*? |
 
@@ -63,9 +73,8 @@ robins, the stars.
 | "All at the same *second*" (cold open) | Every brain hits its limit at the same second (Day 7) |
 | "What those hours were really *for*" (Loop 0) | "the hours your brain spent keeping you… *you*" |
 | "A single clock will force the hardest choice" | The dilemma: your bed or your best friend |
-| Theo always drives the last bus, so nobody gets left behind (Day 2) | He's driving the last bus at midnight; he was coming to find you |
+| Theo always drives the last bus, so nobody gets left behind (Day 2) | He's driving the last bus at midnight, straight to your office |
 | Theo's birthday, "It's fine. Next week." | The fight: years of cancelling |
-| The coffee queue (Day 2) | "That coffee queue makes sense now": caffeine blocks adenosine |
 | The cat dreaming; you can't remember your last dream | You *dream* on the bench |
 | The stars gone (Day 2) | The stars back in the blackout (Day 3) |
 | Your angry week (the fight) | The science: the alarm reacts ~60% more strongly |
@@ -77,11 +86,11 @@ robins, the stars.
 | Day 0, midnight | The rule starts for all 8 billion people at the same second |
 | Day 1 | Interview 9 a.m. to 3 p.m.; first shift 4 p.m. to 8 a.m. Theo's birthday dinner at 8 p.m. is missed |
 | Day 2 | The city runs 24 h; lights never off; the grid runs flat out; no stars; robins sing at night |
-| Day 3 | Rolling blackouts begin: each district dark for **one hour a night**, in turn. Outside that hour, power, trams, traffic lights and phones work. Pip's district is dark 9–10 p.m.; the fight is at 9:24 p.m. Pip is lost after it |
+| Day 3 | Rolling blackouts begin: each district dark for **one hour a night**, in turn. Outside that hour, power, trams, traffic lights and phones work. Pip's district is dark 9–10 p.m.; the office shuts at 8:45; Pip boards the tram at 8:50 (20 min ride, promised Theo 9:20); the power cuts at 9:00 two stops short; Pip watches the stars, walks, and arrives at 9:24. Pip is lost after the fight |
 | Days 4–5 | Forgetting and anger spread; the science |
 | Day 6 | Pilots grounded, surgeons stop; drivers confused at working traffic lights |
 | Day 7, noon | Scientists on the news (TV and phones work): the countdown to midnight |
-| Day 7, evening | Every bus runs people home; Theo drives the last one; 11:30 p.m. the dilemma; 11:58 the bus at its last stop |
+| Day 7, evening | Every bus runs people home; Theo drives the last one; 11:30 p.m. the dilemma (3 km each way); Pip runs ~28 min; 11:58 the bus reaches its last stop, Theo still at the wheel; 11:59 he kills the engine; cars pull over with hazard lights |
 | Day 7, midnight | Everyone falls asleep at once; buses parked, cars pulled over |
 | Day 8, ~2 p.m. | Everyone wakes up together, 14 h later |
 

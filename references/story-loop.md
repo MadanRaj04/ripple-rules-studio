@@ -1,7 +1,7 @@
 ---
 name: story-loop
 description: Write or rewrite Ripple Rules what-if scripts for high retention with the 4-step Dopamine Loop (Stakes, Big Question, Head Fake, Re-Hook), scaled for 7–10 minute episodes (5–7 domino-chained scene loops) and for Shorts (2–3 tight loops). Use when drafting, auditing or punching up an episode script, a Short, a cold open or a hook.
-status: v2 (2026-12-05). v1 (the user's original skill adapted to Ripple Rules, with the user's audience, length and ending rules) plus the long-form rules from the review of EP03 v2. Test case, stories/ep03-no-sleep/ (v3). Refine it whenever the user reviews a script.
+status: v2.1 (2026-12-05). v1 (the user's original skill adapted to Ripple Rules, with the user's audience, length and ending rules) plus the long-form rules from the review of EP03 v2. Test case, stories/ep03-no-sleep/ (v3). Refine it whenever the user reviews a script.
 ---
 
 # Story Loop (Ripple Rules edition)
@@ -80,6 +80,10 @@ review). For long form:
 6. **Keep a continuity ledger.** Track the world's state day by day (power, phones, transport, who knows
    what) in the story README. Give every disruption a stated scope ("each district goes dark for one hour a
    night") so later scenes don't contradict it.
+   - **Clock and geography check, inside scenes too.** Every travel time, schedule and deadline must add up
+     minute by minute. Write the times into the ledger. EP03 v3 missed two: a tram already running when the
+     office only closed at the blackout, and a friend "coming to find you" on foot 3 km away with two minutes
+     left.
 7. **The hero earns the ending.** At the climax, "you" makes the brave or kind choice and the payoff rewards
    it. Never let another character carry all the loyalty while you choose the safe option.
 
@@ -122,9 +126,16 @@ nothing works. The rules for this chapter:
 ### Endings that hold
 
 Do not end with a summary. Chain three moves:
-1. **A dilemma:** you can't have both ("Your bed, or your best friend? You only have time for one.").
-2. **The kind choice, then a twist on it:** you choose the person, and the planted character turns out to
-   have chosen you too ("I was coming to find you.").
+1. **A dilemma:** you can't have both (EP03: "Your bed, or your best friend? You only have time for one.").
+2. **A decisive choice, then a twist that rewards or reframes it.** Vary the twist from episode to episode
+   so endings stay unpredictable. Options:
+   - **mutual loyalty:** the other person chose you too (EP03: "I was driving straight to your office.");
+   - **ironic reversal:** the choice that looked like a sacrifice is the one that saves you, or the "safe"
+     option was the trap;
+   - **a quiet realisation:** what you were chasing was never the thing that mattered;
+   - **a cost paid:** you win, but you lose something planted earlier.
+
+   Never reuse the previous episode's twist type back to back. Check the last episode's README before writing.
 3. **A quiet payoff** that resolves Loop 0 and reframes the premise ("the superpower was *sleep*").
 
 Then go straight into the Ripple Report (a true fact and a 3-option vote) and the next-episode tease.
@@ -210,7 +221,11 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 - [ ] Loop 0 opened in the cold open without spoilers, and closed only in the twist.
 - [ ] The crisis resolves through planted rule logic, not a message from nowhere.
 - [ ] The continuity ledger has no contradictions.
-- [ ] The stakes chapter peaks the danger; the ending runs dilemma → kind choice → twist → payoff.
+- [ ] Clock and geography: every travel time, schedule and cause-before-effect clock inside a scene adds up.
+- [ ] Callbacks don't contradict earlier jokes or the rule (EP03: caffeine can't explain the coffee queue if
+      nobody feels tired).
+- [ ] The stakes chapter peaks the danger; the ending runs dilemma → decisive choice → twist → payoff, and its
+      twist type differs from the last episode's.
 - [ ] Every head fake has a `[V]` note and follows from the rule.
 - [ ] Every science line has a source in the honesty notes.
 - [ ] Lines are 6–16 words (punch lines excepted), second person, numbers spelled out.
@@ -250,3 +265,8 @@ Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
   - rushed drama, a magic phone alert, a continuity slip, and an unsympathetic climax.
 
   Test: EP03 v3.
+- **v2.1 (2026-12-05):** the review of EP03 v3 added:
+  - the clock and geography check (timing inside scenes);
+  - the callback check;
+  - a general ending step (a decisive choice plus a varied twist), so episodes don't all end with the same
+    mutual-loyalty beat.

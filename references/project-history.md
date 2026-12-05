@@ -139,8 +139,9 @@ not an episode.
   - no deus ex machina;
   - a continuity ledger;
   - the hero earns the ending.
-- **EP03 v3** was rewritten to these rules (~1,530 words, ~10:00, six scene loops). It is waiting for the user's
-  approval before it is built.
+- **EP03 v3** was rewritten to these rules (~1,530 words, ~10:00, six scene loops). - A review of v3 found three timing and logic snags (the tram, the coffee callback, Theo's rescue), fixed in
+  **v3.1**. The skill became **v2.1**: a clock and geography check, a callback check, and a general ending step.
+- v3.1 is close to final and waiting for the user's approval before it is voiced.
 
 ## 6. Next (agreed with the user)
 
