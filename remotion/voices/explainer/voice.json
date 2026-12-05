@@ -1,0 +1,11 @@
+{
+  "name": "explainer",
+  "description": "A friendly, confident male science explainer in his twenties, energetic but measured, crisp diction, speaking at a relaxed, unhurried pace with natural pauses between sentences",
+  "seed": 21,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 15.2,
+  "clone_words_per_second": 3.29,
+  "pitch_hz": 121,
+  "picked_as": "#12 in out/designed-narrators-12.wav",
+  "note": "EP02 narrator"
+}

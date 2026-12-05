@@ -10,7 +10,7 @@ git pull origin main          # everything is committed and pushed to main
 cd remotion
 npm install
 npx tsc --noEmit              # should be clean
-node scripts/motion-audit.mjs gravity-off-24h   # should show only the ~14 known, deliberate findings (see §5)
+node scripts/motion-audit.mjs gravity-off-24h   # should show only the 12 known, deliberate findings (see §5)
 ```
 Requirements: Node >= 22.18 (scripts import the `.ts` episode files directly) and ffmpeg on PATH.
 On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only needed in the cloud.
@@ -105,17 +105,20 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
   - `probe.mjs <scene> <actor> t...`: the solved rig at given moments.
   - `words.mjs`, `reel.mjs`, `filmstrip.mjs`, `retention.mjs`, `storyboard.mjs`, `voice.mjs`, `sfx.mjs`.
 
-## 5. Known, accepted audit findings (about 14)
-- `pulled`: Theo hauling Pip in, the chain settling, Mr. Lee pushing the towel.
-- Two small `elbow-flip`s of about 20 px (kitchen 12.7 s, drift 10.7 s).
-- One `no-reach` of about 24 px in air-leaves.
-- The coffee blob landing on Pip's head (`prop-jump`).
-- Two `arm-hidden` flags just over 0.4 s: a street kid's back hand, and Theo during the countdown.
+## 5. Known, accepted audit findings (12, after the explainer voice-over)
+- `pulled`: Theo hauling Pip in (anchor), the chain settling.
+- One small `elbow-flip` of about 20 px (kitchen).
+- `no-reach` of about 20–25 px: two short windows in air-leaves, and Theo's hand leaving the wall at the
+  push-off in the hours race (2 frames).
+- One `arm-hidden` flag just over 0.4 s: Theo during the countdown.
+- A prop stopping hard where a `burst` or `shake` hook marks the impact (coffee blob, the car/bus/boat
+  splashing down in fallback) is treated as a landing and not reported.
 
 ## 6. What's left (this is why the work moved to the laptop)
-1. **Voice-over** (local VoiceStudio app, voice "What if 2", engine OmniVoice, chosen over VoxCPM2 after an A/B): start VoiceStudio, then
-   `cd remotion && npm run voice -- gravity-off-24h`.
-   - The episode uses `voice: { provider: "voicestudio", voice: "What if 2", model: "omnivoice", seed: 7, tempo: 0.88, durations: { "countdown:2": 2.6 } }` (`tempo` slows every take to the reference pace; keep `durations` within ~1.07x of a line's natural length).
+1. **Voice-over**: designed narrator voices cloned with accelerated VoxCPM2 (see HANDOFF.md, step 1).
+   Close VoiceStudio, then `cd remotion && npm run voice -- gravity-off-24h`.
+   - The episode uses `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }`
+     and `lineGap: 0.9`. Never time-stretch or style-prompt the narrator: the user found it artificial.
    - Done: `voice.mjs` writes per-word timings into the manifest (`words`, via `scripts/align-words.py`),
      so word anchors use the real spoken timing instead of the 0.36 s/word estimate.
 2. After voicing, real timing shifts things:

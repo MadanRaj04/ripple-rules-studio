@@ -224,7 +224,7 @@ ep.scenes.forEach((spec, si) => {
     }
   }
 
-  // catching / letting go of a prop stops or starts it hard: expected
+  // catching / letting go of a prop stops or starts it hard: expected (so does a landing marked by a burst or shake)
   const gripTimes = (id) => {
     const out = [];
     for (const a of spec.actors ?? []) for (const k of a.keys) {
@@ -247,7 +247,7 @@ ep.scenes.forEach((spec, si) => {
         if (prevV) {
           const dv = hyp(v.x - prevV.x, v.y - prevV.y);
           const isDrop = p.keys.some((k) => k.ease === "drop");
-          if (dv > T.propJerk && !isDrop && !inside(catches, t)) add(p.id ?? `${p.kind}#${i}`, "prop-jump", t, dv);
+          if (dv > T.propJerk && !isDrop && !inside(catches, t) && !inside(impacts, t)) add(p.id ?? `${p.kind}#${i}`, "prop-jump", t, dv);
         }
         prevV = v;
       }

@@ -299,7 +299,7 @@ export type SceneSpec = {
 };
 
 export type VoiceConfig = {
-  provider: "voicestudio" | "sapi" | "elevenlabs" | "none";
+  provider: "voxcpm" | "voicestudio" | "sapi" | "elevenlabs" | "none";
   /** voicestudio: saved voice name or id ("What if 2"). sapi: voice name. elevenlabs: voice id */
   voice?: string;
   /** voicestudio: engine id: "omnivoice" (channel default, fast, supports durations) or "voxcpm2" */
@@ -312,6 +312,15 @@ export type VoiceConfig = {
   durations?: Record<string, number>;
   /** voicestudio: per-line seed override, keyed "<sceneId>:<lineIndex>", to re-roll a garbled take */
   seeds?: Record<string, number>;
+  /** voxcpm: seconds of silence between the sentences of one line (each sentence is voiced on its
+   *  own, edges trimmed, then joined). Leave unset to voice the line in one go. */
+  sentencePause?: number;
+  /** voxcpm: a designed voice folder (ref.flac + ref.txt), relative to remotion/, e.g. "voices/explainer" */
+  ref?: string;
+  /** voxcpm: guidance (default 2) and diffusion steps (default 10); python = accelerated env */
+  cfg?: number;
+  steps?: number;
+  python?: string;
   /** any provider: time-stretch every take after cleaning, pitch kept (0.88 = 12% slower) */
   tempo?: number;
   /** voicestudio: language passed to the engine (default English) */
@@ -331,6 +340,9 @@ export type EpisodeSpec = {
   captions?: boolean;
   /** show the chapter progress bar */
   progress?: boolean;
+  /** silence between narration lines in seconds (default motion.lineGap, 0.28). A slower narrator
+   *  rhythm without stretching the voice. */
+  lineGap?: number;
   scenes: SceneSpec[];
 };
 

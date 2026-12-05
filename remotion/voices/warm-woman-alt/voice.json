@@ -1,0 +1,11 @@
+{
+  "name": "warm-woman-alt",
+  "description": "A warm, clear female narrator in her thirties, curious and kind, American accent, speaking at a relaxed, unhurried pace with natural pauses between sentences",
+  "seed": 21,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 17.76,
+  "clone_words_per_second": 3.0,
+  "pitch_hz": 193,
+  "picked_as": "#8 in out/designed-narrators-12.wav",
+  "note": ""
+}

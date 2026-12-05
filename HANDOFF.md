@@ -82,17 +82,34 @@
     landing, Pip swinging round his grip in the updraft.
 
 ## Next steps
-1. **Voice-over for EP02.** The narrator is the local VoiceStudio app: voice "What if 2", engine `omnivoice`,
-   seed 7 (`provider: "voicestudio"` in `voice.mjs`). Start VoiceStudio, then `npm run voice -- gravity-off-24h`.
-   OmniVoice was picked over VoxCPM2 after an A/B on 7 EP02 lines: same transcription accuracy, pacing closer
-   to the reference voice (2.7–3.1 vs 2.8–4.6 words/s), brighter timbre closer to the reference, about 20x
-   faster (a few minutes for the episode), and it takes a target length per line. Use
-   `voice.durations: { "<sceneId>:<line>": seconds }` for beats that need room, e.g. the countdown
-   (`"countdown:2": 2.6`); keep a target within ~1.07x of the line's natural length, past that OmniVoice
-   collapses the take (e.g. asked for 8.0 s, gave 6.1 s). OmniVoice reads ~3.1 words/s, faster than the
-   reference's 2.6, and its `speed` knob is erratic, so `voice.tempo: 0.88` time-stretches every take
-   (ffmpeg rubberband, pitch kept) to ~2.7 words/s. That also keeps EP02 over 10 minutes.
-   The script retries each line 3 times and keeps finished takes.
+1. **Narrator: designed voices on accelerated VoxCPM2** (`provider: "voxcpm"`). EP02 uses
+   `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }` and `lineGap: 0.9`.
+   - **Why:** VoxCPM2 sounds best, but through VoiceStudio it runs ~5x real time with no accelerator, and
+     its clone of "What if 2" read at ~4 words/s; every way of slowing it (time-stretch, slowed reference,
+     style prompt) sounded artificial. So the narrator is now a *designed* voice: VoxCPM2 voice design
+     made 12 candidates from text descriptions with an unhurried pace built in; the user picked
+     `explainer` (#12) for EP02 and liked `warm-guy`, `warm-woman(-alt)`, `british(-alt)`, `explainer-alt`.
+     Each lives in `remotion/voices/<name>/` (`ref.flac` + `ref.txt` + `voice.json` with the description
+     and seed that made it). Cloning from that sample copies its voice *and* its pace.
+   - **Engine:** `scripts/clone_narration.py` (nano-vllm-voxcpm: Triton + FlashAttention), ~0.55 s per second of audio
+     on the RTX 3070 laptop. Env: `D:/AI/What If/voxcpm-accel/.venv` (Python 3.11, torch 2.8 cu128,
+     triton-windows 3.4, flash-attn 2.8.3 community wheel for cu128/torch2.8/cp311, sha256 checked against
+     the release). Model weights: VoiceStudio's cached `openbmb/VoxCPM2`. Override with `RR_VOXCPM_PYTHON`
+     / `RR_VOXCPM_MODEL`. Close VoiceStudio first: one TTS model fits the 8 GB GPU.
+   - **8 GB notes:** context 1024 tokens (warmup at 4096 OOMs), KV cache fixed at 32 blocks (auto-sizing
+     comes out negative; with exactly enough blocks a long take crashed the worker), generation capped at
+     2 tokens per character (~2.5x the expected length). Reference clips are encoded by the audio VAE in
+     a separate process before the engine loads (in-engine, clips over ~11 s OOM) and cached under
+     `%LOCALAPPDATA%/ripple-rules/voxcpm2-latents`.
+   - **Pacing without stretching:** `sentencePause` voices each sentence of a line on its own and joins
+     them with real silence; `lineGap` (episode) sets the air between lines. Runtime per saved voice,
+     measured on 20 EP02 lines before these were added: explainer 8m22s, explainer-alt 9m01s, warm-guy
+     9m32s, warm-woman 9m41s, warm-woman-alt 9m17s, british 10m25s, british-alt 9m42s. EP02 also got 8
+     new beats (kitchen crumbs, cat with no down, floating dog, chain, jogger, boiling water, Pip/Theo race,
+     cars falling back). Voiced 2026-12-05: 123 lines, 449.7 s of narration, runtime 10:08 (word alignment clean).
+   - **New voices:** `python scripts/clone_narration.py --design "<description>" --script sample.txt
+     --seed N --out voices/<name>/ref.flac`, then copy sample.txt to `ref.txt`.
+   - Older providers still work: `voicestudio` (OmniVoice with `tempo`/`durations`), `sapi`, `elevenlabs`.
 2. Re-run `npm run storyboard -- EP02-GravityOff24h` after voicing (real timing shifts scenes), check it.
 3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (≈40–45 min on 4 cores).
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.

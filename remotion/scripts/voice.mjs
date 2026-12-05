@@ -23,6 +23,14 @@
  *               (ffmpeg rubberband): 0.88 = 12% slower. Use it to match the narrator's pace.
  *               VoiceStudio must be running. Each take is cleaned and saved as soon as it is
  *               made, so a crash mid-run loses nothing: re-run and it resumes.
+ *   voxcpm      VoxCPM2 run directly through the accelerated engine (nano-vllm-voxcpm: Triton +
+ *               FlashAttention) by scripts/clone_narration.py, ~5x faster than through VoiceStudio.
+ *               episode.voice.ref = a voice folder in voices/ (ref.flac + ref.txt, e.g. "voices/explainer":
+ *               the channel's designed narrators), or .voice = a VoiceStudio voice name (clip + transcript
+ *               read from VoiceStudio's library). .seed, .seeds, .tempo as above. .sentencePause = seconds
+ *               of silence between the sentences of a line (each sentence voiced on its own). Needs the accelerated
+ *               env (RR_VOXCPM_PYTHON, default D:/AI/What If/voxcpm-accel/.venv) and a free GPU:
+ *               unload or close VoiceStudio first. .durations is not supported (VoxCPM2 paces itself).
  *   sapi        offline Windows voices (placeholder quality, zero setup)
  *   elevenlabs  set ELEVENLABS_API_KEY; episode.voice.voice = ElevenLabs voice id
  *   none        skip audio; scenes are timed from word counts
@@ -63,8 +71,16 @@ if (voice.provider === "none") {
   process.exit(0);
 }
 
+// a designed voice is identified by its reference clip + transcript, so re-recording it re-voices
+const refDir = voice.ref ? path.resolve(root, voice.ref) : null;
+if (refDir && !fs.existsSync(path.join(refDir, "ref.flac"))) throw new Error(`No voice at ${voice.ref} (needs ref.flac + ref.txt)`);
+const refHash = refDir
+  ? createHash("sha1").update(fs.readFileSync(path.join(refDir, "ref.flac"))).update(fs.readFileSync(path.join(refDir, "ref.txt"))).digest("hex").slice(0, 8)
+  : "";
 const voiceTag =
-  voice.provider === "voicestudio"
+  voice.provider === "voxcpm"
+    ? `voxcpm|${refDir ? `ref:${refHash}` : voice.voice ?? ""}|${voice.seed ?? ""}|${voice.cfg ?? 2}|${voice.steps ?? 10}${voice.sentencePause ? `|sp${voice.sentencePause}` : ""}`
+    : voice.provider === "voicestudio"
     ? `voicestudio|${voice.voice ?? ""}|${voice.model ?? ""}|${voice.seed ?? ""}|${voice.speed ?? 1}`
     : `${voice.provider}|${voice.voice ?? ""}|${voice.rate ?? 0}`;
 const tempo = voice.tempo ?? 1;
@@ -148,6 +164,28 @@ if (jobs.length && voice.provider === "voicestudio") {
     const eta = ((Date.now() - t0) / done) * (jobs.length - done) / 60000;
     console.log(`[${done}/${jobs.length}] ${j.key}  (about ${eta.toFixed(0)} min left)`);
   }
+} else if (jobs.length && voice.provider === "voxcpm") {
+  const py = voice.python ?? process.env.RR_VOXCPM_PYTHON ?? "D:/AI/What If/voxcpm-accel/.venv/Scripts/python.exe";
+  if (!fs.existsSync(py)) throw new Error(`No accelerated VoxCPM2 env at ${py}. Set RR_VOXCPM_PYTHON (see HANDOFF.md).`);
+  jobs.forEach((j) => (j.src = raw(j) + ".wav"));
+  const jobsFile = path.join(tmp, "vox-jobs.json");
+  fs.writeFileSync(jobsFile, JSON.stringify(jobs.map((j) => ({ key: j.key, text: j.text, out: j.src, seed: j.seed ?? 7 }))));
+  const who = refDir
+    ? ["--ref", path.join(refDir, "ref.flac"), "--ref-text", path.join(refDir, "ref.txt")]
+    : ["--profile", String(voice.voice ?? "What if 2")];
+  const args = [path.join(root, "scripts", "clone_narration.py"), ...who, "--jobs", jobsFile];
+  if (voice.cfg !== undefined) args.push("--cfg", String(voice.cfg));
+  if (voice.steps !== undefined) args.push("--steps", String(voice.steps));
+  if (voice.sentencePause) args.push("--sentence-pause", String(voice.sentencePause));
+  let failed = null;
+  try {
+    execFileSync(py, args, { stdio: "inherit" });
+  } catch (e) {
+    failed = e;
+  }
+  // keep every finished take even if the run died part-way: re-run to resume
+  for (const j of jobs) if (fs.existsSync(j.src)) clean(j.src, j.abs);
+  if (failed) throw new Error(`clone_narration.py failed (${failed.message}); finished takes are kept, re-run to resume.`);
 } else if (jobs.length) {
   if (voice.provider === "sapi") {
     const jobFile = path.join(tmp, "jobs.json");

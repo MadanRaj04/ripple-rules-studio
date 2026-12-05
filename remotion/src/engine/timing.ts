@@ -12,6 +12,7 @@ const estimate = (text: string) => {
 
 /** Lay out every VO line on the scene timeline. Uses real audio durations when a manifest exists. */
 export const resolveTiming = (ep: EpisodeSpec, manifest: VoManifest | null): EpisodeTiming => {
+  const gap = ep.lineGap ?? motion.lineGap;
   const scenes: TimedScene[] = ep.scenes.map((s) => {
     let cursor = motion.sceneHead;
     const lines: TimedLine[] = s.lines.map((text, i) => {
@@ -19,10 +20,10 @@ export const resolveTiming = (ep: EpisodeSpec, manifest: VoManifest | null): Epi
       const dur = m && m.text === text ? m.seconds : estimate(text);
       const real = m && m.text === text;
       const line: TimedLine = { text, start: cursor, dur, audio: real ? m.file : undefined, words: real ? m.words : undefined };
-      cursor += dur + motion.lineGap;
+      cursor += dur + gap;
       return line;
     });
-    const natural = cursor - motion.lineGap + motion.sceneTail + (s.hold ?? 0);
+    const natural = cursor - gap + motion.sceneTail + (s.hold ?? 0);
     const montage = (s.montage ?? []).reduce((sum, m) => sum + m.seconds, 0);
     return { id: s.id, lines, seconds: Math.max(natural, s.minSeconds ?? 0, montage) };
   });

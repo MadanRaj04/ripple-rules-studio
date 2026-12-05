@@ -1,0 +1,11 @@
+{
+  "name": "british",
+  "description": "A warm British male narrator in his thirties, wry and thoughtful, soft-spoken, speaking at a relaxed, unhurried pace with natural pauses between sentences",
+  "seed": 7,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 20.64,
+  "clone_words_per_second": 2.55,
+  "pitch_hz": 113,
+  "picked_as": "#9 in out/designed-narrators-12.wav",
+  "note": ""
+}

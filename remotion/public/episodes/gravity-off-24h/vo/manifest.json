@@ -1,9 +1,9 @@
 {
-  "voice": "voicestudio|What if 2|omnivoice|7|1|tempo0.88",
+  "voice": "voxcpm|ref:54d029dc|7|2|10|sp0.5",
   "lines": {
     "wake:0": {
-      "file": "episodes/gravity-off-24h/vo/wake-0-baccc915.wav",
-      "seconds": 4.005,
+      "file": "episodes/gravity-off-24h/vo/wake-0-e9061a2f.wav",
+      "seconds": 3.524,
       "text": "Seven a.m. Your alarm goes off, and something feels wrong.",
       "words": [
         {
@@ -12,45 +12,45 @@
         },
         {
           "w": "a.m.",
-          "t": 0.589
+          "t": 0.633
         },
         {
           "w": "Your",
-          "t": 1.08
+          "t": 1.16
         },
         {
           "w": "alarm",
-          "t": 1.26
+          "t": 1.34
         },
         {
           "w": "goes",
-          "t": 1.62
+          "t": 1.66
         },
         {
           "w": "off,",
-          "t": 1.88
+          "t": 1.9
         },
         {
           "w": "and",
-          "t": 2.32
+          "t": 2.28
         },
         {
           "w": "something",
-          "t": 2.66
+          "t": 2.52
         },
         {
           "w": "feels",
-          "t": 3.1
+          "t": 2.86
         },
         {
           "w": "wrong.",
-          "t": 3.5
+          "t": 3.2
         }
       ]
     },
     "wake:1": {
-      "file": "episodes/gravity-off-24h/vo/wake-1-eacd63be.wav",
-      "seconds": 3.911,
+      "file": "episodes/gravity-off-24h/vo/wake-1-a1ea8851.wav",
+      "seconds": 2.851,
       "text": "You reach for it, and your whole body peels off the mattress.",
       "words": [
         {
@@ -59,53 +59,53 @@
         },
         {
           "w": "reach",
-          "t": 0.38
+          "t": 0.1
         },
         {
           "w": "for",
-          "t": 0.68
+          "t": 0.28
         },
         {
           "w": "it,",
-          "t": 0.94
+          "t": 0.5
         },
         {
           "w": "and",
-          "t": 1.22
+          "t": 0.72
         },
         {
           "w": "your",
-          "t": 1.68
+          "t": 1
         },
         {
           "w": "whole",
-          "t": 1.84
+          "t": 1.14
         },
         {
           "w": "body",
-          "t": 2.08
+          "t": 1.3
         },
         {
           "w": "peels",
-          "t": 2.5
+          "t": 1.66
         },
         {
           "w": "off",
-          "t": 2.98
+          "t": 2.04
         },
         {
           "w": "the",
-          "t": 3.18
+          "t": 2.2
         },
         {
           "w": "mattress.",
-          "t": 3.32
+          "t": 2.32
         }
       ]
     },
     "wake:2": {
-      "file": "episodes/gravity-off-24h/vo/wake-2-84d50f02.wav",
-      "seconds": 4.605,
+      "file": "episodes/gravity-off-24h/vo/wake-2-64f5ffa0.wav",
+      "seconds": 3.894,
       "text": "Your pillow drifts past your face. Your phone is floating near the ceiling.",
       "words": [
         {
@@ -114,57 +114,57 @@
         },
         {
           "w": "pillow",
-          "t": 0.16
+          "t": 0.14
         },
         {
           "w": "drifts",
-          "t": 0.46
+          "t": 0.44
         },
         {
           "w": "past",
-          "t": 0.94
+          "t": 0.88
         },
         {
           "w": "your",
-          "t": 1.16
+          "t": 1.12
         },
         {
           "w": "face.",
-          "t": 1.4
+          "t": 1.38
         },
         {
           "w": "Your",
-          "t": 2.18
+          "t": 1.98
         },
         {
           "w": "phone",
-          "t": 2.74
+          "t": 2.5
         },
         {
           "w": "is",
-          "t": 3.08
+          "t": 2.76
         },
         {
           "w": "floating",
-          "t": 3.32
+          "t": 2.92
         },
         {
           "w": "near",
-          "t": 3.7
+          "t": 3.22
         },
         {
           "w": "the",
-          "t": 3.96
+          "t": 3.42
         },
         {
           "w": "ceiling.",
-          "t": 4.12
+          "t": 3.56
         }
       ]
     },
     "wake:3": {
-      "file": "episodes/gravity-off-24h/vo/wake-3-f9717bbd.wav",
-      "seconds": 2.416,
+      "file": "episodes/gravity-off-24h/vo/wake-3-7085a425.wav",
+      "seconds": 1.687,
       "text": "Overnight, the planet *let* *go* of you.",
       "words": [
         {
@@ -173,88 +173,88 @@
         },
         {
           "w": "the",
-          "t": 1.18
+          "t": 0.6
         },
         {
           "w": "planet",
-          "t": 1.26
+          "t": 0.68
         },
         {
           "w": "let",
-          "t": 1.56
+          "t": 0.98
         },
         {
           "w": "go",
-          "t": 1.76
+          "t": 1.18
         },
         {
           "w": "of",
-          "t": 1.98
+          "t": 1.38
         },
         {
           "w": "you.",
-          "t": 2.16
+          "t": 1.58
         }
       ]
     },
     "teaser:0": {
-      "file": "episodes/gravity-off-24h/vo/teaser-0-210885e9.wav",
-      "seconds": 4.622,
+      "file": "episodes/gravity-off-24h/vo/teaser-0-71b962ed.wav",
+      "seconds": 3.473,
       "text": "In the next twenty-four hours, the *oceans* will lift off the seafloor.",
       "words": [
         {
           "w": "In",
-          "t": 0.52
+          "t": 0
         },
         {
           "w": "the",
-          "t": 1.04
+          "t": 0.1
         },
         {
           "w": "next",
-          "t": 1.12
+          "t": 0.18
         },
         {
           "w": "twenty-four",
-          "t": 1.314
+          "t": 0.398
         },
         {
           "w": "hours,",
-          "t": 1.78
+          "t": 0.92
         },
         {
           "w": "the",
-          "t": 2.42
+          "t": 1.62
         },
         {
           "w": "oceans",
-          "t": 2.82
+          "t": 1.74
         },
         {
           "w": "will",
-          "t": 3.2
+          "t": 2.12
         },
         {
           "w": "lift",
-          "t": 3.4
+          "t": 2.34
         },
         {
           "w": "off",
-          "t": 3.66
+          "t": 2.58
         },
         {
           "w": "the",
-          "t": 3.88
+          "t": 2.78
         },
         {
           "w": "seafloor.",
-          "t": 4.04
+          "t": 2.94
         }
       ]
     },
     "teaser:1": {
-      "file": "episodes/gravity-off-24h/vo/teaser-1-6a585ded.wav",
-      "seconds": 3.817,
+      "file": "episodes/gravity-off-24h/vo/teaser-1-3d2a1b66.wav",
+      "seconds": 2.578,
       "text": "The space station will fly farther away than the *Moon*.",
       "words": [
         {
@@ -263,45 +263,45 @@
         },
         {
           "w": "space",
-          "t": 0.64
+          "t": 0.1
         },
         {
           "w": "station",
-          "t": 0.96
+          "t": 0.3
         },
         {
           "w": "will",
-          "t": 1.46
+          "t": 0.72
         },
         {
           "w": "fly",
-          "t": 1.78
+          "t": 0.9
         },
         {
           "w": "farther",
-          "t": 2.1
+          "t": 1.18
         },
         {
           "w": "away",
-          "t": 2.48
+          "t": 1.6
         },
         {
           "w": "than",
-          "t": 2.86
+          "t": 1.92
         },
         {
           "w": "the",
-          "t": 3.26
+          "t": 2.14
         },
         {
           "w": "Moon.",
-          "t": 3.4
+          "t": 2.26
         }
       ]
     },
     "teaser:2": {
-      "file": "episodes/gravity-off-24h/vo/teaser-2-3c3c1898.wav",
-      "seconds": 2.228,
+      "file": "episodes/gravity-off-24h/vo/teaser-2-0801769f.wav",
+      "seconds": 1.665,
       "text": "The sky itself will start to *leave*.",
       "words": [
         {
@@ -310,33 +310,33 @@
         },
         {
           "w": "sky",
-          "t": 0.3
+          "t": 0.1
         },
         {
           "w": "itself",
-          "t": 0.58
+          "t": 0.36
         },
         {
           "w": "will",
-          "t": 1.04
+          "t": 0.8
         },
         {
           "w": "start",
-          "t": 1.44
+          "t": 1.06
         },
         {
           "w": "to",
-          "t": 1.68
+          "t": 1.26
         },
         {
           "w": "leave.",
-          "t": 1.88
+          "t": 1.42
         }
       ]
     },
     "teaser:3": {
-      "file": "episodes/gravity-off-24h/vo/teaser-3-2de57e2b.wav",
-      "seconds": 4.516,
+      "file": "episodes/gravity-off-24h/vo/teaser-3-fbfca847.wav",
+      "seconds": 3.585,
       "text": "And one hand will decide whether you are still here when gravity comes back.",
       "words": [
         {
@@ -345,61 +345,61 @@
         },
         {
           "w": "one",
-          "t": 0.14
+          "t": 0.1
         },
         {
           "w": "hand",
-          "t": 0.4
+          "t": 0.38
         },
         {
           "w": "will",
-          "t": 0.66
+          "t": 0.64
         },
         {
           "w": "decide",
-          "t": 0.82
+          "t": 0.78
         },
         {
           "w": "whether",
-          "t": 1.2
+          "t": 1.18
         },
         {
           "w": "you",
-          "t": 1.46
+          "t": 1.44
         },
         {
           "w": "are",
-          "t": 1.66
+          "t": 1.62
         },
         {
           "w": "still",
-          "t": 1.82
+          "t": 1.74
         },
         {
           "w": "here",
-          "t": 2.1
+          "t": 2.02
         },
         {
           "w": "when",
-          "t": 2.46
+          "t": 2.3
         },
         {
           "w": "gravity",
-          "t": 3.5
+          "t": 2.5
         },
         {
           "w": "comes",
-          "t": 3.86
+          "t": 2.9
         },
         {
           "w": "back.",
-          "t": 4.14
+          "t": 3.2
         }
       ]
     },
     "rule:0": {
-      "file": "episodes/gravity-off-24h/vo/rule-0-56efe99b.wav",
-      "seconds": 4.94,
+      "file": "episodes/gravity-off-24h/vo/rule-0-ed8c090e.wav",
+      "seconds": 3.785,
       "text": "Here is the rule. For twenty-four hours, *Earth's* gravity is switched off.",
       "words": [
         {
@@ -408,53 +408,53 @@
         },
         {
           "w": "is",
-          "t": 0.18
+          "t": 0.14
         },
         {
           "w": "the",
-          "t": 0.34
+          "t": 0.28
         },
         {
           "w": "rule.",
-          "t": 0.46
+          "t": 0.4
         },
         {
           "w": "For",
-          "t": 1.2
+          "t": 0.88
         },
         {
           "w": "twenty-four",
-          "t": 1.485
+          "t": 1.135
         },
         {
           "w": "hours,",
-          "t": 2.34
+          "t": 1.9
         },
         {
           "w": "Earth's",
-          "t": 3.22
+          "t": 2.52
         },
         {
           "w": "gravity",
-          "t": 3.62
+          "t": 2.78
         },
         {
           "w": "is",
-          "t": 3.98
+          "t": 3.1
         },
         {
           "w": "switched",
-          "t": 4.22
+          "t": 3.26
         },
         {
           "w": "off.",
-          "t": 4.52
+          "t": 3.52
         }
       ]
     },
     "rule:1": {
-      "file": "episodes/gravity-off-24h/vo/rule-1-f3fadb13.wav",
-      "seconds": 4.009,
+      "file": "episodes/gravity-off-24h/vo/rule-1-18bfd0bf.wav",
+      "seconds": 3.543,
       "text": "Only Earth's. The Sun still pulls on us, and so does the Moon.",
       "words": [
         {
@@ -463,57 +463,57 @@
         },
         {
           "w": "Earth's.",
-          "t": 0.26
+          "t": 0.28
         },
         {
           "w": "The",
-          "t": 0.96
+          "t": 0.98
         },
         {
           "w": "Sun",
-          "t": 1.36
+          "t": 1.38
         },
         {
           "w": "still",
-          "t": 1.58
+          "t": 1.6
         },
         {
           "w": "pulls",
-          "t": 1.88
+          "t": 1.86
         },
         {
           "w": "on",
-          "t": 2.24
+          "t": 2.16
         },
         {
           "w": "us,",
-          "t": 2.46
+          "t": 2.36
         },
         {
           "w": "and",
-          "t": 2.82
+          "t": 2.58
         },
         {
           "w": "so",
-          "t": 3.14
+          "t": 2.74
         },
         {
           "w": "does",
-          "t": 3.34
+          "t": 2.94
         },
         {
           "w": "the",
-          "t": 3.5
+          "t": 3.1
         },
         {
           "w": "Moon.",
-          "t": 3.66
+          "t": 3.22
         }
       ]
     },
     "rule:2": {
-      "file": "episodes/gravity-off-24h/vo/rule-2-aac14545.wav",
-      "seconds": 3.114,
+      "file": "episodes/gravity-off-24h/vo/rule-2-a520a3f5.wav",
+      "seconds": 3.089,
       "text": "You still have mass. You just *weigh* nothing at all.",
       "words": [
         {
@@ -526,7 +526,7 @@
         },
         {
           "w": "have",
-          "t": 0.32
+          "t": 0.34
         },
         {
           "w": "mass.",
@@ -534,33 +534,33 @@
         },
         {
           "w": "You",
-          "t": 1.34
+          "t": 1.26
         },
         {
           "w": "just",
-          "t": 1.78
+          "t": 1.74
         },
         {
           "w": "weigh",
-          "t": 1.98
+          "t": 1.94
         },
         {
           "w": "nothing",
-          "t": 2.18
+          "t": 2.22
         },
         {
           "w": "at",
-          "t": 2.5
+          "t": 2.64
         },
         {
           "w": "all.",
-          "t": 2.72
+          "t": 2.84
         }
       ]
     },
     "rule:3": {
-      "file": "episodes/gravity-off-24h/vo/rule-3-3e64245b.wav",
-      "seconds": 5.065,
+      "file": "episodes/gravity-off-24h/vo/rule-3-9a8d7663.wav",
+      "seconds": 3.561,
       "text": "So the tiniest push sends you floating, and nothing pulls you back down.",
       "words": [
         {
@@ -569,57 +569,57 @@
         },
         {
           "w": "the",
-          "t": 0.18
+          "t": 0.12
         },
         {
           "w": "tiniest",
-          "t": 0.44
+          "t": 0.26
         },
         {
           "w": "push",
-          "t": 0.9
+          "t": 0.74
         },
         {
           "w": "sends",
-          "t": 1.3
+          "t": 1.04
         },
         {
           "w": "you",
-          "t": 1.94
+          "t": 1.28
         },
         {
           "w": "floating,",
-          "t": 2.12
+          "t": 1.46
         },
         {
           "w": "and",
-          "t": 2.8
+          "t": 2.04
         },
         {
           "w": "nothing",
-          "t": 3.26
+          "t": 2.22
         },
         {
           "w": "pulls",
-          "t": 3.66
+          "t": 2.58
         },
         {
           "w": "you",
-          "t": 4.12
+          "t": 2.9
         },
         {
           "w": "back",
-          "t": 4.32
+          "t": 3.04
         },
         {
           "w": "down.",
-          "t": 4.62
+          "t": 3.28
         }
       ]
     },
     "kitchen:0": {
-      "file": "episodes/gravity-off-24h/vo/kitchen-0-527c9606.wav",
-      "seconds": 4.741,
+      "file": "episodes/gravity-off-24h/vo/kitchen-0-38199d25.wav",
+      "seconds": 2.821,
       "text": "You drift into the kitchen, pushing off the door frame like a swimmer.",
       "words": [
         {
@@ -628,57 +628,57 @@
         },
         {
           "w": "drift",
-          "t": 0.1
+          "t": 0.08
         },
         {
           "w": "into",
-          "t": 0.4
+          "t": 0.32
         },
         {
           "w": "the",
-          "t": 0.72
+          "t": 0.5
         },
         {
           "w": "kitchen,",
-          "t": 0.9
+          "t": 0.64
         },
         {
           "w": "pushing",
-          "t": 1.56
+          "t": 1.22
         },
         {
           "w": "off",
-          "t": 2.18
+          "t": 1.44
         },
         {
           "w": "the",
-          "t": 2.66
+          "t": 1.64
         },
         {
           "w": "door",
-          "t": 3
+          "t": 1.78
         },
         {
           "w": "frame",
-          "t": 3.18
+          "t": 1.96
         },
         {
           "w": "like",
-          "t": 3.54
+          "t": 2.2
         },
         {
           "w": "a",
-          "t": 4.26
+          "t": 2.38
         },
         {
           "w": "swimmer.",
-          "t": 4.38
+          "t": 2.48
         }
       ]
     },
     "kitchen:1": {
-      "file": "episodes/gravity-off-24h/vo/kitchen-1-2ecc2ec3.wav",
-      "seconds": 4.781,
+      "file": "episodes/gravity-off-24h/vo/kitchen-1-b6302774.wav",
+      "seconds": 4.3,
       "text": "You try to pour coffee. It leaves the pot as one big, wobbling *bubble*.",
       "words": [
         {
@@ -687,61 +687,61 @@
         },
         {
           "w": "try",
-          "t": 0.36
+          "t": 0.08
         },
         {
           "w": "to",
-          "t": 0.56
+          "t": 0.26
         },
         {
           "w": "pour",
-          "t": 0.7
+          "t": 0.42
         },
         {
           "w": "coffee.",
-          "t": 0.9
+          "t": 0.64
         },
         {
           "w": "It",
-          "t": 1.6
+          "t": 1.34
         },
         {
           "w": "leaves",
-          "t": 2.14
+          "t": 1.78
         },
         {
           "w": "the",
-          "t": 2.46
+          "t": 2
         },
         {
           "w": "pot",
-          "t": 2.6
+          "t": 2.14
         },
         {
           "w": "as",
-          "t": 2.9
+          "t": 2.44
         },
         {
           "w": "one",
-          "t": 3.14
+          "t": 2.62
         },
         {
           "w": "big,",
-          "t": 3.4
+          "t": 2.92
         },
         {
           "w": "wobbling",
-          "t": 3.78
+          "t": 3.34
         },
         {
           "w": "bubble.",
-          "t": 4.32
+          "t": 3.9
         }
       ]
     },
     "kitchen:2": {
-      "file": "episodes/gravity-off-24h/vo/kitchen-2-6bb2bf90.wav",
-      "seconds": 2.214,
+      "file": "episodes/gravity-off-24h/vo/kitchen-2-8d54048c.wav",
+      "seconds": 1.836,
       "text": "The toast pops up, and keeps going.",
       "words": [
         {
@@ -754,29 +754,29 @@
         },
         {
           "w": "pops",
-          "t": 0.34
+          "t": 0.26
         },
         {
           "w": "up,",
-          "t": 0.94
+          "t": 0.58
         },
         {
           "w": "and",
-          "t": 1.3
+          "t": 0.88
         },
         {
           "w": "keeps",
-          "t": 1.54
+          "t": 1.24
         },
         {
           "w": "going.",
-          "t": 1.78
+          "t": 1.5
         }
       ]
     },
     "kitchen:3": {
-      "file": "episodes/gravity-off-24h/vo/kitchen-3-3230428f.wav",
-      "seconds": 3.666,
+      "file": "episodes/gravity-off-24h/vo/kitchen-3-726c731b.wav",
+      "seconds": 2.98,
       "text": "Your cereal spreads out into a slowly spinning galaxy.",
       "words": [
         {
@@ -785,41 +785,92 @@
         },
         {
           "w": "cereal",
-          "t": 0.68
+          "t": 0.12
         },
         {
           "w": "spreads",
-          "t": 0.98
+          "t": 0.48
         },
         {
           "w": "out",
-          "t": 1.46
+          "t": 0.9
         },
         {
           "w": "into",
-          "t": 1.7
+          "t": 1.14
         },
         {
           "w": "a",
-          "t": 1.9
+          "t": 1.32
         },
         {
           "w": "slowly",
-          "t": 2.1
+          "t": 1.5
         },
         {
           "w": "spinning",
-          "t": 2.48
+          "t": 1.9
         },
         {
           "w": "galaxy.",
-          "t": 2.88
+          "t": 2.34
+        }
+      ]
+    },
+    "kitchen:4": {
+      "file": "episodes/gravity-off-24h/vo/kitchen-4-889e5250.wav",
+      "seconds": 3.868,
+      "text": "Every crumb you drop is still here. It just never lands.",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0
+        },
+        {
+          "w": "crumb",
+          "t": 0.26
+        },
+        {
+          "w": "you",
+          "t": 0.58
+        },
+        {
+          "w": "drop",
+          "t": 0.72
+        },
+        {
+          "w": "is",
+          "t": 1
+        },
+        {
+          "w": "still",
+          "t": 1.2
+        },
+        {
+          "w": "here.",
+          "t": 1.42
+        },
+        {
+          "w": "It",
+          "t": 2
+        },
+        {
+          "w": "just",
+          "t": 2.4
+        },
+        {
+          "w": "never",
+          "t": 2.76
+        },
+        {
+          "w": "lands.",
+          "t": 3.26
         }
       ]
     },
     "flame:0": {
-      "file": "episodes/gravity-off-24h/vo/flame-0-f365b558.wav",
-      "seconds": 4.746,
+      "file": "episodes/gravity-off-24h/vo/flame-0-7780e6f3.wav",
+      "seconds": 4.261,
       "text": "Even fire changes. Your birthday candle burns as a little, glowing *ball*.",
       "words": [
         {
@@ -828,53 +879,53 @@
         },
         {
           "w": "fire",
-          "t": 0.24
+          "t": 0.2
         },
         {
           "w": "changes.",
-          "t": 0.58
+          "t": 0.52
         },
         {
           "w": "Your",
-          "t": 1.32
+          "t": 1.22
         },
         {
           "w": "birthday",
-          "t": 1.8
+          "t": 1.76
         },
         {
           "w": "candle",
-          "t": 2.14
+          "t": 2.12
         },
         {
           "w": "burns",
-          "t": 2.58
+          "t": 2.52
         },
         {
           "w": "as",
-          "t": 3.12
+          "t": 2.96
         },
         {
           "w": "a",
-          "t": 3.44
+          "t": 3.16
         },
         {
           "w": "little,",
-          "t": 3.62
+          "t": 3.3
         },
         {
           "w": "glowing",
-          "t": 3.82
+          "t": 3.44
         },
         {
           "w": "ball.",
-          "t": 4.28
+          "t": 3.82
         }
       ]
     },
     "flame:1": {
-      "file": "episodes/gravity-off-24h/vo/flame-1-07969edc.wav",
-      "seconds": 4.2,
+      "file": "episodes/gravity-off-24h/vo/flame-1-d8be81ff.wav",
+      "seconds": 3.082,
       "text": "Normally, hot air rises and stretches a flame into a teardrop.",
       "words": [
         {
@@ -883,54 +934,54 @@
         },
         {
           "w": "hot",
-          "t": 0.76
+          "t": 0.52
         },
         {
           "w": "air",
-          "t": 0.94
+          "t": 0.7
         },
         {
           "w": "rises",
-          "t": 1.18
+          "t": 0.88
         },
         {
           "w": "and",
-          "t": 1.62
+          "t": 1.26
         },
         {
           "w": "stretches",
-          "t": 2.06
+          "t": 1.54
         },
         {
           "w": "a",
-          "t": 2.4
+          "t": 1.86
         },
         {
           "w": "flame",
-          "t": 2.64
+          "t": 2.04
         },
         {
           "w": "into",
-          "t": 3
+          "t": 2.3
         },
         {
           "w": "a",
-          "t": 3.4
+          "t": 2.5
         },
         {
           "w": "teardrop.",
-          "t": 3.62
+          "t": 2.68
         }
       ]
     },
     "flame:2": {
-      "file": "episodes/gravity-off-24h/vo/flame-2-5392fa52.wav",
-      "seconds": 5.31,
+      "file": "episodes/gravity-off-24h/vo/flame-2-6f86e321.wav",
+      "seconds": 4.853,
       "text": "With no weight, hot air doesn't rise. So the flame just sits there, round and dim.",
       "words": [
         {
           "w": "With",
-          "t": 0
+          "t": 0.14
         },
         {
           "w": "no",
@@ -938,65 +989,65 @@
         },
         {
           "w": "weight,",
-          "t": 0.3
+          "t": 0.36
         },
         {
           "w": "hot",
-          "t": 0.8
+          "t": 0.86
         },
         {
           "w": "air",
-          "t": 1.22
+          "t": 1.16
         },
         {
           "w": "doesn't",
-          "t": 1.42
+          "t": 1.38
         },
         {
           "w": "rise.",
-          "t": 1.74
+          "t": 1.7
         },
         {
           "w": "So",
-          "t": 2.44
+          "t": 2.38
         },
         {
           "w": "the",
-          "t": 2.96
+          "t": 2.82
         },
         {
           "w": "flame",
-          "t": 3.08
+          "t": 2.94
         },
         {
           "w": "just",
-          "t": 3.42
+          "t": 3.28
         },
         {
           "w": "sits",
-          "t": 3.68
+          "t": 3.52
         },
         {
           "w": "there,",
-          "t": 3.96
+          "t": 3.78
         },
         {
           "w": "round",
-          "t": 4.64
+          "t": 4.2
         },
         {
           "w": "and",
-          "t": 4.844
+          "t": 4.38
         },
         {
           "w": "dim.",
-          "t": 4.98
+          "t": 4.56
         }
       ]
     },
     "cat:0": {
-      "file": "episodes/gravity-off-24h/vo/cat-0-28b17391.wav",
-      "seconds": 1.927,
+      "file": "episodes/gravity-off-24h/vo/cat-0-8a56e12a.wav",
+      "seconds": 1.35,
       "text": "Your cat is *not* impressed.",
       "words": [
         {
@@ -1005,25 +1056,25 @@
         },
         {
           "w": "cat",
-          "t": 0.16
+          "t": 0.12
         },
         {
           "w": "is",
-          "t": 0.56
+          "t": 0.42
         },
         {
           "w": "not",
-          "t": 0.86
+          "t": 0.56
         },
         {
           "w": "impressed.",
-          "t": 1.2
+          "t": 0.78
         }
       ]
     },
     "cat:1": {
-      "file": "episodes/gravity-off-24h/vo/cat-1-3138960a.wav",
-      "seconds": 4.117,
+      "file": "episodes/gravity-off-24h/vo/cat-1-ac5ad02f.wav",
+      "seconds": 3.348,
       "text": "Every jump sends it sailing across the room in a perfectly straight line.",
       "words": [
         {
@@ -1032,57 +1083,57 @@
         },
         {
           "w": "jump",
-          "t": 0.38
+          "t": 0.26
         },
         {
           "w": "sends",
-          "t": 0.82
+          "t": 0.54
         },
         {
           "w": "it",
-          "t": 1.12
+          "t": 0.8
         },
         {
           "w": "sailing",
-          "t": 1.28
+          "t": 0.94
         },
         {
           "w": "across",
-          "t": 1.68
+          "t": 1.24
         },
         {
           "w": "the",
-          "t": 2.06
+          "t": 1.62
         },
         {
           "w": "room",
-          "t": 2.28
+          "t": 1.82
         },
         {
           "w": "in",
-          "t": 2.56
+          "t": 2.04
         },
         {
           "w": "a",
-          "t": 2.76
+          "t": 2.16
         },
         {
           "w": "perfectly",
-          "t": 2.86
+          "t": 2.28
         },
         {
           "w": "straight",
-          "t": 3.28
+          "t": 2.64
         },
         {
           "w": "line.",
-          "t": 3.58
+          "t": 2.96
         }
       ]
     },
     "cat:2": {
-      "file": "episodes/gravity-off-24h/vo/cat-2-7f17e550.wav",
-      "seconds": 5.933,
+      "file": "episodes/gravity-off-24h/vo/cat-2-a320656c.wav",
+      "seconds": 4.856,
       "text": "Nothing curves anymore. Whatever direction you push, you go, until you hit something.",
       "words": [
         {
@@ -1091,57 +1142,136 @@
         },
         {
           "w": "curves",
-          "t": 0.24
+          "t": 0.26
         },
         {
           "w": "anymore.",
-          "t": 0.54
+          "t": 0.66
         },
         {
           "w": "Whatever",
-          "t": 1.34
+          "t": 1.44
         },
         {
           "w": "direction",
-          "t": 2
+          "t": 1.96
         },
         {
           "w": "you",
-          "t": 2.44
+          "t": 2.38
         },
         {
           "w": "push,",
-          "t": 2.76
+          "t": 2.64
         },
         {
           "w": "you",
-          "t": 3.4
+          "t": 3.2
         },
         {
           "w": "go,",
-          "t": 3.76
+          "t": 3.4
         },
         {
           "w": "until",
-          "t": 4.32
+          "t": 3.84
         },
         {
           "w": "you",
-          "t": 4.84
+          "t": 4.12
         },
         {
           "w": "hit",
-          "t": 5.16
+          "t": 4.3
         },
         {
           "w": "something.",
-          "t": 5.4
+          "t": 4.48
+        }
+      ]
+    },
+    "cat:3": {
+      "file": "episodes/gravity-off-24h/vo/cat-3-14256e7f.wav",
+      "seconds": 4.371,
+      "text": "It twists in the air, trying to land on its feet. But there's no down to land on.",
+      "words": [
+        {
+          "w": "It",
+          "t": 0
+        },
+        {
+          "w": "twists",
+          "t": 0.12
+        },
+        {
+          "w": "in",
+          "t": 0.44
+        },
+        {
+          "w": "the",
+          "t": 0.62
+        },
+        {
+          "w": "air,",
+          "t": 0.7
+        },
+        {
+          "w": "trying",
+          "t": 1.08
+        },
+        {
+          "w": "to",
+          "t": 1.3
+        },
+        {
+          "w": "land",
+          "t": 1.46
+        },
+        {
+          "w": "on",
+          "t": 1.76
+        },
+        {
+          "w": "its",
+          "t": 1.9
+        },
+        {
+          "w": "feet.",
+          "t": 2.06
+        },
+        {
+          "w": "But",
+          "t": 2.6
+        },
+        {
+          "w": "there's",
+          "t": 3.06
+        },
+        {
+          "w": "no",
+          "t": 3.26
+        },
+        {
+          "w": "down",
+          "t": 3.46
+        },
+        {
+          "w": "to",
+          "t": 3.66
+        },
+        {
+          "w": "land",
+          "t": 3.84
+        },
+        {
+          "w": "on.",
+          "t": 4.16
         }
       ]
     },
     "mass:0": {
-      "file": "episodes/gravity-off-24h/vo/mass-0-add85bdd.wav",
-      "seconds": 3.061,
+      "file": "episodes/gravity-off-24h/vo/mass-0-641a94a8.wav",
+      "seconds": 2.394,
       "text": "And when you do hit something, it still *hurts*.",
       "words": [
         {
@@ -1158,33 +1288,33 @@
         },
         {
           "w": "do",
-          "t": 0.36
+          "t": 0.34
         },
         {
           "w": "hit",
-          "t": 0.56
+          "t": 0.52
         },
         {
           "w": "something,",
-          "t": 0.84
+          "t": 0.74
         },
         {
           "w": "it",
-          "t": 1.58
+          "t": 1.28
         },
         {
           "w": "still",
-          "t": 2.1
+          "t": 1.64
         },
         {
           "w": "hurts.",
-          "t": 2.5
+          "t": 1.92
         }
       ]
     },
     "mass:1": {
-      "file": "episodes/gravity-off-24h/vo/mass-1-d6329693.wav",
-      "seconds": 5.973,
+      "file": "episodes/gravity-off-24h/vo/mass-1-5c675648.wav",
+      "seconds": 5.239,
       "text": "You have no weight, but you still have mass. Stopping takes just as much force as before.",
       "words": [
         {
@@ -1193,73 +1323,73 @@
         },
         {
           "w": "have",
-          "t": 0.32
+          "t": 0.08
         },
         {
           "w": "no",
-          "t": 0.5
+          "t": 0.22
         },
         {
           "w": "weight,",
-          "t": 0.72
+          "t": 0.48
         },
         {
           "w": "but",
-          "t": 1.3
+          "t": 0.92
         },
         {
           "w": "you",
-          "t": 1.6
+          "t": 1.24
         },
         {
           "w": "still",
-          "t": 1.74
+          "t": 1.36
         },
         {
           "w": "have",
-          "t": 2.02
+          "t": 1.66
         },
         {
           "w": "mass.",
-          "t": 2.28
+          "t": 1.96
         },
         {
           "w": "Stopping",
-          "t": 3.28
+          "t": 2.88
         },
         {
           "w": "takes",
-          "t": 3.8
+          "t": 3.4
         },
         {
           "w": "just",
-          "t": 4.1
+          "t": 3.66
         },
         {
           "w": "as",
-          "t": 4.4
+          "t": 3.96
         },
         {
           "w": "much",
-          "t": 4.6
+          "t": 4.14
         },
         {
           "w": "force",
-          "t": 4.82
+          "t": 4.34
         },
         {
           "w": "as",
-          "t": 5.18
+          "t": 4.64
         },
         {
           "w": "before.",
-          "t": 5.42
+          "t": 4.82
         }
       ]
     },
     "mass:2": {
-      "file": "episodes/gravity-off-24h/vo/mass-2-2c7e5ca8.wav",
-      "seconds": 3.032,
+      "file": "episodes/gravity-off-24h/vo/mass-2-6fd3b55f.wav",
+      "seconds": 2.172,
       "text": "A fridge drifting toward you is still a fridge.",
       "words": [
         {
@@ -1268,41 +1398,41 @@
         },
         {
           "w": "fridge",
-          "t": 0.1
+          "t": 0.08
         },
         {
           "w": "drifting",
-          "t": 0.36
+          "t": 0.34
         },
         {
           "w": "toward",
-          "t": 0.76
+          "t": 0.7
         },
         {
           "w": "you",
-          "t": 1.1
+          "t": 1
         },
         {
           "w": "is",
-          "t": 1.42
+          "t": 1.2
         },
         {
           "w": "still",
-          "t": 1.98
+          "t": 1.36
         },
         {
           "w": "a",
-          "t": 2.3
+          "t": 1.58
         },
         {
           "w": "fridge.",
-          "t": 2.58
+          "t": 1.74
         }
       ]
     },
     "street:0": {
-      "file": "episodes/gravity-off-24h/vo/street-0-a245b5e1.wav",
-      "seconds": 3.799,
+      "file": "episodes/gravity-off-24h/vo/street-0-b0a07df7.wav",
+      "seconds": 2.249,
       "text": "Outside, your whole street is holding on to something.",
       "words": [
         {
@@ -1311,41 +1441,41 @@
         },
         {
           "w": "your",
-          "t": 1.04
+          "t": 0.5
         },
         {
           "w": "whole",
-          "t": 1.14
+          "t": 0.58
         },
         {
           "w": "street",
-          "t": 1.52
+          "t": 0.8
         },
         {
           "w": "is",
-          "t": 2.02
+          "t": 1.12
         },
         {
           "w": "holding",
-          "t": 2.52
+          "t": 1.32
         },
         {
           "w": "on",
-          "t": 2.88
+          "t": 1.6
         },
         {
           "w": "to",
-          "t": 3.16
+          "t": 1.82
         },
         {
           "w": "something.",
-          "t": 3.32
+          "t": 1.94
         }
       ]
     },
     "street:1": {
-      "file": "episodes/gravity-off-24h/vo/street-1-0d034f35.wav",
-      "seconds": 5.515,
+      "file": "episodes/gravity-off-24h/vo/street-1-703555aa.wav",
+      "seconds": 4.574,
       "text": "Mrs. Okafor from next door is wrapped around a lamp post like a flag in the wind.",
       "words": [
         {
@@ -1354,73 +1484,73 @@
         },
         {
           "w": "Okafor",
-          "t": 0.74
+          "t": 0.9
         },
         {
           "w": "from",
-          "t": 1.1
+          "t": 1.3
         },
         {
           "w": "next",
-          "t": 1.32
+          "t": 1.5
         },
         {
           "w": "door",
-          "t": 1.54
+          "t": 1.7
         },
         {
           "w": "is",
-          "t": 1.86
+          "t": 2
         },
         {
           "w": "wrapped",
-          "t": 2.14
+          "t": 2.18
         },
         {
           "w": "around",
-          "t": 2.46
+          "t": 2.44
         },
         {
           "w": "a",
-          "t": 2.78
+          "t": 2.66
         },
         {
           "w": "lamp",
-          "t": 2.96
+          "t": 2.82
         },
         {
           "w": "post",
-          "t": 3.2
+          "t": 3.06
         },
         {
           "w": "like",
-          "t": 3.58
+          "t": 3.38
         },
         {
           "w": "a",
-          "t": 3.96
+          "t": 3.56
         },
         {
           "w": "flag",
-          "t": 4.1
+          "t": 3.68
         },
         {
           "w": "in",
-          "t": 4.7
+          "t": 4.02
         },
         {
           "w": "the",
-          "t": 5
+          "t": 4.16
         },
         {
           "w": "wind.",
-          "t": 5.1
+          "t": 4.24
         }
       ]
     },
     "street:2": {
-      "file": "episodes/gravity-off-24h/vo/street-2-a05b7d03.wav",
-      "seconds": 4.047,
+      "file": "episodes/gravity-off-24h/vo/street-2-1cbb7096.wav",
+      "seconds": 4.123,
       "text": "Mr. Lee is clinging to his car door, still in his work clothes.",
       "words": [
         {
@@ -1429,57 +1559,57 @@
         },
         {
           "w": "Lee",
-          "t": 0.38
-        },
-        {
-          "w": "is",
-          "t": 0.52
-        },
-        {
-          "w": "clinging",
-          "t": 0.8
-        },
-        {
-          "w": "to",
           "t": 1.14
         },
         {
+          "w": "is",
+          "t": 1.32
+        },
+        {
+          "w": "clinging",
+          "t": 1.54
+        },
+        {
+          "w": "to",
+          "t": 1.92
+        },
+        {
           "w": "his",
-          "t": 1.34
+          "t": 2.1
         },
         {
           "w": "car",
-          "t": 1.5
+          "t": 2.26
         },
         {
           "w": "door,",
-          "t": 1.74
+          "t": 2.52
         },
         {
           "w": "still",
-          "t": 2.4
+          "t": 3
         },
         {
           "w": "in",
-          "t": 3.06
+          "t": 3.14
         },
         {
           "w": "his",
-          "t": 3.22
+          "t": 3.3
         },
         {
           "w": "work",
-          "t": 3.36
+          "t": 3.44
         },
         {
           "w": "clothes.",
-          "t": 3.58
+          "t": 3.68
         }
       ]
     },
     "street:3": {
-      "file": "episodes/gravity-off-24h/vo/street-3-49c5772a.wav",
-      "seconds": 5.293,
+      "file": "episodes/gravity-off-24h/vo/street-3-df0f4ab1.wav",
+      "seconds": 3.469,
       "text": "And the kids are bouncing off the walls, having the best morning of their lives.",
       "words": [
         {
@@ -1488,65 +1618,124 @@
         },
         {
           "w": "the",
-          "t": 0.56
+          "t": 0.08
         },
         {
           "w": "kids",
-          "t": 0.68
+          "t": 0.18
         },
         {
           "w": "are",
-          "t": 0.92
+          "t": 0.4
         },
         {
           "w": "bouncing",
-          "t": 1.08
+          "t": 0.56
         },
         {
           "w": "off",
-          "t": 1.42
+          "t": 0.9
         },
         {
           "w": "the",
-          "t": 1.72
+          "t": 1.14
         },
         {
           "w": "walls,",
-          "t": 1.88
+          "t": 1.3
         },
         {
           "w": "having",
-          "t": 2.42
+          "t": 1.68
         },
         {
           "w": "the",
-          "t": 2.94
+          "t": 1.9
         },
         {
           "w": "best",
-          "t": 3.18
+          "t": 2.06
         },
         {
           "w": "morning",
-          "t": 3.8
+          "t": 2.34
         },
         {
           "w": "of",
-          "t": 4.32
+          "t": 2.64
         },
         {
           "w": "their",
-          "t": 4.6
+          "t": 2.8
         },
         {
           "w": "lives.",
-          "t": 4.76
+          "t": 2.94
+        }
+      ]
+    },
+    "street:4": {
+      "file": "episodes/gravity-off-24h/vo/street-4-5df8a679.wav",
+      "seconds": 3.326,
+      "text": "A neighbor's dog drifts past, paddling at the air as if it's swimming.",
+      "words": [
+        {
+          "w": "A",
+          "t": 0
+        },
+        {
+          "w": "neighbor's",
+          "t": 0.12
+        },
+        {
+          "w": "dog",
+          "t": 0.46
+        },
+        {
+          "w": "drifts",
+          "t": 0.72
+        },
+        {
+          "w": "past,",
+          "t": 1.12
+        },
+        {
+          "w": "paddling",
+          "t": 1.72
+        },
+        {
+          "w": "at",
+          "t": 2.06
+        },
+        {
+          "w": "the",
+          "t": 2.2
+        },
+        {
+          "w": "air",
+          "t": 2.32
+        },
+        {
+          "w": "as",
+          "t": 2.56
+        },
+        {
+          "w": "if",
+          "t": 2.72
+        },
+        {
+          "w": "it's",
+          "t": 2.84
+        },
+        {
+          "w": "swimming.",
+          "t": 3.02
         }
       ]
     },
     "cars:0": {
-      "file": "episodes/gravity-off-24h/vo/cars-0-2b4e790b.wav",
-      "seconds": 2.089,
+      "file": "episodes/gravity-off-24h/vo/cars-0-7d894f6f.wav",
+      "seconds": 1.294,
       "text": "The cars are a different story.",
       "words": [
         {
@@ -1555,29 +1744,29 @@
         },
         {
           "w": "cars",
-          "t": 0.38
+          "t": 0.08
         },
         {
           "w": "are",
-          "t": 0.68
+          "t": 0.36
         },
         {
           "w": "a",
-          "t": 0.84
+          "t": 0.54
         },
         {
           "w": "different",
-          "t": 0.92
+          "t": 0.64
         },
         {
           "w": "story.",
-          "t": 1.16
+          "t": 0.86
         }
       ]
     },
     "cars:1": {
-      "file": "episodes/gravity-off-24h/vo/cars-1-e521867e.wav",
-      "seconds": 5.653,
+      "file": "episodes/gravity-off-24h/vo/cars-1-5f32a2d9.wav",
+      "seconds": 5.343,
       "text": "Tires only grip the road because the car's weight presses them down. No weight, *no* *grip*.",
       "words": [
         {
@@ -1586,69 +1775,69 @@
         },
         {
           "w": "only",
-          "t": 0.26
+          "t": 0.28
         },
         {
           "w": "grip",
-          "t": 0.48
+          "t": 0.68
         },
         {
           "w": "the",
-          "t": 0.72
+          "t": 0.92
         },
         {
           "w": "road",
-          "t": 0.88
+          "t": 1.08
         },
         {
           "w": "because",
-          "t": 1.2
+          "t": 1.34
         },
         {
           "w": "the",
-          "t": 1.68
+          "t": 1.64
         },
         {
           "w": "car's",
-          "t": 1.88
+          "t": 1.82
         },
         {
           "w": "weight",
-          "t": 2.24
+          "t": 2.22
         },
         {
           "w": "presses",
-          "t": 2.52
+          "t": 2.4
         },
         {
           "w": "them",
-          "t": 3
+          "t": 2.8
         },
         {
           "w": "down.",
-          "t": 3.26
+          "t": 3.04
         },
         {
           "w": "No",
-          "t": 4.16
+          "t": 3.64
         },
         {
           "w": "weight,",
-          "t": 4.68
+          "t": 4.16
         },
         {
           "w": "no",
-          "t": 5.18
+          "t": 4.68
         },
         {
           "w": "grip.",
-          "t": 5.32
+          "t": 4.94
         }
       ]
     },
     "cars:2": {
-      "file": "episodes/gravity-off-24h/vo/cars-2-3a7bb43d.wav",
-      "seconds": 4.598,
+      "file": "episodes/gravity-off-24h/vo/cars-2-4875cb56.wav",
+      "seconds": 4.68,
       "text": "So a car that was moving keeps moving. It can't brake. It can't turn.",
       "words": [
         {
@@ -1665,31 +1854,31 @@
         },
         {
           "w": "that",
-          "t": 0.52
+          "t": 0.5
         },
         {
           "w": "was",
-          "t": 0.66
+          "t": 0.68
         },
         {
           "w": "moving",
-          "t": 0.82
+          "t": 0.84
         },
         {
           "w": "keeps",
-          "t": 1.2
+          "t": 1.18
         },
         {
           "w": "moving.",
-          "t": 1.56
+          "t": 1.54
         },
         {
           "w": "It",
-          "t": 2.18
+          "t": 2.16
         },
         {
           "w": "can't",
-          "t": 2.64
+          "t": 2.58
         },
         {
           "w": "brake.",
@@ -1697,21 +1886,21 @@
         },
         {
           "w": "It",
-          "t": 3.52
+          "t": 3.56
         },
         {
           "w": "can't",
-          "t": 3.88
+          "t": 3.98
         },
         {
           "w": "turn.",
-          "t": 4.16
+          "t": 4.32
         }
       ]
     },
     "cars:3": {
-      "file": "episodes/gravity-off-24h/vo/cars-3-59bedb99.wav",
-      "seconds": 7.121,
+      "file": "episodes/gravity-off-24h/vo/cars-3-51d449b6.wav",
+      "seconds": 5.26,
       "text": "A city bus glides through the intersection in total silence, its driver stamping on a brake that does nothing.",
       "words": [
         {
@@ -1724,77 +1913,77 @@
         },
         {
           "w": "bus",
-          "t": 0.3
+          "t": 0.28
         },
         {
           "w": "glides",
-          "t": 0.62
+          "t": 0.56
         },
         {
           "w": "through",
-          "t": 1.32
+          "t": 0.98
         },
         {
           "w": "the",
-          "t": 1.52
+          "t": 1.14
         },
         {
           "w": "intersection",
-          "t": 1.68
+          "t": 1.28
         },
         {
           "w": "in",
-          "t": 2.28
+          "t": 1.78
         },
         {
           "w": "total",
-          "t": 2.94
+          "t": 2.04
         },
         {
           "w": "silence,",
-          "t": 3.24
+          "t": 2.34
         },
         {
           "w": "its",
-          "t": 4.14
+          "t": 3.2
         },
         {
           "w": "driver",
-          "t": 4.34
+          "t": 3.34
         },
         {
           "w": "stamping",
-          "t": 4.72
+          "t": 3.66
         },
         {
           "w": "on",
-          "t": 5.14
+          "t": 4.06
         },
         {
           "w": "a",
-          "t": 5.38
+          "t": 4.24
         },
         {
           "w": "brake",
-          "t": 5.5
+          "t": 4.34
         },
         {
           "w": "that",
-          "t": 5.78
+          "t": 4.54
         },
         {
           "w": "does",
-          "t": 6.34
+          "t": 4.74
         },
         {
           "w": "nothing.",
-          "t": 6.6
+          "t": 4.92
         }
       ]
     },
     "chain:0": {
-      "file": "episodes/gravity-off-24h/vo/chain-0-9f685488.wav",
-      "seconds": 3.796,
+      "file": "episodes/gravity-off-24h/vo/chain-0-fe95119c.wav",
+      "seconds": 3.604,
       "text": "So people do the only thing that works. They *hold* *hands*.",
       "words": [
         {
@@ -1807,45 +1996,45 @@
         },
         {
           "w": "do",
-          "t": 0.4
+          "t": 0.46
         },
         {
           "w": "the",
-          "t": 0.6
+          "t": 0.7
         },
         {
           "w": "only",
-          "t": 0.78
+          "t": 0.9
         },
         {
           "w": "thing",
-          "t": 1.06
+          "t": 1.28
         },
         {
           "w": "that",
-          "t": 1.3
+          "t": 1.56
         },
         {
           "w": "works.",
-          "t": 1.5
+          "t": 1.76
         },
         {
           "w": "They",
-          "t": 2.52
+          "t": 2.38
         },
         {
           "w": "hold",
-          "t": 3
+          "t": 2.9
         },
         {
           "w": "hands.",
-          "t": 3.28
+          "t": 3.12
         }
       ]
     },
     "chain:1": {
-      "file": "episodes/gravity-off-24h/vo/chain-1-f03d8561.wav",
-      "seconds": 4.359,
+      "file": "episodes/gravity-off-24h/vo/chain-1-2720db99.wav",
+      "seconds": 3.995,
       "text": "One neighbor grabs a railing. The next one grabs her. Then the next.",
       "words": [
         {
@@ -1854,57 +2043,57 @@
         },
         {
           "w": "neighbor",
-          "t": 0.18
+          "t": 0.2
         },
         {
           "w": "grabs",
-          "t": 0.38
+          "t": 0.44
         },
         {
           "w": "a",
-          "t": 0.72
+          "t": 0.86
         },
         {
           "w": "railing.",
-          "t": 0.88
+          "t": 1.02
         },
         {
           "w": "The",
-          "t": 1.6
+          "t": 1.52
         },
         {
           "w": "next",
-          "t": 2.04
+          "t": 1.94
         },
         {
           "w": "one",
-          "t": 2.24
+          "t": 2.12
         },
         {
           "w": "grabs",
-          "t": 2.44
+          "t": 2.3
         },
         {
           "w": "her.",
-          "t": 2.78
+          "t": 2.64
         },
         {
           "w": "Then",
-          "t": 3.38
+          "t": 3.06
         },
         {
           "w": "the",
-          "t": 3.82
+          "t": 3.46
         },
         {
           "w": "next.",
-          "t": 3.94
+          "t": 3.56
         }
       ]
     },
     "chain:2": {
-      "file": "episodes/gravity-off-24h/vo/chain-2-fb3f65ad.wav",
-      "seconds": 5.938,
+      "file": "episodes/gravity-off-24h/vo/chain-2-bada94dd.wav",
+      "seconds": 4.419,
       "text": "Within minutes, every street has human chains, tied to anything bolted to the ground.",
       "words": [
         {
@@ -1913,61 +2102,116 @@
         },
         {
           "w": "minutes,",
-          "t": 0.64
+          "t": 0.2
         },
         {
           "w": "every",
-          "t": 1.3
+          "t": 0.8
         },
         {
           "w": "street",
-          "t": 1.96
+          "t": 1.3
         },
         {
           "w": "has",
-          "t": 2.34
+          "t": 1.58
         },
         {
           "w": "human",
-          "t": 2.64
+          "t": 1.8
         },
         {
           "w": "chains,",
-          "t": 2.92
+          "t": 2.1
         },
         {
           "w": "tied",
-          "t": 3.54
+          "t": 2.52
         },
         {
           "w": "to",
-          "t": 4.08
+          "t": 2.84
         },
         {
           "w": "anything",
-          "t": 4.24
+          "t": 3
         },
         {
           "w": "bolted",
-          "t": 4.62
+          "t": 3.4
         },
         {
           "w": "to",
-          "t": 5.26
+          "t": 3.86
         },
         {
           "w": "the",
-          "t": 5.38
+          "t": 3.96
         },
         {
           "w": "ground.",
-          "t": 5.48
+          "t": 4.04
+        }
+      ]
+    },
+    "chain:3": {
+      "file": "episodes/gravity-off-24h/vo/chain-3-b4f7285d.wav",
+      "seconds": 3.331,
+      "text": "Nobody knows the person on either side of them. Nobody lets go.",
+      "words": [
+        {
+          "w": "Nobody",
+          "t": 0
+        },
+        {
+          "w": "knows",
+          "t": 0.28
+        },
+        {
+          "w": "the",
+          "t": 0.5
+        },
+        {
+          "w": "person",
+          "t": 0.64
+        },
+        {
+          "w": "on",
+          "t": 0.96
+        },
+        {
+          "w": "either",
+          "t": 1.16
+        },
+        {
+          "w": "side",
+          "t": 1.4
+        },
+        {
+          "w": "of",
+          "t": 1.72
+        },
+        {
+          "w": "them.",
+          "t": 1.84
+        },
+        {
+          "w": "Nobody",
+          "t": 2.38
+        },
+        {
+          "w": "lets",
+          "t": 2.82
+        },
+        {
+          "w": "go.",
+          "t": 3.04
         }
       ]
     },
     "gps:0": {
-      "file": "episodes/gravity-off-24h/vo/gps-0-bb223e7a.wav",
-      "seconds": 4.659,
+      "file": "episodes/gravity-off-24h/vo/gps-0-0f29f4be.wav",
+      "seconds": 3.926,
       "text": "You pull out your phone to check the news. The map spins, and gives up.",
       "words": [
         {
@@ -1976,11 +2220,11 @@
         },
         {
           "w": "pull",
-          "t": 0.08
+          "t": 0.1
         },
         {
           "w": "out",
-          "t": 0.26
+          "t": 0.28
         },
         {
           "w": "your",
@@ -1992,49 +2236,49 @@
         },
         {
           "w": "to",
-          "t": 0.84
+          "t": 0.8
         },
         {
           "w": "check",
-          "t": 1.06
+          "t": 0.98
         },
         {
           "w": "the",
-          "t": 1.3
+          "t": 1.16
         },
         {
           "w": "news.",
-          "t": 1.46
+          "t": 1.32
         },
         {
           "w": "The",
-          "t": 2.3
+          "t": 1.92
         },
         {
           "w": "map",
-          "t": 2.74
+          "t": 2.32
         },
         {
           "w": "spins,",
-          "t": 3.04
+          "t": 2.58
         },
         {
           "w": "and",
-          "t": 3.5
+          "t": 3.04
         },
         {
           "w": "gives",
-          "t": 4.08
+          "t": 3.44
         },
         {
           "w": "up.",
-          "t": 4.3
+          "t": 3.7
         }
       ]
     },
     "gps:1": {
-      "file": "episodes/gravity-off-24h/vo/gps-1-d3e886cc.wav",
-      "seconds": 5.519,
+      "file": "episodes/gravity-off-24h/vo/gps-1-91a76383.wav",
+      "seconds": 4.42,
       "text": "GPS satellites only stay in orbit because Earth's gravity keeps bending their path.",
       "words": [
         {
@@ -2043,57 +2287,57 @@
         },
         {
           "w": "satellites",
-          "t": 0.48
+          "t": 0.42
         },
         {
           "w": "only",
-          "t": 0.94
+          "t": 0.88
         },
         {
           "w": "stay",
-          "t": 1.5
+          "t": 1.38
         },
         {
           "w": "in",
-          "t": 1.78
+          "t": 1.64
         },
         {
           "w": "orbit",
-          "t": 2.04
+          "t": 1.82
         },
         {
           "w": "because",
-          "t": 2.42
+          "t": 2.12
         },
         {
           "w": "Earth's",
-          "t": 3.22
+          "t": 2.48
         },
         {
           "w": "gravity",
-          "t": 3.66
+          "t": 2.9
         },
         {
           "w": "keeps",
-          "t": 4.08
+          "t": 3.22
         },
         {
           "w": "bending",
-          "t": 4.46
+          "t": 3.52
         },
         {
           "w": "their",
-          "t": 4.82
+          "t": 3.86
         },
         {
           "w": "path.",
-          "t": 5.06
+          "t": 4.08
         }
       ]
     },
     "gps:2": {
-      "file": "episodes/gravity-off-24h/vo/gps-2-9ee13da3.wav",
-      "seconds": 5.749,
+      "file": "episodes/gravity-off-24h/vo/gps-2-7fa7eda0.wav",
+      "seconds": 4.357,
       "text": "Now they are flying off in straight lines, and every map on Earth is slowly going *wrong*.",
       "words": [
         {
@@ -2102,73 +2346,73 @@
         },
         {
           "w": "they",
-          "t": 0.22
+          "t": 0.16
         },
         {
           "w": "are",
-          "t": 0.4
+          "t": 0.28
         },
         {
           "w": "flying",
-          "t": 0.54
+          "t": 0.4
         },
         {
           "w": "off",
-          "t": 0.94
+          "t": 0.74
         },
         {
           "w": "in",
-          "t": 1.26
+          "t": 1.02
         },
         {
           "w": "straight",
-          "t": 1.4
+          "t": 1.18
         },
         {
           "w": "lines,",
-          "t": 1.66
+          "t": 1.42
         },
         {
           "w": "and",
-          "t": 2.36
+          "t": 2
         },
         {
           "w": "every",
-          "t": 2.78
+          "t": 2.24
         },
         {
           "w": "map",
-          "t": 3.16
+          "t": 2.5
         },
         {
           "w": "on",
-          "t": 3.52
+          "t": 2.8
         },
         {
           "w": "Earth",
-          "t": 3.8
+          "t": 2.96
         },
         {
           "w": "is",
-          "t": 4.02
+          "t": 3.14
         },
         {
           "w": "slowly",
-          "t": 4.34
+          "t": 3.36
         },
         {
           "w": "going",
-          "t": 4.82
+          "t": 3.7
         },
         {
           "w": "wrong.",
-          "t": 5.2
+          "t": 4
         }
       ]
     },
     "planes:0": {
-      "file": "episodes/gravity-off-24h/vo/planes-0-edf674a0.wav",
-      "seconds": 3.919,
+      "file": "episodes/gravity-off-24h/vo/planes-0-a96e1e53.wav",
+      "seconds": 2.895,
       "text": "Up above, every plane in the sky suddenly *lurches* upward.",
       "words": [
         {
@@ -2177,45 +2421,45 @@
         },
         {
           "w": "above,",
-          "t": 0.34
+          "t": 0.14
         },
         {
           "w": "every",
-          "t": 1.04
+          "t": 0.66
         },
         {
           "w": "plane",
-          "t": 1.5
+          "t": 0.8
         },
         {
           "w": "in",
-          "t": 1.88
+          "t": 1.08
         },
         {
           "w": "the",
-          "t": 2.04
+          "t": 1.22
         },
         {
           "w": "sky",
-          "t": 2.12
+          "t": 1.3
         },
         {
           "w": "suddenly",
-          "t": 2.42
+          "t": 1.58
         },
         {
           "w": "lurches",
-          "t": 2.86
+          "t": 2.04
         },
         {
           "w": "upward.",
-          "t": 3.42
+          "t": 2.52
         }
       ]
     },
     "planes:1": {
-      "file": "episodes/gravity-off-24h/vo/planes-1-206b8406.wav",
-      "seconds": 4.626,
+      "file": "episodes/gravity-off-24h/vo/planes-1-f1989fd4.wav",
+      "seconds": 3.396,
       "text": "Their wings were built to fight weight, and now there is no weight to fight.",
       "words": [
         {
@@ -2228,112 +2472,112 @@
         },
         {
           "w": "were",
-          "t": 0.4
+          "t": 0.36
         },
         {
           "w": "built",
-          "t": 0.58
+          "t": 0.54
         },
         {
           "w": "to",
-          "t": 0.92
+          "t": 0.76
         },
         {
           "w": "fight",
-          "t": 1.36
+          "t": 0.9
         },
         {
           "w": "weight,",
-          "t": 1.68
+          "t": 1.14
         },
         {
           "w": "and",
-          "t": 2.3
+          "t": 1.6
         },
         {
           "w": "now",
-          "t": 2.98
+          "t": 1.94
         },
         {
           "w": "there",
-          "t": 3.22
+          "t": 2.1
         },
         {
           "w": "is",
-          "t": 3.44
+          "t": 2.26
         },
         {
           "w": "no",
-          "t": 3.64
+          "t": 2.42
         },
         {
           "w": "weight",
-          "t": 3.92
+          "t": 2.66
         },
         {
           "w": "to",
-          "t": 4.16
+          "t": 2.88
         },
         {
           "w": "fight.",
-          "t": 4.3
+          "t": 3.04
         }
       ]
     },
     "planes:2": {
-      "file": "episodes/gravity-off-24h/vo/planes-2-60754dad.wav",
-      "seconds": 3.431,
+      "file": "episodes/gravity-off-24h/vo/planes-2-e5fb805d.wav",
+      "seconds": 2.77,
       "text": "Pilots have to point the nose down, just to stay level.",
       "words": [
         {
           "w": "Pilots",
-          "t": 0.92
+          "t": 0
         },
         {
           "w": "have",
-          "t": 1.34
+          "t": 0.4
         },
         {
           "w": "to",
-          "t": 1.46
+          "t": 0.58
         },
         {
           "w": "point",
-          "t": 1.58
+          "t": 0.72
         },
         {
           "w": "the",
-          "t": 1.8
+          "t": 0.98
         },
         {
           "w": "nose",
-          "t": 1.94
+          "t": 1.16
         },
         {
           "w": "down,",
-          "t": 2.18
+          "t": 1.46
         },
         {
           "w": "just",
-          "t": 2.42
+          "t": 2
         },
         {
           "w": "to",
-          "t": 2.66
+          "t": 2.1
         },
         {
           "w": "stay",
-          "t": 2.8
+          "t": 2.24
         },
         {
           "w": "level.",
-          "t": 3
+          "t": 2.44
         }
       ]
     },
     "planes:3": {
-      "file": "episodes/gravity-off-24h/vo/planes-3-1f3f0ee7.wav",
-      "seconds": 5.831,
+      "file": "episodes/gravity-off-24h/vo/planes-3-ddb9db74.wav",
+      "seconds": 5.056,
       "text": "And then you notice something strange. You are rising too. And you didn't push off anything.",
       "words": [
         {
@@ -2342,69 +2586,69 @@
         },
         {
           "w": "then",
-          "t": 0.08
+          "t": 0.1
         },
         {
           "w": "you",
-          "t": 0.18
+          "t": 0.24
         },
         {
           "w": "notice",
-          "t": 0.34
+          "t": 0.38
         },
         {
           "w": "something",
-          "t": 0.6
+          "t": 0.66
         },
         {
           "w": "strange.",
-          "t": 0.98
+          "t": 1
         },
         {
           "w": "You",
-          "t": 1.9
+          "t": 1.88
         },
         {
           "w": "are",
-          "t": 2.46
+          "t": 2.32
         },
         {
           "w": "rising",
-          "t": 2.64
+          "t": 2.48
         },
         {
           "w": "too.",
-          "t": 3.06
+          "t": 2.9
         },
         {
           "w": "And",
-          "t": 3.76
+          "t": 3.48
         },
         {
           "w": "you",
-          "t": 4.32
+          "t": 3.92
         },
         {
           "w": "didn't",
-          "t": 4.46
+          "t": 4.04
         },
         {
           "w": "push",
-          "t": 4.78
+          "t": 4.22
         },
         {
           "w": "off",
-          "t": 5.04
+          "t": 4.44
         },
         {
           "w": "anything.",
-          "t": 5.26
+          "t": 4.64
         }
       ]
     },
     "spin:0": {
-      "file": "episodes/gravity-off-24h/vo/spin-0-102e0a5c.wav",
-      "seconds": 2.096,
+      "file": "episodes/gravity-off-24h/vo/spin-0-0e34d3ed.wav",
+      "seconds": 1.804,
       "text": "Here's why. Earth is spinning.",
       "words": [
         {
@@ -2413,25 +2657,25 @@
         },
         {
           "w": "why.",
-          "t": 0.3
+          "t": 0.22
         },
         {
           "w": "Earth",
-          "t": 0.76
+          "t": 0.78
         },
         {
           "w": "is",
-          "t": 1.28
+          "t": 1.22
         },
         {
           "w": "spinning.",
-          "t": 1.56
+          "t": 1.44
         }
       ]
     },
     "spin:1": {
-      "file": "episodes/gravity-off-24h/vo/spin-1-231720dd.wav",
-      "seconds": 7.556,
+      "file": "episodes/gravity-off-24h/vo/spin-1-42a4cf48.wav",
+      "seconds": 5.393,
       "text": "At the equator, the ground under you moves at about one thousand six hundred and seventy kilometers an hour.",
       "words": [
         {
@@ -2440,81 +2684,81 @@
         },
         {
           "w": "the",
-          "t": 0.14
+          "t": 0.1
         },
         {
           "w": "equator,",
-          "t": 0.28
+          "t": 0.22
         },
         {
           "w": "the",
-          "t": 1.02
+          "t": 0.98
         },
         {
           "w": "ground",
-          "t": 1.42
+          "t": 1.04
         },
         {
           "w": "under",
-          "t": 1.82
+          "t": 1.42
         },
         {
           "w": "you",
-          "t": 2.18
+          "t": 1.68
         },
         {
           "w": "moves",
-          "t": 2.48
+          "t": 1.88
         },
         {
           "w": "at",
-          "t": 3.04
+          "t": 2.18
         },
         {
           "w": "about",
-          "t": 3.62
+          "t": 2.32
         },
         {
           "w": "one",
-          "t": 4.02
+          "t": 2.52
         },
         {
           "w": "thousand",
-          "t": 4.32
+          "t": 2.72
         },
         {
           "w": "six",
-          "t": 4.86
+          "t": 3.12
         },
         {
           "w": "hundred",
-          "t": 5.32
+          "t": 3.46
         },
         {
           "w": "and",
-          "t": 5.62
+          "t": 3.72
         },
         {
           "w": "seventy",
-          "t": 5.96
+          "t": 3.96
         },
         {
           "w": "kilometers",
-          "t": 6.34
+          "t": 4.28
         },
         {
           "w": "an",
-          "t": 6.9
+          "t": 4.86
         },
         {
           "w": "hour.",
-          "t": 7.2
+          "t": 5.1
         }
       ]
     },
     "spin:2": {
-      "file": "episodes/gravity-off-24h/vo/spin-2-f011d290.wav",
-      "seconds": 3.967,
+      "file": "episodes/gravity-off-24h/vo/spin-2-42cd09d4.wav",
+      "seconds": 3.088,
       "text": "Gravity was the thing bending your path into a circle around the planet.",
       "words": [
         {
@@ -2523,57 +2767,57 @@
         },
         {
           "w": "was",
-          "t": 0.52
+          "t": 0.32
         },
         {
           "w": "the",
-          "t": 0.88
+          "t": 0.5
         },
         {
           "w": "thing",
-          "t": 1.06
+          "t": 0.66
         },
         {
           "w": "bending",
-          "t": 1.34
+          "t": 0.86
         },
         {
           "w": "your",
-          "t": 1.78
+          "t": 1.14
         },
         {
           "w": "path",
-          "t": 2.04
+          "t": 1.34
         },
         {
           "w": "into",
-          "t": 2.36
+          "t": 1.62
         },
         {
           "w": "a",
-          "t": 2.56
+          "t": 1.84
         },
         {
           "w": "circle",
-          "t": 2.74
+          "t": 2
         },
         {
           "w": "around",
-          "t": 3.1
+          "t": 2.34
         },
         {
           "w": "the",
-          "t": 3.4
+          "t": 2.6
         },
         {
           "w": "planet.",
-          "t": 3.54
+          "t": 2.74
         }
       ]
     },
     "spin:3": {
-      "file": "episodes/gravity-off-24h/vo/spin-3-0ce845b2.wav",
-      "seconds": 6.36,
+      "file": "episodes/gravity-off-24h/vo/spin-3-1899a63d.wav",
+      "seconds": 4.201,
       "text": "Without it, you keep going in a *straight* line, and the round Earth curves away beneath you.",
       "words": [
         {
@@ -2582,73 +2826,73 @@
         },
         {
           "w": "it,",
-          "t": 0.52
+          "t": 0.18
         },
         {
           "w": "you",
-          "t": 1.1
+          "t": 0.5
         },
         {
           "w": "keep",
-          "t": 1.3
+          "t": 0.6
         },
         {
           "w": "going",
-          "t": 1.56
+          "t": 0.8
         },
         {
           "w": "in",
-          "t": 1.88
+          "t": 1.08
         },
         {
           "w": "a",
-          "t": 2.02
+          "t": 1.22
         },
         {
           "w": "straight",
-          "t": 2.18
+          "t": 1.32
         },
         {
           "w": "line,",
-          "t": 2.36
+          "t": 1.52
         },
         {
           "w": "and",
-          "t": 3
+          "t": 2.04
         },
         {
           "w": "the",
-          "t": 3.5
+          "t": 2.3
         },
         {
           "w": "round",
-          "t": 3.64
+          "t": 2.42
         },
         {
           "w": "Earth",
-          "t": 3.94
+          "t": 2.64
         },
         {
           "w": "curves",
-          "t": 4.28
+          "t": 2.94
         },
         {
           "w": "away",
-          "t": 4.78
+          "t": 3.36
         },
         {
           "w": "beneath",
-          "t": 5.3
+          "t": 3.6
         },
         {
           "w": "you.",
-          "t": 5.82
+          "t": 3.9
         }
       ]
     },
     "rise:0": {
-      "file": "episodes/gravity-off-24h/vo/rise-0-9e264757.wav",
-      "seconds": 4.753,
+      "file": "episodes/gravity-off-24h/vo/rise-0-660cc70a.wav",
+      "seconds": 4.447,
       "text": "At first, you barely notice. After eight seconds, you're one meter up.",
       "words": [
         {
@@ -2657,53 +2901,53 @@
         },
         {
           "w": "first,",
-          "t": 0.16
+          "t": 0.12
         },
         {
           "w": "you",
-          "t": 0.68
+          "t": 0.66
         },
         {
           "w": "barely",
-          "t": 1.04
+          "t": 0.9
         },
         {
           "w": "notice.",
-          "t": 1.38
+          "t": 1.22
         },
         {
           "w": "After",
-          "t": 2.18
+          "t": 2.02
         },
         {
           "w": "eight",
-          "t": 2.72
+          "t": 2.58
         },
         {
           "w": "seconds,",
-          "t": 2.96
+          "t": 2.8
         },
         {
           "w": "you're",
-          "t": 3.54
+          "t": 3.44
         },
         {
           "w": "one",
-          "t": 3.84
+          "t": 3.72
         },
         {
           "w": "meter",
-          "t": 4.08
+          "t": 4
         },
         {
           "w": "up.",
-          "t": 4.34
+          "t": 4.22
         }
       ]
     },
     "rise:1": {
-      "file": "episodes/gravity-off-24h/vo/rise-1-9d325122.wav",
-      "seconds": 3.751,
+      "file": "episodes/gravity-off-24h/vo/rise-1-5499b388.wav",
+      "seconds": 3.69,
       "text": "After a minute, sixty meters. Higher than most buildings.",
       "words": [
         {
@@ -2712,27 +2956,27 @@
         },
         {
           "w": "a",
-          "t": 0.28
+          "t": 0.2
         },
         {
           "w": "minute,",
-          "t": 0.44
+          "t": 0.4
         },
         {
           "w": "sixty",
-          "t": 0.92
+          "t": 0.88
         },
         {
           "w": "meters.",
-          "t": 1.34
+          "t": 1.36
         },
         {
           "w": "Higher",
-          "t": 2.14
+          "t": 2.24
         },
         {
           "w": "than",
-          "t": 2.7
+          "t": 2.72
         },
         {
           "w": "most",
@@ -2740,13 +2984,13 @@
         },
         {
           "w": "buildings.",
-          "t": 3.2
+          "t": 3.16
         }
       ]
     },
     "rise:2": {
-      "file": "episodes/gravity-off-24h/vo/rise-2-162afab1.wav",
-      "seconds": 4.19,
+      "file": "episodes/gravity-off-24h/vo/rise-2-0fb055d6.wav",
+      "seconds": 3.855,
       "text": "After ten minutes, six kilometers. Higher than most *mountains*.",
       "words": [
         {
@@ -2755,41 +2999,41 @@
         },
         {
           "w": "ten",
-          "t": 0.24
+          "t": 0.22
         },
         {
           "w": "minutes,",
-          "t": 0.44
+          "t": 0.46
         },
         {
           "w": "six",
-          "t": 0.98
+          "t": 0.96
         },
         {
           "w": "kilometers.",
-          "t": 1.42
+          "t": 1.26
         },
         {
           "w": "Higher",
-          "t": 2.32
+          "t": 2.26
         },
         {
           "w": "than",
-          "t": 2.94
+          "t": 2.84
         },
         {
           "w": "most",
-          "t": 3.18
+          "t": 3.04
         },
         {
           "w": "mountains.",
-          "t": 3.48
+          "t": 3.32
         }
       ]
     },
     "rise:3": {
-      "file": "episodes/gravity-off-24h/vo/rise-3-8d15117a.wav",
-      "seconds": 4.156,
+      "file": "episodes/gravity-off-24h/vo/rise-3-5573b67c.wav",
+      "seconds": 3.78,
       "text": "After an hour, more than two hundred kilometers. That is *space*.",
       "words": [
         {
@@ -2798,49 +3042,49 @@
         },
         {
           "w": "an",
-          "t": 0.28
+          "t": 0.24
         },
         {
           "w": "hour,",
-          "t": 0.42
+          "t": 0.4
         },
         {
           "w": "more",
-          "t": 0.86
+          "t": 0.74
         },
         {
           "w": "than",
-          "t": 1.26
+          "t": 0.96
         },
         {
           "w": "two",
-          "t": 1.4
+          "t": 1.12
         },
         {
           "w": "hundred",
-          "t": 1.64
+          "t": 1.36
         },
         {
           "w": "kilometers.",
-          "t": 1.98
+          "t": 1.62
         },
         {
           "w": "That",
-          "t": 2.96
+          "t": 2.52
         },
         {
           "w": "is",
-          "t": 3.52
+          "t": 3.08
         },
         {
           "w": "space.",
-          "t": 3.64
+          "t": 3.2
         }
       ]
     },
     "latitude:0": {
-      "file": "episodes/gravity-off-24h/vo/latitude-0-f138b62a.wav",
-      "seconds": 6.915,
+      "file": "episodes/gravity-off-24h/vo/latitude-0-ffc9d20d.wav",
+      "seconds": 5.748,
       "text": "Where you live matters. Near the poles, the ground barely moves, so people there drift away slowly.",
       "words": [
         {
@@ -2849,73 +3093,73 @@
         },
         {
           "w": "you",
-          "t": 0.46
+          "t": 0.12
         },
         {
           "w": "live",
-          "t": 0.62
+          "t": 0.28
         },
         {
           "w": "matters.",
-          "t": 0.84
+          "t": 0.5
         },
         {
           "w": "Near",
-          "t": 1.7
+          "t": 1.22
         },
         {
           "w": "the",
-          "t": 2.34
+          "t": 1.74
         },
         {
           "w": "poles,",
-          "t": 2.48
+          "t": 1.88
         },
         {
           "w": "the",
-          "t": 3.24
+          "t": 2.52
         },
         {
           "w": "ground",
-          "t": 3.32
+          "t": 2.62
         },
         {
           "w": "barely",
-          "t": 3.64
+          "t": 2.92
         },
         {
           "w": "moves,",
-          "t": 3.96
+          "t": 3.28
         },
         {
           "w": "so",
-          "t": 4.62
+          "t": 3.88
         },
         {
           "w": "people",
-          "t": 5.14
+          "t": 4.2
         },
         {
           "w": "there",
-          "t": 5.46
+          "t": 4.52
         },
         {
           "w": "drift",
-          "t": 5.68
+          "t": 4.72
         },
         {
           "w": "away",
-          "t": 5.98
+          "t": 4.98
         },
         {
           "w": "slowly.",
-          "t": 6.28
+          "t": 5.26
         }
       ]
     },
     "latitude:1": {
-      "file": "episodes/gravity-off-24h/vo/latitude-1-352d0acc.wav",
-      "seconds": 5.529,
+      "file": "episodes/gravity-off-24h/vo/latitude-1-82d7c6d7.wav",
+      "seconds": 4.599,
       "text": "Near the equator, you'd go fastest. Singapore would empty out long before Oslo.",
       "words": [
         {
@@ -2924,57 +3168,57 @@
         },
         {
           "w": "the",
-          "t": 0.66
+          "t": 0.14
         },
         {
           "w": "equator,",
-          "t": 0.84
+          "t": 0.26
         },
         {
           "w": "you'd",
-          "t": 1.56
+          "t": 0.76
         },
         {
           "w": "go",
-          "t": 1.68
+          "t": 0.84
         },
         {
           "w": "fastest.",
-          "t": 1.82
+          "t": 0.98
         },
         {
           "w": "Singapore",
-          "t": 2.96
+          "t": 2
         },
         {
           "w": "would",
-          "t": 3.58
+          "t": 2.6
         },
         {
           "w": "empty",
-          "t": 3.9
+          "t": 2.96
         },
         {
           "w": "out",
-          "t": 4.14
+          "t": 3.26
         },
         {
           "w": "long",
-          "t": 4.42
+          "t": 3.52
         },
         {
           "w": "before",
-          "t": 4.64
+          "t": 3.82
         },
         {
           "w": "Oslo.",
-          "t": 4.94
+          "t": 4.14
         }
       ]
     },
     "latitude:2": {
-      "file": "episodes/gravity-off-24h/vo/latitude-2-4e14ed3f.wav",
-      "seconds": 3.008,
+      "file": "episodes/gravity-off-24h/vo/latitude-2-9ff3793f.wav",
+      "seconds": 2.27,
       "text": "So, how fast is *your* ground moving right now?",
       "words": [
         {
@@ -2983,41 +3227,41 @@
         },
         {
           "w": "how",
-          "t": 0.34
+          "t": 0.26
         },
         {
           "w": "fast",
-          "t": 0.88
+          "t": 0.6
         },
         {
           "w": "is",
-          "t": 1.4
+          "t": 0.94
         },
         {
           "w": "your",
-          "t": 1.6
+          "t": 1.08
         },
         {
           "w": "ground",
-          "t": 1.74
+          "t": 1.22
         },
         {
           "w": "moving",
-          "t": 2.08
+          "t": 1.48
         },
         {
           "w": "right",
-          "t": 2.42
+          "t": 1.82
         },
         {
           "w": "now?",
-          "t": 2.64
+          "t": 2.04
         }
       ]
     },
     "park:0": {
-      "file": "episodes/gravity-off-24h/vo/park-0-32411f6a.wav",
-      "seconds": 5.003,
+      "file": "episodes/gravity-off-24h/vo/park-0-7c1561a8.wav",
+      "seconds": 3.964,
       "text": "And it isn't just people. Everything that isn't fixed down starts to drift.",
       "words": [
         {
@@ -3026,57 +3270,57 @@
         },
         {
           "w": "it",
-          "t": 0.1
+          "t": 0.08
         },
         {
           "w": "isn't",
-          "t": 0.22
+          "t": 0.2
         },
         {
           "w": "just",
-          "t": 0.52
+          "t": 0.44
         },
         {
           "w": "people.",
-          "t": 0.76
+          "t": 0.6
         },
         {
           "w": "Everything",
-          "t": 2.22
+          "t": 1.48
         },
         {
           "w": "that",
-          "t": 2.78
+          "t": 1.96
         },
         {
           "w": "isn't",
-          "t": 3.04
+          "t": 2.2
         },
         {
           "w": "fixed",
-          "t": 3.38
+          "t": 2.5
         },
         {
           "w": "down",
-          "t": 3.64
+          "t": 2.76
         },
         {
           "w": "starts",
-          "t": 3.96
+          "t": 3.04
         },
         {
           "w": "to",
-          "t": 4.36
+          "t": 3.38
         },
         {
           "w": "drift.",
-          "t": 4.58
+          "t": 3.58
         }
       ]
     },
     "park:1": {
-      "file": "episodes/gravity-off-24h/vo/park-1-fa13442b.wav",
-      "seconds": 5.458,
+      "file": "episodes/gravity-off-24h/vo/park-1-87bd4e56.wav",
+      "seconds": 3.689,
       "text": "Trees hold on with their roots, but every falling leaf goes *up* instead of down.",
       "words": [
         {
@@ -3085,65 +3329,65 @@
         },
         {
           "w": "hold",
-          "t": 0.66
+          "t": 0.28
         },
         {
           "w": "on",
-          "t": 0.9
+          "t": 0.52
         },
         {
           "w": "with",
-          "t": 1.28
+          "t": 0.68
         },
         {
           "w": "their",
-          "t": 1.64
+          "t": 0.82
         },
         {
           "w": "roots,",
-          "t": 1.82
+          "t": 0.96
         },
         {
           "w": "but",
-          "t": 2.18
+          "t": 1.4
         },
         {
           "w": "every",
-          "t": 2.66
+          "t": 1.56
         },
         {
           "w": "falling",
-          "t": 3.12
+          "t": 1.82
         },
         {
           "w": "leaf",
-          "t": 3.52
+          "t": 2.16
         },
         {
           "w": "goes",
-          "t": 3.84
+          "t": 2.44
         },
         {
           "w": "up",
-          "t": 4.1
+          "t": 2.7
         },
         {
           "w": "instead",
-          "t": 4.36
+          "t": 2.94
         },
         {
           "w": "of",
-          "t": 4.82
+          "t": 3.18
         },
         {
           "w": "down.",
-          "t": 5.04
+          "t": 3.36
         }
       ]
     },
     "park:2": {
-      "file": "episodes/gravity-off-24h/vo/park-2-60e6c50f.wav",
-      "seconds": 5.602,
+      "file": "episodes/gravity-off-24h/vo/park-2-2025c941.wav",
+      "seconds": 4.815,
       "text": "Rivers stop flowing. A river only runs downhill, and there is no downhill anymore.",
       "words": [
         {
@@ -3152,7 +3396,7 @@
         },
         {
           "w": "stop",
-          "t": 0.373
+          "t": 0.34
         },
         {
           "w": "flowing.",
@@ -3160,53 +3404,124 @@
         },
         {
           "w": "A",
-          "t": 1.12
+          "t": 1.28
         },
         {
           "w": "river",
-          "t": 1.74
+          "t": 1.7
         },
         {
           "w": "only",
-          "t": 2.26
+          "t": 1.96
         },
         {
           "w": "runs",
-          "t": 2.54
+          "t": 2.28
         },
         {
           "w": "downhill,",
-          "t": 2.84
+          "t": 2.6
         },
         {
           "w": "and",
-          "t": 3.56
+          "t": 3.28
         },
         {
           "w": "there",
-          "t": 3.88
+          "t": 3.46
         },
         {
           "w": "is",
-          "t": 4
+          "t": 3.58
         },
         {
           "w": "no",
-          "t": 4.18
+          "t": 3.72
         },
         {
           "w": "downhill",
-          "t": 4.44
+          "t": 3.92
         },
         {
           "w": "anymore.",
-          "t": 4.96
+          "t": 4.32
+        }
+      ]
+    },
+    "park:3": {
+      "file": "episodes/gravity-off-24h/vo/park-3-2243c19a.wav",
+      "seconds": 4.279,
+      "text": "That jogger pushed off one step too hard, and now nothing will bring them back down.",
+      "words": [
+        {
+          "w": "That",
+          "t": 0
+        },
+        {
+          "w": "jogger",
+          "t": 0.14
+        },
+        {
+          "w": "pushed",
+          "t": 0.54
+        },
+        {
+          "w": "off",
+          "t": 0.84
+        },
+        {
+          "w": "one",
+          "t": 1.06
+        },
+        {
+          "w": "step",
+          "t": 1.3
+        },
+        {
+          "w": "too",
+          "t": 1.58
+        },
+        {
+          "w": "hard,",
+          "t": 1.82
+        },
+        {
+          "w": "and",
+          "t": 2.2
+        },
+        {
+          "w": "now",
+          "t": 2.66
+        },
+        {
+          "w": "nothing",
+          "t": 2.84
+        },
+        {
+          "w": "will",
+          "t": 3.2
+        },
+        {
+          "w": "bring",
+          "t": 3.4
+        },
+        {
+          "w": "them",
+          "t": 3.58
+        },
+        {
+          "w": "back",
+          "t": 3.72
+        },
+        {
+          "w": "down.",
+          "t": 3.98
         }
       ]
     },
     "ocean-lift:0": {
-      "file": "episodes/gravity-off-24h/vo/ocean-lift-0-1eaad80c.wav",
-      "seconds": 1.617,
+      "file": "episodes/gravity-off-24h/vo/ocean-lift-0-1c401219.wav",
+      "seconds": 1.149,
       "text": "The oceans go next.",
       "words": [
         {
@@ -3215,21 +3530,21 @@
         },
         {
           "w": "oceans",
-          "t": 0.14
+          "t": 0.1
         },
         {
           "w": "go",
-          "t": 0.56
+          "t": 0.4
         },
         {
           "w": "next.",
-          "t": 1.12
+          "t": 0.7
         }
       ]
     },
     "ocean-lift:1": {
-      "file": "episodes/gravity-off-24h/vo/ocean-lift-1-f81a38ef.wav",
-      "seconds": 6.759,
+      "file": "episodes/gravity-off-24h/vo/ocean-lift-1-a3ca569f.wav",
+      "seconds": 5.466,
       "text": "Ocean water was never attached to anything. Like you, it starts drifting off the spinning planet.",
       "words": [
         {
@@ -3238,69 +3553,69 @@
         },
         {
           "w": "water",
-          "t": 0.68
+          "t": 0.3
         },
         {
           "w": "was",
-          "t": 0.96
+          "t": 0.62
         },
         {
           "w": "never",
-          "t": 1.2
+          "t": 0.88
         },
         {
           "w": "attached",
-          "t": 1.56
+          "t": 1.16
         },
         {
           "w": "to",
-          "t": 2.04
+          "t": 1.6
         },
         {
           "w": "anything.",
-          "t": 2.24
+          "t": 1.78
         },
         {
           "w": "Like",
-          "t": 3.04
+          "t": 2.42
         },
         {
           "w": "you,",
-          "t": 3.6
+          "t": 2.98
         },
         {
           "w": "it",
-          "t": 4.14
+          "t": 3.48
         },
         {
           "w": "starts",
-          "t": 4.46
+          "t": 3.68
         },
         {
           "w": "drifting",
-          "t": 4.86
+          "t": 3.94
         },
         {
           "w": "off",
-          "t": 5.4
+          "t": 4.34
         },
         {
           "w": "the",
-          "t": 5.78
+          "t": 4.62
         },
         {
           "w": "spinning",
-          "t": 5.98
+          "t": 4.76
         },
         {
           "w": "planet.",
-          "t": 6.26
+          "t": 5.04
         }
       ]
     },
     "ocean-lift:2": {
-      "file": "episodes/gravity-off-24h/vo/ocean-lift-2-a39b58b2.wav",
-      "seconds": 6.227,
+      "file": "episodes/gravity-off-24h/vo/ocean-lift-2-0fc90935.wav",
+      "seconds": 5.097,
       "text": "Deep down, water squeezed by kilometers of ocean above it starts to relax, and push upward.",
       "words": [
         {
@@ -3309,69 +3624,69 @@
         },
         {
           "w": "down,",
-          "t": 0.28
+          "t": 0.18
         },
         {
           "w": "water",
-          "t": 1.04
+          "t": 0.78
         },
         {
           "w": "squeezed",
-          "t": 1.5
+          "t": 1.04
         },
         {
           "w": "by",
-          "t": 1.94
+          "t": 1.38
         },
         {
           "w": "kilometers",
-          "t": 2.3
+          "t": 1.88
         },
         {
           "w": "of",
-          "t": 2.88
+          "t": 2.28
         },
         {
           "w": "ocean",
-          "t": 3.2
+          "t": 2.56
         },
         {
           "w": "above",
-          "t": 3.58
+          "t": 2.86
         },
         {
           "w": "it",
-          "t": 3.86
+          "t": 3.1
         },
         {
           "w": "starts",
-          "t": 4.06
+          "t": 3.28
         },
         {
           "w": "to",
-          "t": 4.38
+          "t": 3.54
         },
         {
           "w": "relax,",
-          "t": 4.64
+          "t": 3.7
         },
         {
           "w": "and",
-          "t": 5.36
+          "t": 4.24
         },
         {
           "w": "push",
-          "t": 5.46
+          "t": 4.42
         },
         {
           "w": "upward.",
-          "t": 5.72
+          "t": 4.7
         }
       ]
     },
     "ocean-lift:3": {
-      "file": "episodes/gravity-off-24h/vo/ocean-lift-3-e1302f18.wav",
-      "seconds": 5.884,
+      "file": "episodes/gravity-off-24h/vo/ocean-lift-3-b8ad1615.wav",
+      "seconds": 4.121,
       "text": "By the end of the day, near the equator, the oceans would be lifting right off the *seafloor*.",
       "words": [
         {
@@ -3380,15 +3695,15 @@
         },
         {
           "w": "the",
-          "t": 0.12
+          "t": 0.1
         },
         {
           "w": "end",
-          "t": 0.24
+          "t": 0.22
         },
         {
           "w": "of",
-          "t": 0.38
+          "t": 0.36
         },
         {
           "w": "the",
@@ -3396,120 +3711,120 @@
         },
         {
           "w": "day,",
-          "t": 0.62
+          "t": 0.6
         },
         {
           "w": "near",
-          "t": 1.02
+          "t": 0.86
         },
         {
           "w": "the",
-          "t": 1.38
+          "t": 0.98
         },
         {
           "w": "equator,",
-          "t": 1.54
+          "t": 1.14
         },
         {
           "w": "the",
-          "t": 2.32
+          "t": 1.86
         },
         {
           "w": "oceans",
-          "t": 2.88
+          "t": 1.96
         },
         {
           "w": "would",
-          "t": 3.24
+          "t": 2.34
         },
         {
           "w": "be",
-          "t": 3.46
+          "t": 2.52
         },
         {
           "w": "lifting",
-          "t": 3.62
+          "t": 2.62
         },
         {
           "w": "right",
-          "t": 4.06
+          "t": 2.92
         },
         {
           "w": "off",
-          "t": 4.74
+          "t": 3.24
         },
         {
           "w": "the",
-          "t": 5.04
+          "t": 3.44
         },
         {
           "w": "seafloor.",
-          "t": 5.22
+          "t": 3.6
         }
       ]
     },
     "iss:0": {
-      "file": "episodes/gravity-off-24h/vo/iss-0-c798a9f6.wav",
-      "seconds": 6.24,
+      "file": "episodes/gravity-off-24h/vo/iss-0-a1e4bab2.wav",
+      "seconds": 4.189,
       "text": "Four hundred kilometers up, the astronauts on the space station feel nothing different.",
       "words": [
         {
           "w": "Four",
-          "t": 0.8
+          "t": 0
         },
         {
           "w": "hundred",
-          "t": 1.48
+          "t": 0.18
         },
         {
           "w": "kilometers",
-          "t": 1.92
+          "t": 0.46
         },
         {
           "w": "up,",
-          "t": 2.46
+          "t": 0.92
         },
         {
           "w": "the",
-          "t": 3.06
+          "t": 1.48
         },
         {
           "w": "astronauts",
-          "t": 3.4
+          "t": 1.7
         },
         {
           "w": "on",
-          "t": 3.82
+          "t": 2.08
         },
         {
           "w": "the",
-          "t": 4.18
+          "t": 2.36
         },
         {
           "w": "space",
-          "t": 4.32
+          "t": 2.44
         },
         {
           "w": "station",
-          "t": 4.58
+          "t": 2.62
         },
         {
           "w": "feel",
-          "t": 5.06
+          "t": 3.06
         },
         {
           "w": "nothing",
-          "t": 5.38
+          "t": 3.3
         },
         {
           "w": "different.",
-          "t": 5.7
+          "t": 3.72
         }
       ]
     },
     "iss:1": {
-      "file": "episodes/gravity-off-24h/vo/iss-1-9f36f878.wav",
-      "seconds": 7.593,
+      "file": "episodes/gravity-off-24h/vo/iss-1-a0c018c1.wav",
+      "seconds": 5.69,
       "text": "They were already weightless. But the station only stayed in orbit because Earth's gravity kept bending its path.",
       "words": [
         {
@@ -3526,69 +3841,69 @@
         },
         {
           "w": "weightless.",
-          "t": 0.58
+          "t": 0.68
         },
         {
           "w": "But",
-          "t": 1.36
+          "t": 1.38
         },
         {
           "w": "the",
-          "t": 1.88
+          "t": 1.92
         },
         {
           "w": "station",
-          "t": 2.08
+          "t": 2.04
         },
         {
           "w": "only",
-          "t": 2.52
+          "t": 2.4
         },
         {
           "w": "stayed",
-          "t": 3
+          "t": 2.74
         },
         {
           "w": "in",
-          "t": 3.36
+          "t": 3.02
         },
         {
           "w": "orbit",
-          "t": 3.56
+          "t": 3.2
         },
         {
           "w": "because",
-          "t": 3.96
+          "t": 3.5
         },
         {
           "w": "Earth's",
-          "t": 5
+          "t": 3.84
         },
         {
           "w": "gravity",
-          "t": 5.56
+          "t": 4.22
         },
         {
           "w": "kept",
-          "t": 6.06
+          "t": 4.58
         },
         {
           "w": "bending",
-          "t": 6.42
+          "t": 4.82
         },
         {
           "w": "its",
-          "t": 6.86
+          "t": 5.16
         },
         {
           "w": "path.",
-          "t": 7.12
+          "t": 5.38
         }
       ]
     },
     "iss:2": {
-      "file": "episodes/gravity-off-24h/vo/iss-2-c4d3c8b6.wav",
-      "seconds": 5.315,
+      "file": "episodes/gravity-off-24h/vo/iss-2-b3582307.wav",
+      "seconds": 3.822,
       "text": "Now it flies off in a straight line, at almost eight kilometers *every* *second*.",
       "words": [
         {
@@ -3597,61 +3912,61 @@
         },
         {
           "w": "it",
-          "t": 0.72
+          "t": 0.16
         },
         {
           "w": "flies",
-          "t": 0.9
+          "t": 0.3
         },
         {
           "w": "off",
-          "t": 1.22
+          "t": 0.6
         },
         {
           "w": "in",
-          "t": 1.52
+          "t": 0.86
         },
         {
           "w": "a",
-          "t": 1.7
+          "t": 0.98
         },
         {
           "w": "straight",
-          "t": 1.8
+          "t": 1.06
         },
         {
           "w": "line,",
-          "t": 2.06
+          "t": 1.28
         },
         {
           "w": "at",
-          "t": 2.54
+          "t": 1.7
         },
         {
           "w": "almost",
-          "t": 3
+          "t": 1.98
         },
         {
           "w": "eight",
-          "t": 3.42
+          "t": 2.26
         },
         {
           "w": "kilometers",
-          "t": 3.76
+          "t": 2.52
         },
         {
           "w": "every",
-          "t": 4.38
+          "t": 2.98
         },
         {
           "w": "second.",
-          "t": 4.82
+          "t": 3.44
         }
       ]
     },
     "iss:3": {
-      "file": "episodes/gravity-off-24h/vo/iss-3-bf19b49e.wav",
-      "seconds": 3.865,
+      "file": "episodes/gravity-off-24h/vo/iss-3-ea300129.wav",
+      "seconds": 2.643,
       "text": "In twenty-four hours, it travels farther than the Moon.",
       "words": [
         {
@@ -3660,41 +3975,41 @@
         },
         {
           "w": "twenty-four",
-          "t": 0.252
+          "t": 0.12
         },
         {
           "w": "hours,",
-          "t": 1.26
+          "t": 0.6
         },
         {
           "w": "it",
-          "t": 1.96
+          "t": 1.2
         },
         {
           "w": "travels",
-          "t": 2.06
+          "t": 1.3
         },
         {
           "w": "farther",
-          "t": 2.56
+          "t": 1.66
         },
         {
           "w": "than",
-          "t": 3.04
+          "t": 2.06
         },
         {
           "w": "the",
-          "t": 3.32
+          "t": 2.28
         },
         {
           "w": "Moon.",
-          "t": 3.44
+          "t": 2.38
         }
       ]
     },
     "moon:0": {
-      "file": "episodes/gravity-off-24h/vo/moon-0-9d516944.wav",
-      "seconds": 3.4,
+      "file": "episodes/gravity-off-24h/vo/moon-0-1dd8b22f.wav",
+      "seconds": 2.644,
       "text": "The Moon starts leaving too, but much more slowly.",
       "words": [
         {
@@ -3703,41 +4018,41 @@
         },
         {
           "w": "Moon",
-          "t": 0.68
+          "t": 0.08
         },
         {
           "w": "starts",
-          "t": 0.86
+          "t": 0.26
         },
         {
           "w": "leaving",
-          "t": 1.14
+          "t": 0.56
         },
         {
           "w": "too,",
-          "t": 1.44
+          "t": 0.84
         },
         {
           "w": "but",
-          "t": 2.12
+          "t": 1.46
         },
         {
           "w": "much",
-          "t": 2.3
+          "t": 1.76
         },
         {
           "w": "more",
-          "t": 2.6
+          "t": 2
         },
         {
           "w": "slowly.",
-          "t": 2.84
+          "t": 2.2
         }
       ]
     },
     "moon:1": {
-      "file": "episodes/gravity-off-24h/vo/moon-1-75948e4a.wav",
-      "seconds": 8.425,
+      "file": "episodes/gravity-off-24h/vo/moon-1-cae227cb.wav",
+      "seconds": 6.459,
       "text": "It was orbiting at about one kilometer per second. In a whole day, it only gets about ten thousand kilometers farther away.",
       "words": [
         {
@@ -3746,93 +4061,93 @@
         },
         {
           "w": "was",
-          "t": 1.04
+          "t": 0.12
         },
         {
           "w": "orbiting",
-          "t": 1.2
+          "t": 0.24
         },
         {
           "w": "at",
-          "t": 1.52
+          "t": 0.64
         },
         {
           "w": "about",
-          "t": 1.7
+          "t": 0.9
         },
         {
           "w": "one",
-          "t": 1.88
+          "t": 1.12
         },
         {
           "w": "kilometer",
-          "t": 2.12
+          "t": 1.42
         },
         {
           "w": "per",
-          "t": 2.68
+          "t": 1.92
         },
         {
           "w": "second.",
-          "t": 3.02
+          "t": 2.18
         },
         {
           "w": "In",
-          "t": 3.72
+          "t": 2.72
         },
         {
           "w": "a",
-          "t": 4.28
+          "t": 3.14
         },
         {
           "w": "whole",
-          "t": 4.38
+          "t": 3.26
         },
         {
           "w": "day,",
-          "t": 4.56
+          "t": 3.42
         },
         {
           "w": "it",
-          "t": 5.12
+          "t": 3.8
         },
         {
           "w": "only",
-          "t": 5.5
+          "t": 3.9
         },
         {
           "w": "gets",
-          "t": 5.72
+          "t": 4.1
         },
         {
           "w": "about",
-          "t": 5.96
+          "t": 4.34
         },
         {
           "w": "ten",
-          "t": 6.18
+          "t": 4.56
         },
         {
           "w": "thousand",
-          "t": 6.46
+          "t": 4.8
         },
         {
           "w": "kilometers",
-          "t": 6.86
+          "t": 5.14
         },
         {
           "w": "farther",
-          "t": 7.42
+          "t": 5.7
         },
         {
           "w": "away.",
-          "t": 7.82
+          "t": 6.06
         }
       ]
     },
     "moon:2": {
-      "file": "episodes/gravity-off-24h/vo/moon-2-b9878012.wav",
-      "seconds": 5.64,
+      "file": "episodes/gravity-off-24h/vo/moon-2-5a9b70f5.wav",
+      "seconds": 4.49,
       "text": "And Earth itself keeps circling the Sun. The Sun's gravity was never switched off.",
       "words": [
         {
@@ -3841,100 +4156,100 @@
         },
         {
           "w": "Earth",
-          "t": 0.08
+          "t": 0.1
         },
         {
           "w": "itself",
-          "t": 0.24
+          "t": 0.42
         },
         {
           "w": "keeps",
-          "t": 0.7
+          "t": 0.86
         },
         {
           "w": "circling",
-          "t": 1.16
+          "t": 1.18
         },
         {
           "w": "the",
-          "t": 1.82
+          "t": 1.62
         },
         {
           "w": "Sun.",
-          "t": 2
+          "t": 1.8
         },
         {
           "w": "The",
-          "t": 2.58
+          "t": 2.36
         },
         {
           "w": "Sun's",
-          "t": 3.24
+          "t": 2.74
         },
         {
           "w": "gravity",
-          "t": 3.62
+          "t": 3.08
         },
         {
           "w": "was",
-          "t": 4.08
+          "t": 3.38
         },
         {
           "w": "never",
-          "t": 4.38
+          "t": 3.6
         },
         {
           "w": "switched",
-          "t": 4.66
+          "t": 3.84
         },
         {
           "w": "off.",
-          "t": 5.18
+          "t": 4.2
         }
       ]
     },
     "rock:0": {
-      "file": "episodes/gravity-off-24h/vo/rock-0-ed562a01.wav",
-      "seconds": 3.119,
+      "file": "episodes/gravity-off-24h/vo/rock-0-e5163ec4.wav",
+      "seconds": 1.763,
       "text": "Even the ground under your feet is changing.",
       "words": [
         {
           "w": "Even",
-          "t": 0.74
+          "t": 0
         },
         {
           "w": "the",
-          "t": 1.24
+          "t": 0.18
         },
         {
           "w": "ground",
-          "t": 1.4
+          "t": 0.32
         },
         {
           "w": "under",
-          "t": 1.72
+          "t": 0.62
         },
         {
           "w": "your",
-          "t": 1.96
+          "t": 0.82
         },
         {
           "w": "feet",
-          "t": 2.14
+          "t": 1
         },
         {
           "w": "is",
-          "t": 2.4
+          "t": 1.24
         },
         {
           "w": "changing.",
-          "t": 2.56
+          "t": 1.4
         }
       ]
     },
     "rock:1": {
-      "file": "episodes/gravity-off-24h/vo/rock-1-72059bb9.wav",
-      "seconds": 4.389,
+      "file": "episodes/gravity-off-24h/vo/rock-1-26bb4122.wav",
+      "seconds": 3.311,
       "text": "Deep rock has been squeezed by the weight above it for billions of years.",
       "words": [
         {
@@ -3943,61 +4258,61 @@
         },
         {
           "w": "rock",
-          "t": 0.42
+          "t": 0.18
         },
         {
           "w": "has",
-          "t": 0.8
+          "t": 0.42
         },
         {
           "w": "been",
-          "t": 1.02
+          "t": 0.6
         },
         {
           "w": "squeezed",
-          "t": 1.22
+          "t": 0.74
         },
         {
           "w": "by",
-          "t": 1.64
+          "t": 1.12
         },
         {
           "w": "the",
-          "t": 1.88
+          "t": 1.36
         },
         {
           "w": "weight",
-          "t": 2.02
+          "t": 1.5
         },
         {
           "w": "above",
-          "t": 2.26
+          "t": 1.7
         },
         {
           "w": "it",
-          "t": 2.52
+          "t": 1.94
         },
         {
           "w": "for",
-          "t": 2.76
+          "t": 2.08
         },
         {
           "w": "billions",
-          "t": 3.14
+          "t": 2.26
         },
         {
           "w": "of",
-          "t": 3.58
+          "t": 2.64
         },
         {
           "w": "years.",
-          "t": 3.9
+          "t": 2.88
         }
       ]
     },
     "rock:2": {
-      "file": "episodes/gravity-off-24h/vo/rock-2-44acd198.wav",
-      "seconds": 6.683,
+      "file": "episodes/gravity-off-24h/vo/rock-2-7385feb8.wav",
+      "seconds": 5.298,
       "text": "With that weight gone, it starts to spring back. Nobody knows exactly how violent that would be.",
       "words": [
         {
@@ -4006,73 +4321,73 @@
         },
         {
           "w": "that",
-          "t": 0.24
+          "t": 0.14
         },
         {
           "w": "weight",
-          "t": 0.4
+          "t": 0.3
         },
         {
           "w": "gone,",
-          "t": 0.6
+          "t": 0.54
         },
         {
           "w": "it",
-          "t": 1.34
+          "t": 1.1
         },
         {
           "w": "starts",
-          "t": 1.76
+          "t": 1.32
         },
         {
           "w": "to",
-          "t": 2.06
+          "t": 1.6
         },
         {
           "w": "spring",
-          "t": 2.28
+          "t": 1.78
         },
         {
           "w": "back.",
-          "t": 2.56
+          "t": 2.04
         },
         {
           "w": "Nobody",
-          "t": 3.44
+          "t": 2.82
         },
         {
           "w": "knows",
-          "t": 4.02
+          "t": 3.34
         },
         {
           "w": "exactly",
-          "t": 4.3
+          "t": 3.62
         },
         {
           "w": "how",
-          "t": 4.88
+          "t": 4.08
         },
         {
           "w": "violent",
-          "t": 5.24
+          "t": 4.34
         },
         {
           "w": "that",
-          "t": 5.74
+          "t": 4.72
         },
         {
           "w": "would",
-          "t": 6.08
+          "t": 4.92
         },
         {
           "w": "be.",
-          "t": 6.28
+          "t": 5.06
         }
       ]
     },
     "air-leaves:0": {
-      "file": "episodes/gravity-off-24h/vo/air-leaves-0-2c475895.wav",
-      "seconds": 3.556,
+      "file": "episodes/gravity-off-24h/vo/air-leaves-0-17b6a45b.wav",
+      "seconds": 2.679,
       "text": "But the most dangerous ripple is the one you can't see.",
       "words": [
         {
@@ -4081,49 +4396,49 @@
         },
         {
           "w": "the",
-          "t": 0.44
+          "t": 0.08
         },
         {
           "w": "most",
-          "t": 0.54
+          "t": 0.18
         },
         {
           "w": "dangerous",
-          "t": 0.74
+          "t": 0.48
         },
         {
           "w": "ripple",
-          "t": 1.1
+          "t": 0.88
         },
         {
           "w": "is",
-          "t": 1.54
+          "t": 1.24
         },
         {
           "w": "the",
-          "t": 2.16
+          "t": 1.64
         },
         {
           "w": "one",
-          "t": 2.32
+          "t": 1.74
         },
         {
           "w": "you",
-          "t": 2.58
+          "t": 1.9
         },
         {
           "w": "can't",
-          "t": 2.84
+          "t": 2.06
         },
         {
           "w": "see.",
-          "t": 3.16
+          "t": 2.4
         }
       ]
     },
     "air-leaves:1": {
-      "file": "episodes/gravity-off-24h/vo/air-leaves-1-a9624f6d.wav",
-      "seconds": 5.464,
+      "file": "episodes/gravity-off-24h/vo/air-leaves-1-750ba54b.wav",
+      "seconds": 4.464,
       "text": "Air is held to Earth by gravity too. That's why it gets thinner as you climb a mountain.",
       "words": [
         {
@@ -4132,77 +4447,77 @@
         },
         {
           "w": "is",
-          "t": 0.16
+          "t": 0.2
         },
         {
           "w": "held",
-          "t": 0.3
+          "t": 0.38
         },
         {
           "w": "to",
-          "t": 0.5
+          "t": 0.58
         },
         {
           "w": "Earth",
-          "t": 0.66
+          "t": 0.72
         },
         {
           "w": "by",
-          "t": 0.98
+          "t": 0.96
         },
         {
           "w": "gravity",
-          "t": 1.28
+          "t": 1.16
         },
         {
           "w": "too.",
-          "t": 1.76
+          "t": 1.58
         },
         {
           "w": "That's",
-          "t": 3.02
+          "t": 2.32
         },
         {
           "w": "why",
-          "t": 3.46
+          "t": 2.72
         },
         {
           "w": "it",
-          "t": 3.6
+          "t": 2.86
         },
         {
           "w": "gets",
-          "t": 3.74
+          "t": 2.98
         },
         {
           "w": "thinner",
-          "t": 3.96
+          "t": 3.2
         },
         {
           "w": "as",
-          "t": 4.24
+          "t": 3.46
         },
         {
           "w": "you",
-          "t": 4.46
+          "t": 3.7
         },
         {
           "w": "climb",
-          "t": 4.56
+          "t": 3.78
         },
         {
           "w": "a",
-          "t": 4.84
+          "t": 4.04
         },
         {
           "w": "mountain.",
-          "t": 4.96
+          "t": 4.18
         }
       ]
     },
     "air-leaves:2": {
-      "file": "episodes/gravity-off-24h/vo/air-leaves-2-11957198.wav",
-      "seconds": 6.269,
+      "file": "episodes/gravity-off-24h/vo/air-leaves-2-f61eb513.wav",
+      "seconds": 4.269,
       "text": "Now the top of the atmosphere starts drifting into space, and the rest follows behind it.",
       "words": [
         {
@@ -4211,69 +4526,69 @@
         },
         {
           "w": "the",
-          "t": 0.98
+          "t": 0.16
         },
         {
           "w": "top",
-          "t": 1.16
+          "t": 0.3
         },
         {
           "w": "of",
-          "t": 1.38
+          "t": 0.52
         },
         {
           "w": "the",
-          "t": 1.5
+          "t": 0.64
         },
         {
           "w": "atmosphere",
-          "t": 1.6
+          "t": 0.74
         },
         {
           "w": "starts",
-          "t": 2.06
+          "t": 1.18
         },
         {
           "w": "drifting",
-          "t": 2.72
+          "t": 1.58
         },
         {
           "w": "into",
-          "t": 3.08
+          "t": 1.94
         },
         {
           "w": "space,",
-          "t": 3.32
+          "t": 2.18
         },
         {
           "w": "and",
-          "t": 3.96
+          "t": 2.76
         },
         {
           "w": "the",
-          "t": 4.36
+          "t": 3.08
         },
         {
           "w": "rest",
-          "t": 4.76
+          "t": 3.18
         },
         {
           "w": "follows",
-          "t": 5.08
+          "t": 3.42
         },
         {
           "w": "behind",
-          "t": 5.52
+          "t": 3.76
         },
         {
           "w": "it.",
-          "t": 5.98
+          "t": 4.14
         }
       ]
     },
     "air-leaves:3": {
-      "file": "episodes/gravity-off-24h/vo/air-leaves-3-ec64e464.wav",
-      "seconds": 2.451,
+      "file": "episodes/gravity-off-24h/vo/air-leaves-3-1fd3881b.wav",
+      "seconds": 2.343,
       "text": "A steady wind begins to blow. *Upward*.",
       "words": [
         {
@@ -4282,33 +4597,33 @@
         },
         {
           "w": "steady",
-          "t": 0.12
+          "t": 0.1
         },
         {
           "w": "wind",
-          "t": 0.42
+          "t": 0.34
         },
         {
           "w": "begins",
-          "t": 0.7
+          "t": 0.62
         },
         {
           "w": "to",
-          "t": 1.08
+          "t": 0.94
         },
         {
           "w": "blow.",
-          "t": 1.26
+          "t": 1.1
         },
         {
           "w": "Upward.",
-          "t": 1.58
+          "t": 1.8
         }
       ]
     },
     "pressure:0": {
-      "file": "episodes/gravity-off-24h/vo/pressure-0-392c8d78.wav",
-      "seconds": 3.397,
+      "file": "episodes/gravity-off-24h/vo/pressure-0-0fe3f2d1.wav",
+      "seconds": 2.271,
       "text": "Minute by minute, the air around you gets thinner.",
       "words": [
         {
@@ -4317,41 +4632,41 @@
         },
         {
           "w": "by",
-          "t": 0.94
+          "t": 0.22
         },
         {
           "w": "minute,",
-          "t": 1.16
+          "t": 0.4
         },
         {
           "w": "the",
-          "t": 1.76
+          "t": 0.88
         },
         {
           "w": "air",
-          "t": 1.84
+          "t": 0.98
         },
         {
           "w": "around",
-          "t": 2.06
+          "t": 1.26
         },
         {
           "w": "you",
-          "t": 2.42
+          "t": 1.54
         },
         {
           "w": "gets",
-          "t": 2.62
+          "t": 1.72
         },
         {
           "w": "thinner.",
-          "t": 2.9
+          "t": 1.98
         }
       ]
     },
     "pressure:1": {
-      "file": "episodes/gravity-off-24h/vo/pressure-1-94327497.wav",
-      "seconds": 6.761,
+      "file": "episodes/gravity-off-24h/vo/pressure-1-389e3f11.wav",
+      "seconds": 5.716,
       "text": "Scientists can only estimate it, but within an hour, the air outside could be as thin as on *Mars*.",
       "words": [
         {
@@ -4360,11 +4675,11 @@
         },
         {
           "w": "can",
-          "t": 0.44
+          "t": 0.42
         },
         {
           "w": "only",
-          "t": 0.68
+          "t": 0.72
         },
         {
           "w": "estimate",
@@ -4380,61 +4695,144 @@
         },
         {
           "w": "within",
-          "t": 2.16
+          "t": 2.18
         },
         {
           "w": "an",
-          "t": 2.44
+          "t": 2.42
         },
         {
           "w": "hour,",
-          "t": 2.6
+          "t": 2.56
         },
         {
           "w": "the",
-          "t": 3.42
+          "t": 3.16
         },
         {
           "w": "air",
-          "t": 3.5
+          "t": 3.28
         },
         {
           "w": "outside",
-          "t": 3.8
+          "t": 3.52
         },
         {
           "w": "could",
-          "t": 4.24
+          "t": 3.88
         },
         {
           "w": "be",
-          "t": 4.86
+          "t": 4.18
         },
         {
           "w": "as",
-          "t": 5.12
+          "t": 4.34
         },
         {
           "w": "thin",
-          "t": 5.42
+          "t": 4.52
         },
         {
           "w": "as",
-          "t": 5.8
+          "t": 4.78
         },
         {
           "w": "on",
-          "t": 6.1
+          "t": 5.06
         },
         {
           "w": "Mars.",
-          "t": 6.28
+          "t": 5.22
         }
       ]
     },
     "pressure:2": {
-      "file": "episodes/gravity-off-24h/vo/pressure-2-fd2f557b.wav",
-      "seconds": 2.346,
+      "file": "episodes/gravity-off-24h/vo/pressure-2-9cb9e615.wav",
+      "seconds": 4.55,
+      "text": "At that pressure, a glass of water on a windowsill would start to boil, with no heat at all.",
+      "words": [
+        {
+          "w": "At",
+          "t": 0
+        },
+        {
+          "w": "that",
+          "t": 0.12
+        },
+        {
+          "w": "pressure,",
+          "t": 0.26
+        },
+        {
+          "w": "a",
+          "t": 0.9
+        },
+        {
+          "w": "glass",
+          "t": 1.04
+        },
+        {
+          "w": "of",
+          "t": 1.34
+        },
+        {
+          "w": "water",
+          "t": 1.5
+        },
+        {
+          "w": "on",
+          "t": 1.76
+        },
+        {
+          "w": "a",
+          "t": 1.92
+        },
+        {
+          "w": "windowsill",
+          "t": 2.04
+        },
+        {
+          "w": "would",
+          "t": 2.52
+        },
+        {
+          "w": "start",
+          "t": 2.7
+        },
+        {
+          "w": "to",
+          "t": 2.94
+        },
+        {
+          "w": "boil,",
+          "t": 3.12
+        },
+        {
+          "w": "with",
+          "t": 3.64
+        },
+        {
+          "w": "no",
+          "t": 3.78
+        },
+        {
+          "w": "heat",
+          "t": 3.98
+        },
+        {
+          "w": "at",
+          "t": 4.24
+        },
+        {
+          "w": "all.",
+          "t": 4.34
+        }
+      ]
+    },
+    "pressure:3": {
+      "file": "episodes/gravity-off-24h/vo/pressure-3-99181b2e.wav",
+      "seconds": 2.168,
       "text": "You can't breathe that. Nobody can.",
       "words": [
         {
@@ -4447,25 +4845,25 @@
         },
         {
           "w": "breathe",
-          "t": 0.38
+          "t": 0.3
         },
         {
           "w": "that.",
-          "t": 0.7
+          "t": 0.52
         },
         {
           "w": "Nobody",
-          "t": 1.26
+          "t": 1.38
         },
         {
           "w": "can.",
-          "t": 1.86
+          "t": 1.82
         }
       ]
     },
     "drift:0": {
-      "file": "episodes/gravity-off-24h/vo/drift-0-d93b7918.wav",
-      "seconds": 4.266,
+      "file": "episodes/gravity-off-24h/vo/drift-0-362b1510.wav",
+      "seconds": 2.897,
       "text": "Which means the safest place on Earth is suddenly a sealed room.",
       "words": [
         {
@@ -4474,53 +4872,53 @@
         },
         {
           "w": "means",
-          "t": 0.26
+          "t": 0.14
         },
         {
           "w": "the",
-          "t": 0.56
+          "t": 0.34
         },
         {
           "w": "safest",
-          "t": 0.84
+          "t": 0.5
         },
         {
           "w": "place",
-          "t": 1.18
+          "t": 0.82
         },
         {
           "w": "on",
-          "t": 1.58
+          "t": 1.18
         },
         {
           "w": "Earth",
-          "t": 1.82
+          "t": 1.36
         },
         {
           "w": "is",
-          "t": 2.1
+          "t": 1.56
         },
         {
           "w": "suddenly",
-          "t": 2.52
+          "t": 1.78
         },
         {
           "w": "a",
-          "t": 2.9
+          "t": 2.08
         },
         {
           "w": "sealed",
-          "t": 3.38
+          "t": 2.32
         },
         {
           "w": "room.",
-          "t": 3.72
+          "t": 2.56
         }
       ]
     },
     "drift:1": {
-      "file": "episodes/gravity-off-24h/vo/drift-1-8ef196ec.wav",
-      "seconds": 8.018,
+      "file": "episodes/gravity-off-24h/vo/drift-1-366977ae.wav",
+      "seconds": 6.042,
       "text": "And you are not in one. You let go of the lamp post to grab your phone, and now you are drifting up the side of your building.",
       "words": [
         {
@@ -4529,117 +4927,117 @@
         },
         {
           "w": "you",
-          "t": 0.08
+          "t": 0.1
         },
         {
           "w": "are",
-          "t": 0.18
+          "t": 0.24
         },
         {
           "w": "not",
-          "t": 0.32
+          "t": 0.38
         },
         {
           "w": "in",
-          "t": 0.52
+          "t": 0.66
         },
         {
           "w": "one.",
-          "t": 0.68
+          "t": 0.86
         },
         {
           "w": "You",
-          "t": 1.68
+          "t": 1.42
         },
         {
           "w": "let",
-          "t": 2.14
+          "t": 1.78
         },
         {
           "w": "go",
-          "t": 2.36
+          "t": 1.94
         },
         {
           "w": "of",
-          "t": 2.62
+          "t": 2.12
         },
         {
           "w": "the",
-          "t": 2.8
+          "t": 2.26
         },
         {
           "w": "lamp",
-          "t": 2.9
+          "t": 2.34
         },
         {
           "w": "post",
-          "t": 3.2
+          "t": 2.58
         },
         {
           "w": "to",
-          "t": 3.56
+          "t": 2.82
         },
         {
           "w": "grab",
-          "t": 3.84
+          "t": 2.96
         },
         {
           "w": "your",
-          "t": 4.06
+          "t": 3.16
         },
         {
           "w": "phone,",
-          "t": 4.26
+          "t": 3.32
         },
         {
           "w": "and",
-          "t": 4.78
+          "t": 3.74
         },
         {
           "w": "now",
-          "t": 5.34
+          "t": 4.02
         },
         {
           "w": "you",
-          "t": 5.66
+          "t": 4.26
         },
         {
           "w": "are",
-          "t": 5.96
+          "t": 4.42
         },
         {
           "w": "drifting",
-          "t": 6.1
+          "t": 4.54
         },
         {
           "w": "up",
-          "t": 6.5
+          "t": 4.84
         },
         {
           "w": "the",
-          "t": 6.74
+          "t": 5.06
         },
         {
           "w": "side",
-          "t": 6.9
+          "t": 5.22
         },
         {
           "w": "of",
-          "t": 7.22
+          "t": 5.46
         },
         {
           "w": "your",
-          "t": 7.38
+          "t": 5.58
         },
         {
           "w": "building.",
-          "t": 7.5
+          "t": 5.68
         }
       ]
     },
     "drift:2": {
-      "file": "episodes/gravity-off-24h/vo/drift-2-57f47dc0.wav",
-      "seconds": 3.728,
+      "file": "episodes/gravity-off-24h/vo/drift-2-0e4d07be.wav",
+      "seconds": 4.186,
       "text": "Fourth floor. Fifth. Sixth. The roof is coming up fast.",
       "words": [
         {
@@ -4648,45 +5046,45 @@
         },
         {
           "w": "floor.",
-          "t": 0.26
+          "t": 0.22
         },
         {
           "w": "Fifth.",
-          "t": 0.78
+          "t": 0.86
         },
         {
           "w": "Sixth.",
-          "t": 1.34
+          "t": 1.88
         },
         {
           "w": "The",
-          "t": 1.96
+          "t": 2.54
         },
         {
           "w": "roof",
-          "t": 2.42
+          "t": 2.94
         },
         {
           "w": "is",
-          "t": 2.62
+          "t": 3.16
         },
         {
           "w": "coming",
-          "t": 2.78
+          "t": 3.28
         },
         {
           "w": "up",
-          "t": 3.02
+          "t": 3.5
         },
         {
           "w": "fast.",
-          "t": 3.22
+          "t": 3.68
         }
       ]
     },
     "anchor:0": {
-      "file": "episodes/gravity-off-24h/vo/anchor-0-93759e4b.wav",
-      "seconds": 1.854,
+      "file": "episodes/gravity-off-24h/vo/anchor-0-7f620c47.wav",
+      "seconds": 1.798,
       "text": "And then, a hand grabs yours.",
       "words": [
         {
@@ -4695,7 +5093,7 @@
         },
         {
           "w": "then,",
-          "t": 0.12
+          "t": 0.14
         },
         {
           "w": "a",
@@ -4703,21 +5101,21 @@
         },
         {
           "w": "hand",
-          "t": 0.84
+          "t": 0.72
         },
         {
           "w": "grabs",
-          "t": 1.06
+          "t": 0.96
         },
         {
           "w": "yours.",
-          "t": 1.38
+          "t": 1.28
         }
       ]
     },
     "anchor:1": {
-      "file": "episodes/gravity-off-24h/vo/anchor-1-0cf6f427.wav",
-      "seconds": 4.437,
+      "file": "episodes/gravity-off-24h/vo/anchor-1-c683503c.wav",
+      "seconds": 4.275,
       "text": "Theo. Your best friend. One hand on the railing, one hand on you.",
       "words": [
         {
@@ -4726,35 +5124,35 @@
         },
         {
           "w": "Your",
-          "t": 0.76
+          "t": 0.42
         },
         {
           "w": "best",
-          "t": 1.24
+          "t": 0.9
         },
         {
           "w": "friend.",
-          "t": 1.52
+          "t": 1.16
         },
         {
           "w": "One",
-          "t": 2.1
+          "t": 1.82
         },
         {
           "w": "hand",
-          "t": 2.38
+          "t": 2.3
         },
         {
           "w": "on",
-          "t": 2.58
+          "t": 2.54
         },
         {
           "w": "the",
-          "t": 2.76
+          "t": 2.7
         },
         {
           "w": "railing,",
-          "t": 2.84
+          "t": 2.8
         },
         {
           "w": "one",
@@ -4762,21 +5160,21 @@
         },
         {
           "w": "hand",
-          "t": 3.62
+          "t": 3.6
         },
         {
           "w": "on",
-          "t": 3.84
+          "t": 3.86
         },
         {
           "w": "you.",
-          "t": 4.08
+          "t": 4.04
         }
       ]
     },
     "anchor:2": {
-      "file": "episodes/gravity-off-24h/vo/anchor-2-7d1b2712.wav",
-      "seconds": 5.672,
+      "file": "episodes/gravity-off-24h/vo/anchor-2-c3f30721.wav",
+      "seconds": 5.253,
       "text": "He pulls. You pull. Together you tumble through the rooftop door, and slam it shut.",
       "words": [
         {
@@ -4785,65 +5183,65 @@
         },
         {
           "w": "pulls.",
-          "t": 0.14
+          "t": 0.1
         },
         {
           "w": "You",
-          "t": 0.78
+          "t": 0.68
         },
         {
           "w": "pull.",
-          "t": 1.28
+          "t": 1.16
         },
         {
           "w": "Together",
-          "t": 2.1
+          "t": 1.8
         },
         {
           "w": "you",
-          "t": 2.74
+          "t": 2.36
         },
         {
           "w": "tumble",
-          "t": 2.96
+          "t": 2.58
         },
         {
           "w": "through",
-          "t": 3.32
+          "t": 2.96
         },
         {
           "w": "the",
-          "t": 3.46
+          "t": 3.12
         },
         {
           "w": "rooftop",
-          "t": 3.6
+          "t": 3.26
         },
         {
           "w": "door,",
-          "t": 3.92
+          "t": 3.6
         },
         {
           "w": "and",
-          "t": 4.46
+          "t": 4.02
         },
         {
           "w": "slam",
-          "t": 4.82
+          "t": 4.42
         },
         {
           "w": "it",
-          "t": 5.14
+          "t": 4.74
         },
         {
           "w": "shut.",
-          "t": 5.3
+          "t": 4.9
         }
       ]
     },
     "seal:0": {
-      "file": "episodes/gravity-off-24h/vo/seal-0-5ad3ee82.wav",
-      "seconds": 3.084,
+      "file": "episodes/gravity-off-24h/vo/seal-0-c0a62505.wav",
+      "seconds": 2.009,
       "text": "Inside, the whole building is working together.",
       "words": [
         {
@@ -4852,33 +5250,33 @@
         },
         {
           "w": "the",
-          "t": 1.06
+          "t": 0.5
         },
         {
           "w": "whole",
-          "t": 1.38
+          "t": 0.56
         },
         {
           "w": "building",
-          "t": 1.64
+          "t": 0.78
         },
         {
           "w": "is",
-          "t": 2
+          "t": 1.12
         },
         {
           "w": "working",
-          "t": 2.2
+          "t": 1.3
         },
         {
           "w": "together.",
-          "t": 2.5
+          "t": 1.58
         }
       ]
     },
     "seal:1": {
-      "file": "episodes/gravity-off-24h/vo/seal-1-d92a173d.wav",
-      "seconds": 5.738,
+      "file": "episodes/gravity-off-24h/vo/seal-1-29788dae.wav",
+      "seconds": 6.588,
       "text": "Mrs. Okafor is taping up the windows. Mr. Lee is stuffing towels under every door.",
       "words": [
         {
@@ -4887,65 +5285,65 @@
         },
         {
           "w": "Okafor",
-          "t": 0.38
+          "t": 0.88
         },
         {
           "w": "is",
-          "t": 0.76
+          "t": 1.32
         },
         {
           "w": "taping",
-          "t": 1.04
+          "t": 1.48
         },
         {
           "w": "up",
-          "t": 1.46
+          "t": 1.9
         },
         {
           "w": "the",
-          "t": 1.64
+          "t": 2.02
         },
         {
           "w": "windows.",
-          "t": 1.78
+          "t": 2.16
         },
         {
           "w": "Mr.",
-          "t": 2.72
+          "t": 2.9
         },
         {
           "w": "Lee",
-          "t": 3.42
+          "t": 4.14
         },
         {
           "w": "is",
-          "t": 3.56
+          "t": 4.54
         },
         {
           "w": "stuffing",
-          "t": 3.82
+          "t": 4.8
         },
         {
           "w": "towels",
-          "t": 4.16
+          "t": 5.12
         },
         {
           "w": "under",
-          "t": 4.64
+          "t": 5.64
         },
         {
           "w": "every",
-          "t": 4.9
+          "t": 5.92
         },
         {
           "w": "door.",
-          "t": 5.3
+          "t": 6.24
         }
       ]
     },
     "seal:2": {
-      "file": "episodes/gravity-off-24h/vo/seal-2-b5d2f162.wav",
-      "seconds": 3.411,
+      "file": "episodes/gravity-off-24h/vo/seal-2-05da3779.wav",
+      "seconds": 2.757,
       "text": "The kids pass floating water bottles down a chain of hands.",
       "words": [
         {
@@ -4966,37 +5364,37 @@
         },
         {
           "w": "water",
-          "t": 0.98
+          "t": 0.96
         },
         {
           "w": "bottles",
-          "t": 1.36
+          "t": 1.3
         },
         {
           "w": "down",
-          "t": 1.82
+          "t": 1.66
         },
         {
           "w": "a",
-          "t": 2.4
+          "t": 1.86
         },
         {
           "w": "chain",
-          "t": 2.54
+          "t": 2
         },
         {
           "w": "of",
-          "t": 2.78
+          "t": 2.18
         },
         {
           "w": "hands.",
-          "t": 2.92
+          "t": 2.32
         }
       ]
     },
     "seal:3": {
-      "file": "episodes/gravity-off-24h/vo/seal-3-d6d8b036.wav",
-      "seconds": 2.7,
+      "file": "episodes/gravity-off-24h/vo/seal-3-6149fc67.wav",
+      "seconds": 1.635,
       "text": "Your apartment has become a *spaceship*.",
       "words": [
         {
@@ -5005,29 +5403,29 @@
         },
         {
           "w": "apartment",
-          "t": 0.88
+          "t": 0.14
         },
         {
           "w": "has",
-          "t": 1.28
+          "t": 0.46
         },
         {
           "w": "become",
-          "t": 1.66
+          "t": 0.76
         },
         {
           "w": "a",
-          "t": 1.94
+          "t": 1
         },
         {
           "w": "spaceship.",
-          "t": 2.14
+          "t": 1.18
         }
       ]
     },
     "hours:0": {
-      "file": "episodes/gravity-off-24h/vo/hours-0-bb28eaf3.wav",
-      "seconds": 1.682,
+      "file": "episodes/gravity-off-24h/vo/hours-0-4f3f3ec8.wav",
+      "seconds": 1.275,
       "text": "The hours crawl past.",
       "words": [
         {
@@ -5036,21 +5434,21 @@
         },
         {
           "w": "hours",
-          "t": 0.12
+          "t": 0.1
         },
         {
           "w": "crawl",
-          "t": 0.42
+          "t": 0.5
         },
         {
           "w": "past.",
-          "t": 1.12
+          "t": 0.78
         }
       ]
     },
     "hours:1": {
-      "file": "episodes/gravity-off-24h/vo/hours-1-5c4a1f31.wav",
-      "seconds": 6.775,
+      "file": "episodes/gravity-off-24h/vo/hours-1-d08b1ff1.wav",
+      "seconds": 6.015,
       "text": "Hour six. Outside, the sky has turned a darker blue. There is less air left to scatter the sunlight.",
       "words": [
         {
@@ -5059,81 +5457,81 @@
         },
         {
           "w": "six.",
-          "t": 0.61
+          "t": 0.2
         },
         {
           "w": "Outside,",
-          "t": 1.22
+          "t": 1.24
         },
         {
           "w": "the",
-          "t": 2.02
+          "t": 1.88
         },
         {
           "w": "sky",
-          "t": 2.08
+          "t": 1.96
         },
         {
           "w": "has",
-          "t": 2.34
+          "t": 2.2
         },
         {
           "w": "turned",
-          "t": 2.58
+          "t": 2.42
         },
         {
           "w": "a",
-          "t": 2.86
+          "t": 2.6
         },
         {
           "w": "darker",
-          "t": 3.14
+          "t": 2.72
         },
         {
           "w": "blue.",
-          "t": 3.56
+          "t": 3
         },
         {
           "w": "There",
-          "t": 4.18
+          "t": 3.58
         },
         {
           "w": "is",
-          "t": 4.7
+          "t": 4.02
         },
         {
           "w": "less",
-          "t": 4.84
+          "t": 4.16
         },
         {
           "w": "air",
-          "t": 5.1
+          "t": 4.4
         },
         {
           "w": "left",
-          "t": 5.34
+          "t": 4.72
         },
         {
           "w": "to",
-          "t": 5.6
+          "t": 5
         },
         {
           "w": "scatter",
-          "t": 5.78
+          "t": 5.16
         },
         {
           "w": "the",
-          "t": 6.08
+          "t": 5.44
         },
         {
           "w": "sunlight.",
-          "t": 6.26
+          "t": 5.62
         }
       ]
     },
     "hours:2": {
-      "file": "episodes/gravity-off-24h/vo/hours-2-9943edbd.wav",
-      "seconds": 6.282,
+      "file": "episodes/gravity-off-24h/vo/hours-2-d8262722.wav",
+      "seconds": 5.279,
       "text": "Hour twelve. Near the equator, ocean water is now thousands of kilometers above the planet.",
       "words": [
         {
@@ -5146,61 +5544,128 @@
         },
         {
           "w": "Near",
-          "t": 0.94
+          "t": 0.88
         },
         {
           "w": "the",
-          "t": 1.56
+          "t": 1.4
         },
         {
           "w": "equator,",
-          "t": 1.74
+          "t": 1.56
         },
         {
           "w": "ocean",
-          "t": 2.48
+          "t": 2.36
         },
         {
           "w": "water",
-          "t": 3.18
+          "t": 2.64
         },
         {
           "w": "is",
-          "t": 3.52
+          "t": 2.9
         },
         {
           "w": "now",
-          "t": 3.84
+          "t": 3.12
         },
         {
           "w": "thousands",
-          "t": 4.02
+          "t": 3.28
         },
         {
           "w": "of",
-          "t": 4.5
+          "t": 3.76
         },
         {
           "w": "kilometers",
-          "t": 4.74
+          "t": 3.96
         },
         {
           "w": "above",
-          "t": 5.22
+          "t": 4.42
         },
         {
           "w": "the",
-          "t": 5.6
+          "t": 4.78
         },
         {
           "w": "planet.",
-          "t": 5.84
+          "t": 4.96
         }
       ]
     },
     "hours:3": {
-      "file": "episodes/gravity-off-24h/vo/hours-3-e490e7a1.wav",
-      "seconds": 5.427,
+      "file": "episodes/gravity-off-24h/vo/hours-3-b63dd7ee.wav",
+      "seconds": 4.431,
+      "text": "Hour sixteen. Theo invents a game: push off one wall, and race to the other.",
+      "words": [
+        {
+          "w": "Hour",
+          "t": 0
+        },
+        {
+          "w": "sixteen.",
+          "t": 0.22
+        },
+        {
+          "w": "Theo",
+          "t": 1.04
+        },
+        {
+          "w": "invents",
+          "t": 1.48
+        },
+        {
+          "w": "a",
+          "t": 1.88
+        },
+        {
+          "w": "game:",
+          "t": 2
+        },
+        {
+          "w": "push",
+          "t": 2.42
+        },
+        {
+          "w": "off",
+          "t": 2.7
+        },
+        {
+          "w": "one",
+          "t": 2.88
+        },
+        {
+          "w": "wall,",
+          "t": 3.12
+        },
+        {
+          "w": "and",
+          "t": 3.58
+        },
+        {
+          "w": "race",
+          "t": 3.68
+        },
+        {
+          "w": "to",
+          "t": 3.96
+        },
+        {
+          "w": "the",
+          "t": 4.1
+        },
+        {
+          "w": "other.",
+          "t": 4.2
+        }
+      ]
+    },
+    "hours:4": {
+      "file": "episodes/gravity-off-24h/vo/hours-4-d59586c2.wav",
+      "seconds": 4.46,
       "text": "Hour twenty. Everyone sits down on the floor, holds on to something, and waits.",
       "words": [
         {
@@ -5213,57 +5678,57 @@
         },
         {
           "w": "Everyone",
-          "t": 1.3
+          "t": 1.06
         },
         {
           "w": "sits",
-          "t": 1.82
+          "t": 1.54
         },
         {
           "w": "down",
-          "t": 2.1
+          "t": 1.8
         },
         {
           "w": "on",
-          "t": 2.3
+          "t": 2
         },
         {
           "w": "the",
-          "t": 2.44
+          "t": 2.14
         },
         {
           "w": "floor,",
-          "t": 2.52
+          "t": 2.22
         },
         {
           "w": "holds",
-          "t": 3.06
+          "t": 2.82
         },
         {
           "w": "on",
-          "t": 3.52
+          "t": 3.1
         },
         {
           "w": "to",
-          "t": 3.7
+          "t": 3.24
         },
         {
           "w": "something,",
-          "t": 3.86
+          "t": 3.38
         },
         {
           "w": "and",
-          "t": 4.4
+          "t": 3.9
         },
         {
           "w": "waits.",
-          "t": 4.9
+          "t": 4
         }
       ]
     },
     "countdown:0": {
-      "file": "episodes/gravity-off-24h/vo/countdown-0-6b1fdeae.wav",
-      "seconds": 1.504,
+      "file": "episodes/gravity-off-24h/vo/countdown-0-3217fbf9.wav",
+      "seconds": 1.153,
       "text": "Ten seconds to go.",
       "words": [
         {
@@ -5276,17 +5741,17 @@
         },
         {
           "w": "to",
-          "t": 0.74
+          "t": 0.66
         },
         {
           "w": "go.",
-          "t": 1.12
+          "t": 0.9
         }
       ]
     },
     "countdown:1": {
-      "file": "episodes/gravity-off-24h/vo/countdown-1-ee5b80cd.wav",
-      "seconds": 0.512,
+      "file": "episodes/gravity-off-24h/vo/countdown-1-c0ea3539.wav",
+      "seconds": 0.285,
       "text": "Five.",
       "words": [
         {
@@ -5296,8 +5761,8 @@
       ]
     },
     "countdown:2": {
-      "file": "episodes/gravity-off-24h/vo/countdown-2-90f38faa.wav",
-      "seconds": 2.736,
+      "file": "episodes/gravity-off-24h/vo/countdown-2-dc964489.wav",
+      "seconds": 2.002,
       "text": "Three. Two. One.",
       "words": [
         {
@@ -5306,17 +5771,17 @@
         },
         {
           "w": "Two.",
-          "t": 0.58
+          "t": 0.48
         },
         {
           "w": "One.",
-          "t": 1.88
+          "t": 1.48
         }
       ]
     },
     "drop:0": {
-      "file": "episodes/gravity-off-24h/vo/drop-0-84e126c3.wav",
-      "seconds": 1.239,
+      "file": "episodes/gravity-off-24h/vo/drop-0-ac7e984f.wav",
+      "seconds": 1.019,
       "text": "*Gravity* *is* *back*.",
       "words": [
         {
@@ -5325,17 +5790,17 @@
         },
         {
           "w": "is",
-          "t": 0.38
+          "t": 0.44
         },
         {
           "w": "back.",
-          "t": 0.8
+          "t": 0.64
         }
       ]
     },
     "drop:1": {
-      "file": "episodes/gravity-off-24h/vo/drop-1-12f65409.wav",
-      "seconds": 3.49,
+      "file": "episodes/gravity-off-24h/vo/drop-1-f7696a76.wav",
+      "seconds": 2.833,
       "text": "Everyone drops about a meter onto the floor, all at once.",
       "words": [
         {
@@ -5344,49 +5809,49 @@
         },
         {
           "w": "drops",
-          "t": 0.38
+          "t": 0.36
         },
         {
           "w": "about",
-          "t": 0.7
+          "t": 0.68
         },
         {
           "w": "a",
-          "t": 0.94
+          "t": 0.9
         },
         {
           "w": "meter",
-          "t": 1.06
+          "t": 1.02
         },
         {
           "w": "onto",
-          "t": 1.4
+          "t": 1.24
         },
         {
           "w": "the",
-          "t": 1.74
+          "t": 1.48
         },
         {
           "w": "floor,",
-          "t": 1.92
+          "t": 1.64
         },
         {
           "w": "all",
-          "t": 2.44
+          "t": 1.98
         },
         {
           "w": "at",
-          "t": 2.96
+          "t": 2.28
         },
         {
           "w": "once.",
-          "t": 3.08
+          "t": 2.4
         }
       ]
     },
     "drop:2": {
-      "file": "episodes/gravity-off-24h/vo/drop-2-aeb5c9b8.wav",
-      "seconds": 2.816,
+      "file": "episodes/gravity-off-24h/vo/drop-2-3cd8a061.wav",
+      "seconds": 2.231,
       "text": "Your floating coffee lands right on your head.",
       "words": [
         {
@@ -5399,33 +5864,33 @@
         },
         {
           "w": "coffee",
-          "t": 0.6
+          "t": 0.46
         },
         {
           "w": "lands",
-          "t": 1.16
+          "t": 0.94
         },
         {
           "w": "right",
-          "t": 1.52
+          "t": 1.28
         },
         {
           "w": "on",
-          "t": 1.94
+          "t": 1.62
         },
         {
           "w": "your",
-          "t": 2.22
+          "t": 1.8
         },
         {
           "w": "head.",
-          "t": 2.38
+          "t": 1.92
         }
       ]
     },
     "drop:3": {
-      "file": "episodes/gravity-off-24h/vo/drop-3-6eee55b7.wav",
-      "seconds": 4.881,
+      "file": "episodes/gravity-off-24h/vo/drop-3-147b5885.wav",
+      "seconds": 3.471,
       "text": "And for a second, it feels amazing to weigh sixty-two kilograms again.",
       "words": [
         {
@@ -5434,53 +5899,53 @@
         },
         {
           "w": "for",
-          "t": 0.08
+          "t": 0.1
         },
         {
           "w": "a",
-          "t": 0.22
+          "t": 0.24
         },
         {
           "w": "second,",
-          "t": 0.38
+          "t": 0.4
         },
         {
           "w": "it",
-          "t": 0.88
+          "t": 0.8
         },
         {
           "w": "feels",
-          "t": 1.28
+          "t": 0.92
         },
         {
           "w": "amazing",
-          "t": 1.6
+          "t": 1.14
         },
         {
           "w": "to",
-          "t": 2.2
+          "t": 1.6
         },
         {
           "w": "weigh",
-          "t": 2.62
+          "t": 1.8
         },
         {
           "w": "sixty-two",
-          "t": 3.055
+          "t": 2.1
         },
         {
           "w": "kilograms",
-          "t": 3.78
+          "t": 2.6
         },
         {
           "w": "again.",
-          "t": 4.28
+          "t": 3.04
         }
       ]
     },
     "fallback:0": {
-      "file": "episodes/gravity-off-24h/vo/fallback-0-488baee9.wav",
-      "seconds": 2.427,
+      "file": "episodes/gravity-off-24h/vo/fallback-0-6d725894.wav",
+      "seconds": 1.706,
       "text": "Outside, it's a very different story.",
       "words": [
         {
@@ -5489,29 +5954,29 @@
         },
         {
           "w": "it's",
-          "t": 1
+          "t": 0.6
         },
         {
           "w": "a",
-          "t": 1.14
+          "t": 0.72
         },
         {
           "w": "very",
-          "t": 1.24
+          "t": 0.8
         },
         {
           "w": "different",
-          "t": 1.54
+          "t": 1.02
         },
         {
           "w": "story.",
-          "t": 1.82
+          "t": 1.28
         }
       ]
     },
     "fallback:1": {
-      "file": "episodes/gravity-off-24h/vo/fallback-1-509b552c.wav",
-      "seconds": 4.048,
+      "file": "episodes/gravity-off-24h/vo/fallback-1-2e392a34.wav",
+      "seconds": 2.956,
       "text": "Everything that drifted away all day now has to fall back.",
       "words": [
         {
@@ -5520,49 +5985,49 @@
         },
         {
           "w": "that",
-          "t": 0.98
+          "t": 0.34
         },
         {
           "w": "drifted",
-          "t": 1.28
+          "t": 0.56
         },
         {
           "w": "away",
-          "t": 1.82
+          "t": 0.94
         },
         {
           "w": "all",
-          "t": 2.12
+          "t": 1.18
         },
         {
           "w": "day",
-          "t": 2.5
+          "t": 1.48
         },
         {
           "w": "now",
-          "t": 2.7
+          "t": 1.72
         },
         {
           "w": "has",
-          "t": 2.98
+          "t": 2
         },
         {
           "w": "to",
-          "t": 3.28
+          "t": 2.22
         },
         {
           "w": "fall",
-          "t": 3.44
+          "t": 2.34
         },
         {
           "w": "back.",
-          "t": 3.68
+          "t": 2.56
         }
       ]
     },
     "fallback:2": {
-      "file": "episodes/gravity-off-24h/vo/fallback-2-5898a34f.wav",
-      "seconds": 7.26,
+      "file": "episodes/gravity-off-24h/vo/fallback-2-79e68229.wav",
+      "seconds": 6.561,
       "text": "The air rushes home first. Then the water. Rain made of ocean, falling from thousands of kilometers up.",
       "words": [
         {
@@ -5571,77 +6036,136 @@
         },
         {
           "w": "air",
-          "t": 0.14
+          "t": 0.1
         },
         {
           "w": "rushes",
-          "t": 0.4
+          "t": 0.28
         },
         {
           "w": "home",
-          "t": 0.98
+          "t": 0.76
         },
         {
           "w": "first.",
-          "t": 1.26
+          "t": 0.96
         },
         {
           "w": "Then",
-          "t": 2.06
+          "t": 1.64
         },
         {
           "w": "the",
-          "t": 2.64
+          "t": 2.16
         },
         {
           "w": "water.",
-          "t": 2.8
+          "t": 2.28
         },
         {
           "w": "Rain",
-          "t": 3.36
+          "t": 2.94
         },
         {
           "w": "made",
-          "t": 3.92
+          "t": 3.46
         },
         {
           "w": "of",
-          "t": 4.12
+          "t": 3.62
         },
         {
           "w": "ocean,",
-          "t": 4.28
+          "t": 3.78
         },
         {
           "w": "falling",
-          "t": 4.92
+          "t": 4.38
         },
         {
           "w": "from",
-          "t": 5.2
+          "t": 4.78
         },
         {
           "w": "thousands",
-          "t": 5.48
+          "t": 5.02
         },
         {
           "w": "of",
-          "t": 6
+          "t": 5.48
         },
         {
           "w": "kilometers",
-          "t": 6.32
+          "t": 5.72
         },
         {
           "w": "up.",
-          "t": 6.8
+          "t": 6.14
         }
       ]
     },
     "fallback:3": {
-      "file": "episodes/gravity-off-24h/vo/fallback-3-3ce44a59.wav",
-      "seconds": 3.364,
+      "file": "episodes/gravity-off-24h/vo/fallback-3-537ed199.wav",
+      "seconds": 3.525,
+      "text": "And every car, bus, and boat that floated away comes down with it.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "every",
+          "t": 0.1
+        },
+        {
+          "w": "car,",
+          "t": 0.38
+        },
+        {
+          "w": "bus,",
+          "t": 1
+        },
+        {
+          "w": "and",
+          "t": 1.44
+        },
+        {
+          "w": "boat",
+          "t": 1.56
+        },
+        {
+          "w": "that",
+          "t": 1.82
+        },
+        {
+          "w": "floated",
+          "t": 2
+        },
+        {
+          "w": "away",
+          "t": 2.36
+        },
+        {
+          "w": "comes",
+          "t": 2.62
+        },
+        {
+          "w": "down",
+          "t": 2.98
+        },
+        {
+          "w": "with",
+          "t": 3.2
+        },
+        {
+          "w": "it.",
+          "t": 3.42
+        }
+      ]
+    },
+    "fallback:4": {
+      "file": "episodes/gravity-off-24h/vo/fallback-4-e599fc4a.wav",
+      "seconds": 2.424,
       "text": "It would hit harder than any storm in human history.",
       "words": [
         {
@@ -5654,7 +6178,7 @@
         },
         {
           "w": "hit",
-          "t": 0.2
+          "t": 0.22
         },
         {
           "w": "harder",
@@ -5662,33 +6186,33 @@
         },
         {
           "w": "than",
-          "t": 0.78
+          "t": 0.72
         },
         {
           "w": "any",
-          "t": 1.12
+          "t": 0.94
         },
         {
           "w": "storm",
-          "t": 1.6
+          "t": 1.22
         },
         {
           "w": "in",
-          "t": 2.1
+          "t": 1.6
         },
         {
           "w": "human",
-          "t": 2.5
+          "t": 1.78
         },
         {
           "w": "history.",
-          "t": 2.8
+          "t": 2.02
         }
       ]
     },
     "iss-gone:0": {
-      "file": "episodes/gravity-off-24h/vo/iss-gone-0-09e1cb0b.wav",
-      "seconds": 9.423,
+      "file": "episodes/gravity-off-24h/vo/iss-gone-0-bfac4003.wav",
+      "seconds": 6.856,
       "text": "By hour twenty-four, the space station is more than six hundred thousand kilometers out, moving far too fast for Earth to pull it back.",
       "words": [
         {
@@ -5697,101 +6221,101 @@
         },
         {
           "w": "hour",
-          "t": 0.62
+          "t": 0.14
         },
         {
           "w": "twenty-four,",
-          "t": 1.02
+          "t": 0.407
         },
         {
           "w": "the",
-          "t": 2.06
+          "t": 1.1
         },
         {
           "w": "space",
-          "t": 2.16
+          "t": 1.18
         },
         {
           "w": "station",
-          "t": 2.54
+          "t": 1.42
         },
         {
           "w": "is",
-          "t": 2.98
+          "t": 1.86
         },
         {
           "w": "more",
-          "t": 3.3
+          "t": 2.1
         },
         {
           "w": "than",
-          "t": 3.54
+          "t": 2.28
         },
         {
           "w": "six",
-          "t": 3.72
+          "t": 2.4
         },
         {
           "w": "hundred",
-          "t": 4.04
+          "t": 2.72
         },
         {
           "w": "thousand",
-          "t": 4.32
+          "t": 2.96
         },
         {
           "w": "kilometers",
-          "t": 4.76
+          "t": 3.36
         },
         {
           "w": "out,",
-          "t": 5.28
+          "t": 3.9
         },
         {
           "w": "moving",
-          "t": 6
+          "t": 4.44
         },
         {
           "w": "far",
-          "t": 6.9
+          "t": 4.78
         },
         {
           "w": "too",
-          "t": 7.28
+          "t": 5.1
         },
         {
           "w": "fast",
-          "t": 7.5
+          "t": 5.3
         },
         {
           "w": "for",
-          "t": 7.88
+          "t": 5.64
         },
         {
           "w": "Earth",
-          "t": 8.1
+          "t": 5.86
         },
         {
           "w": "to",
-          "t": 8.36
+          "t": 6.06
         },
         {
           "w": "pull",
-          "t": 8.62
+          "t": 6.24
         },
         {
           "w": "it",
-          "t": 8.86
+          "t": 6.42
         },
         {
           "w": "back.",
-          "t": 9
+          "t": 6.52
         }
       ]
     },
     "iss-gone:1": {
-      "file": "episodes/gravity-off-24h/vo/iss-gone-1-ee33d003.wav",
-      "seconds": 3.55,
+      "file": "episodes/gravity-off-24h/vo/iss-gone-1-9e4c510b.wav",
+      "seconds": 2.541,
       "text": "The Moon settles into a new, slightly stretched orbit.",
       "words": [
         {
@@ -5800,41 +6324,41 @@
         },
         {
           "w": "Moon",
-          "t": 0.56
+          "t": 0.1
         },
         {
           "w": "settles",
-          "t": 0.82
+          "t": 0.26
         },
         {
           "w": "into",
-          "t": 1.38
+          "t": 0.72
         },
         {
           "w": "a",
-          "t": 1.56
+          "t": 0.88
         },
         {
           "w": "new,",
-          "t": 1.76
+          "t": 1.08
         },
         {
           "w": "slightly",
-          "t": 2.24
+          "t": 1.46
         },
         {
           "w": "stretched",
-          "t": 2.48
+          "t": 1.76
         },
         {
           "w": "orbit.",
-          "t": 2.92
+          "t": 2.14
         }
       ]
     },
     "iss-gone:2": {
-      "file": "episodes/gravity-off-24h/vo/iss-gone-2-997903ef.wav",
-      "seconds": 4.294,
+      "file": "episodes/gravity-off-24h/vo/iss-gone-2-e9b7ccbd.wav",
+      "seconds": 3.189,
       "text": "And the tides on every beach will be a little different, forever.",
       "words": [
         {
@@ -5851,45 +6375,45 @@
         },
         {
           "w": "on",
-          "t": 0.54
+          "t": 0.58
         },
         {
           "w": "every",
-          "t": 0.72
+          "t": 0.74
         },
         {
           "w": "beach",
-          "t": 1
+          "t": 1.06
         },
         {
           "w": "will",
-          "t": 1.42
+          "t": 1.36
         },
         {
           "w": "be",
-          "t": 2.04
+          "t": 1.54
         },
         {
           "w": "a",
-          "t": 2.22
+          "t": 1.66
         },
         {
           "w": "little",
-          "t": 2.42
+          "t": 1.78
         },
         {
           "w": "different,",
-          "t": 2.66
+          "t": 1.94
         },
         {
           "w": "forever.",
-          "t": 3.4
+          "t": 2.6
         }
       ]
     },
     "reflect:0": {
-      "file": "episodes/gravity-off-24h/vo/reflect-0-7c4946db.wav",
-      "seconds": 8.131,
+      "file": "episodes/gravity-off-24h/vo/reflect-0-ee675980.wav",
+      "seconds": 5.941,
       "text": "So if Earth's gravity switched off for a day, the planet itself would probably survive. The world you know would not.",
       "words": [
         {
@@ -5898,188 +6422,188 @@
         },
         {
           "w": "if",
-          "t": 0.14
+          "t": 0.12
         },
         {
           "w": "Earth's",
-          "t": 0.34
+          "t": 0.26
         },
         {
           "w": "gravity",
-          "t": 0.8
+          "t": 0.6
         },
         {
           "w": "switched",
-          "t": 1.16
+          "t": 0.94
         },
         {
           "w": "off",
-          "t": 1.54
+          "t": 1.28
         },
         {
           "w": "for",
-          "t": 1.84
+          "t": 1.5
         },
         {
           "w": "a",
-          "t": 2.02
+          "t": 1.68
         },
         {
           "w": "day,",
-          "t": 2.16
+          "t": 1.78
         },
         {
           "w": "the",
-          "t": 2.7
+          "t": 2.2
         },
         {
           "w": "planet",
-          "t": 3.3
+          "t": 2.3
         },
         {
           "w": "itself",
-          "t": 3.64
+          "t": 2.58
         },
         {
           "w": "would",
-          "t": 4.1
+          "t": 3
         },
         {
           "w": "probably",
-          "t": 4.38
+          "t": 3.22
         },
         {
           "w": "survive.",
-          "t": 4.94
+          "t": 3.62
         },
         {
           "w": "The",
-          "t": 6.18
+          "t": 4.36
         },
         {
           "w": "world",
-          "t": 6.5
+          "t": 4.8
         },
         {
           "w": "you",
-          "t": 6.84
+          "t": 5.04
         },
         {
           "w": "know",
-          "t": 7.02
+          "t": 5.22
         },
         {
           "w": "would",
-          "t": 7.4
+          "t": 5.38
         },
         {
           "w": "not.",
-          "t": 7.7
+          "t": 5.6
         }
       ]
     },
     "reflect:1": {
-      "file": "episodes/gravity-off-24h/vo/reflect-1-a1cd6949.wav",
-      "seconds": 8.215,
+      "file": "episodes/gravity-off-24h/vo/reflect-1-94dd42c0.wav",
+      "seconds": 6.232,
       "text": "Gravity isn't just what keeps you on the ground. It holds on to the air you breathe, the oceans, and everyone you love.",
       "words": [
         {
           "w": "Gravity",
-          "t": 0.7
+          "t": 0
         },
         {
           "w": "isn't",
-          "t": 1.18
+          "t": 0.34
         },
         {
           "w": "just",
-          "t": 1.66
+          "t": 0.68
         },
         {
           "w": "what",
-          "t": 1.86
+          "t": 0.86
         },
         {
           "w": "keeps",
-          "t": 2.08
+          "t": 1.04
         },
         {
           "w": "you",
-          "t": 2.3
+          "t": 1.3
         },
         {
           "w": "on",
-          "t": 2.44
+          "t": 1.46
         },
         {
           "w": "the",
-          "t": 2.56
+          "t": 1.58
         },
         {
           "w": "ground.",
-          "t": 2.64
+          "t": 1.68
         },
         {
           "w": "It",
-          "t": 3.4
+          "t": 2.32
         },
         {
           "w": "holds",
-          "t": 3.88
+          "t": 2.76
         },
         {
           "w": "on",
-          "t": 4.16
+          "t": 3.06
         },
         {
           "w": "to",
-          "t": 4.32
+          "t": 3.22
         },
         {
           "w": "the",
-          "t": 4.46
+          "t": 3.36
         },
         {
           "w": "air",
-          "t": 4.56
+          "t": 3.5
         },
         {
           "w": "you",
-          "t": 4.7
+          "t": 3.72
         },
         {
           "w": "breathe,",
-          "t": 4.84
+          "t": 3.9
         },
         {
           "w": "the",
-          "t": 5.54
+          "t": 4.52
         },
         {
           "w": "oceans,",
-          "t": 6.18
+          "t": 4.6
         },
         {
           "w": "and",
-          "t": 6.86
+          "t": 5.04
         },
         {
           "w": "everyone",
-          "t": 7.24
+          "t": 5.32
         },
         {
           "w": "you",
-          "t": 7.6
+          "t": 5.74
         },
         {
           "w": "love.",
-          "t": 7.84
+          "t": 5.98
         }
       ]
     },
     "reflect:2": {
-      "file": "episodes/gravity-off-24h/vo/reflect-2-1d9aef3b.wav",
-      "seconds": 6.263,
+      "file": "episodes/gravity-off-24h/vo/reflect-2-8da78dda.wav",
+      "seconds": 5.151,
       "text": "Today, it's holding on to you and Theo, sitting on the roof, watching a very strange sunrise.",
       "words": [
         {
@@ -6088,73 +6612,73 @@
         },
         {
           "w": "it's",
-          "t": 1.02
+          "t": 0.48
         },
         {
           "w": "holding",
-          "t": 1.14
+          "t": 0.72
         },
         {
           "w": "on",
-          "t": 1.42
+          "t": 1
         },
         {
           "w": "to",
-          "t": 1.62
+          "t": 1.2
         },
         {
           "w": "you",
-          "t": 1.78
+          "t": 1.34
         },
         {
           "w": "and",
-          "t": 1.94
+          "t": 1.46
         },
         {
           "w": "Theo,",
-          "t": 2.1
+          "t": 1.6
         },
         {
           "w": "sitting",
-          "t": 2.7
+          "t": 2.26
         },
         {
           "w": "on",
-          "t": 3.2
+          "t": 2.4
         },
         {
           "w": "the",
-          "t": 3.36
+          "t": 2.54
         },
         {
           "w": "roof,",
-          "t": 3.46
+          "t": 2.64
         },
         {
           "w": "watching",
-          "t": 4.2
+          "t": 3.24
         },
         {
           "w": "a",
-          "t": 4.5
+          "t": 3.56
         },
         {
           "w": "very",
-          "t": 4.72
+          "t": 3.74
         },
         {
           "w": "strange",
-          "t": 5.16
+          "t": 4
         },
         {
           "w": "sunrise.",
-          "t": 5.6
+          "t": 4.48
         }
       ]
     },
     "report:0": {
-      "file": "episodes/gravity-off-24h/vo/report-0-6545f668.wav",
-      "seconds": 2.683,
+      "file": "episodes/gravity-off-24h/vo/report-0-55ab747b.wav",
+      "seconds": 2.23,
       "text": "Ripple Report. Here's the part that's real.",
       "words": [
         {
@@ -6163,33 +6687,33 @@
         },
         {
           "w": "Report.",
-          "t": 0.26
+          "t": 0.22
         },
         {
           "w": "Here's",
-          "t": 1.38
+          "t": 1.02
         },
         {
           "w": "the",
-          "t": 1.84
+          "t": 1.46
         },
         {
           "w": "part",
-          "t": 1.92
+          "t": 1.56
         },
         {
           "w": "that's",
-          "t": 2.12
+          "t": 1.76
         },
         {
           "w": "real.",
-          "t": 2.36
+          "t": 1.98
         }
       ]
     },
     "report:1": {
-      "file": "episodes/gravity-off-24h/vo/report-1-1e31233e.wav",
-      "seconds": 7.427,
+      "file": "episodes/gravity-off-24h/vo/report-1-39051da3.wav",
+      "seconds": 4.833,
       "text": "To stay on the spinning ground at the equator, you only need about a third of one percent of Earth's gravity.",
       "words": [
         {
@@ -6198,89 +6722,89 @@
         },
         {
           "w": "stay",
-          "t": 0.12
+          "t": 0.14
         },
         {
           "w": "on",
-          "t": 0.4
+          "t": 0.28
         },
         {
           "w": "the",
-          "t": 0.6
+          "t": 0.42
         },
         {
           "w": "spinning",
-          "t": 0.74
+          "t": 0.52
         },
         {
           "w": "ground",
-          "t": 1.06
+          "t": 0.76
         },
         {
           "w": "at",
-          "t": 1.54
+          "t": 1.08
         },
         {
           "w": "the",
-          "t": 1.82
+          "t": 1.24
         },
         {
           "w": "equator,",
-          "t": 1.94
+          "t": 1.32
         },
         {
           "w": "you",
-          "t": 2.7
+          "t": 1.96
         },
         {
           "w": "only",
-          "t": 3.14
+          "t": 2.04
         },
         {
           "w": "need",
-          "t": 3.6
+          "t": 2.32
         },
         {
           "w": "about",
-          "t": 3.88
+          "t": 2.54
         },
         {
           "w": "a",
-          "t": 4.1
+          "t": 2.72
         },
         {
           "w": "third",
-          "t": 4.28
+          "t": 2.84
         },
         {
           "w": "of",
-          "t": 4.62
+          "t": 3.1
         },
         {
           "w": "one",
-          "t": 4.98
+          "t": 3.3
         },
         {
           "w": "percent",
-          "t": 5.22
+          "t": 3.54
         },
         {
           "w": "of",
-          "t": 5.74
+          "t": 3.92
         },
         {
           "w": "Earth's",
-          "t": 6.46
+          "t": 4.18
         },
         {
           "w": "gravity.",
-          "t": 6.82
+          "t": 4.46
         }
       ]
     },
     "report:2": {
-      "file": "episodes/gravity-off-24h/vo/report-2-f4c808aa.wav",
-      "seconds": 5.188,
+      "file": "episodes/gravity-off-24h/vo/report-2-df48f5f8.wav",
+      "seconds": 3.393,
       "text": "The rest is what gives you weight, and what holds down the air and the oceans.",
       "words": [
         {
@@ -6289,69 +6813,69 @@
         },
         {
           "w": "rest",
-          "t": 0
+          "t": 0.12
         },
         {
           "w": "is",
-          "t": 0
+          "t": 0.32
         },
         {
           "w": "what",
-          "t": 0.46
+          "t": 0.48
         },
         {
           "w": "gives",
-          "t": 0.7
+          "t": 0.62
         },
         {
           "w": "you",
-          "t": 0.96
+          "t": 0.84
         },
         {
           "w": "weight,",
-          "t": 1.44
+          "t": 0.98
         },
         {
           "w": "and",
-          "t": 1.8
+          "t": 1.42
         },
         {
           "w": "what",
-          "t": 2.32
+          "t": 1.6
         },
         {
           "w": "holds",
-          "t": 2.62
+          "t": 1.76
         },
         {
           "w": "down",
-          "t": 3.24
+          "t": 2.02
         },
         {
           "w": "the",
-          "t": 3.52
+          "t": 2.24
         },
         {
           "w": "air",
-          "t": 3.72
+          "t": 2.4
         },
         {
           "w": "and",
-          "t": 4.04
+          "t": 2.66
         },
         {
           "w": "the",
-          "t": 4.58
+          "t": 2.78
         },
         {
           "w": "oceans.",
-          "t": 4.68
+          "t": 2.88
         }
       ]
     },
     "report:3": {
-      "file": "episodes/gravity-off-24h/vo/report-3-fb97b306.wav",
-      "seconds": 7.574,
+      "file": "episodes/gravity-off-24h/vo/report-3-6758e602.wav",
+      "seconds": 6.07,
       "text": "So which ripple scares you most? The air leaving, the oceans rising, or flying away with the space station?",
       "words": [
         {
@@ -6364,77 +6888,77 @@
         },
         {
           "w": "ripple",
-          "t": 0.4
+          "t": 0.42
         },
         {
           "w": "scares",
-          "t": 0.86
+          "t": 0.76
         },
         {
           "w": "you",
-          "t": 1.26
+          "t": 1.12
         },
         {
           "w": "most?",
-          "t": 1.54
+          "t": 1.34
         },
         {
           "w": "The",
-          "t": 2.2
+          "t": 2.02
         },
         {
           "w": "air",
-          "t": 2.8
+          "t": 2.48
         },
         {
           "w": "leaving,",
-          "t": 3.06
+          "t": 2.7
         },
         {
           "w": "the",
-          "t": 3.66
+          "t": 3.26
         },
         {
           "w": "oceans",
-          "t": 4
+          "t": 3.42
         },
         {
           "w": "rising,",
-          "t": 4.4
+          "t": 3.78
         },
         {
           "w": "or",
-          "t": 5.28
+          "t": 4.46
         },
         {
           "w": "flying",
-          "t": 5.56
+          "t": 4.56
         },
         {
           "w": "away",
-          "t": 6.02
+          "t": 4.92
         },
         {
           "w": "with",
-          "t": 6.34
+          "t": 5.16
         },
         {
           "w": "the",
-          "t": 6.62
+          "t": 5.36
         },
         {
           "w": "space",
-          "t": 6.74
+          "t": 5.46
         },
         {
           "w": "station?",
-          "t": 6.98
+          "t": 5.68
         }
       ]
     },
     "report:4": {
-      "file": "episodes/gravity-off-24h/vo/report-4-b7ff74b8.wav",
-      "seconds": 1.232,
+      "file": "episodes/gravity-off-24h/vo/report-4-b1d8c3b4.wav",
+      "seconds": 0.963,
       "text": "Tell us in the comments.",
       "words": [
         {
@@ -6443,25 +6967,25 @@
         },
         {
           "w": "us",
-          "t": 0.18
+          "t": 0.14
         },
         {
           "w": "in",
-          "t": 0.36
+          "t": 0.3
         },
         {
           "w": "the",
-          "t": 0.58
+          "t": 0.4
         },
         {
           "w": "comments.",
-          "t": 0.66
+          "t": 0.46
         }
       ]
     },
     "end:0": {
-      "file": "episodes/gravity-off-24h/vo/end-0-0b4f3c8b.wav",
-      "seconds": 3.904,
+      "file": "episodes/gravity-off-24h/vo/end-0-c3bd8c66.wav",
+      "seconds": 3.518,
       "text": "Next time on Ripple Rules: what if nobody ever needed to sleep?",
       "words": [
         {
@@ -6470,47 +6994,47 @@
         },
         {
           "w": "time",
-          "t": 0.18
+          "t": 0.2
         },
         {
           "w": "on",
-          "t": 0.36
+          "t": 0.4
         },
         {
           "w": "Ripple",
-          "t": 0.52
+          "t": 0.6
         },
         {
           "w": "Rules:",
-          "t": 0.82
+          "t": 0.86
         },
         {
           "w": "what",
-          "t": 1.6
+          "t": 1.42
         },
         {
           "w": "if",
-          "t": 2.06
+          "t": 1.68
         },
         {
           "w": "nobody",
-          "t": 2.2
+          "t": 1.82
         },
         {
           "w": "ever",
-          "t": 2.62
+          "t": 2.22
         },
         {
           "w": "needed",
-          "t": 2.98
+          "t": 2.62
         },
         {
           "w": "to",
-          "t": 3.3
+          "t": 2.92
         },
         {
           "w": "sleep?",
-          "t": 3.5
+          "t": 3.12
         }
       ]
     }

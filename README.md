@@ -19,8 +19,9 @@ npm run render -- EP01-GravityOff out/EP01-GravityOff.mp4
 ```
 
 Needs Node 22.18+ (scripts load the `.ts` episode files directly) and ffmpeg on PATH. The narrator is
-the local **VoiceStudio** app (`voice: { provider: "voicestudio", voice: "What if 2", model: "omnivoice", seed: 7 }`);
-start VoiceStudio before `npm run voice`. Fallbacks: `sapi` (Windows placeholder voice) or
+a designed voice from `remotion/voices/`, cloned with accelerated VoxCPM2
+(`voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }`; setup in HANDOFF.md).
+Other providers: `voicestudio` (the local VoiceStudio app), `sapi` (Windows placeholder voice) or
 `elevenlabs` with `ELEVENLABS_API_KEY`.
 
 ## Compositions

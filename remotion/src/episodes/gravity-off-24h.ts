@@ -22,6 +22,10 @@ import type { LookName } from "../character/looks";
  *  - Atmosphere: hedged ("scientists can only estimate"). Free expansion; rough model gives
  *    surface pressure of a few % within ~10 min and Mars-like (<1%) within ~1 h.
  *  - Deep-rock rebound: hedged ("nobody knows exactly how violent").
+ *  - Boiling: at Mars-like pressure (~0.6 kPa) water boils near 0 °C; room-temperature water has a
+ *    vapour pressure of ~2.3 kPa, so a glass on a windowsill would boil with no heat added.
+ *  - Cats right themselves using their sense of "down"; in weightlessness (parabolic flights) they
+ *    twist and flail without finding it.
  */
 
 /* ------------------------------------------------------------------ helpers */
@@ -116,12 +120,13 @@ const hud = (primary: string, tag?: string) => ({ primary, tag });
 export const gravityOff24h: EpisodeSpec = {
   id: "gravity-off-24h",
   title: "What If Earth's Gravity Switched Off for 24 Hours?",
-  // Narrator: VoiceStudio "What if 2" on OmniVoice (chosen over VoxCPM2 on 2026-12-04: same accuracy,
-  // pacing closer to the reference, brighter timbre, ~20x faster, and per-line duration control).
-  // OmniVoice still reads ~3.1 words/s against the reference's 2.6, so takes are stretched to 0.88
-  // (≈2.7 words/s); that also keeps the episode over 10 minutes.
-  voice: { provider: "voicestudio", voice: "What if 2", model: "omnivoice", seed: 7, tempo: 0.88, durations: { "countdown:2": 2.6 },
-    seeds: { "ocean-lift:0": 11 } }, // seed 7 garbles "The oceans" into "Since"
+  // Narrator: the "explainer" voice, designed with VoxCPM2 voice design (voices/explainer/voice.json)
+  // and cloned per line through the accelerated engine. Natural pace, no time-stretch: the user found
+  // stretched or style-prompted takes artificial (2026-12-05).
+  // Pacing without stretching the voice: a real pause between the sentences of a line, and more air
+  // between lines (default 0.28 s).
+  voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 },
+  lineGap: 0.9,
   music: { src: "music/pad.wav", volume: 0.1 },
   captions: true,
   progress: true,
@@ -274,12 +279,14 @@ export const gravityOff24h: EpisodeSpec = {
         "You try to pour coffee. It leaves the pot as one big, wobbling *bubble*.",
         "The toast pops up, and keeps going.",
         "Your cereal spreads out into a slowly spinning galaxy.",
+        "Every crumb you drop is still here. It just never lands.",
       ],
       camera: [
         { at: 0, x: 760, y: 560, zoom: 1.05 },
         { at: "L1", x: 800, y: 560, zoom: 1.3 },
         { at: "L2", x: 860, y: 480, zoom: 1.2 },
         { at: "L3", x: 820, y: 470, zoom: 1.1 },
+        { at: "L4:crumb", x: 800, y: 520, zoom: 1.35 },
       ],
       actors: [
         F("pip", "pip", [
@@ -298,6 +305,7 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L2:pops", expr: "awe", pose: "shock" },
           { at: "L2:keeps", pose: "float" },
           { at: "L3:galaxy", expr: "happy", pose: "reachUp", rot: 10 },
+          { at: "L4:never", expr: "smug", pose: "float" },
           { at: "end", x: 560, y: 440 },
         ]),
       ],
@@ -312,7 +320,9 @@ export const gravityOff24h: EpisodeSpec = {
       ripples: [{ at: "L1:leaves", x: 860, y: 590, scale: 0.5, flat: false }],
       hooks: [
         { type: "insert", at: "L1:bubble", dur: 2, shot: "object", prop: "coffeeBlob", tone: "warm", zeroG: true },
-        { type: "punch", at: "L1:leaves", zoom: 1.2, dur: 1.2 }],
+        { type: "punch", at: "L1:leaves", zoom: 1.2, dur: 1.2 },
+        { type: "burst", at: "L4:crumb", x: 800, y: 520, kind: "debris", count: 14, scale: 0.6 },
+        { type: "punch", at: "L4:never", zoom: 1.1, dur: 1.4 }],
       overlays: [{ type: "callout", at: "L2:keeps", until: "L2.end+0.6", text: "Nothing stops it", x: 1010, y: 380, side: "right" }],
       sfx: [
         { at: "L1+0.7", src: "sfx/pop.wav", volume: 0.6 },
@@ -358,6 +368,7 @@ export const gravityOff24h: EpisodeSpec = {
         "Your cat is *not* impressed.",
         "Every jump sends it sailing across the room in a perfectly straight line.",
         "Nothing curves anymore. Whatever direction you push, you go, until you hit something.",
+        "It twists in the air, trying to land on its feet. But there's no down to land on.",
       ],
       camera: [
         { at: 0, x: 960, y: 560, zoom: 1.15 },
@@ -375,11 +386,12 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L2:hit", x: 760, y: 540, ease: "push" },
           { at: "L2:hit+0.05", pose: "holdHead", expr: "hurt" },
           { at: "L2:hit+0.7", x: 840, y: 515, rot: -50, ease: "out", motion: "float" },
-          { at: "end", expr: "sad", pose: "float" },
+          { at: "L3:twists", expr: "sad", pose: "float" },
+          { at: "L3:down", expr: "awe" },
         ]),
       ],
       props: [
-        P("cat", [{ at: 0, x: 420, y: 880, rot: 0 }, { at: "L1", x: 420, y: 880, rot: 0 }, { at: "L1+0.4", x: 520, y: 760, rot: -20 }, { at: "L2+1", x: 1600, y: 240, rot: -30, ease: "linear" }, { at: "end", x: 1660, y: 210, rot: 160 }], { spin: 0 }),
+        P("cat", [{ at: 0, x: 420, y: 880, rot: 0 }, { at: "L1", x: 420, y: 880, rot: 0 }, { at: "L1+0.4", x: 520, y: 760, rot: -20 }, { at: "L2+1", x: 1600, y: 240, rot: -30, ease: "linear" }, { at: "L3:twists", x: 1630, y: 226, rot: 40 }, { at: "L3:feet", rot: 230 }, { at: "L3:down", rot: 320 }, { at: "end", x: 1680, y: 205, rot: 500 }], { spin: 0 }),
         P("book", [{ at: 0, x: 1480, y: 330 }, { at: "end", x: 1520, y: 300 }], { drift: true }),
       ],
       hooks: [
@@ -387,6 +399,8 @@ export const gravityOff24h: EpisodeSpec = {
         { type: "shake", at: "L2:hit", dur: 0.4, amp: 12 },
         { type: "burst", at: "L2:hit", x: 470, y: 470, kind: "sparks", count: 10, scale: 0.8 },
       ],
+      overlays: [{ type: "stamp", at: "L3:down", until: "end", text: "Down: not found", x: 1380, y: 430, rot: -6, color: "mint" }],
+      hold: 1,
       sfx: [{ at: "L1+0.4", src: "sfx/whoosh.wav", volume: 0.5 }],
     },
     {
@@ -407,7 +421,7 @@ export const gravityOff24h: EpisodeSpec = {
       actors: [
         F("pip", "pip", [
           // drifting up ... head hits the cabinet: weightless, but it still hurts
-          { at: 0, x: 780, y: 880, rot: 8, pose: "float", motion: "float", expr: "neutral", facing: 1 },
+          { at: 0, x: 780, y: 810, rot: 8, pose: "float", motion: "float", expr: "neutral", facing: 1 },
           { at: "L0:hit", x: 780, y: 690, ease: "in" },
           { at: "L0:hit+0.03", pose: "holdHead", expr: "hurt" },
           { at: "L0:hurts+0.4", x: 790, y: 770, ease: "out" },
@@ -443,19 +457,27 @@ export const gravityOff24h: EpisodeSpec = {
         "Mrs. Okafor from next door is wrapped around a lamp post like a flag in the wind.",
         "Mr. Lee is clinging to his car door, still in his work clothes.",
         "And the kids are bouncing off the walls, having the best morning of their lives.",
+        "A neighbor's dog drifts past, paddling at the air as if it's swimming.",
       ],
       camera: [
         { at: 0, x: 1100, y: 540, zoom: 0.95 },
         { at: "L1", x: 1520, y: 500, zoom: 1.2 },
         { at: "L2", x: 2250, y: 560, zoom: 1.15 },
         { at: "L3", x: 2700, y: 480, zoom: 1.05 },
+        { at: "L3.end", x: 2700, y: 480, zoom: 1.05 },
+        { at: "L4:dog+0.4", x: 1950, y: 640, zoom: 1.35 },
       ],
       props: [
         P("lampPost", [{ at: 0, x: 1500, y: 850 }], { layer: "back", id: "okaforLamp" }),
         P("lampPost", [{ at: 0, x: 3100, y: 850 }], { layer: "back" }),
         P("lampPost", [{ at: 0, x: 2650, y: 850 }], { layer: "back" }),
         P("car", [{ at: 0, x: 2200, y: 968 }, { at: "end", x: 2220, y: 930, rot: -3 }], { drift: "L2", spin: 0.8, color: "#3E6FA8", id: "leeCar" }),
-        P("dog", [{ at: 0, x: 1880, y: 760, rot: -10 }, { at: "end", x: 1960, y: 640, rot: 20 }], { drift: true }),
+        // paddles at the air when the camera finds it
+        P("dog", [
+          { at: 0, x: 1880, y: 760, rot: -10 }, { at: "L4:paddling", x: 1925, y: 690, rot: -10 },
+          { at: "L4:paddling+0.4", rot: 10 }, { at: "L4:paddling+0.8", rot: -10 }, { at: "L4:paddling+1.2", rot: 10 },
+          { at: "L4:paddling+1.6", rot: -10 }, { at: "L4:paddling+2.0", rot: 10 }, { at: "end", x: 1960, y: 640, rot: 0 },
+        ], { drift: true, spin: 0 }),
         ...swarm("leaf", 8, 21, [1200, 200, 1800, 500], [120, -140]),
       ],
       actors: [
@@ -477,7 +499,7 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       overlays: [
         { type: "meter", at: "L1+3.4", until: "L2+0.4", actor: "okafor", label: "Grip", from: 100, to: 64, tone: "alert" },
-        { type: "meter", at: "L3:morning", until: "end", actor: "kid1", label: "Fun", from: 10, to: 100, tone: "joy" },
+        { type: "meter", at: "L3:morning", until: "L4", actor: "kid1", label: "Fun", from: 10, to: 100, tone: "joy" },
         { type: "nameTag", at: "L1+0.3", until: "L1.end+0.3", actor: "okafor", name: "Mrs. Okafor", role: "Neighbor", dx: -120, dy: 40 },
         { type: "nameTag", at: "L2+0.2", until: "L2.end+0.2", actor: "lee", name: "Mr. Lee", role: "Running late", dx: 60, dy: 30 },
       ],
@@ -502,7 +524,7 @@ export const gravityOff24h: EpisodeSpec = {
       ],
       props: [
         P("car", [{ at: 0, x: 700, y: 968 }, { at: "L1", x: 1000, y: 968 }, { at: "L2.end", x: 2100, y: 940, rot: -2, ease: "linear" }, { at: "end", x: 3000, y: 910, rot: -4, ease: "linear" }], { color: "#B8BEC6" }),
-        P("bus", [{ at: 0, x: -600, y: 990, scale: 0.9 }, { at: "L3", x: -200, y: 990, scale: 0.9 }, { at: "end", x: 3100, y: 970, rot: -1, ease: "linear" }]),
+        P("bus", [{ at: 0, x: -200, y: 990, scale: 0.9 }, { at: "L3", x: -200, y: 990, scale: 0.9 }, { at: "end", x: 3100, y: 970, rot: -1, ease: "push" }]),
         P("lampPost", [{ at: 0, x: 1400, y: 850 }], { layer: "back", id: "pipLamp" }),
       ],
       actors: [
@@ -536,11 +558,14 @@ export const gravityOff24h: EpisodeSpec = {
         "So people do the only thing that works. They *hold* *hands*.",
         "One neighbor grabs a railing. The next one grabs her. Then the next.",
         "Within minutes, every street has human chains, tied to anything bolted to the ground.",
+        "Nobody knows the person on either side of them. Nobody lets go.",
       ],
       camera: [
         { at: 0, x: 900, y: 620, zoom: 1.2 },
         { at: "L1", x: 1300, y: 520, zoom: 1 },
         { at: "L2", x: 1450, y: 500, zoom: 1 },
+        { at: "L2.end", x: 1450, y: 500, zoom: 1 },
+        { at: "L3:lets", x: 1800, y: 620, zoom: 1.35 },
       ],
       props: [
         P("lampPost", [{ at: 0, x: 600, y: 850 }], { layer: "back", id: "chainLamp" }),
@@ -557,9 +582,9 @@ export const gravityOff24h: EpisodeSpec = {
         chainLink("n6", "dad", 6, { actor: "pip" }, "L1:next#2+2.0", 2029, 669, {}),
         chainLink("n7", "neighbor", 7, { actor: "n6" }, "L1:next#2+2.5", 2242, 679, { outfit: 21 }),
       ],
-      overlays: [{ type: "question", at: "L2.end+0.2", until: "end", text: "What would YOU grab first?" }],
+      overlays: [{ type: "question", at: "L3.end+0.2", until: "end", text: "What would YOU grab first?" }],
       hold: 2.6,
-      sfx: [{ at: "L2.end+0.2", src: "sfx/pop.wav", volume: 0.5 }],
+      sfx: [{ at: "L3.end+0.2", src: "sfx/pop.wav", volume: 0.5 }],
     },
     {
       id: "gps",
@@ -737,10 +762,13 @@ export const gravityOff24h: EpisodeSpec = {
         "And it isn't just people. Everything that isn't fixed down starts to drift.",
         "Trees hold on with their roots, but every falling leaf goes *up* instead of down.",
         "Rivers stop flowing. A river only runs downhill, and there is no downhill anymore.",
+        "That jogger pushed off one step too hard, and now nothing will bring them back down.",
       ],
       camera: [
         { at: 0, x: 1200, y: 540, zoom: 1 },
-        { at: "end", x: 2100, y: 480, zoom: 1.1 },
+        { at: "L2.end", x: 1950, y: 500, zoom: 1.08 },
+        { at: "L3:jogger+0.3", x: 2430, y: 600, zoom: 1.3 },
+        { at: "end", x: 2470, y: 560, zoom: 1.32 },
       ],
       props: [
         P("tree", [{ at: 0, x: 900, y: 880 }], { layer: "back" }),
@@ -752,7 +780,7 @@ export const gravityOff24h: EpisodeSpec = {
       actors: [
         F("pip", "pip", [{ at: 0, x: 1100, y: 640, rot: 8, pose: "float", motion: "float", expr: "awe" }, { at: "end", x: 1500, y: 560, rot: -6 }], { shadowY: 890 }),
         F("granny", "grandpa", [{ at: 0, x: 1321, y: 611, rot: 146, pose: "grab", motion: "float", expr: "worried", grip: { F: { prop: "parkBench", dx: 60, dy: -96 }, B: { prop: "parkBench", dx: 100, dy: -96 } } }], { shadowY: 890, outfit: { top: "coat", topColor: "#A79BD0", bottom: "none", bottomColor: "#A79BD0", shoes: "#1A1930", accent: "#E8DFCF", longSleeves: true }, hair: "bun" }),
-        F("jog", "jogger", [{ at: 0, x: 2400, y: 700, rot: 20, pose: "starfish", motion: "flail", expr: "shocked" }, { at: "end", x: 2500, y: 520, rot: 50 }], { shadowY: 890 }),
+        F("jog", "jogger", [{ at: 0, x: 2400, y: 700, rot: 20, pose: "starfish", motion: "flail", expr: "shocked" }, { at: "L3:nothing", expr: "scared" }, { at: "end", x: 2500, y: 520, rot: 50 }], { shadowY: 890 }),
       ],
       overlays: [
         { type: "meter", at: 3.5, until: "L1", actor: "pip", label: "Awe", from: 20, to: 92, tone: "joy" },
@@ -922,17 +950,19 @@ export const gravityOff24h: EpisodeSpec = {
       lines: [
         "Minute by minute, the air around you gets thinner.",
         "Scientists can only estimate it, but within an hour, the air outside could be as thin as on *Mars*.",
+        "At that pressure, a glass of water on a windowsill would start to boil, with no heat at all.",
         "You can't breathe that. Nobody can.",
       ],
       overlays: [
         { type: "countdown", at: 0.2, until: "L1.end+0.4", label: "Outdoor air", from: 100, to: 1, unit: "% of normal" },
-        { type: "teaser", at: "L2+0.2", until: "end", text: "The sky is leaving", sub: "find a sealed room" },
+        { type: "fact", at: "L2:boil-0.3", until: "L2.end+0.2", text: "At Mars-like pressure, water boils at about 0 °C", label: "Low pressure" },
+        { type: "teaser", at: "L3+0.2", until: "end", text: "The sky is leaving", sub: "find a sealed room" },
       ],
       sfx: [
         { at: 0.4, src: "sfx/tick.wav", volume: 0.5 },
         { at: 1.4, src: "sfx/tick.wav", volume: 0.5 },
         { at: 2.4, src: "sfx/tick.wav", volume: 0.5 },
-        { at: "L2+0.2", src: "sfx/impact.wav", volume: 0.6 },
+        { at: "L3+0.2", src: "sfx/impact.wav", volume: 0.6 },
       ],
       hold: 1.4,
     },
@@ -1090,7 +1120,7 @@ export const gravityOff24h: EpisodeSpec = {
         F("lee", "office", [
           { at: 0, x: 494, y: 943, pose: "workLow", motion: "float", expr: "determined", facing: -1, grip: { F: { prop: "towel", dx: -25, dy: -20 }, B: { prop: "towel", dx: 20, dy: -20 } } },
           { at: "L1:stuffing", x: 494, y: 943 },
-          { at: "L1:stuffing+0.45", x: 404, y: 947 },
+          { at: "L1:stuffing+0.5", x: 404, y: 947 },
           { at: "L1:stuffing+0.8", x: 439, y: 945 },
           { at: "L1:stuffing+1.25", x: 374, y: 949 },
           { at: "L1:stuffing+1.6", x: 409, y: 947 },
@@ -1130,7 +1160,7 @@ export const gravityOff24h: EpisodeSpec = {
         P("towel", [
           { at: 0, x: 340, y: 984, v: 0 },
           { at: "L1:stuffing", x: 340, y: 984, v: 0 },
-          { at: "L1:stuffing+0.45", x: 250, y: 988, v: 0.3 },
+          { at: "L1:stuffing+0.5", x: 250, y: 988, v: 0.3 },
           { at: "L1:stuffing+0.8", x: 285, y: 986, v: 0.3 },
           { at: "L1:stuffing+1.25", x: 220, y: 990, v: 0.6 },
           { at: "L1:stuffing+1.6", x: 255, y: 988, v: 0.6 },
@@ -1175,6 +1205,7 @@ export const gravityOff24h: EpisodeSpec = {
         "The hours crawl past.",
         "Hour six. Outside, the sky has turned a darker blue. There is less air left to scatter the sunlight.",
         "Hour twelve. Near the equator, ocean water is now thousands of kilometers above the planet.",
+        "Hour sixteen. Theo invents a game: push off one wall, and race to the other.",
         "Hour twenty. Everyone sits down on the floor, holds on to something, and waits.",
       ],
       camera: [
@@ -1184,22 +1215,34 @@ export const gravityOff24h: EpisodeSpec = {
       actors: [
         F("pip", "pip", [
           { at: 0, x: 560, y: 520, rot: 0, pose: "float", motion: "float", expr: "worried", facing: -1 },
-          { at: "L3:sits-0.6", x: 560, y: 520 },
-          { at: "L3:sits+0.6", x: 935, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
-          { at: "L3:holds", expr: "calm", grip: { F: { actor: "theo", hand: "B" } }, hang: false },
-          { at: "L3:waits", expr: "worried" },
+          // hour sixteen: drifts to the wall, a hand on it, pushes off and glides across the room
+          { at: "L3", x: 560, y: 520 },
+          { at: "L3:push-0.4", x: 250, y: 500, rot: 0, facing: 1, pose: "crouchFloat", motion: "none", expr: "determined", grip: { B: { x: 165, y: 420 } }, hang: false },
+          { at: "L3:push", x: 250, y: 500, pose: "glide", grip: null, expr: "happy" },
+          { at: "L3:push+0.6", rot: 70 },
+          { at: "L3.end+0.5", x: 1640, y: 440, ease: "push" },
+          { at: "L4", x: 1640, y: 440, rot: 0, pose: "float", motion: "float", expr: "worried" },
+          { at: "L4:sits+0.8", x: 935, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
+          { at: "L4:holds", expr: "calm", grip: { F: { actor: "theo", hand: "B" } }, hang: false },
+          { at: "L4:waits", expr: "worried" },
         ]),
         F("theo", "theo", [
           { at: 0, x: 380, y: 560, rot: 8, pose: "float", motion: "float", expr: "sad", facing: 1 },
-          { at: "L3:sits-0.5", x: 380, y: 560 },
-          { at: "L3:sits+0.7", x: 1090, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
-          { at: "L3:holds-0.1", expr: "determined", grip: { F: { x: 1192, y: 880 } }, hang: false },
-          { at: "L3:waits", expr: "calm" },
+          { at: "L3:invents", expr: "happy" },
+          { at: "L3:push-0.5", x: 205, y: 610, rot: 0, pose: "crouchFloat", motion: "none", expr: "determined", grip: { B: { x: 160, y: 590 } }, hang: false },
+          { at: "L3:push+0.1", x: 205, y: 610, pose: "glide", grip: null },
+          { at: "L3:push+0.7", rot: 70 },
+          { at: "L3.end+0.9", x: 1540, y: 620, ease: "push" },
+          { at: "L4", x: 1540, y: 620, rot: 0, pose: "float", motion: "float", expr: "sad" },
+          { at: "L4:sits+0.9", x: 1090, y: 948, rot: 0, pose: "floorSit", motion: "none", facing: 1, ease: "smooth" },
+          { at: "L4:holds-0.1", expr: "determined", grip: { F: { x: 1192, y: 880 } }, hang: false },
+          { at: "L4:waits", expr: "calm" },
         ]),
       ],
       overlays: [
         { type: "meter", at: "L1+2.5", until: "L2", actor: "theo", label: "Boredom", from: 20, to: 85, tone: "cool", dx: 230, dy: 80 },
-        { type: "meter", at: "L3+0.8", until: "end", actor: "pip", label: "Nerves", from: 30, to: 90, tone: "alert" },
+        { type: "stamp", at: "L3.end+0.5", until: "L4", text: "Photo finish", x: 1450, y: 260, rot: -5, color: "mint" },
+        { type: "meter", at: "L4+0.8", until: "end", actor: "pip", label: "Nerves", from: 30, to: 90, tone: "alert" },
         { type: "fact", at: "L1+0.6", until: "L1.end+0.4", text: "Fewer air molecules = less blue light scattered", label: "Hour 6" },
         { type: "fact", at: "L2+0.6", until: "L2.end+0.4", text: "Equator, hour 12: roughly 14,000 km up", label: "Hour 12" },
       ],
@@ -1326,7 +1369,13 @@ export const gravityOff24h: EpisodeSpec = {
         "Outside, it's a very different story.",
         "Everything that drifted away all day now has to fall back.",
         "The air rushes home first. Then the water. Rain made of ocean, falling from thousands of kilometers up.",
+        "And every car, bus, and boat that floated away comes down with it.",
         "It would hit harder than any storm in human history.",
+      ],
+      props: [
+        P("car", [{ at: 0, x: 620, y: -320, rot: 30 }, { at: "L3:car-0.5", x: 620, y: -320, rot: 30 }, { at: "L3:car+0.6", x: 650, y: 760, rot: 70, opacity: 1, ease: "in" }, { at: "L3:car+0.9", y: 840, opacity: 0 }], { color: "#C8553D" }),
+        P("bus", [{ at: 0, x: 1560, y: -360, rot: -20 }, { at: "L3:bus-0.5", x: 1560, y: -360, rot: -20 }, { at: "L3:bus+0.6", x: 1520, y: 750, rot: -60, opacity: 1, ease: "in" }, { at: "L3:bus+0.9", y: 830, opacity: 0 }]),
+        P("boat", [{ at: 0, x: 1080, y: -300, rot: 150 }, { at: "L3:boat-0.5", x: 1080, y: -300, rot: 150 }, { at: "L3:boat+0.6", x: 1100, y: 770, rot: 15, ease: "in" }, { at: "L3:boat+1", y: 800, rot: 0 }]),
       ],
       camera: [
         { at: 0, x: 1200, y: 500, zoom: 0.9 },
@@ -1338,12 +1387,19 @@ export const gravityOff24h: EpisodeSpec = {
         { type: "burst", at: "L2+3", x: 900, y: 660, kind: "splash", count: 30, scale: 1.3 },
         { type: "letterbox", at: 0 },
         { type: "lightning", at: "L2+0.3" },
-        { type: "lightning", at: "L3" },
-        { type: "shake", at: "L3", dur: 2, amp: 12 },
-        { type: "burst", at: "L3+0.2", x: 1100, y: 640, kind: "splash", count: 40, scale: 1.6 },
+        { type: "burst", at: "L3:car+0.6", x: 650, y: 760, kind: "splash", count: 22, scale: 1.1 },
+        { type: "burst", at: "L3:bus+0.6", x: 1520, y: 750, kind: "splash", count: 26, scale: 1.2 },
+        { type: "burst", at: "L3:boat+0.6", x: 1100, y: 770, kind: "splash", count: 22, scale: 1.1 },
+        { type: "lightning", at: "L4" },
+        { type: "shake", at: "L4", dur: 2, amp: 12 },
+        { type: "burst", at: "L4+0.2", x: 1100, y: 640, kind: "splash", count: 40, scale: 1.6 },
       ],
-      overlays: [{ type: "teaser", at: "L3.end", until: "end", text: "And the space station?", sub: "it's not coming back" }],
-      sfx: [{ at: "L3", src: "sfx/impact.wav", volume: 0.6 }],
+      overlays: [{ type: "teaser", at: "L4.end", until: "end", text: "And the space station?", sub: "it's not coming back" }],
+      sfx: [
+        { at: "L3:car+0.6", src: "sfx/impact.wav", volume: 0.35 },
+        { at: "L3:bus+0.6", src: "sfx/impact.wav", volume: 0.4 },
+        { at: "L4", src: "sfx/impact.wav", volume: 0.6 },
+      ],
       hold: 2,
     },
     {

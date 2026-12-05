@@ -1,0 +1,11 @@
+{
+  "name": "warm-guy",
+  "description": "A warm, friendly young man in his late twenties, clear American accent, curious and good-humoured, speaking at a relaxed, unhurried pace with natural pauses between sentences",
+  "seed": 7,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 19.04,
+  "clone_words_per_second": 2.95,
+  "pitch_hz": 120,
+  "picked_as": "#1 in out/designed-narrators-12.wav",
+  "note": ""
+}

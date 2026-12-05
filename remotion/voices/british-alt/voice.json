@@ -1,0 +1,11 @@
+{
+  "name": "british-alt",
+  "description": "A warm British male narrator in his thirties, wry and thoughtful, soft-spoken, speaking at a relaxed, unhurried pace with natural pauses between sentences",
+  "seed": 21,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 19.84,
+  "clone_words_per_second": 3.05,
+  "pitch_hz": 114,
+  "picked_as": "#10 in out/designed-narrators-12.wav",
+  "note": ""
+}
