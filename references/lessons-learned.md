@@ -154,12 +154,43 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 12. **Overlays were sized for EP02's short values.** "8 HOURS" → "CANCELLED" wrapped and spilled off the
     rule card (it now stacks long values), and a 25-character title line was clipped (split it: kicker
     "What if nobody ever", line "Needed sleep?"). Check every overlay with this episode's real text.
+13. **The motion audit only covers 2D actors.** 3D actors are not audited yet: check them with stills and
+    filmstrips.
 14. **The manager wasn't sitting on her chair** (user, 2026-12-05): the seat drew over her lap. Cause: the desk's
     modesty panel was apart from the seat on two axes (below it, and nearer the lens), the sort took the first
     axis, and that wrong pair order dragged the seat after the sitter. Fix in `stage.tsx` `frontOf`: decide by
     the axis with the widest gap. After a sort change, re-check every 3D shot, pilot included.
-13. **The motion audit only covers 2D actors.** 3D actors are not audited yet: check them with stills and
-    filmstrips.
+
+### EP03 Chapter 3: the street room (my own still checks, 2026-12-05)
+
+15. **Build outdoor sets at real scale: 200 units = 1 m** (an adult is ~356 tall). The first street had shop
+    windows shorter than a person, 2.6 m lamps and a toy-sized bus. Size shopfronts (~2.5 m glass, ~2.8 m storey),
+    lamps (6.5 m), doors and vehicles against a person before dressing anything.
+16. **Camera pitch: positive looks DOWN, negative looks UP.** I aimed the streetlight, sky-tilt, robin and
+    big-screen shots with positive pitch and got the pavement. Shots of anything above head height use
+    negative pitch.
+17. **Affine SVG transforms can't do perspective.** A wide decal (shop sign, big screen, bus side) drifted off
+    its face and broke letters. `decal()` in `street.tsx` splits it into ~50-unit strips, each with its own
+    affine and clip path.
+18. **Items behind the camera broke the depth sort.** An item that straddles the lens has no screen rectangle,
+    "overlapped" everything and chained sort cycles (the florist's side wall drew over the gym window).
+    `orderItems` now drops items wholly behind the camera before sorting.
+19. **Light pools as flat ellipses read as dark blotches** on a night road. Use radial-gradient fills with a
+    screen blend.
+20. **Walkers must match the walk cycle.** The rig covers ~270–290 units/s; key crowd walkers at 250–290 with
+    linear motion, or their feet slide.
+21. **Close-ups in a set with an open front see out of the set.** The bedroom close-up on the cat showed the
+    void beyond the shell: aim so the open side stays behind the camera. Keep headroom too: a cat with a
+    dream bubble needed fov 62, not 50, and a clock cut at the frame edge ("8:0") looks like a mistake: show
+    it whole or not at all.
+22. **Nothing near the lens in front of the subject.** A kerb-side walker lane blocked the queue close-up (lane
+    removed); the steering wheel drawn as a line crossed Theo's face (now a low ellipse).
+23. **Overlays vs the subject, again.** "1 FREE HOUR" sat on Pip's head and Pip fell below the frame in a low
+    shot: check every overlay against the shot it lands on.
+24. **A reply on the last word needs a hold.** "Fine." landed 0.3 s before the chapter iris took it. Give the
+    scene `hold` (1.2 s) so the beat reads.
+25. **A dusk sky built from dark blues read as purple.** The glow sky is warm orange-brown
+    (`#6A3A24 → #A9582E → #E8904E`).
 
 ## Voice, timing, mix
 

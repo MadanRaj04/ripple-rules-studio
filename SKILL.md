@@ -118,13 +118,21 @@ with depth of field, a crane, and fly-ins through windows.
   - Default seat height is ~86, with the feet flat on the floor.
 - The reference scene is `src/compositions/Pilot25D.tsx` (Dev folder).
 - **In an episode, a scene uses the stage with `stage3d: { room, cam, actors }`** (set `set: "void"`):
-  - `room` names a builder in `src/stage3d/rooms/` (`bedroom`, `office`). The scene's `setProps`/`setKeys`
+  - `room` names a builder in `src/stage3d/rooms/` (`bedroom`, `office`, `street`). The scene's `setProps`/`setKeys`
     are the room's options (a curtain opening on a word, the wall clock's `hour` racing for a time-lapse).
   - `cam` is a list of word-anchored keys `{at, x, y, z, yaw, pitch, fov, ease, cut, focus, blur}`. A key
     eases in from the one before; `cut: true` is a hard cut. Punch-ins and the retention creep narrow fov.
   - `actors` are 3D rigs with word-anchored keys `{at, x, z, yaw, tilt, pose, expr, motion}`, plus `from`/
     `until`, `seatY`, `bedY`, `headOnly`. The HUD, overlays, inserts, captions and sound work as usual.
   - Each room's header comment lists its marks (where people sit and stand) and options.
+  - **Camera direction:** yaw 0 looks +z, 90 looks +x, 180 looks -z; **positive pitch looks DOWN, negative UP**;
+    fov is horizontal.
+  - **Outdoor rooms are at real scale: 200 units = 1 m** (an adult is ~356). The `street` room is a long
+    night street (shops both sides, lamps, a big screen, a night bus with Theo, a dog, a robin); options
+    `power`, `flicker`, `sky` (`night`/`glow`), `stars`, `screen`/`screenSub`, `bus`/`busZ`, `dog*`, `robin`/`sing`.
+    Wide decals (signs, screens) go through `decal()`, which splits them into ~50-unit perspective strips.
+  - Crowds walk at 250–290 units/s with linear keys (the rig's walk cycle covers ~270–290/s).
+  - Scene `hold` adds seconds after the last line (a reply on the last word needs ~1.2 s before the iris).
 - Before calling a 3D scene done, check stills of every shot and during camera moves. Look for:
   - feet on the floor and hips on seats;
   - heads on collars;

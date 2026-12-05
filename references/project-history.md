@@ -146,7 +146,9 @@ not an episode.
 ## 6. Next (agreed with the user)
 
 1. **3D rooms in episodes:** done 2026-12-05. The `stage3d` scene type (room builders plus word-anchored
-   camera and actor keys); first rooms: bedroom and office. EP03's cold open and Part 1 are staged with it.
-2. **Stage EP03** (in progress: Part 2 onward). The story was approved (v3.1) and the narration voiced on 2026-12-05 (runtime 10:00.9). Next come sets,
+   camera and actor keys); first rooms: bedroom and office. EP03's cold open and Part 1 are staged with it. Then the `street` room
+   (real scale, 200 units = 1 m: shops, lamps, big screen, night bus, dog, robin) and Part 2 "The City That
+   Never Sleeps".
+2. **Stage EP03** (in progress: Part 3 onward). The story was approved (v3.1) and the narration voiced on 2026-12-05 (runtime 10:03.0 with holds). Next come sets,
    actors and word-anchored actions, with 3D rooms for the interiors (office, tram, bus, news studio).
 3. The next episodes from the idea list in `channel-brand-kit.md`.

@@ -18,6 +18,7 @@ import { cityBand, item, num, shell, solid, str, type Room } from "./kit";
  *   cityLit    share of city windows lit, 0..1 (default 1: nobody sleeps)
  *   neighbour  true: the neighbour mows his lawn across the street, under his porch light
  *   lamp       0..1 the bedside lamp
+ *   cat        1: the cat asleep on the duvet (x 170, z 975);  twitch 0..1 its paws;  dream 0..1 a dream bubble
  *
  * Marks (for staging): bed x -60..360, z 840..1300, mattress top y 96. Pip lying, propped on the pillow: x 150,
  * z 1000, yaw 180, tilt 74, bedY 112. Window x -620..-220 (y 170..470) on the back wall z 1300; stand at it: x -420, z 1170.
@@ -109,6 +110,61 @@ export const bedroom: Room = (o, t, u) => {
   items.push(solid([-56, 96, 846], [356, 112, 1085], C("#3E7C74"), { top: C("#4A8E84") }, { bias: 120 }));
   items.push(solid([-60, 20, 846], [-52, 104, 1085], C("#336A63"))); // duvet hanging over the side
   items.push(solid([-50, 96, 1085], [350, 118, 1135], C("#F1EADC"), { top: C("#FBF6EC") })); // the sheet turned down over the duvet
+  // the cat, curled asleep on the duvet (the rule only changed humans). twitch: its paws; dream: a dream bubble
+  if (num(o, "cat", 0) > 0) {
+    const twitch = num(o, "twitch", 0);
+    const dream = num(o, "dream", 0);
+    items.push(
+      item([170, 140, 975], [
+        {
+          kind: "bill",
+          at: [170, 112, 975],
+          render: (sx, sy, k) => {
+            const br = 1 + Math.sin(t * 1.6) * 0.03; // slow sleeping breaths
+            const tw = twitch * Math.sin(t * 26) * 3 * (Math.sin(t * 3.1) > 0 ? 1 : 0.2);
+            const fur = C("#D9893F");
+            const stripe = C("#B8692C");
+            return (
+              <g transform={`translate(${sx} ${sy}) scale(${k})`}>
+                <ellipse cx={4} cy={-2} rx={62} ry={10} fill="#000000" opacity={0.18} />
+                {/* tail around the front */}
+                <path d="M 52 -14 C 70 6, 20 14, -20 8 C -40 6, -52 0, -54 -6" fill="none" stroke={fur} strokeWidth={13} strokeLinecap="round" />
+                <g transform={`translate(0 -30) scale(1 ${br}) translate(0 30)`}>
+                  <ellipse cx={6} cy={-30} rx={56} ry={30} fill={fur} />
+                  {[-14, 8, 30].map((x) => (
+                    <path key={x} d={`M ${x} -58 q 6 12 0 26`} fill="none" stroke={stripe} strokeWidth={6} strokeLinecap="round" />
+                  ))}
+                </g>
+                {/* front paws (twitching) */}
+                <ellipse cx={-30 + tw} cy={-6} rx={12} ry={7} fill={C("#F2C28C")} />
+                <ellipse cx={-12 - tw * 0.6} cy={-4} rx={12} ry={7} fill={C("#F2C28C")} />
+                {/* head tucked in, eyes shut */}
+                <circle cx={-40} cy={-26} r={22} fill={fur} />
+                <path d="M -58 -40 L -54 -60 L -44 -44 Z" fill={fur} />
+                <path d="M -36 -44 L -28 -62 L -22 -42 Z" fill={fur} />
+                <path d="M -52 -27 q 5 4 10 0" fill="none" stroke="#3A2A1E" strokeWidth={2.5} strokeLinecap="round" />
+                <path d="M -38 -27 q 5 4 10 0" fill="none" stroke="#3A2A1E" strokeWidth={2.5} strokeLinecap="round" />
+                <ellipse cx={-44} cy={-18} rx={3} ry={2} fill="#C9706A" />
+                {/* the dream */}
+                {dream > 0.02 ? (
+                  <g opacity={dream}>
+                    <circle cx={-30} cy={-80} r={5} fill="#FFFFFF" />
+                    <circle cx={-18} cy={-100} r={8} fill="#FFFFFF" />
+                    <ellipse cx={14} cy={-142} rx={54} ry={34} fill="#FFFFFF" />
+                    <g transform={`translate(${14 + Math.sin(t * 2) * 6} -142)`}>
+                      <ellipse cx={0} cy={0} rx={20} ry={10} fill="#6E8FA6" />
+                      <path d="M 18 0 L 32 -10 L 32 10 Z" fill="#6E8FA6" />
+                      <circle cx={-10} cy={-2} r={2.2} fill="#1C1C20" />
+                    </g>
+                  </g>
+                ) : null}
+              </g>
+            );
+          },
+        },
+      ], { bounds: [[100, 112.6, 930], [240, 170, 1030]] }),
+    );
+  }
   // nightstand, alarm clock, lamp
   items.push(solid([400, 0, 1150], [530, 118, 1280], C("#7E5A3E")));
   const clock = str(o, "clock", "3:00");

@@ -1,4 +1,4 @@
-import type { EpisodeSpec, SceneSpec } from "../engine/types";
+import type { EpisodeSpec, SceneSpec, Actor3Spec } from "../engine/types";
 
 /**
  * EP 03 (long form, ~10 min) — What If Nobody Ever Needed Sleep?
@@ -33,6 +33,36 @@ const chapter = (id: string, n: number, title: string, sub: string): SceneSpec =
   ],
 });
 const hud = (primary: string, tag?: string) => ({ primary, tag });
+
+/* street crowd (stage3d "street" room). People walk at ~270 a second, the rig's own stride, so feet don't slide. */
+const LOOKS3 = ["neighbor", "office", "jogger", "dad", "crowd", "scientist", "grandpa", "kid", "manager"] as const;
+const r01 = (i: number, k: number) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
+const crowd = (n: number, seed: number, secs: number, lanes: { x: number; spread: number }[]): Actor3Spec[] =>
+  Array.from({ length: n }, (_, i) => {
+    const lane = lanes[i % lanes.length];
+    const dir = r01(i + seed, 1) > 0.5 ? 1 : -1;
+    const v = 250 + r01(i + seed, 2) * 40;
+    const z0 = -3400 + r01(i + seed, 3) * 8000 - dir * v * secs * 0.4;
+    return {
+      id: `w${seed}_${i}`,
+      look: LOOKS3[(i + seed) % LOOKS3.length],
+      seed: i + seed,
+      keys: [
+        { at: 0, x: lane.x + (r01(i + seed, 4) - 0.5) * lane.spread, z: z0, yaw: dir > 0 ? 0 : 180, pose: "stand", motion: "walk" },
+        { at: secs, z: z0 + dir * v * secs, ease: "linear" },
+      ],
+    };
+  });
+/** the queue outside the coffee shop: right pavement, x 1100, from the door (z 820) back toward the camera */
+const queue = (n: number, skip: number[] = []): Actor3Spec[] =>
+  Array.from({ length: n }, (_, i) => i)
+    .filter((i) => !skip.includes(i))
+    .map((i) => ({
+      id: `q${i}`,
+      look: LOOKS3[(i * 4 + 1) % LOOKS3.length],
+      seed: 40 + i,
+      keys: [{ at: 0, x: 1100 + (r01(i, 7) - 0.5) * 60, z: 820 - i * 160, yaw: (r01(i, 8) - 0.5) * 30, pose: r01(i, 9) > 0.7 ? "think" : "stand", motion: "idle" }],
+    }));
 
 export const noSleep: EpisodeSpec = {
   id: "no-sleep",
@@ -383,8 +413,53 @@ export const noSleep: EpisodeSpec = {
     chapter("ch2", 2, "The City That Never Sleeps", "Three a.m. is rush hour"),
     {
       id: "rush",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 2 / 7", "3:00 AM"),
+      set: "void",
+      hud: hud("DAY 2 / 7", "3:00 AM"),
+      // the dog and its walker come toward the camera on the left pavement from 12.4 s (on "Dogs")
+      setProps: { dogT0: 12.4, dogZ0: 2300, dogV: -240, dogX: -1000 },
+      stage3d: {
+        room: "street",
+        cam: [
+          // craning down into the street: every window lit, every pavement full, at 3 a.m.
+          { at: 0, x: 0, y: 1900, z: -4600, yaw: 0, pitch: 15, fov: 50 },
+          { at: "L0.end", x: 0, y: 900, z: -3600, yaw: 2, pitch: 7, fov: 50, ease: "inOut" },
+          // "rush hour": down among them
+          { at: "L1", x: -420, y: 320, z: -1500, yaw: 10, pitch: 2, fov: 46, cut: true },
+          { at: "L1.end", x: -420, y: 320, z: -1300, yaw: 10, pitch: 2, fov: 46, ease: "out" },
+          // the gym, the bakery, the dog
+          { at: "L2:gym", x: 640, y: 380, z: 1350, yaw: -90, pitch: 7, fov: 56, cut: true },
+          { at: "L2:bakery-0.05", x: 560, y: 380, z: 1350, yaw: -90, pitch: 7, fov: 54, ease: "out" },
+          { at: "L2:bakery", x: -640, y: 380, z: 2175, yaw: 90, pitch: 7, fov: 58, cut: true },
+          { at: "L2:Dogs-0.05", x: -560, y: 380, z: 2175, yaw: 90, pitch: 7, fov: 56, ease: "out" },
+          { at: "L2:Dogs", x: -760, y: 170, z: 200, yaw: -6, pitch: 5, fov: 42, cut: true },
+          { at: "L2.end", x: -760, y: 170, z: 300, yaw: -6, pitch: 5, fov: 42, ease: "out" },
+          // the queue, from the back of it, then from above: round the block
+          { at: "L3", x: 560, y: 340, z: -2700, yaw: 7, pitch: 3, fov: 40, cut: true },
+          { at: "L3:block-0.05", x: 580, y: 340, z: -2300, yaw: 7, pitch: 3, fov: 38, ease: "out" },
+          { at: "L3:block", x: 300, y: 3000, z: -4400, yaw: 6, pitch: 36, fov: 50, cut: true },
+          { at: "L3.end", x: 300, y: 3150, z: -4550, yaw: 6, pitch: 37, fov: 50, ease: "out" },
+          // you, in the queue
+          { at: "L4", x: 460, y: 300, z: 380, yaw: 107, pitch: 1, fov: 42, cut: true },
+          { at: "end", x: 500, y: 298, z: 370, yaw: 107, pitch: 1, fov: 37, ease: "out" },
+        ],
+        actors: [
+          ...crowd(30, 1, 26, [{ x: -1150, spread: 120 }, { x: -900, spread: 80 }, { x: -1020, spread: 60 }]),
+          ...queue(16, [4]),
+          { id: "walker", look: "neighbor", seed: 9, from: 12.3, keys: [{ at: 12.3, x: -880, z: 2324, yaw: 180, pose: "stand", motion: "walk" }, { at: 26, z: 2324 - 240 * 13.7, ease: "linear" }] },
+          {
+            id: "pip",
+            look: "pip",
+            keys: [
+              { at: 0, x: 1100, z: 180, yaw: 6, pose: "stand", expr: "neutral", motion: "idle" },
+              { at: "L4-0.4", yaw: -72 },
+              { at: "L4", expr: "think" },
+              { at: "L4:started", expr: "happy" },
+            ],
+          },
+        ],
+      },
+      overlays: [{ type: "stamp", at: "L1:rush", until: "L1.end+0.5", text: "RUSH HOUR", x: 1420, y: 250, rot: -6 }],
+      sfx: [{ at: "L1:rush", src: "sfx/impact.wav", volume: 0.35 }],
       lines: [
         "Every company on Earth made the same deal as yours. So the whole city works through the night.",
         "Three a.m. is now rush hour.",
@@ -395,8 +470,33 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "nightbus",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 2 / 7", "3:20 AM"),
+      set: "void",
+      hud: hud("DAY 2 / 7", "3:20 AM"),
+      setProps: { bus: 1, theoExpr: "happy" },
+      // the bus drives +z in the near lane: past you; then a tracking shot on Theo; then off up the street
+      setKeys: [
+        { at: 0, busZ: -1500 },
+        { at: "L0:For-0.02", busZ: 3700, ease: "linear" },
+        { at: "L0:For", busZ: 0, ease: "linear" },
+        { at: "L1-0.02", busZ: 2600, ease: "linear" },
+        { at: "L1", busZ: 3000, ease: "linear" },
+        { at: "end", busZ: 9000, ease: "linear" },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // side-on from the left pavement as it passes
+          { at: 0, x: -950, y: 300, z: 200, yaw: 36, pitch: 3, fov: 62 },
+          // Theo at the wheel, through the windscreen, travelling with the bus (camera z = bus front + 700)
+          { at: "L0:For", x: -200, y: 330, z: 550, yaw: 151, pitch: 0, fov: 36, cut: true },
+          { at: "L1-0.02", x: -200, y: 330, z: 3150, yaw: 151, pitch: 0, fov: 34, ease: "linear" },
+          // the last bus of the night, off up the street
+          { at: "L1", x: -100, y: 950, z: -1200, yaw: 3, pitch: 7, fov: 44, cut: true },
+          { at: "end", x: -100, y: 900, z: -1000, yaw: 3, pitch: 6, fov: 42, ease: "out" },
+        ],
+        actors: crowd(18, 3, 10, [{ x: -1150, spread: 120 }, { x: 1000, spread: 160 }, { x: -880, spread: 60 }]),
+      },
+      sfx: [{ at: 0.2, src: "sfx/whoosh.wav", volume: 0.3 }],
       lines: [
         "Theo's night bus goes past. For years, he was the only one awake at this hour.",
         "He always drives the last bus of the night, so nobody gets left behind.",
@@ -404,8 +504,51 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "cat",
-      set: "bedroom",
-      setProps: { tod: "day" }, hud: hud("DAY 2 / 7", "8:00 AM"),
+      set: "void",
+      hud: hud("DAY 2 / 7", "8:00 AM"),
+      setProps: { tod: "day", cat: 1, curtain: 1, clock: "8:00" },
+      setKeys: [
+        { at: "L2:paws-0.1", twitch: 0 },
+        { at: "L2:twitch", twitch: 1 },
+        { at: "L2:dreaming-0.3", dream: 0 },
+        { at: "L2:dreaming+0.4", dream: 1 },
+        { at: "L3", twitch: 0.3, dream: 1 },
+        { at: "L3:You#2", dream: 0 },
+      ],
+      stage3d: {
+        room: "bedroom",
+        cam: [
+          // home at eight: you walk in, the cat is asleep on the bed you never use
+          { at: 0, x: -330, y: 430, z: 120, yaw: 24, pitch: 13, fov: 54 },
+          { at: "L0.end", x: -300, y: 420, z: 200, yaw: 26, pitch: 14, fov: 50, ease: "inOut" },
+          // the cat: sixteen hours a day
+          { at: "L1", x: 150, y: 380, z: 600, yaw: 3, pitch: 33, fov: 50, cut: true },
+          { at: "L1.end", x: 155, y: 365, z: 630, yaw: 3, pitch: 33, fov: 46, ease: "out" },
+          // its paws twitch: it's dreaming
+          { at: "L2", x: 165, y: 340, z: 690, yaw: 9, pitch: 28, fov: 62, cut: true },
+          { at: "L2.end", x: 166, y: 335, z: 705, yaw: 9, pitch: 28, fov: 58, ease: "out" },
+          // you, over the sleeping cat: you can't remember your last dream
+          { at: "L3", x: 300, y: 290, z: 500, yaw: -75, pitch: 2, fov: 42, cut: true },
+          { at: "end", x: 260, y: 288, z: 510, yaw: -75, pitch: 2, fov: 37, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            keys: [
+              { at: 0, x: -330, z: 540, yaw: 34, pose: "stand", expr: "neutral", motion: "walk" },
+              { at: 1.4, x: -250, z: 650, ease: "out" },
+              { at: 1.4, motion: "idle", yaw: 48 },
+              { at: "L0:sleeps", expr: "happy" },
+              { at: "L3-0.05", yaw: 48 },
+              { at: "L3", yaw: 105, expr: "think" },
+              { at: "L3:can't", expr: "sad" },
+            ],
+          },
+        ],
+      },
+      overlays: [{ type: "bigWord", at: "L1:sixteen", until: "L1.end+0.4", text: "16 HOURS", sub: "a day, still", y: 250 }],
+      sfx: [{ at: "L2:dreaming", src: "sfx/pop.wav", volume: 0.3 }],
       lines: [
         "When you get home at eight, only one of you still sleeps.",
         "The rule only changed humans. The cat still sleeps sixteen hours a day.",
@@ -415,8 +558,53 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "grid",
-      set: "rooftop",
-      setProps: { tod: "night" }, grade: "night", hud: hud("DAY 2 / 7", "3:00 AM"),
+      set: "void",
+      hud: hud("DAY 2 / 7", "3:00 AM"),
+      // a city lit all night lights its own sky: the orange dome, no stars
+      setProps: { sky: "glow", robin: 1 },
+      setKeys: [
+        { at: "L2:Something", flicker: 0 },
+        { at: "L2:give", flicker: 1 },
+        { at: "L2.end+0.6", flicker: 0.15 },
+        { at: "L3", flicker: 0, stars: 0.8 },
+        { at: "L3:gone", stars: 0.8 },
+        { at: "L3:gone+0.9", stars: 0 },
+        { at: "L4:singing-0.2", sing: 0 },
+        { at: "L4:singing+0.2", sing: 1 },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // never switches off: high over the street
+          { at: 0, x: 0, y: 2300, z: -4400, yaw: 0, pitch: 12, fov: 54 },
+          { at: "L0:offices-0.05", x: 0, y: 2200, z: -3900, yaw: 0, pitch: 11, fov: 52, ease: "out" },
+          // not the offices
+          { at: "L0:offices", x: 0, y: 300, z: 2400, yaw: -38, pitch: -36, fov: 62, cut: true },
+          { at: "L0:signs-0.05", x: 0, y: 300, z: 2480, yaw: -38, pitch: -38, fov: 60, ease: "out" },
+          // not the signs
+          { at: "L0:signs", x: -300, y: 620, z: 600, yaw: 76, pitch: 2, fov: 36, cut: true },
+          { at: "L0:streetlight-0.05", x: -300, y: 620, z: 650, yaw: 76, pitch: 2, fov: 34, ease: "out" },
+          // not one streetlight
+          { at: "L0:streetlight", x: 200, y: 1150, z: 1100, yaw: 31, pitch: -11, fov: 34, cut: true },
+          { at: "L0.end", x: 220, y: 1160, z: 1150, yaw: 31, pitch: -11, fov: 31, ease: "out" },
+          // power stations built for quiet nights: the whole street from up high
+          { at: "L1", x: 0, y: 3400, z: -6400, yaw: 0, pitch: 15, fov: 56, cut: true },
+          { at: "L1.end", x: 0, y: 3200, z: -5800, yaw: 0, pitch: 14, fov: 54, ease: "inOut" },
+          // flat out: down in the street, the lamps begin to stutter
+          { at: "L2", x: -300, y: 320, z: -1800, yaw: 4, pitch: 6, fov: 50, cut: true },
+          { at: "L2.end", x: -300, y: 320, z: -1500, yaw: 4, pitch: 7, fov: 48, ease: "out" },
+          // the sky: tilt up past the lamps into the orange glow
+          { at: "L3", x: 0, y: 360, z: -400, yaw: 0, pitch: 2, fov: 56, cut: true },
+          { at: "L3.end", x: 0, y: 380, z: -360, yaw: 0, pitch: -50, fov: 62, ease: "inOut" },
+          // a robin on a streetlight, singing at 3 a.m.
+          { at: "L4", x: 130, y: 1200, z: 1350, yaw: 57, pitch: -11, fov: 26, cut: true },
+          { at: "end", x: 150, y: 1205, z: 1365, yaw: 57, pitch: -11, fov: 23, ease: "out" },
+        ],
+        actors: crowd(20, 5, 28, [{ x: -1150, spread: 120 }, { x: 1000, spread: 160 }, { x: -900, spread: 60 }]),
+      },
+      hooks: [{ type: "shake", at: "L2:give", dur: 0.5, amp: 6 }],
+      overlays: [{ type: "bigWord", at: "L2:flat", until: "L2:Something", text: "FLAT OUT", sub: "all night · every night", y: 250 }],
+      sfx: [{ at: "L2:give", src: "sfx/impact.wav", volume: 0.35 }],
       lines: [
         "And a city that never stops never switches off. Not the offices. Not the signs. Not one streetlight.",
         "Power stations were built for a world that switched off at night.",
@@ -428,7 +616,61 @@ export const noSleep: EpisodeSpec = {
     {
       id: "blackouts",
       set: "void",
+      // "Fine." lands on the last word: hold the reply on screen before the chapter iris takes it
+      hold: 1.2,
       hud: hud("DAY 3 / 7", "6:00 PM"),
+      setProps: { sky: "glow", screen: "ROLLING BLACKOUTS", screenSub: "Each district dark 1 hour a night" },
+      setKeys: [
+        { at: "L1:dark-0.1", power: 1 },
+        { at: "L1:dark+0.15", power: 0 },
+        { at: "L1:turns-0.1", power: 0 },
+        { at: "L1:turns+0.3", power: 1 },
+      ],
+      stage3d: {
+        room: "street",
+        cam: [
+          // every screen in the city says it
+          { at: 0, x: -300, y: 900, z: 3300, yaw: 51, pitch: -12, fov: 46 },
+          { at: "L0.end", x: -200, y: 920, z: 3500, yaw: 51, pitch: -12, fov: 42, ease: "out" },
+          // a district goes dark, then comes back: taking turns
+          { at: "L1", x: 0, y: 2600, z: -5200, yaw: 0, pitch: 13, fov: 54, cut: true },
+          { at: "L1.end", x: 0, y: 2500, z: -4900, yaw: 0, pitch: 12, fov: 52, ease: "inOut" },
+          // yours is tonight at nine: you, reading the screen
+          { at: "L2", x: -1150, y: 330, z: 1400, yaw: 30, pitch: -5, fov: 66, cut: true },
+          { at: "L2.end", x: -1140, y: 330, z: 1480, yaw: 30, pitch: -5, fov: 64, ease: "out" },
+          // one free hour
+          { at: "L3", x: -480, y: 380, z: 2440, yaw: -69, pitch: 6, fov: 46, cut: true },
+          { at: "end", x: -510, y: 375, z: 2450, yaw: -69, pitch: 6, fov: 41, ease: "out" },
+        ],
+        actors: [
+          ...crowd(18, 7, 26, [{ x: -1150, spread: 100 }, { x: 1000, spread: 160 }, { x: 860, spread: 60 }]),
+          {
+            id: "pip",
+            look: "pip",
+            keys: [
+              { at: 0, x: -900, z: 2600, yaw: 58, pose: "stand", expr: "neutral", motion: "idle" },
+              { at: "L2:Yours", expr: "think" },
+              { at: "L3-0.5", yaw: 110 },
+              { at: "L3:free", expr: "happy", pose: "celebrate" },
+              { at: "L4", pose: "stand", expr: "happy" },
+              { at: "L5:Fine", expr: "sad" },
+            ],
+          },
+        ],
+      },
+      hooks: [
+        { type: "insert", at: "L4:text-0.1", until: "L5:Fine", shot: "phone", screen: "message", title: "To: Theo", text: "I'm free tonight. I'll be there at 9:20.", tone: "night" },
+        { type: "insert", at: "L5:Fine", until: "end", shot: "phone", screen: "message", title: "Theo", text: "Fine.", tone: "night" },
+      ],
+      overlays: [
+        { type: "compare", at: "L2:office", until: "L2.end+0.5", left: { label: "Office shuts", value: "8:45 PM" }, right: { label: "Your blackout", value: "9:00 PM" }, place: "top" },
+        { type: "bigWord", at: "L3:one", until: "L3.end+0.4", text: "1 FREE HOUR", y: 210 },
+      ],
+      sfx: [
+        { at: "L1:dark", src: "sfx/impact.wav", volume: 0.4 },
+        { at: "L4:text", src: "sfx/pop.wav", volume: 0.35 },
+        { at: "L5:Fine", src: "sfx/pop.wav", volume: 0.35 },
+      ],
       lines: [
         "On day three, the power company gives up keeping everything on.",
         "Every district will go dark for one hour a night, taking turns.",

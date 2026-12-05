@@ -1,6 +1,7 @@
 import type { Room } from "./kit";
 import { bedroom } from "./bedroom";
 import { office } from "./office";
+import { street } from "./street";
 
 /** Every 3D room an episode scene can use (`stage3d.room`). Add new builders here. */
-export const ROOMS: Record<string, Room> = { bedroom, office };
+export const ROOMS: Record<string, Room> = { bedroom, office, street };

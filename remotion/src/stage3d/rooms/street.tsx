@@ -1,0 +1,548 @@
+import { mix } from "../../brand/color";
+import { fonts } from "../../brand/fonts";
+import { DISTANT_CITY } from "../../world/palettes";
+import { actorItem } from "../actor3d";
+import type { Basis, Drawable, Item, V3 } from "../stage";
+import { box, floorEllipse, project, quad } from "../stage";
+import { cityBand, item, num, rnd, solid, str, type Room } from "./kit";
+
+/**
+ * STREET (EP03 "No Sleep"): a city high street at night, in a world where nobody sleeps. The road runs along z
+ * (away from the default camera), shops face it from both sides, streetlights along both kerbs, the city beyond
+ * the far end. Everything is lit: every window, every sign, every lamp.
+ *
+ * Real proportions at 200 units = 1 m (an adult is ~356 = 1.75 m): a 7 m road, 3 m pavements, 2.8 m storeys,
+ * 6.5 m streetlights every 8 m, a 12 m single-deck bus 2.5 m wide. Keep new pieces to this scale.
+ *
+ * Options (setProps / setKeys):
+ *   power      0..1 every light in the street (1 default; 0 = the blackout)
+ *   flicker    0..1 the streetlights stutter (the grid straining)
+ *   sky        "night" (default, a dark city sky) | "glow" (the orange light-pollution dome)
+ *   stars      0..1 stars over the night sky (default 0: there are none over a lit city)
+ *   bus        1: the night bus is in the street;  busZ = z of its front (key it with ease "linear" to drive it)
+ *   theoExpr   Theo's face at the wheel (default "happy")
+ *   dogT0      scene time the dog sets off from z dogZ0 (default 2200) along x dogX (default -1000) at dogV per
+ *              second (default -240: toward the camera). Key its walker beside it (x -900) with the same numbers.
+ *   robin      1: a robin on the head of the right-hand lamp at z 1600 (head at x 500, y 1300);  sing 0..1
+ *   screen     the headline on the big screen (right side; screen z 4000..5150, y 1000..1700); screenSub line 2
+ *
+ * Marks: road x -700..700, pavements to x ±1300 where the shopfronts stand. People walk the pavements at
+ * x ±800..±1200. Right side (shop fronts face -x): COFFEE z 300..1500 (door z 900; the queue stands at x 1100
+ * from z 820 back toward the camera), BAKERY z 1500..2850, the big screen building z 3900..5250.
+ * Left side (fronts face +x): GYM z 750..1950, LAUNDRY z 1950..3150. Lamps at x ±760, z -3200 + 1600 n, heads
+ * reaching 260 over the road. Bus lane x 60..560, driving +z; Theo sits at x 210, 200 behind the front.
+ */
+const KERB = 700;
+const FRONT = 1300;
+const STOREY = 560;
+const BUS = { x0: 60, x1: 560, len: 2400, floor: 70, top: 680 };
+const LAMP_H = 1300;
+const LAMP_X = KERB + 60;
+const ARM = 260;
+const Z_NEAR = -6000;
+const Z_FAR = 16000;
+
+type Bld = { z0: number; z1: number; h: number; col: string; shop?: string; sub?: string; neon?: string; inside?: "gym" | "bakery" | "coffee" | "laundry" | "shop"; tall?: boolean };
+const FACADES = ["#5B4A44", "#4E5A63", "#6B5E4F", "#3F4B57", "#5A5048", "#4F5B52", "#6A5446", "#465260"];
+
+const side = (s: -1 | 1): Bld[] => {
+  const fixed: Bld[] =
+    s === 1
+      ? [
+          { z0: -3600, z1: -2250, h: 3100, col: FACADES[0], shop: "PHARMACY", neon: "#7FD1C4", inside: "shop" },
+          { z0: -2250, z1: -1050, h: 4200, col: FACADES[1], shop: "NOODLES", neon: "#FF9E5E", inside: "shop" },
+          { z0: -1050, z1: 300, h: 2700, col: FACADES[2], shop: "BARBER · OPEN", neon: "#F3C77A", inside: "shop" },
+          { z0: 300, z1: 1500, h: 3700, col: FACADES[3], shop: "COFFEE", sub: "open all night", neon: "#FF9E5E", inside: "coffee" },
+          { z0: 1500, z1: 2850, h: 2900, col: FACADES[4], shop: "BAKERY", sub: "never closes", neon: "#F3C77A", inside: "bakery" },
+          { z0: 2850, z1: 3900, h: 4600, col: FACADES[5], shop: "BOOKS", neon: "#7FD1C4", inside: "shop" },
+          { z0: 3900, z1: 5250, h: 5900, col: FACADES[6], tall: true },
+          { z0: 5250, z1: 6450, h: 3300, col: FACADES[7], shop: "MARKET", neon: "#F3C77A", inside: "shop" },
+        ]
+      : [
+          { z0: -3600, z1: -2400, h: 3700, col: FACADES[4], shop: "DINER", neon: "#FF9E5E", inside: "shop" },
+          { z0: -2400, z1: -1200, h: 2900, col: FACADES[7], shop: "TOYS", neon: "#7FD1C4", inside: "shop" },
+          { z0: -1200, z1: 0, h: 4400, col: FACADES[1], shop: "BANK", neon: "#F3C77A", inside: "shop" },
+          { z0: 0, z1: 750, h: 3300, col: FACADES[5], shop: "FLOWERS", neon: "#7FD1C4", inside: "shop" },
+          { z0: 750, z1: 1950, h: 4000, col: FACADES[2], shop: "GYM · 24H", neon: "#7FD1C4", inside: "gym" },
+          { z0: 1950, z1: 3150, h: 3100, col: FACADES[0], shop: "LAUNDRY", neon: "#F3C77A", inside: "laundry" },
+          { z0: 3150, z1: 4350, h: 5100, col: FACADES[3], shop: "OFFICES", neon: "#F3C77A", inside: "shop" },
+          { z0: 4350, z1: 5550, h: 3500, col: FACADES[6], shop: "CINEMA", neon: "#FF9E5E", inside: "shop" },
+          { z0: 5550, z1: 6450, h: 4200, col: FACADES[5] },
+        ];
+  const out = [...fixed];
+  let z = 6450;
+  let i = 0;
+  while (z < Z_FAR) {
+    const k = i + (s > 0 ? 40 : 80);
+    const w = 1000 + rnd(k, 1) * 800;
+    out.push({ z0: z, z1: z + w, h: 2600 + rnd(k, 2) * 3600, col: FACADES[(i * 3 + (s > 0 ? 1 : 4)) % FACADES.length], shop: rnd(k, 3) > 0.5 ? "OPEN" : undefined, neon: ["#F3C77A", "#7FD1C4", "#FF9E5E"][i % 3], inside: "shop" });
+    z += w;
+    i++;
+  }
+  return out;
+};
+const LEFT = side(-1);
+const RIGHT = side(1);
+
+/**
+ * Text or a drawing laid flat on a wall: `o` is its bottom-left corner in the world, `u` runs along its width
+ * (length w), up is +y (height h). The SVG children use local coordinates (world units) 0..w across, 0..h down
+ * from the top.
+ *
+ * SVG has no perspective transform, only affine. One affine map for a wide decal seen at a steep angle drifts
+ * badly (a laundry's washing machines showed up in the gym window next door), so the decal is cut into vertical
+ * strips, each mapped by its own affine from its own projected corners and clipped to its width.
+ */
+const decal = (id: string, o: V3, u: V3, w: number, h: number, normal: V3, children: React.ReactNode): Drawable => ({
+  kind: "custom",
+  render: (B: Basis) => {
+    const c: V3 = [o[0] + u[0] * 0.5 * w, o[1] + h / 2, o[2] + u[2] * 0.5 * w];
+    const view = [c[0] - B.cam.x, c[1] - B.cam.y, c[2] - B.cam.z];
+    if (normal[0] * view[0] + normal[1] * view[1] + normal[2] * view[2] >= 0) return null;
+    const P = (x: number, y: number) => project(B, [o[0] + u[0] * x, o[1] + h - y, o[2] + u[2] * x]);
+    // strips ~50 wide: fine enough that letters don't break at the seams (each strip's bottom edge is only
+    // approximately where its neighbour's is)
+    const n = Math.max(1, Math.min(32, Math.ceil(w / 50)));
+    const out: React.ReactNode[] = [];
+    for (let i = 0; i < n; i++) {
+      const x0 = (w / n) * i;
+      const x1 = (w / n) * (i + 1);
+      const T = P(x0, 0);
+      const R = P(x1, 0);
+      const L = P(x0, h);
+      if (!T || !R || !L) continue;
+      const sw = x1 - x0;
+      const a = (R.s[0] - T.s[0]) / sw;
+      const b = (R.s[1] - T.s[1]) / sw;
+      const cc = (L.s[0] - T.s[0]) / h;
+      const d = (L.s[1] - T.s[1]) / h;
+      // local x maps to the strip: shift so x0 sits at T
+      const e = T.s[0] - a * x0;
+      const f = T.s[1] - b * x0;
+      out.push(
+        <g key={i} transform={`matrix(${a} ${b} ${cc} ${d} ${e} ${f})`}>
+          <clipPath id={`${id}_${i}`}>
+            <rect x={x0 - 0.6} y={-2} width={sw + 1.2} height={h + 4} />
+          </clipPath>
+          <g clipPath={`url(#${id}_${i})`}>{children}</g>
+        </g>,
+      );
+    }
+    return <g>{out}</g>;
+  },
+});
+
+/** what you see through a lit shop window (world units: w wide, h tall, from the top) */
+const inside = (kind: Bld["inside"], w: number, h: number, t: number, seed: number, on: number): React.ReactNode => {
+  // a person seen through the glass, ~1.75 m, standing on the shop floor (y = h)
+  const fig = (x: number, col: string, key: string | number, bob = 0, s = 1.75) => (
+    <g key={key} transform={`translate(${x} ${h + bob}) scale(${s})`} opacity={0.55 * on}>
+      <circle cx={0} cy={-170} r={28} fill={col} />
+      <rect x={-24} y={-140} width={48} height={90} rx={20} fill={col} />
+      <rect x={-20} y={-54} width={15} height={56} rx={6} fill={col} />
+      <rect x={5} y={-54} width={15} height={56} rx={6} fill={col} />
+    </g>
+  );
+  const sil = "#3A2E2A";
+  if (kind === "gym") {
+    const n = Math.max(3, Math.floor(w / 280));
+    return Array.from({ length: n }, (_, i) => {
+      const cx = (w / n) * (i + 0.5);
+      return (
+        <g key={i}>
+          <rect x={cx - 90} y={h - 36} width={180} height={22} rx={8} fill={sil} opacity={0.6 * on} />
+          <rect x={cx + 70} y={h - 150} width={12} height={120} fill={sil} opacity={0.6 * on} />
+          {fig(cx, sil, `r${i}`, -40 - Math.abs(Math.sin(t * 7 + i * 1.7)) * 14, 1.6)}
+        </g>
+      );
+    });
+  }
+  if (kind === "bakery")
+    return (
+      <g opacity={on}>
+        {[0, 1, 2].map((r) => (
+          <rect key={r} x={40} y={130 + r * 100} width={w - 80} height={10} fill="#8A6142" opacity={0.8} />
+        ))}
+        {Array.from({ length: 24 }, (_, i) => (
+          <ellipse key={i} cx={80 + (i % 8) * ((w - 160) / 7)} cy={118 + Math.floor(i / 8) * 100} rx={36} ry={16} fill={["#D9A35E", "#C78A45", "#E8BE7A"][i % 3]} />
+        ))}
+        {fig(w * 0.72, sil, "baker")}
+      </g>
+    );
+  if (kind === "coffee")
+    return (
+      <g>
+        <rect x={30} y={h - 150} width={w - 60} height={30} fill="#6B4A33" opacity={0.8 * on} />
+        {[0, 1, 2, 3, 4].map((i) => fig(110 + i * ((w - 220) / 4), sil, i, Math.sin(t * 1.3 + i) * 3))}
+      </g>
+    );
+  if (kind === "laundry") {
+    const n = Math.max(3, Math.floor(w / 260));
+    return (
+      <g opacity={on}>
+        {Array.from({ length: n }, (_, i) => {
+          const x = 40 + i * ((w - 80) / n);
+          const ww = (w - 80) / n - 30;
+          return (
+            <g key={i}>
+              <rect x={x} y={h - 190} width={ww} height={180} rx={10} fill="#D8DCE0" />
+              <circle cx={x + ww / 2} cy={h - 100} r={56} fill="#6E8FA6" />
+              <circle cx={x + ww / 2 + Math.cos(t * 5 + i) * 20} cy={h - 100 + Math.sin(t * 5 + i) * 20} r={20} fill="#E9DCC4" />
+            </g>
+          );
+        })}
+        {fig(w - 120, sil, "l")}
+      </g>
+    );
+  }
+  return (
+    <g>
+      <rect x={40} y={h - 170} width={w - 80} height={20} fill="#6B4A33" opacity={0.5 * on} />
+      {fig(w * (0.3 + rnd(seed, 5) * 0.4), sil, "s")}
+    </g>
+  );
+};
+
+export const street: Room = (o, t, u) => {
+  const power = Math.max(0, Math.min(1, num(o, "power", 1)));
+  const flick = num(o, "flicker", 0);
+  // a stuttering grid: some frames the lamps dip (deterministic per frame)
+  const fi = Math.floor(t * 30);
+  const stutter = flick > 0 ? 1 - flick * (rnd(fi, 3) > 0.62 ? 0.75 : rnd(fi, 4) * 0.2) : 1;
+  const lamps = power * stutter;
+  const glowSky = str(o, "sky", "night") === "glow";
+  // the glow: a low, orange dome of light pollution, orange right up overhead (warm browns, never purple)
+  const sky: [string, string, string] = glowSky ? ["#6A3A24", "#A9582E", "#E8904E"] : ["#0A1130", "#1C2A52", "#6A4E48"];
+  const night = (c: string, k = 0.38) => mix(c, "#0E1424", Math.min(0.9, k + (1 - power) * 0.35));
+
+  const under: Drawable[] = [];
+  // the city past the end of the street
+  under.push(...cityBand({ z0: Z_FAR + 400, z1: Z_FAR + 9000, x0: -11000, x1: 9000, groundY: 0, base: DISTANT_CITY.night, hazeColor: sky[2], lit: 0.9 * power, seed: 33, n: 46 }));
+  // stars (only where the sky is dark): fixed directions, drawn at infinity
+  const stars = num(o, "stars", 0);
+  if (stars > 0)
+    under.push({
+      kind: "custom",
+      render: (B: Basis) => (
+        <g opacity={stars}>
+          {Array.from({ length: 160 }, (_, i) => {
+            const az = rnd(i, 11) * Math.PI * 2;
+            const el = 0.15 + rnd(i, 12) * 1.25;
+            const p = project(B, [B.cam.x + Math.sin(az) * Math.cos(el) * 90000, B.cam.y + Math.sin(el) * 90000, B.cam.z + Math.cos(az) * Math.cos(el) * 90000]);
+            return p ? <circle key={i} cx={p.s[0]} cy={p.s[1]} r={1.2 + rnd(i, 13) * 1.8} fill="#FFF6E0" opacity={0.55 + 0.45 * Math.sin(t * 2 + i)} /> : null;
+          })}
+        </g>
+      ),
+    });
+  // ground: the road, kerbs, pavements
+  under.push(quad([-14000, 0, Z_NEAR], [14000, 0, Z_NEAR], [14000, 0, Z_FAR + 400], [-14000, 0, Z_FAR + 400], night("#3A3D44"), { normal: [0, 1, 0] }));
+  under.push(quad([-KERB, 0.5, Z_NEAR], [KERB, 0.5, Z_NEAR], [KERB, 0.5, Z_FAR], [-KERB, 0.5, Z_FAR], night("#2B2E36"), { normal: [0, 1, 0] }));
+  for (const s of [-1, 1]) {
+    under.push(quad([s * KERB, 0.8, Z_NEAR], [s * (KERB + 30), 0.8, Z_NEAR], [s * (KERB + 30), 0.8, Z_FAR], [s * KERB, 0.8, Z_FAR], night("#8A8C92"), { normal: [0, 1, 0] }));
+    for (let z = Z_NEAR; z < Z_FAR; z += 300) under.push({ kind: "line", a: [s * (KERB + 30), 0.9, z], b: [s * FRONT, 0.9, z], stroke: night("#33363D"), width: 3, opacity: 0.5 });
+  }
+  for (let z = Z_NEAR + 100; z < Z_FAR; z += 600) under.push(quad([-12, 0.9, z], [12, 0.9, z], [12, 0.9, z + 300], [-12, 0.9, z + 300], night("#C9C4B4", 0.3), { normal: [0, 1, 0] }));
+  // pools of lamplight on the ground (soft: a radial gradient over each pool)
+  const lampZs = Array.from({ length: 13 }, (_, i) => -3200 + i * 1600);
+  if (lamps > 0.02) for (const z of lampZs) for (const s of [-1, 1]) under.push({ ...floorEllipse(s * (LAMP_X - ARM), z, 560, 560, `url(#pool${u})`, lamps, 1.1, 32), blend: "screen" });
+
+  const items: Item[] = [];
+  /* ---------------- buildings */
+  for (const [s, list] of [[-1, LEFT], [1, RIGHT]] as [-1 | 1, Bld[]][]) {
+    list.forEach((b, bi) => {
+      const xf = s * FRONT;
+      const xb = s * (FRONT + 1600);
+      const draw: Drawable[] = [...box([Math.min(xf, xb), 0, b.z0], [Math.max(xf, xb), b.h, b.z1], night(b.col))];
+      const n: V3 = [-s, 0, 0];
+      const xw = xf - s * 2; // just in front of the wall
+      const at = (z: number, y: number): V3 => [xw, y, z];
+      // a decal along this wall, from z0 to z1 (reads left to right as seen from the road)
+      const along = (z0: number, z1: number, y: number) => ({ o: s < 0 ? at(z0, y) : at(z1, y), u: [0, 0, s < 0 ? 1 : -1] as V3, w: z1 - z0 });
+      // upper floors: every window lit
+      const step = 400;
+      const cols = Math.max(2, Math.floor((b.z1 - b.z0 - 160) / step));
+      const pitch = (b.z1 - b.z0 - 160) / cols;
+      for (let r = 0; 820 + r * STOREY + 300 < b.h - 200; r++)
+        for (let c = 0; c < cols; c++) {
+          const z0 = b.z0 + 80 + c * pitch + pitch * 0.2;
+          const z1 = z0 + pitch * 0.6;
+          const y0 = 820 + r * STOREY;
+          const on = rnd(bi * 131 + r * 17 + c + (s > 0 ? 7 : 0), 9) < 0.94 ? power : 0;
+          draw.push(quad(at(z0, y0), at(z1, y0), at(z1, y0 + 300), at(z0, y0 + 300), on > 0 ? mix(night("#2A2C33"), "#FFD58A", 0.9 * on) : night("#2A2C33"), { normal: n }));
+        }
+      if (b.tall) {
+        // the big screen
+        const headline = str(o, "screen", "");
+        const subl = str(o, "screenSub", "");
+        const ad = !headline;
+        const sz0 = 4000;
+        const sz1 = 5150;
+        draw.push(quad(at(sz0 - 30, 970), at(sz1 + 30, 970), at(sz1 + 30, 1730), at(sz0 - 30, 1730), "#111318", { normal: n }));
+        const lit = power > 0.05;
+        draw.push(quad(at(sz0, 1000), at(sz1, 1000), at(sz1, 1700), at(sz0, 1700), lit ? (ad ? mix("#1C4E5A", "#2F8F8A", 0.5 + 0.5 * Math.sin(t * 0.8)) : "#E9E4D8") : "#16181E", { normal: n }));
+        if (lit) {
+          const d = along(sz0, sz1, 1000);
+          const w = d.w;
+          draw.push(
+            decal(`${u}scr`, d.o, d.u, w, 700, n,
+              ad ? (
+                <g opacity={power}>
+                  <text x={w / 2} y={300} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={120} fill="#F4EBDD">WE NEVER CLOSE</text>
+                  <text x={w / 2} y={430} textAnchor="middle" fontFamily={fonts.body} fontWeight={700} fontSize={60} fill="#BDE7DF">24 hours · 7 days · forever</text>
+                </g>
+              ) : (
+                <g opacity={power}>
+                  <rect x={0} y={0} width={w} height={120} fill="#C0392B" />
+                  <text x={40} y={84} fontFamily={fonts.display} fontWeight={700} fontSize={66} fill="#FFFFFF" letterSpacing={5}>BREAKING</text>
+                  <text x={w / 2} y={330} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={104} fill="#1C1C20">{headline}</text>
+                  <text x={w / 2} y={460} textAnchor="middle" fontFamily={fonts.body} fontWeight={700} fontSize={54} fill="#2B2B2B">{subl}</text>
+                </g>
+              ),
+            ),
+          );
+        }
+      }
+      if (b.shop || b.inside) {
+        // the shopfront: a lit window (2.35 m), what's inside, the sign above
+        const z0 = b.z0 + 70;
+        const z1 = b.z1 - 70;
+        const wy0 = 30;
+        const wy1 = 500;
+        draw.push(quad(at(z0, wy0), at(z1, wy0), at(z1, wy1), at(z0, wy1), mix(night("#2A2C33"), "#FFE6B0", 0.85 * power), { normal: n }));
+        const d = along(z0, z1, wy0);
+        draw.push(decal(`${u}w${s < 0 ? "L" : "R"}${bi}`, d.o, d.u, d.w, wy1 - wy0, n, inside(b.inside, d.w, wy1 - wy0, t, bi, power)));
+        for (const zz of [z0 + d.w / 3, z0 + (2 * d.w) / 3]) draw.push(quad(at(zz - 8, wy0), at(zz + 8, wy0), at(zz + 8, wy1), at(zz - 8, wy1), night("#24262C"), { normal: n }));
+        if (b.shop) {
+          draw.push(quad(at(z0, 540), at(z1, 540), at(z1, 690), at(z0, 690), night("#1E2026"), { normal: n }));
+          const neon = b.neon ?? "#F3C77A";
+          const on = power > 0.05;
+          const sd = along(z0, z1, 540);
+          draw.push(
+            decal(`${u}g${s < 0 ? "L" : "R"}${bi}`, sd.o, sd.u, sd.w, 150, n, (
+              <g>
+                <text x={sd.w / 2} y={b.sub ? 82 : 108} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={b.sub ? 84 : 96} letterSpacing={8} fill={on ? neon : night("#5A5A5A")} style={on ? { filter: `drop-shadow(0 0 14px ${neon})` } : undefined} opacity={on ? 0.4 + 0.6 * power : 1}>
+                  {b.shop}
+                </text>
+                {b.sub ? (
+                  <text x={sd.w / 2} y={132} textAnchor="middle" fontFamily={fonts.body} fontWeight={700} fontSize={34} letterSpacing={4} fill={on ? "#F4EBDD" : night("#5A5A5A")}>{b.sub.toUpperCase()}</text>
+                ) : null}
+              </g>
+            )),
+          );
+        }
+      }
+      items.push(item([(xf + xb) / 2, b.h / 2, (b.z0 + b.z1) / 2], draw, { bounds: [[Math.min(xf, xb), 0, b.z0], [Math.max(xf, xb), b.h, b.z1]] }));
+    });
+  }
+
+  /* ---------------- streetlights */
+  const robin = num(o, "robin", 0) > 0;
+  const sing = num(o, "sing", 0);
+  for (const z of lampZs)
+    for (const s of [-1, 1]) {
+      const x = s * LAMP_X;
+      const hx = x - s * ARM;
+      const robinHere = robin && s === 1 && z === 1600;
+      const draw: Drawable[] = [
+        ...box([x - 12, 0, z - 12], [x + 12, LAMP_H, z + 12], "#2E3238"),
+        ...box([Math.min(x, hx) - 6, LAMP_H - 14, z - 8], [Math.max(x, hx) + 6, LAMP_H, z + 8], "#2E3238"),
+        ...box([hx - 50, LAMP_H - 40, z - 26], [hx + 50, LAMP_H - 8, z + 26], "#2E3238", { bottom: true }),
+        {
+          kind: "bill",
+          at: [hx, LAMP_H - 46, z],
+          render: (sx, sy, k) =>
+            lamps > 0.02 ? (
+              <g>
+                <circle cx={sx} cy={sy} r={300 * k} fill={`url(#lampGlow${u})`} opacity={lamps} />
+                <ellipse cx={sx} cy={sy} rx={46 * k} ry={10 * k} fill="#FFF3D6" opacity={lamps} />
+              </g>
+            ) : null,
+        },
+      ];
+      if (robinHere) {
+        // a robin on the lamp head, singing at 3 a.m. (a robin is ~14 cm: drawn at 0.5 of these units)
+        draw.push({
+          kind: "bill",
+          at: [hx + 20, LAMP_H - 8, z],
+          render: (sx, sy, k0) => {
+            const k = k0 * 0.55;
+            const open = sing * (0.5 + 0.5 * Math.sin(t * 18));
+            const hop = sing * Math.abs(Math.sin(t * 3)) * 2;
+            return (
+              <g transform={`translate(${sx} ${sy - hop * k}) scale(${k})`}>
+                <path d="M 18 -12 L 36 -4 L 18 -2 Z" fill="#5A4636" />
+                <ellipse cx={0} cy={-14} rx={20} ry={14} fill="#7A5A3E" />
+                <ellipse cx={-4} cy={-12} rx={12} ry={10} fill="#E0683A" />
+                <circle cx={-16} cy={-26} r={10} fill="#7A5A3E" />
+                <circle cx={-20} cy={-25} r={6} fill="#E0683A" />
+                <circle cx={-17} cy={-29} r={1.8} fill="#141414" />
+                <path d={`M -25 -28 L -36 ${-27 - open * 3} L -25 -25 Z`} fill="#3A2E26" />
+                <path d={`M -25 -25 L -35 ${-23 + open * 4} L -25 -23 Z`} fill="#3A2E26" />
+                <line x1={-2} y1={-1} x2={-2} y2={4} stroke="#3A2E26" strokeWidth={1.5} />
+                <line x1={4} y1={-1} x2={4} y2={4} stroke="#3A2E26" strokeWidth={1.5} />
+                {sing > 0.05
+                  ? [0, 1, 2].map((i) => {
+                      const ph = (t * 0.7 + i / 3) % 1;
+                      return (
+                        <text key={i} x={-40 - ph * 40 + Math.sin(ph * 9 + i) * 8} y={-36 - ph * 90} fontFamily={fonts.body} fontWeight={700} fontSize={22} fill="#FBE9C9" opacity={sing * Math.sin(ph * Math.PI)}>
+                          {i % 2 ? "♪" : "♫"}
+                        </text>
+                      );
+                    })
+                  : null}
+              </g>
+            );
+          },
+        });
+      }
+      items.push(item([x, LAMP_H / 2, z], draw, { bounds: [[Math.min(x, hx) - 50, 0, z - 26], [Math.max(x, hx) + 50, LAMP_H + (robinHere ? 30 : 0), z + 26]] }));
+    }
+
+  /* ---------------- the dog (its walker is a scene actor keyed beside it) */
+  if (o.dogT0 !== undefined) {
+    const dogT0 = num(o, "dogT0", 0);
+    if (t >= dogT0) {
+      const v = num(o, "dogV", -240);
+      const f = v >= 0 ? 1 : -1; // the way it faces
+      const dz = num(o, "dogZ0", 2200) + (t - dogT0) * v;
+      const dx = num(o, "dogX", -1000);
+      const sw = Math.sin(t * 11);
+      const c = "#C08A52";
+      const cd = mix(c, "#000000", 0.25);
+      const draw: Drawable[] = [
+        floorEllipse(dx, dz, 40, 80, "#000000", 0.25, 1.2),
+        // legs, swinging
+        ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ kind: "line", a: [dx + sx * 14, 80, dz + sz * 46] as V3, b: [dx + sx * 14, 3, dz + sz * 46 + sw * sx * sz * 16] as V3, stroke: cd, width: 12 }) as Drawable)),
+        ...box([dx - 24, 66, dz - 62], [dx + 24, 116, dz + 62], c),
+        // head, snout, ears (at the front)
+        ...box([dx - 20, 100, dz + f * 58 - (f < 0 ? 44 : 0)], [dx + 20, 148, dz + f * 58 + (f > 0 ? 44 : 0)], c),
+        ...box([dx - 11, 104, dz + f * 100 - (f < 0 ? 24 : 0)], [dx + 11, 126, dz + f * 100 + (f > 0 ? 24 : 0)], cd),
+        { kind: "line", a: [dx - 18, 144, dz + f * 72], b: [dx - 24, 118, dz + f * 70], stroke: cd, width: 12 },
+        { kind: "line", a: [dx + 18, 144, dz + f * 72], b: [dx + 24, 118, dz + f * 70], stroke: cd, width: 12 },
+        // tail, wagging
+        { kind: "line", a: [dx, 108, dz - f * 62], b: [dx + Math.sin(t * 14) * 18, 150, dz - f * 96], stroke: c, width: 10 },
+      ];
+      items.push(item([dx, 70, dz], draw, { bounds: [[dx - 26, 0, dz - 130], [dx + 26, 150, dz + 130]] }));
+    }
+  }
+
+  /* ---------------- the night bus, Theo at the wheel */
+  if (num(o, "bus", 0) > 0) {
+    const zf = num(o, "busZ", 0);
+    const zr = zf - BUS.len;
+    const { x0, x1, floor, top } = BUS;
+    const body = "#2F5D62"; // the city's teal buses
+    const band = "#E9E4D8";
+    const glass = "#FFE7B8";
+    // far side, lit from inside
+    items.push(item([x1 + 4, (floor + top) / 2, (zf + zr) / 2], [quad([x1, floor, zr], [x1, floor, zf], [x1, top, zf], [x1, top, zr], mix(glass, "#C9B18A", 0.35), { normal: [-1, 0, 0] }), ...box([x1, 30, zr], [x1 + 8, top, zf], body)], { bounds: [[x1, 0, zr], [x1 + 8, top, zf]] }));
+    // roof and floor
+    items.push(solid([x0, top, zr], [x1 + 8, top + 26, zf], body, { top: mix(body, "#FFFFFF", 0.1) }));
+    items.push(solid([x0, 30, zr], [x1 + 8, floor, zf], mix(body, "#000000", 0.3)));
+    // passengers: packed, heads and shoulders in the windows, swaying with the bus
+    const skins = ["#E8BE98", "#C98F66", "#9A6444", "#F3D3B8", "#6B4330", "#DDAA85"];
+    const tops = ["#4A5A68", "#B4553F", "#D9B26A", "#2F4A6E", "#7C9A6E", "#E0A07A", "#3B3E44"];
+    const pass: Drawable[] = [];
+    for (let i = 0; i < 16; i++) {
+      const pz = zr + 160 + i * ((BUS.len - 560) / 15);
+      const px = x0 + 110 + rnd(i, 21) * (x1 - x0 - 220);
+      const stand = rnd(i, 22) > 0.45;
+      const py = floor + (stand ? 330 : 250) + Math.sin(t * 2.2 + i) * 3;
+      pass.push({
+        kind: "bill",
+        at: [px, py, pz],
+        render: (sx, sy, k) => (
+          <g key={i}>
+            <rect x={sx - 55 * k} y={sy + 38 * k} width={110 * k} height={170 * k} rx={40 * k} fill={tops[i % tops.length]} />
+            <circle cx={sx} cy={sy} r={44 * k} fill={skins[i % skins.length]} />
+          </g>
+        ),
+      });
+    }
+    items.push(item([(x0 + x1) / 2, floor + 250, (zf + zr) / 2 - 150], pass, { bounds: [[x0 + 60, floor, zr + 80], [x1 - 60, top - 40, zf - 420]] }));
+    // Theo at the wheel, in his driver's cap: seated at the front left, facing the way the bus drives (+z)
+    const tz = zf - 200;
+    items.push(solid([150, floor, tz - 60], [270, floor + 80, tz + 50], "#2B2E35")); // driver's seat
+    items.push(actorItem({ id: "theo", look: "theo", keys: [{ t: 0, x: 210, z: tz, yaw: 0, pose: "sit", expr: str(o, "theoExpr", "happy") as never, motion: "idle" }], seatY: floor + 86, ground: floor }, t, { x: 2000, color: "#FFE7B8", strength: 0.4 }));
+    // the steering wheel, low in front of him (a ring seen from the front)
+    items.push(item([210, floor + 220, zf - 90], [{ kind: "bill", at: [210, floor + 220, zf - 90], render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={52 * k} ry={22 * k} fill="none" stroke="#1C1C20" strokeWidth={10 * k} /> }], { bounds: [[150, floor + 196, zf - 100], [270, floor + 244, zf - 80]] }));
+    // near side: the panel with its windows cut out, the front door glass, a white band
+    const winY0 = floor + 280;
+    const winY1 = top - 70;
+    const holes: V3[][] = [];
+    for (let i = 0; i < 6; i++) {
+      const a = zr + 120 + i * 300;
+      holes.push([[x0, winY0, a], [x0, winY0, a + 260], [x0, winY1, a + 260], [x0, winY1, a]]);
+    }
+    holes.push([[x0, floor + 30, zf - 460], [x0, floor + 30, zf - 160], [x0, winY1, zf - 160], [x0, winY1, zf - 460]]); // the door
+    items.push(
+      item([x0, (floor + top) / 2, (zf + zr) / 2], [
+        { kind: "poly", pts: [[x0, 30, zr], [x0, 30, zf], [x0, top, zf], [x0, top, zr]], holes, fill: mix(body, "#000000", 0.05), normal: [-1, 0, 0] },
+        quad([x0 - 1, floor + 150, zr], [x0 - 1, floor + 150, zf - 470], [x0 - 1, floor + 190, zf - 470], [x0 - 1, floor + 190, zr], band, { normal: [-1, 0, 0] }),
+      ], { bounds: [[x0 - 2, 0, zr], [x0 + 2, top, zf]] }),
+    );
+    // wheels on the near side
+    for (const wz of [zr + 450, zf - 600])
+      items.push(
+        item([x0 - 6, 100, wz], [
+          {
+            kind: "custom",
+            render: (B: Basis) => {
+              const p = project(B, [x0 - 8, 100, wz]);
+              const q = project(B, [x0 - 8, 200, wz]);
+              if (!p || !q) return null;
+              const r = Math.abs(q.s[1] - p.s[1]);
+              return (
+                <g>
+                  <circle cx={p.s[0]} cy={p.s[1]} r={r} fill="#16171B" />
+                  <circle cx={p.s[0]} cy={p.s[1]} r={r * 0.45} fill="#8A8C92" />
+                </g>
+              );
+            },
+          },
+        ], { bounds: [[x0 - 14, 0, wz - 100], [x0 - 2, 200, wz + 100]] }),
+      );
+    // the front: windscreen (cut out), destination board, headlights
+    items.push(
+      item([(x0 + x1) / 2, (floor + top) / 2, zf], [
+        { kind: "poly", pts: [[x0, 30, zf], [x1 + 8, 30, zf], [x1 + 8, top, zf], [x0, top, zf]], holes: [[[x0 + 30, floor + 200, zf], [x1 - 22, floor + 200, zf], [x1 - 22, top - 110, zf], [x0 + 30, top - 110, zf]]], fill: body, normal: [0, 0, 1] },
+        quad([x0 + 40, top - 100, zf + 1], [x1 - 30, top - 100, zf + 1], [x1 - 30, top - 20, zf + 1], [x0 + 40, top - 20, zf + 1], "#1C1C20", { normal: [0, 0, 1] }),
+        decal(`${u}bus`, [x1 - 30, top - 100, zf + 2], [-1, 0, 0], x1 - x0 - 70, 80, [0, 0, 1], (
+          <text x={(x1 - x0 - 70) / 2} y={58} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={48} fill="#FFB347" letterSpacing={3}>N7 · LAST BUS</text>
+        )),
+        { kind: "bill", at: [x0 + 70, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill="#FFF3D6" /> },
+        { kind: "bill", at: [x1 - 60, floor + 90, zf + 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={24 * k} fill="#FFF3D6" /> },
+      ], { bounds: [[x0, 0, zf], [x1 + 8, top, zf + 3]] }),
+    );
+    // the back
+    items.push(
+      item([(x0 + x1) / 2, (floor + top) / 2, zr], [
+        quad([x1 + 8, 30, zr], [x0, 30, zr], [x0, top, zr], [x1 + 8, top, zr], mix(body, "#000000", 0.1), { normal: [0, 0, -1] }),
+        quad([x1 - 30, floor + 300, zr - 1], [x0 + 40, floor + 300, zr - 1], [x0 + 40, top - 60, zr - 1], [x1 - 30, top - 60, zr - 1], mix(glass, "#C9B18A", 0.3), { normal: [0, 0, -1] }),
+        { kind: "bill", at: [x0 + 70, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill="#E0483A" /> },
+        { kind: "bill", at: [x1 - 60, floor + 110, zr - 2], render: (sx, sy, k) => <circle cx={sx} cy={sy} r={22 * k} fill="#E0483A" /> },
+      ], { bounds: [[x0, 0, zr - 3], [x1 + 8, top, zr]] }),
+    );
+  }
+
+  return {
+    sky,
+    under,
+    items,
+    lamp: { at: [LAMP_X - ARM, LAMP_H, 900], color: "#FFD9A0", strength: 0.55 * power },
+    defs: (
+      <>
+        <radialGradient id={`lampGlow${u}`}>
+          <stop offset="0%" stopColor="#FFE2A8" stopOpacity={0.55} />
+          <stop offset="45%" stopColor="#FFC777" stopOpacity={0.16} />
+          <stop offset="100%" stopColor="#FFC777" stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id={`pool${u}`}>
+          <stop offset="0%" stopColor="#FFC777" stopOpacity={0.32} />
+          <stop offset="60%" stopColor="#FFC777" stopOpacity={0.1} />
+          <stop offset="100%" stopColor="#FFC777" stopOpacity={0} />
+        </radialGradient>
+      </>
+    ),
+  };
+};

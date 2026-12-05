@@ -5,17 +5,27 @@ Status:
   re-rendered.
 - Since the upload: staging fixes in the engine, and the 3D stage pilot.
 - EP03 `no-sleep` ("What If Nobody Ever Needed Sleep?"): story approved (`stories/ep03-no-sleep/`), episode
-  file `src/episodes/no-sleep.ts` scaffolded from the script (35 scenes, 134 lines, narration only), voiced 2026-12-05: 457.4 s of narration, runtime 10:00.9,
+  file `src/episodes/no-sleep.ts` scaffolded from the script (35 scenes, 134 lines, narration only), voiced 2026-12-05: 457.4 s of narration, runtime 10:03.0 with holds,
   same voice settings as EP02. Alignment is clean; the 10 takes scoring 84–92% were checked with Whisper and
   were all word-perfect.
-- EP03 staging in progress: the `stage3d` scene type is built, with two rooms (bedroom, office). Staged: the cold
-  open (awake, window, teaser, rule) and Part 1 "The Job" (interview, contract, birthday), checked in
-  stills. All other scenes are still narration-only placeholders.
-- Next: rooms and staging for Part 2 on (street at night, tram, Theo's doorstep, brain diagram, news studio,
-  bus stop), then rebuild the teaser montage from the later shots (the midnight bus clock).
+- EP03 staging in progress: the `stage3d` scene type is built, with three rooms (bedroom, office, street).
+  Staged: the cold open (awake, window, teaser, rule), Part 1 "The Job" (interview, contract, birthday) and
+  Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), checked in stills. All other
+  scenes are still narration-only placeholders.
+- Next: Part 3 "One Free Hour" (tram, doorstep, lost), then the science part (brain, adenosine diagrams), day
+  six, midnight and the report; then rebuild the teaser montage from the later shots (the midnight bus clock).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
+- **`street` room + EP03 Part 2 (2026-12-05).** `src/stage3d/rooms/street.tsx`: a night street at real scale
+  (200 units = 1 m) with fixed shops both sides (gym, bakery, coffee, laundry with lit interiors and neon
+  signs), random buildings beyond, lamps with radial light pools, a big screen (ad, or a BREAKING layout via
+  `screen`/`screenSub`), the N7 night bus with Theo at the wheel (`bus`, `busZ`, `theoExpr`), a dog (`dogT0`,
+  `dogZ0`, `dogV`, `dogX`), a robin on a lamp (`robin`, `sing`), and `power`/`flicker`/`sky`/`stars`. Wide
+  decals use `decal()` perspective strips. The bedroom gained a `cat` (breathing, `twitch`, `dream` bubble).
+  `stage.tsx`: `orderItems` drops items wholly behind the camera (they chained sort cycles). Episode helpers
+  `crowd()` and `queue()` in `no-sleep.ts`. `check-anchors` now flags only word anchors past the scene end
+  (plain numbers past it are deliberate walk-through keys). `blackouts` has `hold: 1.2` for "Fine.".
 - **`stage3d` scene type + EP03 opening (2026-12-05).** `SceneSpec.stage3d = { room, cam, actors, handheld }`
   renders `src/stage3d/SceneStage.tsx` in place of the 2D world; HUD, overlays, inserts, captions and audio
   are unchanged. Camera keys are word-anchored (`sampleCam3`: each move eases with the key it ends on,

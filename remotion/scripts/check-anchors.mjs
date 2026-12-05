@@ -51,7 +51,8 @@ const walk = (v, where, sc, sid) => {
         if (r instanceof Error || typeof r !== "number" || !Number.isFinite(r)) {
           bad++;
           console.log(`✗ ${sid} ${where}.${k} = ${JSON.stringify(x)}  ${r instanceof Error ? r.message : r}`);
-        } else if (r > sc.seconds + 0.01) {
+        } else if (typeof x === "string" && r > sc.seconds + 0.01) {
+          // (a plain number past the end is deliberate: a walker keyed to keep moving through the cut)
           bad++;
           console.log(`✗ ${sid} ${where}.${k} = ${JSON.stringify(x)} resolves to ${r.toFixed(2)} s, after the scene ends (${sc.seconds.toFixed(2)} s)`);
         }

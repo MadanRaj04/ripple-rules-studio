@@ -230,10 +230,19 @@ const screenRect = (B: Basis, bx: [V3, V3]): [number, number, number, number] | 
 /** painter's order from box separation, falling back to distance; cycles broken by distance */
 export const orderItems = (B: Basis, items: Item[]) => {
   const c: V3 = [B.cam.x, B.cam.y, B.cam.z];
-  const es = items.map((it) => {
-    const b = autoBounds(it);
-    return { it, d: dist(B, it.at) - (it.bias ?? 0), b, rect: b ? screenRect(B, b) : null };
-  });
+  // Items wholly behind the camera can't be seen: drop them. Left in, an item straddling the lens has no screen
+  // rectangle, so it "overlaps" everything and its box tests chain unrelated items into cycles (a street's
+  // buildings behind the camera put the florist's side wall over the gym window).
+  const behind = (b: [V3, V3]) => {
+    for (let i = 0; i < 8; i++) if (toCam(B, [b[i & 1][0], b[(i >> 1) & 1][1], b[(i >> 2) & 1][2]])[2] >= NEAR) return false;
+    return true;
+  };
+  const es = items
+    .map((it) => {
+      const b = autoBounds(it);
+      return { it, d: dist(B, it.at) - (it.bias ?? 0), b, rect: b ? screenRect(B, b) : null };
+    })
+    .filter((e) => !(e.b && behind(e.b)));
   const n = es.length;
   const after: number[][] = es.map(() => []);
   const indeg = new Array(n).fill(0);
