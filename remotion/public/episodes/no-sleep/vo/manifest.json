@@ -1,0 +1,7139 @@
+{
+  "voice": "voxcpm|ref:54d029dc|7|2|10|sp0.5",
+  "lines": {
+    "awake:0": {
+      "file": "episodes/no-sleep/vo/awake-0-2717828b.wav",
+      "seconds": 4.489,
+      "text": "It's three a.m. In six hours, you have the job interview you've waited two years for.",
+      "words": [
+        {
+          "w": "It's",
+          "t": 0.02
+        },
+        {
+          "w": "three",
+          "t": 0.24
+        },
+        {
+          "w": "a.m.",
+          "t": 0.521
+        },
+        {
+          "w": "In",
+          "t": 1.39
+        },
+        {
+          "w": "six",
+          "t": 1.623
+        },
+        {
+          "w": "hours,",
+          "t": 1.884
+        },
+        {
+          "w": "you",
+          "t": 2.245
+        },
+        {
+          "w": "have",
+          "t": 2.405
+        },
+        {
+          "w": "the",
+          "t": 2.585
+        },
+        {
+          "w": "job",
+          "t": 2.706
+        },
+        {
+          "w": "interview",
+          "t": 3.006
+        },
+        {
+          "w": "you've",
+          "t": 3.327
+        },
+        {
+          "w": "waited",
+          "t": 3.527
+        },
+        {
+          "w": "two",
+          "t": 3.828
+        },
+        {
+          "w": "years",
+          "t": 4.008
+        },
+        {
+          "w": "for.",
+          "t": 4.34
+        }
+      ]
+    },
+    "awake:1": {
+      "file": "episodes/no-sleep/vo/awake-1-bbcf3bd5.wav",
+      "seconds": 2.525,
+      "text": "You've been lying here in the dark for four hours, wide awake.",
+      "words": [
+        {
+          "w": "You've",
+          "t": 0
+        },
+        {
+          "w": "been",
+          "t": 0.16
+        },
+        {
+          "w": "lying",
+          "t": 0.321
+        },
+        {
+          "w": "here",
+          "t": 0.601
+        },
+        {
+          "w": "in",
+          "t": 0.742
+        },
+        {
+          "w": "the",
+          "t": 0.822
+        },
+        {
+          "w": "dark",
+          "t": 0.922
+        },
+        {
+          "w": "for",
+          "t": 1.21
+        },
+        {
+          "w": "four",
+          "t": 1.4
+        },
+        {
+          "w": "hours,",
+          "t": 1.623
+        },
+        {
+          "w": "wide",
+          "t": 1.984
+        },
+        {
+          "w": "awake.",
+          "t": 2.225
+        }
+      ]
+    },
+    "awake:2": {
+      "file": "episodes/no-sleep/vo/awake-2-a8490af1.wav",
+      "seconds": 4.448,
+      "text": "And you're not nervous. You're not even tired. You feel... *perfect*.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "you're",
+          "t": 0.08
+        },
+        {
+          "w": "not",
+          "t": 0.26
+        },
+        {
+          "w": "nervous.",
+          "t": 0.441
+        },
+        {
+          "w": "You're",
+          "t": 1.48
+        },
+        {
+          "w": "not",
+          "t": 1.623
+        },
+        {
+          "w": "even",
+          "t": 1.763
+        },
+        {
+          "w": "tired.",
+          "t": 1.984
+        },
+        {
+          "w": "You",
+          "t": 2.92
+        },
+        {
+          "w": "feel...",
+          "t": 3.106
+        },
+        {
+          "w": "perfect.",
+          "t": 4.06
+        }
+      ]
+    },
+    "window:0": {
+      "file": "episodes/no-sleep/vo/window-0-faf8a43f.wav",
+      "seconds": 2.888,
+      "text": "You open the curtains, expecting a dark, sleeping street.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "open",
+          "t": 0.181
+        },
+        {
+          "w": "the",
+          "t": 0.421
+        },
+        {
+          "w": "curtains,",
+          "t": 0.542
+        },
+        {
+          "w": "expecting",
+          "t": 1.21
+        },
+        {
+          "w": "a",
+          "t": 1.745
+        },
+        {
+          "w": "dark,",
+          "t": 1.87
+        },
+        {
+          "w": "sleeping",
+          "t": 2.206
+        },
+        {
+          "w": "street.",
+          "t": 2.648
+        }
+      ]
+    },
+    "window:1": {
+      "file": "episodes/no-sleep/vo/window-1-aa104e24.wav",
+      "seconds": 1.249,
+      "text": "Every light in the city is *on*.",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.06
+        },
+        {
+          "w": "light",
+          "t": 0.302
+        },
+        {
+          "w": "in",
+          "t": 0.483
+        },
+        {
+          "w": "the",
+          "t": 0.564
+        },
+        {
+          "w": "city",
+          "t": 0.705
+        },
+        {
+          "w": "is",
+          "t": 0.987
+        },
+        {
+          "w": "on.",
+          "t": 1.168
+        }
+      ]
+    },
+    "window:2": {
+      "file": "episodes/no-sleep/vo/window-2-68ed8b3e.wav",
+      "seconds": 2.788,
+      "text": "Your neighbour is mowing his lawn. At three in the *morning*.",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0
+        },
+        {
+          "w": "neighbour",
+          "t": 0.16
+        },
+        {
+          "w": "is",
+          "t": 0.461
+        },
+        {
+          "w": "mowing",
+          "t": 0.602
+        },
+        {
+          "w": "his",
+          "t": 0.923
+        },
+        {
+          "w": "lawn.",
+          "t": 1.103
+        },
+        {
+          "w": "At",
+          "t": 1.93
+        },
+        {
+          "w": "three",
+          "t": 2.16
+        },
+        {
+          "w": "in",
+          "t": 2.367
+        },
+        {
+          "w": "the",
+          "t": 2.447
+        },
+        {
+          "w": "morning.",
+          "t": 2.567
+        }
+      ]
+    },
+    "window:3": {
+      "file": "episodes/no-sleep/vo/window-3-4ddbdedd.wav",
+      "seconds": 4.565,
+      "text": "At midnight, every person on Earth stopped needing sleep. All at the same *second*.",
+      "words": [
+        {
+          "w": "At",
+          "t": 0.06
+        },
+        {
+          "w": "midnight,",
+          "t": 0.22
+        },
+        {
+          "w": "every",
+          "t": 0.8
+        },
+        {
+          "w": "person",
+          "t": 1.181
+        },
+        {
+          "w": "on",
+          "t": 1.582
+        },
+        {
+          "w": "Earth",
+          "t": 1.742
+        },
+        {
+          "w": "stopped",
+          "t": 2.022
+        },
+        {
+          "w": "needing",
+          "t": 2.363
+        },
+        {
+          "w": "sleep.",
+          "t": 2.683
+        },
+        {
+          "w": "All",
+          "t": 3.47
+        },
+        {
+          "w": "at",
+          "t": 3.744
+        },
+        {
+          "w": "the",
+          "t": 3.844
+        },
+        {
+          "w": "same",
+          "t": 3.984
+        },
+        {
+          "w": "second.",
+          "t": 4.305
+        }
+      ]
+    },
+    "teaser:0": {
+      "file": "episodes/no-sleep/vo/teaser-0-4b90f129.wav",
+      "seconds": 2.737,
+      "text": "Eight extra hours a day, for everyone. Forever.",
+      "words": [
+        {
+          "w": "Eight",
+          "t": 0.02
+        },
+        {
+          "w": "extra",
+          "t": 0.241
+        },
+        {
+          "w": "hours",
+          "t": 0.543
+        },
+        {
+          "w": "a",
+          "t": 0.885
+        },
+        {
+          "w": "day,",
+          "t": 0.966
+        },
+        {
+          "w": "for",
+          "t": 1.26
+        },
+        {
+          "w": "everyone.",
+          "t": 1.449
+        },
+        {
+          "w": "Forever.",
+          "t": 2.36
+        }
+      ]
+    },
+    "teaser:1": {
+      "file": "episodes/no-sleep/vo/teaser-1-77335b23.wav",
+      "seconds": 3.041,
+      "text": "Seven days from now, you'll find out what those hours were really *for*.",
+      "words": [
+        {
+          "w": "Seven",
+          "t": 0.06
+        },
+        {
+          "w": "days",
+          "t": 0.342
+        },
+        {
+          "w": "from",
+          "t": 0.604
+        },
+        {
+          "w": "now,",
+          "t": 0.785
+        },
+        {
+          "w": "you'll",
+          "t": 0.967
+        },
+        {
+          "w": "find",
+          "t": 1.188
+        },
+        {
+          "w": "out",
+          "t": 1.43
+        },
+        {
+          "w": "what",
+          "t": 1.551
+        },
+        {
+          "w": "those",
+          "t": 1.712
+        },
+        {
+          "w": "hours",
+          "t": 1.893
+        },
+        {
+          "w": "were",
+          "t": 2.215
+        },
+        {
+          "w": "really",
+          "t": 2.417
+        },
+        {
+          "w": "for.",
+          "t": 2.77
+        }
+      ]
+    },
+    "teaser:2": {
+      "file": "episodes/no-sleep/vo/teaser-2-5978a85e.wav",
+      "seconds": 2.629,
+      "text": "And a single clock will force the hardest choice of your life.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "a",
+          "t": 0.12
+        },
+        {
+          "w": "single",
+          "t": 0.261
+        },
+        {
+          "w": "clock",
+          "t": 0.602
+        },
+        {
+          "w": "will",
+          "t": 0.93
+        },
+        {
+          "w": "force",
+          "t": 1.13
+        },
+        {
+          "w": "the",
+          "t": 1.37
+        },
+        {
+          "w": "hardest",
+          "t": 1.525
+        },
+        {
+          "w": "choice",
+          "t": 1.927
+        },
+        {
+          "w": "of",
+          "t": 2.228
+        },
+        {
+          "w": "your",
+          "t": 2.308
+        },
+        {
+          "w": "life.",
+          "t": 2.468
+        }
+      ]
+    },
+    "rule:0": {
+      "file": "episodes/no-sleep/vo/rule-0-95cbb7a3.wav",
+      "seconds": 4.039,
+      "text": "Here is the rule. From now on, nobody on Earth ever feels *tired*.",
+      "words": [
+        {
+          "w": "Here",
+          "t": 0
+        },
+        {
+          "w": "is",
+          "t": 0.201
+        },
+        {
+          "w": "the",
+          "t": 0.322
+        },
+        {
+          "w": "rule.",
+          "t": 0.442
+        },
+        {
+          "w": "From",
+          "t": 1.26
+        },
+        {
+          "w": "now",
+          "t": 1.427
+        },
+        {
+          "w": "on,",
+          "t": 1.768
+        },
+        {
+          "w": "nobody",
+          "t": 2.17
+        },
+        {
+          "w": "on",
+          "t": 2.632
+        },
+        {
+          "w": "Earth",
+          "t": 2.793
+        },
+        {
+          "w": "ever",
+          "t": 3.11
+        },
+        {
+          "w": "feels",
+          "t": 3.42
+        },
+        {
+          "w": "tired.",
+          "t": 3.697
+        }
+      ]
+    },
+    "rule:1": {
+      "file": "episodes/no-sleep/vo/rule-1-93d906c6.wav",
+      "seconds": 4.823,
+      "text": "You used to sleep through a third of your life. About twenty-six years, with your eyes closed.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "used",
+          "t": 0.281
+        },
+        {
+          "w": "to",
+          "t": 0.462
+        },
+        {
+          "w": "sleep",
+          "t": 0.623
+        },
+        {
+          "w": "through",
+          "t": 0.94
+        },
+        {
+          "w": "a",
+          "t": 1.125
+        },
+        {
+          "w": "third",
+          "t": 1.29
+        },
+        {
+          "w": "of",
+          "t": 1.527
+        },
+        {
+          "w": "your",
+          "t": 1.628
+        },
+        {
+          "w": "life.",
+          "t": 1.809
+        },
+        {
+          "w": "About",
+          "t": 2.52
+        },
+        {
+          "w": "twenty-six",
+          "t": 2.914
+        },
+        {
+          "w": "years,",
+          "t": 3.497
+        },
+        {
+          "w": "with",
+          "t": 3.83
+        },
+        {
+          "w": "your",
+          "t": 3.959
+        },
+        {
+          "w": "eyes",
+          "t": 4.18
+        },
+        {
+          "w": "closed.",
+          "t": 4.401
+        }
+      ]
+    },
+    "rule:2": {
+      "file": "episodes/no-sleep/vo/rule-2-1cbe64c4.wav",
+      "seconds": 3.484,
+      "text": "Now you get all of it back. Eight free hours, every single day.",
+      "words": [
+        {
+          "w": "Now",
+          "t": 0.04
+        },
+        {
+          "w": "you",
+          "t": 0.222
+        },
+        {
+          "w": "get",
+          "t": 0.383
+        },
+        {
+          "w": "all",
+          "t": 0.544
+        },
+        {
+          "w": "of",
+          "t": 0.685
+        },
+        {
+          "w": "it",
+          "t": 0.785
+        },
+        {
+          "w": "back.",
+          "t": 0.886
+        },
+        {
+          "w": "Eight",
+          "t": 1.74
+        },
+        {
+          "w": "free",
+          "t": 1.994
+        },
+        {
+          "w": "hours,",
+          "t": 2.215
+        },
+        {
+          "w": "every",
+          "t": 2.7
+        },
+        {
+          "w": "single",
+          "t": 3.02
+        },
+        {
+          "w": "day.",
+          "t": 3.323
+        }
+      ]
+    },
+    "rule:3": {
+      "file": "episodes/no-sleep/vo/rule-3-2dc9c4de.wav",
+      "seconds": 4.494,
+      "text": "You make a list. Learn guitar. Write a book. Finally get fit.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "make",
+          "t": 0.1
+        },
+        {
+          "w": "a",
+          "t": 0.281
+        },
+        {
+          "w": "list.",
+          "t": 0.381
+        },
+        {
+          "w": "Learn",
+          "t": 1.27
+        },
+        {
+          "w": "guitar.",
+          "t": 1.505
+        },
+        {
+          "w": "Write",
+          "t": 2.49
+        },
+        {
+          "w": "a",
+          "t": 2.689
+        },
+        {
+          "w": "book.",
+          "t": 2.769
+        },
+        {
+          "w": "Finally",
+          "t": 3.56
+        },
+        {
+          "w": "get",
+          "t": 4.033
+        },
+        {
+          "w": "fit.",
+          "t": 4.27
+        }
+      ]
+    },
+    "interview:0": {
+      "file": "episodes/no-sleep/vo/interview-0-166e1751.wav",
+      "seconds": 4.223,
+      "text": "Nine a.m. This job means the rent paid, and a flat of your own at last.",
+      "words": [
+        {
+          "w": "Nine",
+          "t": 0.06
+        },
+        {
+          "w": "a.m.",
+          "t": 0.302
+        },
+        {
+          "w": "This",
+          "t": 1.11
+        },
+        {
+          "w": "job",
+          "t": 1.347
+        },
+        {
+          "w": "means",
+          "t": 1.629
+        },
+        {
+          "w": "the",
+          "t": 1.89
+        },
+        {
+          "w": "rent",
+          "t": 2.031
+        },
+        {
+          "w": "paid,",
+          "t": 2.252
+        },
+        {
+          "w": "and",
+          "t": 2.76
+        },
+        {
+          "w": "a",
+          "t": 2.896
+        },
+        {
+          "w": "flat",
+          "t": 3.016
+        },
+        {
+          "w": "of",
+          "t": 3.278
+        },
+        {
+          "w": "your",
+          "t": 3.358
+        },
+        {
+          "w": "own",
+          "t": 3.599
+        },
+        {
+          "w": "at",
+          "t": 3.78
+        },
+        {
+          "w": "last.",
+          "t": 3.861
+        }
+      ]
+    },
+    "interview:1": {
+      "file": "episodes/no-sleep/vo/interview-1-26ce9095.wav",
+      "seconds": 4.895,
+      "text": "The manager smiles. \"Since nobody gets tired anymore, we've made the interview a little longer.\"",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "manager",
+          "t": 0.1
+        },
+        {
+          "w": "smiles.",
+          "t": 0.542
+        },
+        {
+          "w": "\"Since",
+          "t": 1.57
+        },
+        {
+          "w": "nobody",
+          "t": 1.886
+        },
+        {
+          "w": "gets",
+          "t": 2.207
+        },
+        {
+          "w": "tired",
+          "t": 2.467
+        },
+        {
+          "w": "anymore,",
+          "t": 2.828
+        },
+        {
+          "w": "we've",
+          "t": 3.25
+        },
+        {
+          "w": "made",
+          "t": 3.47
+        },
+        {
+          "w": "the",
+          "t": 3.691
+        },
+        {
+          "w": "interview",
+          "t": 3.831
+        },
+        {
+          "w": "a",
+          "t": 4.233
+        },
+        {
+          "w": "little",
+          "t": 4.293
+        },
+        {
+          "w": "longer.\"",
+          "t": 4.534
+        }
+      ]
+    },
+    "interview:2": {
+      "file": "episodes/no-sleep/vo/interview-2-83f7d45c.wav",
+      "seconds": 1.17,
+      "text": "It lasts six *hours*.",
+      "words": [
+        {
+          "w": "It",
+          "t": 0.04
+        },
+        {
+          "w": "lasts",
+          "t": 0.161
+        },
+        {
+          "w": "six",
+          "t": 0.464
+        },
+        {
+          "w": "hours.",
+          "t": 0.747
+        }
+      ]
+    },
+    "interview:3": {
+      "file": "episodes/no-sleep/vo/interview-3-b85fa2c1.wav",
+      "seconds": 2.362,
+      "text": "Then she shakes your hand. You got the job.",
+      "words": [
+        {
+          "w": "Then",
+          "t": 0
+        },
+        {
+          "w": "she",
+          "t": 0.182
+        },
+        {
+          "w": "shakes",
+          "t": 0.363
+        },
+        {
+          "w": "your",
+          "t": 0.646
+        },
+        {
+          "w": "hand.",
+          "t": 0.808
+        },
+        {
+          "w": "You",
+          "t": 1.66
+        },
+        {
+          "w": "got",
+          "t": 1.837
+        },
+        {
+          "w": "the",
+          "t": 1.999
+        },
+        {
+          "w": "job.",
+          "t": 2.12
+        }
+      ]
+    },
+    "contract:0": {
+      "file": "episodes/no-sleep/vo/contract-0-40fd4ec9.wav",
+      "seconds": 5.295,
+      "text": "She slides the contract across the desk. Your shift is four p.m. to eight a.m.",
+      "words": [
+        {
+          "w": "She",
+          "t": 0.04
+        },
+        {
+          "w": "slides",
+          "t": 0.221
+        },
+        {
+          "w": "the",
+          "t": 0.602
+        },
+        {
+          "w": "contract",
+          "t": 0.722
+        },
+        {
+          "w": "across",
+          "t": 1.224
+        },
+        {
+          "w": "the",
+          "t": 1.585
+        },
+        {
+          "w": "desk.",
+          "t": 1.69
+        },
+        {
+          "w": "Your",
+          "t": 2.58
+        },
+        {
+          "w": "shift",
+          "t": 2.828
+        },
+        {
+          "w": "is",
+          "t": 3.189
+        },
+        {
+          "w": "four",
+          "t": 3.36
+        },
+        {
+          "w": "p.m.",
+          "t": 3.61
+        },
+        {
+          "w": "to",
+          "t": 4.52
+        },
+        {
+          "w": "eight",
+          "t": 4.774
+        },
+        {
+          "w": "a.m.",
+          "t": 4.974
+        }
+      ]
+    },
+    "contract:1": {
+      "file": "episodes/no-sleep/vo/contract-1-6eb1c1ef.wav",
+      "seconds": 2.155,
+      "text": "Sixteen hours. Every *day*.",
+      "words": [
+        {
+          "w": "Sixteen",
+          "t": 0.081
+        },
+        {
+          "w": "hours.",
+          "t": 0.584
+        },
+        {
+          "w": "Every",
+          "t": 1.56
+        },
+        {
+          "w": "day.",
+          "t": 1.954
+        }
+      ]
+    },
+    "contract:2": {
+      "file": "episodes/no-sleep/vo/contract-2-d4582480.wav",
+      "seconds": 3.79,
+      "text": "\"Nobody sleeps now,\" she says. \"So nobody needs to go home.\"",
+      "words": [
+        {
+          "w": "\"Nobody",
+          "t": 0.04
+        },
+        {
+          "w": "sleeps",
+          "t": 0.441
+        },
+        {
+          "w": "now,\"",
+          "t": 0.822
+        },
+        {
+          "w": "she",
+          "t": 1.163
+        },
+        {
+          "w": "says.",
+          "t": 1.344
+        },
+        {
+          "w": "\"So",
+          "t": 2.26
+        },
+        {
+          "w": "nobody",
+          "t": 2.547
+        },
+        {
+          "w": "needs",
+          "t": 2.968
+        },
+        {
+          "w": "to",
+          "t": 3.208
+        },
+        {
+          "w": "go",
+          "t": 3.309
+        },
+        {
+          "w": "home.\"",
+          "t": 3.529
+        }
+      ]
+    },
+    "contract:3": {
+      "file": "episodes/no-sleep/vo/contract-3-5af3ce6a.wav",
+      "seconds": 3.597,
+      "text": "The world didn't give you eight free hours. It gave them to your *boss*.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "world",
+          "t": 0.1
+        },
+        {
+          "w": "didn't",
+          "t": 0.342
+        },
+        {
+          "w": "give",
+          "t": 0.603
+        },
+        {
+          "w": "you",
+          "t": 0.764
+        },
+        {
+          "w": "eight",
+          "t": 0.964
+        },
+        {
+          "w": "free",
+          "t": 1.186
+        },
+        {
+          "w": "hours.",
+          "t": 1.407
+        },
+        {
+          "w": "It",
+          "t": 2.39
+        },
+        {
+          "w": "gave",
+          "t": 2.552
+        },
+        {
+          "w": "them",
+          "t": 2.753
+        },
+        {
+          "w": "to",
+          "t": 2.914
+        },
+        {
+          "w": "your",
+          "t": 3.014
+        },
+        {
+          "w": "boss.",
+          "t": 3.175
+        }
+      ]
+    },
+    "birthday:0": {
+      "file": "episodes/no-sleep/vo/birthday-0-5f939e6c.wav",
+      "seconds": 3.537,
+      "text": "And your first shift starts tonight. The night of Theo's birthday dinner.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "your",
+          "t": 0.1
+        },
+        {
+          "w": "first",
+          "t": 0.3
+        },
+        {
+          "w": "shift",
+          "t": 0.543
+        },
+        {
+          "w": "starts",
+          "t": 0.864
+        },
+        {
+          "w": "tonight.",
+          "t": 1.206
+        },
+        {
+          "w": "The",
+          "t": 2.12
+        },
+        {
+          "w": "night",
+          "t": 2.251
+        },
+        {
+          "w": "of",
+          "t": 2.472
+        },
+        {
+          "w": "Theo's",
+          "t": 2.6
+        },
+        {
+          "w": "birthday",
+          "t": 2.92
+        },
+        {
+          "w": "dinner.",
+          "t": 3.336
+        }
+      ]
+    },
+    "birthday:1": {
+      "file": "episodes/no-sleep/vo/birthday-1-15a62267.wav",
+      "seconds": 3.513,
+      "text": "Theo has been your best friend since you were eleven. You promised you'd be there.",
+      "words": [
+        {
+          "w": "Theo",
+          "t": 0
+        },
+        {
+          "w": "has",
+          "t": 0.261
+        },
+        {
+          "w": "been",
+          "t": 0.42
+        },
+        {
+          "w": "your",
+          "t": 0.542
+        },
+        {
+          "w": "best",
+          "t": 0.703
+        },
+        {
+          "w": "friend",
+          "t": 1
+        },
+        {
+          "w": "since",
+          "t": 1.285
+        },
+        {
+          "w": "you",
+          "t": 1.485
+        },
+        {
+          "w": "were",
+          "t": 1.606
+        },
+        {
+          "w": "eleven.",
+          "t": 1.786
+        },
+        {
+          "w": "You",
+          "t": 2.6
+        },
+        {
+          "w": "promised",
+          "t": 2.73
+        },
+        {
+          "w": "you'd",
+          "t": 3.071
+        },
+        {
+          "w": "be",
+          "t": 3.232
+        },
+        {
+          "w": "there.",
+          "t": 3.352
+        }
+      ]
+    },
+    "birthday:2": {
+      "file": "episodes/no-sleep/vo/birthday-2-72c5197e.wav",
+      "seconds": 5.158,
+      "text": "You type, \"Sorry. New job.\" He replies, \"It's fine. Next week.\"",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "type,",
+          "t": 0.14
+        },
+        {
+          "w": "\"Sorry.",
+          "t": 0.59
+        },
+        {
+          "w": "New",
+          "t": 1.51
+        },
+        {
+          "w": "job.\"",
+          "t": 1.786
+        },
+        {
+          "w": "He",
+          "t": 2.6
+        },
+        {
+          "w": "replies,",
+          "t": 2.709
+        },
+        {
+          "w": "\"It's",
+          "t": 3.5
+        },
+        {
+          "w": "fine.",
+          "t": 3.733
+        },
+        {
+          "w": "Next",
+          "t": 4.57
+        },
+        {
+          "w": "week.\"",
+          "t": 4.937
+        }
+      ]
+    },
+    "birthday:3": {
+      "file": "episodes/no-sleep/vo/birthday-3-f26d3954.wav",
+      "seconds": 0.939,
+      "text": "It doesn't *sound* fine.",
+      "words": [
+        {
+          "w": "It",
+          "t": 0.02
+        },
+        {
+          "w": "doesn't",
+          "t": 0.123
+        },
+        {
+          "w": "sound",
+          "t": 0.408
+        },
+        {
+          "w": "fine.",
+          "t": 0.715
+        }
+      ]
+    },
+    "rush:0": {
+      "file": "episodes/no-sleep/vo/rush-0-21c253a1.wav",
+      "seconds": 4.744,
+      "text": "Every company on Earth made the same deal as yours. So the whole city works through the night.",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.06
+        },
+        {
+          "w": "company",
+          "t": 0.342
+        },
+        {
+          "w": "on",
+          "t": 0.764
+        },
+        {
+          "w": "Earth",
+          "t": 0.925
+        },
+        {
+          "w": "made",
+          "t": 1.206
+        },
+        {
+          "w": "the",
+          "t": 1.387
+        },
+        {
+          "w": "same",
+          "t": 1.528
+        },
+        {
+          "w": "deal",
+          "t": 1.829
+        },
+        {
+          "w": "as",
+          "t": 2.111
+        },
+        {
+          "w": "yours.",
+          "t": 2.231
+        },
+        {
+          "w": "So",
+          "t": 3.18
+        },
+        {
+          "w": "the",
+          "t": 3.377
+        },
+        {
+          "w": "whole",
+          "t": 3.498
+        },
+        {
+          "w": "city",
+          "t": 3.779
+        },
+        {
+          "w": "works",
+          "t": 4.08
+        },
+        {
+          "w": "through",
+          "t": 4.35
+        },
+        {
+          "w": "the",
+          "t": 4.523
+        },
+        {
+          "w": "night.",
+          "t": 4.623
+        }
+      ]
+    },
+    "rush:1": {
+      "file": "episodes/no-sleep/vo/rush-1-961c6bf5.wav",
+      "seconds": 2.326,
+      "text": "Three a.m. is now rush hour.",
+      "words": [
+        {
+          "w": "Three",
+          "t": 0
+        },
+        {
+          "w": "a.m.",
+          "t": 0.321
+        },
+        {
+          "w": "is",
+          "t": 1.17
+        },
+        {
+          "w": "now",
+          "t": 1.524
+        },
+        {
+          "w": "rush",
+          "t": 1.805
+        },
+        {
+          "w": "hour.",
+          "t": 2.085
+        }
+      ]
+    },
+    "rush:2": {
+      "file": "episodes/no-sleep/vo/rush-2-b685e97d.wav",
+      "seconds": 5.524,
+      "text": "The gym is full at midnight. The bakery never closes. Dogs get walked five times a night.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "gym",
+          "t": 0.1
+        },
+        {
+          "w": "is",
+          "t": 0.341
+        },
+        {
+          "w": "full",
+          "t": 0.55
+        },
+        {
+          "w": "at",
+          "t": 0.763
+        },
+        {
+          "w": "midnight.",
+          "t": 0.884
+        },
+        {
+          "w": "The",
+          "t": 1.75
+        },
+        {
+          "w": "bakery",
+          "t": 1.888
+        },
+        {
+          "w": "never",
+          "t": 2.37
+        },
+        {
+          "w": "closes.",
+          "t": 2.631
+        },
+        {
+          "w": "Dogs",
+          "t": 3.71
+        },
+        {
+          "w": "get",
+          "t": 4.078
+        },
+        {
+          "w": "walked",
+          "t": 4.259
+        },
+        {
+          "w": "five",
+          "t": 4.65
+        },
+        {
+          "w": "times",
+          "t": 4.982
+        },
+        {
+          "w": "a",
+          "t": 5.303
+        },
+        {
+          "w": "night.",
+          "t": 5.383
+        }
+      ]
+    },
+    "rush:3": {
+      "file": "episodes/no-sleep/vo/rush-3-7c90f8db.wav",
+      "seconds": 4.638,
+      "text": "And rush hour needs coffee. Nobody's tired, but the queue goes round the *block*.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0.02
+        },
+        {
+          "w": "rush",
+          "t": 0.241
+        },
+        {
+          "w": "hour",
+          "t": 0.522
+        },
+        {
+          "w": "needs",
+          "t": 0.843
+        },
+        {
+          "w": "coffee.",
+          "t": 1.124
+        },
+        {
+          "w": "Nobody's",
+          "t": 2.02
+        },
+        {
+          "w": "tired,",
+          "t": 2.47
+        },
+        {
+          "w": "but",
+          "t": 3.14
+        },
+        {
+          "w": "the",
+          "t": 3.253
+        },
+        {
+          "w": "queue",
+          "t": 3.393
+        },
+        {
+          "w": "goes",
+          "t": 3.674
+        },
+        {
+          "w": "round",
+          "t": 3.975
+        },
+        {
+          "w": "the",
+          "t": 4.216
+        },
+        {
+          "w": "block.",
+          "t": 4.317
+        }
+      ]
+    },
+    "rush:4": {
+      "file": "episodes/no-sleep/vo/rush-4-bfd29737.wav",
+      "seconds": 3.625,
+      "text": "Without mornings, coffee is the only way to tell when your day has started.",
+      "words": [
+        {
+          "w": "Without",
+          "t": 0
+        },
+        {
+          "w": "mornings,",
+          "t": 0.32
+        },
+        {
+          "w": "coffee",
+          "t": 1.07
+        },
+        {
+          "w": "is",
+          "t": 1.462
+        },
+        {
+          "w": "the",
+          "t": 1.582
+        },
+        {
+          "w": "only",
+          "t": 1.803
+        },
+        {
+          "w": "way",
+          "t": 2.043
+        },
+        {
+          "w": "to",
+          "t": 2.203
+        },
+        {
+          "w": "tell",
+          "t": 2.343
+        },
+        {
+          "w": "when",
+          "t": 2.584
+        },
+        {
+          "w": "your",
+          "t": 2.724
+        },
+        {
+          "w": "day",
+          "t": 2.91
+        },
+        {
+          "w": "has",
+          "t": 3.125
+        },
+        {
+          "w": "started.",
+          "t": 3.325
+        }
+      ]
+    },
+    "nightbus:0": {
+      "file": "episodes/no-sleep/vo/nightbus-0-7faed9a8.wav",
+      "seconds": 4.232,
+      "text": "Theo's night bus goes past. For years, he was the only one awake at this hour.",
+      "words": [
+        {
+          "w": "Theo's",
+          "t": 0
+        },
+        {
+          "w": "night",
+          "t": 0.301
+        },
+        {
+          "w": "bus",
+          "t": 0.51
+        },
+        {
+          "w": "goes",
+          "t": 0.74
+        },
+        {
+          "w": "past.",
+          "t": 0.983
+        },
+        {
+          "w": "For",
+          "t": 1.97
+        },
+        {
+          "w": "years,",
+          "t": 2.126
+        },
+        {
+          "w": "he",
+          "t": 2.467
+        },
+        {
+          "w": "was",
+          "t": 2.587
+        },
+        {
+          "w": "the",
+          "t": 2.728
+        },
+        {
+          "w": "only",
+          "t": 2.948
+        },
+        {
+          "w": "one",
+          "t": 3.229
+        },
+        {
+          "w": "awake",
+          "t": 3.37
+        },
+        {
+          "w": "at",
+          "t": 3.691
+        },
+        {
+          "w": "this",
+          "t": 3.78
+        },
+        {
+          "w": "hour.",
+          "t": 3.971
+        }
+      ]
+    },
+    "nightbus:1": {
+      "file": "episodes/no-sleep/vo/nightbus-1-a9362b6a.wav",
+      "seconds": 3.415,
+      "text": "He always drives the last bus of the night, so nobody gets left behind.",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "always",
+          "t": 0.1
+        },
+        {
+          "w": "drives",
+          "t": 0.402
+        },
+        {
+          "w": "the",
+          "t": 0.723
+        },
+        {
+          "w": "last",
+          "t": 0.864
+        },
+        {
+          "w": "bus",
+          "t": 1.2
+        },
+        {
+          "w": "of",
+          "t": 1.447
+        },
+        {
+          "w": "the",
+          "t": 1.527
+        },
+        {
+          "w": "night,",
+          "t": 1.647
+        },
+        {
+          "w": "so",
+          "t": 1.949
+        },
+        {
+          "w": "nobody",
+          "t": 2.23
+        },
+        {
+          "w": "gets",
+          "t": 2.632
+        },
+        {
+          "w": "left",
+          "t": 2.853
+        },
+        {
+          "w": "behind.",
+          "t": 3.06
+        }
+      ]
+    },
+    "cat:0": {
+      "file": "episodes/no-sleep/vo/cat-0-b4d6d9c8.wav",
+      "seconds": 2.86,
+      "text": "When you get home at eight, only one of you still sleeps.",
+      "words": [
+        {
+          "w": "When",
+          "t": 0
+        },
+        {
+          "w": "you",
+          "t": 0.101
+        },
+        {
+          "w": "get",
+          "t": 0.222
+        },
+        {
+          "w": "home",
+          "t": 0.383
+        },
+        {
+          "w": "at",
+          "t": 0.584
+        },
+        {
+          "w": "eight,",
+          "t": 0.765
+        },
+        {
+          "w": "only",
+          "t": 1.37
+        },
+        {
+          "w": "one",
+          "t": 1.773
+        },
+        {
+          "w": "of",
+          "t": 1.893
+        },
+        {
+          "w": "you",
+          "t": 1.974
+        },
+        {
+          "w": "still",
+          "t": 2.155
+        },
+        {
+          "w": "sleeps.",
+          "t": 2.437
+        }
+      ]
+    },
+    "cat:1": {
+      "file": "episodes/no-sleep/vo/cat-1-adc4e44b.wav",
+      "seconds": 4.205,
+      "text": "The rule only changed humans. The cat still sleeps sixteen hours a day.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "rule",
+          "t": 0.121
+        },
+        {
+          "w": "only",
+          "t": 0.463
+        },
+        {
+          "w": "changed",
+          "t": 0.744
+        },
+        {
+          "w": "humans.",
+          "t": 1.147
+        },
+        {
+          "w": "The",
+          "t": 2.13
+        },
+        {
+          "w": "cat",
+          "t": 2.273
+        },
+        {
+          "w": "still",
+          "t": 2.555
+        },
+        {
+          "w": "sleeps",
+          "t": 2.857
+        },
+        {
+          "w": "sixteen",
+          "t": 3.199
+        },
+        {
+          "w": "hours",
+          "t": 3.641
+        },
+        {
+          "w": "a",
+          "t": 3.963
+        },
+        {
+          "w": "day.",
+          "t": 4.044
+        }
+      ]
+    },
+    "cat:2": {
+      "file": "episodes/no-sleep/vo/cat-2-e4cc914a.wav",
+      "seconds": 2.144,
+      "text": "Its paws twitch. It's *dreaming*.",
+      "words": [
+        {
+          "w": "Its",
+          "t": 0.02
+        },
+        {
+          "w": "paws",
+          "t": 0.223
+        },
+        {
+          "w": "twitch.",
+          "t": 0.647
+        },
+        {
+          "w": "It's",
+          "t": 1.61
+        },
+        {
+          "w": "dreaming.",
+          "t": 1.861
+        }
+      ]
+    },
+    "cat:3": {
+      "file": "episodes/no-sleep/vo/cat-3-8c8a36e3.wav",
+      "seconds": 2.435,
+      "text": "You try to remember your last dream. You can't.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "try",
+          "t": 0.141
+        },
+        {
+          "w": "to",
+          "t": 0.362
+        },
+        {
+          "w": "remember",
+          "t": 0.463
+        },
+        {
+          "w": "your",
+          "t": 0.845
+        },
+        {
+          "w": "last",
+          "t": 1.026
+        },
+        {
+          "w": "dream.",
+          "t": 1.308
+        },
+        {
+          "w": "You",
+          "t": 2.12
+        },
+        {
+          "w": "can't.",
+          "t": 2.274
+        }
+      ]
+    },
+    "grid:0": {
+      "file": "episodes/no-sleep/vo/grid-0-563f6653.wav",
+      "seconds": 7.002,
+      "text": "And a city that never stops never switches off. Not the offices. Not the signs. Not one streetlight.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "a",
+          "t": 0.14
+        },
+        {
+          "w": "city",
+          "t": 0.241
+        },
+        {
+          "w": "that",
+          "t": 0.522
+        },
+        {
+          "w": "never",
+          "t": 0.702
+        },
+        {
+          "w": "stops",
+          "t": 0.983
+        },
+        {
+          "w": "never",
+          "t": 1.55
+        },
+        {
+          "w": "switches",
+          "t": 1.946
+        },
+        {
+          "w": "off.",
+          "t": 2.388
+        },
+        {
+          "w": "Not",
+          "t": 3
+        },
+        {
+          "w": "the",
+          "t": 3.25
+        },
+        {
+          "w": "offices.",
+          "t": 3.451
+        },
+        {
+          "w": "Not",
+          "t": 4.53
+        },
+        {
+          "w": "the",
+          "t": 4.815
+        },
+        {
+          "w": "signs.",
+          "t": 4.976
+        },
+        {
+          "w": "Not",
+          "t": 5.98
+        },
+        {
+          "w": "one",
+          "t": 6.401
+        },
+        {
+          "w": "streetlight.",
+          "t": 6.601
+        }
+      ]
+    },
+    "grid:1": {
+      "file": "episodes/no-sleep/vo/grid-1-b28d61ca.wav",
+      "seconds": 2.888,
+      "text": "Power stations were built for a world that switched off at night.",
+      "words": [
+        {
+          "w": "Power",
+          "t": 0.02
+        },
+        {
+          "w": "stations",
+          "t": 0.361
+        },
+        {
+          "w": "were",
+          "t": 0.802
+        },
+        {
+          "w": "built",
+          "t": 0.99
+        },
+        {
+          "w": "for",
+          "t": 1.27
+        },
+        {
+          "w": "a",
+          "t": 1.384
+        },
+        {
+          "w": "world",
+          "t": 1.484
+        },
+        {
+          "w": "that",
+          "t": 1.765
+        },
+        {
+          "w": "switched",
+          "t": 2.026
+        },
+        {
+          "w": "off",
+          "t": 2.447
+        },
+        {
+          "w": "at",
+          "t": 2.628
+        },
+        {
+          "w": "night.",
+          "t": 2.748
+        }
+      ]
+    },
+    "grid:2": {
+      "file": "episodes/no-sleep/vo/grid-2-148b4c2c.wav",
+      "seconds": 4.243,
+      "text": "Now they run flat out, all night, every night. Something has to give.",
+      "words": [
+        {
+          "w": "Now",
+          "t": 0.04
+        },
+        {
+          "w": "they",
+          "t": 0.201
+        },
+        {
+          "w": "run",
+          "t": 0.382
+        },
+        {
+          "w": "flat",
+          "t": 0.63
+        },
+        {
+          "w": "out,",
+          "t": 1.006
+        },
+        {
+          "w": "all",
+          "t": 1.36
+        },
+        {
+          "w": "night,",
+          "t": 1.669
+        },
+        {
+          "w": "every",
+          "t": 2.23
+        },
+        {
+          "w": "night.",
+          "t": 2.614
+        },
+        {
+          "w": "Something",
+          "t": 3.32
+        },
+        {
+          "w": "has",
+          "t": 3.781
+        },
+        {
+          "w": "to",
+          "t": 3.982
+        },
+        {
+          "w": "give.",
+          "t": 4.103
+        }
+      ]
+    },
+    "grid:3": {
+      "file": "episodes/no-sleep/vo/grid-3-5306b114.wav",
+      "seconds": 3.064,
+      "text": "The stars are gone. The sky just glows orange.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "stars",
+          "t": 0.121
+        },
+        {
+          "w": "are",
+          "t": 0.484
+        },
+        {
+          "w": "gone.",
+          "t": 0.605
+        },
+        {
+          "w": "The",
+          "t": 1.42
+        },
+        {
+          "w": "sky",
+          "t": 1.572
+        },
+        {
+          "w": "just",
+          "t": 1.995
+        },
+        {
+          "w": "glows",
+          "t": 2.217
+        },
+        {
+          "w": "orange.",
+          "t": 2.701
+        }
+      ]
+    },
+    "grid:4": {
+      "file": "episodes/no-sleep/vo/grid-4-0d9d9c68.wav",
+      "seconds": 5.359,
+      "text": "Under the streetlights, robins start singing at three a.m. They think it's dawn. Every night.",
+      "words": [
+        {
+          "w": "Under",
+          "t": 0.04
+        },
+        {
+          "w": "the",
+          "t": 0.261
+        },
+        {
+          "w": "streetlights,",
+          "t": 0.381
+        },
+        {
+          "w": "robins",
+          "t": 1.17
+        },
+        {
+          "w": "start",
+          "t": 1.586
+        },
+        {
+          "w": "singing",
+          "t": 1.887
+        },
+        {
+          "w": "at",
+          "t": 2.188
+        },
+        {
+          "w": "three",
+          "t": 2.288
+        },
+        {
+          "w": "a.m.",
+          "t": 2.529
+        },
+        {
+          "w": "They",
+          "t": 3.36
+        },
+        {
+          "w": "think",
+          "t": 3.54
+        },
+        {
+          "w": "it's",
+          "t": 3.753
+        },
+        {
+          "w": "dawn.",
+          "t": 3.934
+        },
+        {
+          "w": "Every",
+          "t": 4.73
+        },
+        {
+          "w": "night.",
+          "t": 5.098
+        }
+      ]
+    },
+    "blackouts:0": {
+      "file": "episodes/no-sleep/vo/blackouts-0-b4db6888.wav",
+      "seconds": 3.008,
+      "text": "On day three, the power company gives up keeping everything on.",
+      "words": [
+        {
+          "w": "On",
+          "t": 0.04
+        },
+        {
+          "w": "day",
+          "t": 0.14
+        },
+        {
+          "w": "three,",
+          "t": 0.38
+        },
+        {
+          "w": "the",
+          "t": 0.86
+        },
+        {
+          "w": "power",
+          "t": 0.983
+        },
+        {
+          "w": "company",
+          "t": 1.304
+        },
+        {
+          "w": "gives",
+          "t": 1.644
+        },
+        {
+          "w": "up",
+          "t": 1.905
+        },
+        {
+          "w": "keeping",
+          "t": 2.026
+        },
+        {
+          "w": "everything",
+          "t": 2.427
+        },
+        {
+          "w": "on.",
+          "t": 2.928
+        }
+      ]
+    },
+    "blackouts:1": {
+      "file": "episodes/no-sleep/vo/blackouts-1-88ef8817.wav",
+      "seconds": 3.343,
+      "text": "Every district will go dark for one hour a night, taking turns.",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.06
+        },
+        {
+          "w": "district",
+          "t": 0.342
+        },
+        {
+          "w": "will",
+          "t": 0.745
+        },
+        {
+          "w": "go",
+          "t": 0.906
+        },
+        {
+          "w": "dark",
+          "t": 1.12
+        },
+        {
+          "w": "for",
+          "t": 1.44
+        },
+        {
+          "w": "one",
+          "t": 1.732
+        },
+        {
+          "w": "hour",
+          "t": 1.853
+        },
+        {
+          "w": "a",
+          "t": 2.155
+        },
+        {
+          "w": "night,",
+          "t": 2.256
+        },
+        {
+          "w": "taking",
+          "t": 2.55
+        },
+        {
+          "w": "turns.",
+          "t": 2.961
+        }
+      ]
+    },
+    "blackouts:2": {
+      "file": "episodes/no-sleep/vo/blackouts-2-9865e1cc.wav",
+      "seconds": 5.069,
+      "text": "Yours is tonight at nine. Your office shuts at eight forty-five, so nobody gets stuck inside.",
+      "words": [
+        {
+          "w": "Yours",
+          "t": 0.02
+        },
+        {
+          "w": "is",
+          "t": 0.421
+        },
+        {
+          "w": "tonight",
+          "t": 0.541
+        },
+        {
+          "w": "at",
+          "t": 0.942
+        },
+        {
+          "w": "nine.",
+          "t": 1.062
+        },
+        {
+          "w": "Your",
+          "t": 1.92
+        },
+        {
+          "w": "office",
+          "t": 2.144
+        },
+        {
+          "w": "shuts",
+          "t": 2.444
+        },
+        {
+          "w": "at",
+          "t": 2.705
+        },
+        {
+          "w": "eight",
+          "t": 2.785
+        },
+        {
+          "w": "forty-five,",
+          "t": 2.98
+        },
+        {
+          "w": "so",
+          "t": 3.667
+        },
+        {
+          "w": "nobody",
+          "t": 3.867
+        },
+        {
+          "w": "gets",
+          "t": 4.208
+        },
+        {
+          "w": "stuck",
+          "t": 4.408
+        },
+        {
+          "w": "inside.",
+          "t": 4.668
+        }
+      ]
+    },
+    "blackouts:3": {
+      "file": "episodes/no-sleep/vo/blackouts-3-49725562.wav",
+      "seconds": 2.355,
+      "text": "For the first time all week, you have one free hour.",
+      "words": [
+        {
+          "w": "For",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.081
+        },
+        {
+          "w": "first",
+          "t": 0.24
+        },
+        {
+          "w": "time",
+          "t": 0.463
+        },
+        {
+          "w": "all",
+          "t": 0.684
+        },
+        {
+          "w": "week,",
+          "t": 0.866
+        },
+        {
+          "w": "you",
+          "t": 1.087
+        },
+        {
+          "w": "have",
+          "t": 1.228
+        },
+        {
+          "w": "one",
+          "t": 1.55
+        },
+        {
+          "w": "free",
+          "t": 1.812
+        },
+        {
+          "w": "hour.",
+          "t": 2.114
+        }
+      ]
+    },
+    "blackouts:4": {
+      "file": "episodes/no-sleep/vo/blackouts-4-e2edb82c.wav",
+      "seconds": 3.935,
+      "text": "You text Theo. \"I'm free tonight. I'll be there at twenty past nine.\"",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "text",
+          "t": 0.161
+        },
+        {
+          "w": "Theo.",
+          "t": 0.47
+        },
+        {
+          "w": "\"I'm",
+          "t": 1.22
+        },
+        {
+          "w": "free",
+          "t": 1.446
+        },
+        {
+          "w": "tonight.",
+          "t": 1.687
+        },
+        {
+          "w": "I'll",
+          "t": 2.49
+        },
+        {
+          "w": "be",
+          "t": 2.67
+        },
+        {
+          "w": "there",
+          "t": 2.771
+        },
+        {
+          "w": "at",
+          "t": 2.992
+        },
+        {
+          "w": "twenty",
+          "t": 3.092
+        },
+        {
+          "w": "past",
+          "t": 3.413
+        },
+        {
+          "w": "nine.\"",
+          "t": 3.755
+        }
+      ]
+    },
+    "blackouts:5": {
+      "file": "episodes/no-sleep/vo/blackouts-5-d319335d.wav",
+      "seconds": 2.085,
+      "text": "He sends back one word. \"Fine.\"",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "sends",
+          "t": 0.121
+        },
+        {
+          "w": "back",
+          "t": 0.385
+        },
+        {
+          "w": "one",
+          "t": 0.749
+        },
+        {
+          "w": "word.",
+          "t": 0.951
+        },
+        {
+          "w": "\"Fine.\"",
+          "t": 1.8
+        }
+      ]
+    },
+    "tram:0": {
+      "file": "episodes/no-sleep/vo/tram-0-d8b6d9da.wav",
+      "seconds": 3.816,
+      "text": "Eight fifty. You have one hour, and one best friend to win back.",
+      "words": [
+        {
+          "w": "Eight",
+          "t": 0
+        },
+        {
+          "w": "fifty.",
+          "t": 0.24
+        },
+        {
+          "w": "You",
+          "t": 1.07
+        },
+        {
+          "w": "have",
+          "t": 1.205
+        },
+        {
+          "w": "one",
+          "t": 1.506
+        },
+        {
+          "w": "hour,",
+          "t": 1.647
+        },
+        {
+          "w": "and",
+          "t": 2.25
+        },
+        {
+          "w": "one",
+          "t": 2.53
+        },
+        {
+          "w": "best",
+          "t": 2.711
+        },
+        {
+          "w": "friend",
+          "t": 2.98
+        },
+        {
+          "w": "to",
+          "t": 3.233
+        },
+        {
+          "w": "win",
+          "t": 3.354
+        },
+        {
+          "w": "back.",
+          "t": 3.575
+        }
+      ]
+    },
+    "tram:1": {
+      "file": "episodes/no-sleep/vo/tram-1-898f6598.wav",
+      "seconds": 4.502,
+      "text": "You hop on the tram to Theo's. It's twenty minutes. You'll even be early.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "hop",
+          "t": 0.221
+        },
+        {
+          "w": "on",
+          "t": 0.523
+        },
+        {
+          "w": "the",
+          "t": 0.623
+        },
+        {
+          "w": "tram",
+          "t": 0.764
+        },
+        {
+          "w": "to",
+          "t": 1.065
+        },
+        {
+          "w": "Theo's.",
+          "t": 1.23
+        },
+        {
+          "w": "It's",
+          "t": 2.19
+        },
+        {
+          "w": "twenty",
+          "t": 2.432
+        },
+        {
+          "w": "minutes.",
+          "t": 2.754
+        },
+        {
+          "w": "You'll",
+          "t": 3.68
+        },
+        {
+          "w": "even",
+          "t": 3.939
+        },
+        {
+          "w": "be",
+          "t": 4.161
+        },
+        {
+          "w": "early.",
+          "t": 4.321
+        }
+      ]
+    },
+    "tram:2": {
+      "file": "episodes/no-sleep/vo/tram-2-1e1b1a02.wav",
+      "seconds": 2.24,
+      "text": "You're two stops away when the clock hits nine.",
+      "words": [
+        {
+          "w": "You're",
+          "t": 0
+        },
+        {
+          "w": "two",
+          "t": 0.202
+        },
+        {
+          "w": "stops",
+          "t": 0.464
+        },
+        {
+          "w": "away",
+          "t": 0.848
+        },
+        {
+          "w": "when",
+          "t": 1.171
+        },
+        {
+          "w": "the",
+          "t": 1.312
+        },
+        {
+          "w": "clock",
+          "t": 1.47
+        },
+        {
+          "w": "hits",
+          "t": 1.716
+        },
+        {
+          "w": "nine.",
+          "t": 1.998
+        }
+      ]
+    },
+    "tram:3": {
+      "file": "episodes/no-sleep/vo/tram-3-69e106fd.wav",
+      "seconds": 2.459,
+      "text": "The lights go out, and the tram stops dead in the dark.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "lights",
+          "t": 0.121
+        },
+        {
+          "w": "go",
+          "t": 0.4
+        },
+        {
+          "w": "out,",
+          "t": 0.665
+        },
+        {
+          "w": "and",
+          "t": 0.867
+        },
+        {
+          "w": "the",
+          "t": 0.967
+        },
+        {
+          "w": "tram",
+          "t": 1.108
+        },
+        {
+          "w": "stops",
+          "t": 1.431
+        },
+        {
+          "w": "dead",
+          "t": 1.76
+        },
+        {
+          "w": "in",
+          "t": 1.975
+        },
+        {
+          "w": "the",
+          "t": 2.056
+        },
+        {
+          "w": "dark.",
+          "t": 2.156
+        }
+      ]
+    },
+    "tram:4": {
+      "file": "episodes/no-sleep/vo/tram-4-2c285fe4.wav",
+      "seconds": 4.277,
+      "text": "Everyone climbs out. You brace for shouting, panic, car horns.",
+      "words": [
+        {
+          "w": "Everyone",
+          "t": 0.06
+        },
+        {
+          "w": "climbs",
+          "t": 0.462
+        },
+        {
+          "w": "out.",
+          "t": 0.924
+        },
+        {
+          "w": "You",
+          "t": 1.56
+        },
+        {
+          "w": "brace",
+          "t": 1.747
+        },
+        {
+          "w": "for",
+          "t": 2.028
+        },
+        {
+          "w": "shouting,",
+          "t": 2.229
+        },
+        {
+          "w": "panic,",
+          "t": 2.89
+        },
+        {
+          "w": "car",
+          "t": 3.55
+        },
+        {
+          "w": "horns.",
+          "t": 3.875
+        }
+      ]
+    },
+    "tram:5": {
+      "file": "episodes/no-sleep/vo/tram-5-ed4446ef.wav",
+      "seconds": 3.468,
+      "text": "Instead, it's *quiet*. For the first time in three days.",
+      "words": [
+        {
+          "w": "Instead,",
+          "t": 0
+        },
+        {
+          "w": "it's",
+          "t": 0.77
+        },
+        {
+          "w": "quiet.",
+          "t": 1.002
+        },
+        {
+          "w": "For",
+          "t": 1.88
+        },
+        {
+          "w": "the",
+          "t": 1.985
+        },
+        {
+          "w": "first",
+          "t": 2.15
+        },
+        {
+          "w": "time",
+          "t": 2.406
+        },
+        {
+          "w": "in",
+          "t": 2.706
+        },
+        {
+          "w": "three",
+          "t": 2.86
+        },
+        {
+          "w": "days.",
+          "t": 3.107
+        }
+      ]
+    },
+    "tram:6": {
+      "file": "episodes/no-sleep/vo/tram-6-87bfee26.wav",
+      "seconds": 2.079,
+      "text": "People stop in the middle of the street, and look up.",
+      "words": [
+        {
+          "w": "People",
+          "t": 0
+        },
+        {
+          "w": "stop",
+          "t": 0.303
+        },
+        {
+          "w": "in",
+          "t": 0.626
+        },
+        {
+          "w": "the",
+          "t": 0.706
+        },
+        {
+          "w": "middle",
+          "t": 0.807
+        },
+        {
+          "w": "of",
+          "t": 1.049
+        },
+        {
+          "w": "the",
+          "t": 1.13
+        },
+        {
+          "w": "street,",
+          "t": 1.251
+        },
+        {
+          "w": "and",
+          "t": 1.66
+        },
+        {
+          "w": "look",
+          "t": 1.796
+        },
+        {
+          "w": "up.",
+          "t": 2.018
+        }
+      ]
+    },
+    "tram:7": {
+      "file": "episodes/no-sleep/vo/tram-7-1cb95d62.wav",
+      "seconds": 0.934,
+      "text": "The stars are *back*.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "stars",
+          "t": 0.122
+        },
+        {
+          "w": "are",
+          "t": 0.507
+        },
+        {
+          "w": "back.",
+          "t": 0.649
+        }
+      ]
+    },
+    "tram:8": {
+      "file": "episodes/no-sleep/vo/tram-8-26f50b86.wav",
+      "seconds": 4.784,
+      "text": "You stand there with everyone, much longer than you meant to. Then you walk the last two stops.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "stand",
+          "t": 0.181
+        },
+        {
+          "w": "there",
+          "t": 0.503
+        },
+        {
+          "w": "with",
+          "t": 0.663
+        },
+        {
+          "w": "everyone,",
+          "t": 0.925
+        },
+        {
+          "w": "much",
+          "t": 1.407
+        },
+        {
+          "w": "longer",
+          "t": 1.689
+        },
+        {
+          "w": "than",
+          "t": 2.01
+        },
+        {
+          "w": "you",
+          "t": 2.131
+        },
+        {
+          "w": "meant",
+          "t": 2.252
+        },
+        {
+          "w": "to.",
+          "t": 2.453
+        },
+        {
+          "w": "Then",
+          "t": 3.14
+        },
+        {
+          "w": "you",
+          "t": 3.277
+        },
+        {
+          "w": "walk",
+          "t": 3.438
+        },
+        {
+          "w": "the",
+          "t": 3.739
+        },
+        {
+          "w": "last",
+          "t": 3.86
+        },
+        {
+          "w": "two",
+          "t": 4.141
+        },
+        {
+          "w": "stops.",
+          "t": 4.362
+        }
+      ]
+    },
+    "doorstep:0": {
+      "file": "episodes/no-sleep/vo/doorstep-0-e210d19f.wav",
+      "seconds": 1.9,
+      "text": "You reach Theo's door four minutes late.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "reach",
+          "t": 0.141
+        },
+        {
+          "w": "Theo's",
+          "t": 0.465
+        },
+        {
+          "w": "door",
+          "t": 0.808
+        },
+        {
+          "w": "four",
+          "t": 1.21
+        },
+        {
+          "w": "minutes",
+          "t": 1.435
+        },
+        {
+          "w": "late.",
+          "t": 1.738
+        }
+      ]
+    },
+    "doorstep:1": {
+      "file": "episodes/no-sleep/vo/doorstep-1-0fb7b4c0.wav",
+      "seconds": 4.707,
+      "text": "He looks at his watch. \"Four minutes,\" he says. Then he *explodes*.",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "looks",
+          "t": 0.08
+        },
+        {
+          "w": "at",
+          "t": 0.32
+        },
+        {
+          "w": "his",
+          "t": 0.401
+        },
+        {
+          "w": "watch.",
+          "t": 0.541
+        },
+        {
+          "w": "\"Four",
+          "t": 1.51
+        },
+        {
+          "w": "minutes,\"",
+          "t": 1.783
+        },
+        {
+          "w": "he",
+          "t": 2.58
+        },
+        {
+          "w": "says.",
+          "t": 2.704
+        },
+        {
+          "w": "Then",
+          "t": 3.61
+        },
+        {
+          "w": "he",
+          "t": 3.806
+        },
+        {
+          "w": "explodes.",
+          "t": 3.99
+        }
+      ]
+    },
+    "doorstep:2": {
+      "file": "episodes/no-sleep/vo/doorstep-2-b68e8f36.wav",
+      "seconds": 3.926,
+      "text": "He says you've cancelled on him for years, and this week was the last straw.",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "says",
+          "t": 0.14
+        },
+        {
+          "w": "you've",
+          "t": 0.55
+        },
+        {
+          "w": "cancelled",
+          "t": 0.761
+        },
+        {
+          "w": "on",
+          "t": 1.202
+        },
+        {
+          "w": "him",
+          "t": 1.302
+        },
+        {
+          "w": "for",
+          "t": 1.47
+        },
+        {
+          "w": "years,",
+          "t": 1.642
+        },
+        {
+          "w": "and",
+          "t": 2.31
+        },
+        {
+          "w": "this",
+          "t": 2.484
+        },
+        {
+          "w": "week",
+          "t": 2.724
+        },
+        {
+          "w": "was",
+          "t": 2.964
+        },
+        {
+          "w": "the",
+          "t": 3.145
+        },
+        {
+          "w": "last",
+          "t": 3.265
+        },
+        {
+          "w": "straw.",
+          "t": 3.585
+        }
+      ]
+    },
+    "doorstep:3": {
+      "file": "episodes/no-sleep/vo/doorstep-3-67327b45.wav",
+      "seconds": 3.06,
+      "text": "You should say sorry. Instead, you shout back.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "should",
+          "t": 0.101
+        },
+        {
+          "w": "say",
+          "t": 0.282
+        },
+        {
+          "w": "sorry.",
+          "t": 0.503
+        },
+        {
+          "w": "Instead,",
+          "t": 1.38
+        },
+        {
+          "w": "you",
+          "t": 2.19
+        },
+        {
+          "w": "shout",
+          "t": 2.436
+        },
+        {
+          "w": "back.",
+          "t": 2.77
+        }
+      ]
+    },
+    "doorstep:4": {
+      "file": "episodes/no-sleep/vo/doorstep-4-2796cfd7.wav",
+      "seconds": 2.433,
+      "text": "You say things you don't even mean. So does he.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "say",
+          "t": 0.161
+        },
+        {
+          "w": "things",
+          "t": 0.37
+        },
+        {
+          "w": "you",
+          "t": 0.583
+        },
+        {
+          "w": "don't",
+          "t": 0.704
+        },
+        {
+          "w": "even",
+          "t": 0.905
+        },
+        {
+          "w": "mean.",
+          "t": 1.106
+        },
+        {
+          "w": "So",
+          "t": 1.89
+        },
+        {
+          "w": "does",
+          "t": 2.112
+        },
+        {
+          "w": "he.",
+          "t": 2.273
+        }
+      ]
+    },
+    "doorstep:5": {
+      "file": "episodes/no-sleep/vo/doorstep-5-ae0578e6.wav",
+      "seconds": 3.032,
+      "text": "Neither of you can remember how it started. Neither of you can stop.",
+      "words": [
+        {
+          "w": "Neither",
+          "t": 0.02
+        },
+        {
+          "w": "of",
+          "t": 0.281
+        },
+        {
+          "w": "you",
+          "t": 0.361
+        },
+        {
+          "w": "can",
+          "t": 0.482
+        },
+        {
+          "w": "remember",
+          "t": 0.622
+        },
+        {
+          "w": "how",
+          "t": 0.964
+        },
+        {
+          "w": "it",
+          "t": 1.145
+        },
+        {
+          "w": "started.",
+          "t": 1.265
+        },
+        {
+          "w": "Neither",
+          "t": 2.13
+        },
+        {
+          "w": "of",
+          "t": 2.43
+        },
+        {
+          "w": "you",
+          "t": 2.51
+        },
+        {
+          "w": "can",
+          "t": 2.631
+        },
+        {
+          "w": "stop.",
+          "t": 2.811
+        }
+      ]
+    },
+    "doorstep:6": {
+      "file": "episodes/no-sleep/vo/doorstep-6-37ff4b55.wav",
+      "seconds": 3.416,
+      "text": "He slams the door. Your best friend isn't speaking to you anymore.",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "slams",
+          "t": 0.161
+        },
+        {
+          "w": "the",
+          "t": 0.603
+        },
+        {
+          "w": "door.",
+          "t": 0.723
+        },
+        {
+          "w": "Your",
+          "t": 1.5
+        },
+        {
+          "w": "best",
+          "t": 1.648
+        },
+        {
+          "w": "friend",
+          "t": 1.9
+        },
+        {
+          "w": "isn't",
+          "t": 2.25
+        },
+        {
+          "w": "speaking",
+          "t": 2.471
+        },
+        {
+          "w": "to",
+          "t": 2.833
+        },
+        {
+          "w": "you",
+          "t": 2.933
+        },
+        {
+          "w": "anymore.",
+          "t": 3.094
+        }
+      ]
+    },
+    "lost:0": {
+      "file": "episodes/no-sleep/vo/lost-0-a6758792.wav",
+      "seconds": 3.624,
+      "text": "You walk away, shaking. You don't even know why you were so angry.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "walk",
+          "t": 0.121
+        },
+        {
+          "w": "away,",
+          "t": 0.383
+        },
+        {
+          "w": "shaking.",
+          "t": 0.82
+        },
+        {
+          "w": "You",
+          "t": 1.82
+        },
+        {
+          "w": "don't",
+          "t": 1.933
+        },
+        {
+          "w": "even",
+          "t": 2.134
+        },
+        {
+          "w": "know",
+          "t": 2.316
+        },
+        {
+          "w": "why",
+          "t": 2.557
+        },
+        {
+          "w": "you",
+          "t": 2.859
+        },
+        {
+          "w": "were",
+          "t": 3
+        },
+        {
+          "w": "so",
+          "t": 3.161
+        },
+        {
+          "w": "angry.",
+          "t": 3.423
+        }
+      ]
+    },
+    "lost:1": {
+      "file": "episodes/no-sleep/vo/lost-1-0be0f476.wav",
+      "seconds": 3.426,
+      "text": "Then, at the corner, you stop. You can't remember the way home.",
+      "words": [
+        {
+          "w": "Then,",
+          "t": 0
+        },
+        {
+          "w": "at",
+          "t": 0.47
+        },
+        {
+          "w": "the",
+          "t": 0.581
+        },
+        {
+          "w": "corner,",
+          "t": 0.721
+        },
+        {
+          "w": "you",
+          "t": 1.22
+        },
+        {
+          "w": "stop.",
+          "t": 1.442
+        },
+        {
+          "w": "You",
+          "t": 2.24
+        },
+        {
+          "w": "can't",
+          "t": 2.364
+        },
+        {
+          "w": "remember",
+          "t": 2.564
+        },
+        {
+          "w": "the",
+          "t": 2.885
+        },
+        {
+          "w": "way",
+          "t": 3.005
+        },
+        {
+          "w": "home.",
+          "t": 3.185
+        }
+      ]
+    },
+    "lost:2": {
+      "file": "episodes/no-sleep/vo/lost-2-a4fd9e5d.wav",
+      "seconds": 3.926,
+      "text": "Your own street. The one you've lived on for three years. It's *gone*.",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0
+        },
+        {
+          "w": "own",
+          "t": 0.26
+        },
+        {
+          "w": "street.",
+          "t": 0.461
+        },
+        {
+          "w": "The",
+          "t": 1.25
+        },
+        {
+          "w": "one",
+          "t": 1.422
+        },
+        {
+          "w": "you've",
+          "t": 1.522
+        },
+        {
+          "w": "lived",
+          "t": 1.723
+        },
+        {
+          "w": "on",
+          "t": 1.983
+        },
+        {
+          "w": "for",
+          "t": 2.13
+        },
+        {
+          "w": "three",
+          "t": 2.3
+        },
+        {
+          "w": "years.",
+          "t": 2.564
+        },
+        {
+          "w": "It's",
+          "t": 3.5
+        },
+        {
+          "w": "gone.",
+          "t": 3.686
+        }
+      ]
+    },
+    "brain:0": {
+      "file": "episodes/no-sleep/vo/brain-0-1bacf931.wav",
+      "seconds": 5.122,
+      "text": "By day five, it isn't just you. The whole city is forgetting. And everyone is *angry*.",
+      "words": [
+        {
+          "w": "By",
+          "t": 0
+        },
+        {
+          "w": "day",
+          "t": 0.141
+        },
+        {
+          "w": "five,",
+          "t": 0.42
+        },
+        {
+          "w": "it",
+          "t": 0.97
+        },
+        {
+          "w": "isn't",
+          "t": 1.125
+        },
+        {
+          "w": "just",
+          "t": 1.326
+        },
+        {
+          "w": "you.",
+          "t": 1.587
+        },
+        {
+          "w": "The",
+          "t": 2.32
+        },
+        {
+          "w": "whole",
+          "t": 2.43
+        },
+        {
+          "w": "city",
+          "t": 2.671
+        },
+        {
+          "w": "is",
+          "t": 2.973
+        },
+        {
+          "w": "forgetting.",
+          "t": 3.113
+        },
+        {
+          "w": "And",
+          "t": 4.06
+        },
+        {
+          "w": "everyone",
+          "t": 4.318
+        },
+        {
+          "w": "is",
+          "t": 4.72
+        },
+        {
+          "w": "angry.",
+          "t": 4.921
+        }
+      ]
+    },
+    "brain:1": {
+      "file": "episodes/no-sleep/vo/brain-1-9d327799.wav",
+      "seconds": 4.916,
+      "text": "Fights in shops. Fights on buses. Old friends who suddenly stop speaking.",
+      "words": [
+        {
+          "w": "Fights",
+          "t": 0
+        },
+        {
+          "w": "in",
+          "t": 0.321
+        },
+        {
+          "w": "shops.",
+          "t": 0.482
+        },
+        {
+          "w": "Fights",
+          "t": 1.5
+        },
+        {
+          "w": "on",
+          "t": 1.846
+        },
+        {
+          "w": "buses.",
+          "t": 2.006
+        },
+        {
+          "w": "Old",
+          "t": 3.03
+        },
+        {
+          "w": "friends",
+          "t": 3.351
+        },
+        {
+          "w": "who",
+          "t": 3.692
+        },
+        {
+          "w": "suddenly",
+          "t": 3.872
+        },
+        {
+          "w": "stop",
+          "t": 4.254
+        },
+        {
+          "w": "speaking.",
+          "t": 4.575
+        }
+      ]
+    },
+    "brain:2": {
+      "file": "episodes/no-sleep/vo/brain-2-aadb718d.wav",
+      "seconds": 3.088,
+      "text": "If nobody needs sleep anymore, why are our brains *breaking*?",
+      "words": [
+        {
+          "w": "If",
+          "t": 0.02
+        },
+        {
+          "w": "nobody",
+          "t": 0.18
+        },
+        {
+          "w": "needs",
+          "t": 0.521
+        },
+        {
+          "w": "sleep",
+          "t": 0.782
+        },
+        {
+          "w": "anymore,",
+          "t": 1.123
+        },
+        {
+          "w": "why",
+          "t": 1.87
+        },
+        {
+          "w": "are",
+          "t": 2.085
+        },
+        {
+          "w": "our",
+          "t": 2.246
+        },
+        {
+          "w": "brains",
+          "t": 2.386
+        },
+        {
+          "w": "breaking?",
+          "t": 2.78
+        }
+      ]
+    },
+    "brain:3": {
+      "file": "episodes/no-sleep/vo/brain-3-0559bafc.wav",
+      "seconds": 3.834,
+      "text": "Because the rule took away the *tiredness*. Not the *job* sleep was doing.",
+      "words": [
+        {
+          "w": "Because",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.241
+        },
+        {
+          "w": "rule",
+          "t": 0.361
+        },
+        {
+          "w": "took",
+          "t": 0.642
+        },
+        {
+          "w": "away",
+          "t": 0.863
+        },
+        {
+          "w": "the",
+          "t": 1.104
+        },
+        {
+          "w": "tiredness.",
+          "t": 1.245
+        },
+        {
+          "w": "Not",
+          "t": 2.45
+        },
+        {
+          "w": "the",
+          "t": 2.71
+        },
+        {
+          "w": "job",
+          "t": 2.83
+        },
+        {
+          "w": "sleep",
+          "t": 3.172
+        },
+        {
+          "w": "was",
+          "t": 3.453
+        },
+        {
+          "w": "doing.",
+          "t": 3.633
+        }
+      ]
+    },
+    "brain:4": {
+      "file": "episodes/no-sleep/vo/brain-4-9540db0f.wav",
+      "seconds": 1.965,
+      "text": "Every day, your brain cells make waste.",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.08
+        },
+        {
+          "w": "day,",
+          "t": 0.341
+        },
+        {
+          "w": "your",
+          "t": 0.622
+        },
+        {
+          "w": "brain",
+          "t": 0.802
+        },
+        {
+          "w": "cells",
+          "t": 1.083
+        },
+        {
+          "w": "make",
+          "t": 1.384
+        },
+        {
+          "w": "waste.",
+          "t": 1.604
+        }
+      ]
+    },
+    "brain:5": {
+      "file": "episodes/no-sleep/vo/brain-5-ef2660b9.wav",
+      "seconds": 4.186,
+      "text": "When you sleep, the gaps between them open up, and fluid washes that waste away.",
+      "words": [
+        {
+          "w": "When",
+          "t": 0
+        },
+        {
+          "w": "you",
+          "t": 0.12
+        },
+        {
+          "w": "sleep,",
+          "t": 0.32
+        },
+        {
+          "w": "the",
+          "t": 0.65
+        },
+        {
+          "w": "gaps",
+          "t": 0.781
+        },
+        {
+          "w": "between",
+          "t": 1.142
+        },
+        {
+          "w": "them",
+          "t": 1.462
+        },
+        {
+          "w": "open",
+          "t": 1.723
+        },
+        {
+          "w": "up,",
+          "t": 2.023
+        },
+        {
+          "w": "and",
+          "t": 2.43
+        },
+        {
+          "w": "fluid",
+          "t": 2.664
+        },
+        {
+          "w": "washes",
+          "t": 3.024
+        },
+        {
+          "w": "that",
+          "t": 3.46
+        },
+        {
+          "w": "waste",
+          "t": 3.625
+        },
+        {
+          "w": "away.",
+          "t": 3.966
+        }
+      ]
+    },
+    "brain:6": {
+      "file": "episodes/no-sleep/vo/brain-6-79850404.wav",
+      "seconds": 4.075,
+      "text": "In sleeping mice, scientists watched those gaps open about sixty percent *wider*.",
+      "words": [
+        {
+          "w": "In",
+          "t": 0.02
+        },
+        {
+          "w": "sleeping",
+          "t": 0.201
+        },
+        {
+          "w": "mice,",
+          "t": 0.622
+        },
+        {
+          "w": "scientists",
+          "t": 0.923
+        },
+        {
+          "w": "watched",
+          "t": 1.505
+        },
+        {
+          "w": "those",
+          "t": 1.827
+        },
+        {
+          "w": "gaps",
+          "t": 2.087
+        },
+        {
+          "w": "open",
+          "t": 2.529
+        },
+        {
+          "w": "about",
+          "t": 2.77
+        },
+        {
+          "w": "sixty",
+          "t": 3.031
+        },
+        {
+          "w": "percent",
+          "t": 3.432
+        },
+        {
+          "w": "wider.",
+          "t": 3.834
+        }
+      ]
+    },
+    "brain:7": {
+      "file": "episodes/no-sleep/vo/brain-7-a113a82b.wav",
+      "seconds": 4.584,
+      "text": "Sleep is also when your brain files the day, moving memories into long-term storage.",
+      "words": [
+        {
+          "w": "Sleep",
+          "t": 0.04
+        },
+        {
+          "w": "is",
+          "t": 0.342
+        },
+        {
+          "w": "also",
+          "t": 0.503
+        },
+        {
+          "w": "when",
+          "t": 0.764
+        },
+        {
+          "w": "your",
+          "t": 0.905
+        },
+        {
+          "w": "brain",
+          "t": 1.065
+        },
+        {
+          "w": "files",
+          "t": 1.41
+        },
+        {
+          "w": "the",
+          "t": 1.769
+        },
+        {
+          "w": "day,",
+          "t": 1.89
+        },
+        {
+          "w": "moving",
+          "t": 2.46
+        },
+        {
+          "w": "memories",
+          "t": 2.855
+        },
+        {
+          "w": "into",
+          "t": 3.317
+        },
+        {
+          "w": "long-term",
+          "t": 3.558
+        },
+        {
+          "w": "storage.",
+          "t": 4.101
+        }
+      ]
+    },
+    "brain:8": {
+      "file": "episodes/no-sleep/vo/brain-8-03e3b682.wav",
+      "seconds": 2.391,
+      "text": "And it calms the part of your brain that sounds the alarm.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "it",
+          "t": 0.121
+        },
+        {
+          "w": "calms",
+          "t": 0.241
+        },
+        {
+          "w": "the",
+          "t": 0.583
+        },
+        {
+          "w": "part",
+          "t": 0.703
+        },
+        {
+          "w": "of",
+          "t": 0.904
+        },
+        {
+          "w": "your",
+          "t": 0.984
+        },
+        {
+          "w": "brain",
+          "t": 1.145
+        },
+        {
+          "w": "that",
+          "t": 1.426
+        },
+        {
+          "w": "sounds",
+          "t": 1.627
+        },
+        {
+          "w": "the",
+          "t": 1.969
+        },
+        {
+          "w": "alarm.",
+          "t": 2.11
+        }
+      ]
+    },
+    "brain:9": {
+      "file": "episodes/no-sleep/vo/brain-9-27db13db.wav",
+      "seconds": 4.201,
+      "text": "After just one sleepless night, that alarm reacts about sixty percent more *strongly*.",
+      "words": [
+        {
+          "w": "After",
+          "t": 0.04
+        },
+        {
+          "w": "just",
+          "t": 0.322
+        },
+        {
+          "w": "one",
+          "t": 0.643
+        },
+        {
+          "w": "sleepless",
+          "t": 0.844
+        },
+        {
+          "w": "night,",
+          "t": 1.347
+        },
+        {
+          "w": "that",
+          "t": 1.64
+        },
+        {
+          "w": "alarm",
+          "t": 1.829
+        },
+        {
+          "w": "reacts",
+          "t": 2.211
+        },
+        {
+          "w": "about",
+          "t": 2.613
+        },
+        {
+          "w": "sixty",
+          "t": 2.955
+        },
+        {
+          "w": "percent",
+          "t": 3.277
+        },
+        {
+          "w": "more",
+          "t": 3.659
+        },
+        {
+          "w": "strongly.",
+          "t": 3.86
+        }
+      ]
+    },
+    "brain:10": {
+      "file": "episodes/no-sleep/vo/brain-10-b88a119f.wav",
+      "seconds": 2.938,
+      "text": "That's why Theo exploded. That's why you did too.",
+      "words": [
+        {
+          "w": "That's",
+          "t": 0
+        },
+        {
+          "w": "why",
+          "t": 0.241
+        },
+        {
+          "w": "Theo",
+          "t": 0.54
+        },
+        {
+          "w": "exploded.",
+          "t": 0.86
+        },
+        {
+          "w": "That's",
+          "t": 1.92
+        },
+        {
+          "w": "why",
+          "t": 2.173
+        },
+        {
+          "w": "you",
+          "t": 2.355
+        },
+        {
+          "w": "did",
+          "t": 2.495
+        },
+        {
+          "w": "too.",
+          "t": 2.717
+        }
+      ]
+    },
+    "brain:11": {
+      "file": "episodes/no-sleep/vo/brain-11-2d8c3edd.wav",
+      "seconds": 4.532,
+      "text": "Your brain is a library with no librarian. And the books are piling up on the *floor*.",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0
+        },
+        {
+          "w": "brain",
+          "t": 0.16
+        },
+        {
+          "w": "is",
+          "t": 0.481
+        },
+        {
+          "w": "a",
+          "t": 0.622
+        },
+        {
+          "w": "library",
+          "t": 0.702
+        },
+        {
+          "w": "with",
+          "t": 1.203
+        },
+        {
+          "w": "no",
+          "t": 1.404
+        },
+        {
+          "w": "librarian.",
+          "t": 1.604
+        },
+        {
+          "w": "And",
+          "t": 2.74
+        },
+        {
+          "w": "the",
+          "t": 2.868
+        },
+        {
+          "w": "books",
+          "t": 3.02
+        },
+        {
+          "w": "are",
+          "t": 3.269
+        },
+        {
+          "w": "piling",
+          "t": 3.429
+        },
+        {
+          "w": "up",
+          "t": 3.85
+        },
+        {
+          "w": "on",
+          "t": 3.971
+        },
+        {
+          "w": "the",
+          "t": 4.071
+        },
+        {
+          "w": "floor.",
+          "t": 4.2
+        }
+      ]
+    },
+    "adenosine:0": {
+      "file": "episodes/no-sleep/vo/adenosine-0-03bc5e89.wav",
+      "seconds": 3.688,
+      "text": "So something else is piling up too. A chemical called adenosine.",
+      "words": [
+        {
+          "w": "So",
+          "t": 0.02
+        },
+        {
+          "w": "something",
+          "t": 0.22
+        },
+        {
+          "w": "else",
+          "t": 0.601
+        },
+        {
+          "w": "is",
+          "t": 0.822
+        },
+        {
+          "w": "piling",
+          "t": 0.95
+        },
+        {
+          "w": "up",
+          "t": 1.363
+        },
+        {
+          "w": "too.",
+          "t": 1.49
+        },
+        {
+          "w": "A",
+          "t": 2.27
+        },
+        {
+          "w": "chemical",
+          "t": 2.425
+        },
+        {
+          "w": "called",
+          "t": 2.906
+        },
+        {
+          "w": "adenosine.",
+          "t": 3.147
+        }
+      ]
+    },
+    "adenosine:1": {
+      "file": "episodes/no-sleep/vo/adenosine-1-cb0431bc.wav",
+      "seconds": 4.313,
+      "text": "Every hour you're awake, it builds up in your brain. It's what used to make you sleepy.",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.08
+        },
+        {
+          "w": "hour",
+          "t": 0.341
+        },
+        {
+          "w": "you're",
+          "t": 0.662
+        },
+        {
+          "w": "awake,",
+          "t": 0.883
+        },
+        {
+          "w": "it",
+          "t": 1.33
+        },
+        {
+          "w": "builds",
+          "t": 1.5
+        },
+        {
+          "w": "up",
+          "t": 1.805
+        },
+        {
+          "w": "in",
+          "t": 1.926
+        },
+        {
+          "w": "your",
+          "t": 2.006
+        },
+        {
+          "w": "brain.",
+          "t": 2.166
+        },
+        {
+          "w": "It's",
+          "t": 2.99
+        },
+        {
+          "w": "what",
+          "t": 3.149
+        },
+        {
+          "w": "used",
+          "t": 3.39
+        },
+        {
+          "w": "to",
+          "t": 3.551
+        },
+        {
+          "w": "make",
+          "t": 3.671
+        },
+        {
+          "w": "you",
+          "t": 3.831
+        },
+        {
+          "w": "sleepy.",
+          "t": 3.992
+        }
+      ]
+    },
+    "adenosine:2": {
+      "file": "episodes/no-sleep/vo/adenosine-2-b0a920f4.wav",
+      "seconds": 2.382,
+      "text": "Normally, caffeine keeps you awake by blocking it.",
+      "words": [
+        {
+          "w": "Normally,",
+          "t": 0.04
+        },
+        {
+          "w": "caffeine",
+          "t": 0.505
+        },
+        {
+          "w": "keeps",
+          "t": 0.989
+        },
+        {
+          "w": "you",
+          "t": 1.252
+        },
+        {
+          "w": "awake",
+          "t": 1.433
+        },
+        {
+          "w": "by",
+          "t": 1.736
+        },
+        {
+          "w": "blocking",
+          "t": 1.918
+        },
+        {
+          "w": "it.",
+          "t": 2.321
+        }
+      ]
+    },
+    "adenosine:3": {
+      "file": "episodes/no-sleep/vo/adenosine-3-78754a92.wav",
+      "seconds": 2.973,
+      "text": "The rule switched off the *feeling*. It didn't stop the chemical.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "rule",
+          "t": 0.1
+        },
+        {
+          "w": "switched",
+          "t": 0.362
+        },
+        {
+          "w": "off",
+          "t": 0.703
+        },
+        {
+          "w": "the",
+          "t": 0.844
+        },
+        {
+          "w": "feeling.",
+          "t": 1
+        },
+        {
+          "w": "It",
+          "t": 1.82
+        },
+        {
+          "w": "didn't",
+          "t": 1.989
+        },
+        {
+          "w": "stop",
+          "t": 2.23
+        },
+        {
+          "w": "the",
+          "t": 2.511
+        },
+        {
+          "w": "chemical.",
+          "t": 2.632
+        }
+      ]
+    },
+    "adenosine:4": {
+      "file": "episodes/no-sleep/vo/adenosine-4-6eb1d8e8.wav",
+      "seconds": 2.017,
+      "text": "After five days, it's still *climbing*.",
+      "words": [
+        {
+          "w": "After",
+          "t": 0.04
+        },
+        {
+          "w": "five",
+          "t": 0.33
+        },
+        {
+          "w": "days,",
+          "t": 0.625
+        },
+        {
+          "w": "it's",
+          "t": 1.21
+        },
+        {
+          "w": "still",
+          "t": 1.392
+        },
+        {
+          "w": "climbing.",
+          "t": 1.674
+        }
+      ]
+    },
+    "day6:0": {
+      "file": "episodes/no-sleep/vo/day6-0-23df6af7.wav",
+      "seconds": 3.972,
+      "text": "Day six. Pilots are grounded. Surgeons stop operating.",
+      "words": [
+        {
+          "w": "Day",
+          "t": 0
+        },
+        {
+          "w": "six.",
+          "t": 0.321
+        },
+        {
+          "w": "Pilots",
+          "t": 1.29
+        },
+        {
+          "w": "are",
+          "t": 1.685
+        },
+        {
+          "w": "grounded.",
+          "t": 1.805
+        },
+        {
+          "w": "Surgeons",
+          "t": 2.74
+        },
+        {
+          "w": "stop",
+          "t": 3.23
+        },
+        {
+          "w": "operating.",
+          "t": 3.611
+        }
+      ]
+    },
+    "day6:1": {
+      "file": "episodes/no-sleep/vo/day6-1-fbbc45f2.wav",
+      "seconds": 2.944,
+      "text": "Drivers sit at green lights, trying to remember where they were going.",
+      "words": [
+        {
+          "w": "Drivers",
+          "t": 0
+        },
+        {
+          "w": "sit",
+          "t": 0.444
+        },
+        {
+          "w": "at",
+          "t": 0.645
+        },
+        {
+          "w": "green",
+          "t": 0.746
+        },
+        {
+          "w": "lights,",
+          "t": 1.028
+        },
+        {
+          "w": "trying",
+          "t": 1.492
+        },
+        {
+          "w": "to",
+          "t": 1.774
+        },
+        {
+          "w": "remember",
+          "t": 1.875
+        },
+        {
+          "w": "where",
+          "t": 2.238
+        },
+        {
+          "w": "they",
+          "t": 2.42
+        },
+        {
+          "w": "were",
+          "t": 2.54
+        },
+        {
+          "w": "going.",
+          "t": 2.702
+        }
+      ]
+    },
+    "day6:2": {
+      "file": "episodes/no-sleep/vo/day6-2-7a83635f.wav",
+      "seconds": 4.041,
+      "text": "In nineteen sixty-four, a student stayed awake for eleven days for a science fair.",
+      "words": [
+        {
+          "w": "In",
+          "t": 0.02
+        },
+        {
+          "w": "nineteen",
+          "t": 0.141
+        },
+        {
+          "w": "sixty-four,",
+          "t": 0.563
+        },
+        {
+          "w": "a",
+          "t": 1.45
+        },
+        {
+          "w": "student",
+          "t": 1.568
+        },
+        {
+          "w": "stayed",
+          "t": 1.91
+        },
+        {
+          "w": "awake",
+          "t": 2.151
+        },
+        {
+          "w": "for",
+          "t": 2.46
+        },
+        {
+          "w": "eleven",
+          "t": 2.633
+        },
+        {
+          "w": "days",
+          "t": 2.995
+        },
+        {
+          "w": "for",
+          "t": 3.277
+        },
+        {
+          "w": "a",
+          "t": 3.438
+        },
+        {
+          "w": "science",
+          "t": 3.498
+        },
+        {
+          "w": "fair.",
+          "t": 3.88
+        }
+      ]
+    },
+    "day6:3": {
+      "file": "episodes/no-sleep/vo/day6-3-62b6bf50.wav",
+      "seconds": 2.841,
+      "text": "By the end, he was forgetting words and seeing things that *weren't there*.",
+      "words": [
+        {
+          "w": "By",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.141
+        },
+        {
+          "w": "end,",
+          "t": 0.363
+        },
+        {
+          "w": "he",
+          "t": 0.584
+        },
+        {
+          "w": "was",
+          "t": 0.705
+        },
+        {
+          "w": "forgetting",
+          "t": 0.866
+        },
+        {
+          "w": "words",
+          "t": 1.249
+        },
+        {
+          "w": "and",
+          "t": 1.592
+        },
+        {
+          "w": "seeing",
+          "t": 1.773
+        },
+        {
+          "w": "things",
+          "t": 2.055
+        },
+        {
+          "w": "that",
+          "t": 2.257
+        },
+        {
+          "w": "weren't",
+          "t": 2.398
+        },
+        {
+          "w": "there.",
+          "t": 2.64
+        }
+      ]
+    },
+    "day6:4": {
+      "file": "episodes/no-sleep/vo/day6-4-ff5de38c.wav",
+      "seconds": 3.662,
+      "text": "The whole planet is now on day *six*. And nobody can switch off.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "whole",
+          "t": 0.101
+        },
+        {
+          "w": "planet",
+          "t": 0.302
+        },
+        {
+          "w": "is",
+          "t": 0.664
+        },
+        {
+          "w": "now",
+          "t": 0.785
+        },
+        {
+          "w": "on",
+          "t": 1.026
+        },
+        {
+          "w": "day",
+          "t": 1.147
+        },
+        {
+          "w": "six.",
+          "t": 1.429
+        },
+        {
+          "w": "And",
+          "t": 2.35
+        },
+        {
+          "w": "nobody",
+          "t": 2.596
+        },
+        {
+          "w": "can",
+          "t": 3.038
+        },
+        {
+          "w": "switch",
+          "t": 3.24
+        },
+        {
+          "w": "off.",
+          "t": 3.582
+        }
+      ]
+    },
+    "sheep:0": {
+      "file": "episodes/no-sleep/vo/sheep-0-287a511d.wav",
+      "seconds": 6.075,
+      "text": "People try everything. Counting sheep. Lullabies. The most boring lecture ever recorded.",
+      "words": [
+        {
+          "w": "People",
+          "t": 0
+        },
+        {
+          "w": "try",
+          "t": 0.321
+        },
+        {
+          "w": "everything.",
+          "t": 0.682
+        },
+        {
+          "w": "Counting",
+          "t": 1.65
+        },
+        {
+          "w": "sheep.",
+          "t": 2.045
+        },
+        {
+          "w": "Lullabies.",
+          "t": 2.81
+        },
+        {
+          "w": "The",
+          "t": 4.19
+        },
+        {
+          "w": "most",
+          "t": 4.291
+        },
+        {
+          "w": "boring",
+          "t": 4.59
+        },
+        {
+          "w": "lecture",
+          "t": 5.012
+        },
+        {
+          "w": "ever",
+          "t": 5.494
+        },
+        {
+          "w": "recorded.",
+          "t": 5.694
+        }
+      ]
+    },
+    "sheep:1": {
+      "file": "episodes/no-sleep/vo/sheep-1-ff71da0c.wav",
+      "seconds": 2.276,
+      "text": "Their eyes close. Their brains don't.",
+      "words": [
+        {
+          "w": "Their",
+          "t": 0
+        },
+        {
+          "w": "eyes",
+          "t": 0.222
+        },
+        {
+          "w": "close.",
+          "t": 0.443
+        },
+        {
+          "w": "Their",
+          "t": 1.44
+        },
+        {
+          "w": "brains",
+          "t": 1.612
+        },
+        {
+          "w": "don't.",
+          "t": 2.014
+        }
+      ]
+    },
+    "news:0": {
+      "file": "episodes/no-sleep/vo/news-0-232b537c.wav",
+      "seconds": 3.847,
+      "text": "Then, at noon on day seven, scientists go on every news channel.",
+      "words": [
+        {
+          "w": "Then,",
+          "t": 0.02
+        },
+        {
+          "w": "at",
+          "t": 0.48
+        },
+        {
+          "w": "noon",
+          "t": 0.681
+        },
+        {
+          "w": "on",
+          "t": 1.122
+        },
+        {
+          "w": "day",
+          "t": 1.222
+        },
+        {
+          "w": "seven,",
+          "t": 1.463
+        },
+        {
+          "w": "scientists",
+          "t": 1.94
+        },
+        {
+          "w": "go",
+          "t": 2.57
+        },
+        {
+          "w": "on",
+          "t": 2.765
+        },
+        {
+          "w": "every",
+          "t": 2.96
+        },
+        {
+          "w": "news",
+          "t": 3.306
+        },
+        {
+          "w": "channel.",
+          "t": 3.567
+        }
+      ]
+    },
+    "news:1": {
+      "file": "episodes/no-sleep/vo/news-1-4db6c0fe.wav",
+      "seconds": 2.352,
+      "text": "They've been measuring that chemical in volunteers all week.",
+      "words": [
+        {
+          "w": "They've",
+          "t": 0
+        },
+        {
+          "w": "been",
+          "t": 0.181
+        },
+        {
+          "w": "measuring",
+          "t": 0.322
+        },
+        {
+          "w": "that",
+          "t": 0.683
+        },
+        {
+          "w": "chemical",
+          "t": 0.844
+        },
+        {
+          "w": "in",
+          "t": 1.266
+        },
+        {
+          "w": "volunteers",
+          "t": 1.367
+        },
+        {
+          "w": "all",
+          "t": 1.99
+        },
+        {
+          "w": "week.",
+          "t": 2.14
+        }
+      ]
+    },
+    "news:2": {
+      "file": "episodes/no-sleep/vo/news-2-731873e0.wav",
+      "seconds": 4.426,
+      "text": "Sleep was never *gone*. It's been building up behind the rule, like water behind a dam.",
+      "words": [
+        {
+          "w": "Sleep",
+          "t": 0.04
+        },
+        {
+          "w": "was",
+          "t": 0.32
+        },
+        {
+          "w": "never",
+          "t": 0.521
+        },
+        {
+          "w": "gone.",
+          "t": 0.781
+        },
+        {
+          "w": "It's",
+          "t": 1.58
+        },
+        {
+          "w": "been",
+          "t": 1.76
+        },
+        {
+          "w": "building",
+          "t": 1.923
+        },
+        {
+          "w": "up",
+          "t": 2.303
+        },
+        {
+          "w": "behind",
+          "t": 2.423
+        },
+        {
+          "w": "the",
+          "t": 2.724
+        },
+        {
+          "w": "rule,",
+          "t": 2.844
+        },
+        {
+          "w": "like",
+          "t": 3.26
+        },
+        {
+          "w": "water",
+          "t": 3.485
+        },
+        {
+          "w": "behind",
+          "t": 3.825
+        },
+        {
+          "w": "a",
+          "t": 4.146
+        },
+        {
+          "w": "dam.",
+          "t": 4.206
+        }
+      ]
+    },
+    "news:3": {
+      "file": "episodes/no-sleep/vo/news-3-286c7253.wav",
+      "seconds": 1.267,
+      "text": "And the dam is about to *break*.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.121
+        },
+        {
+          "w": "dam",
+          "t": 0.241
+        },
+        {
+          "w": "is",
+          "t": 0.503
+        },
+        {
+          "w": "about",
+          "t": 0.623
+        },
+        {
+          "w": "to",
+          "t": 0.845
+        },
+        {
+          "w": "break.",
+          "t": 0.98
+        }
+      ]
+    },
+    "news:4": {
+      "file": "episodes/no-sleep/vo/news-4-d5796194.wav",
+      "seconds": 2.564,
+      "text": "Every brain on Earth started this week at the same second.",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.04
+        },
+        {
+          "w": "brain",
+          "t": 0.323
+        },
+        {
+          "w": "on",
+          "t": 0.626
+        },
+        {
+          "w": "Earth",
+          "t": 0.767
+        },
+        {
+          "w": "started",
+          "t": 1.03
+        },
+        {
+          "w": "this",
+          "t": 1.373
+        },
+        {
+          "w": "week",
+          "t": 1.595
+        },
+        {
+          "w": "at",
+          "t": 1.817
+        },
+        {
+          "w": "the",
+          "t": 1.898
+        },
+        {
+          "w": "same",
+          "t": 2.039
+        },
+        {
+          "w": "second.",
+          "t": 2.302
+        }
+      ]
+    },
+    "news:5": {
+      "file": "episodes/no-sleep/vo/news-5-b6f39f49.wav",
+      "seconds": 2.72,
+      "text": "So every brain will hit its limit at the same second.",
+      "words": [
+        {
+          "w": "So",
+          "t": 0.02
+        },
+        {
+          "w": "every",
+          "t": 0.26
+        },
+        {
+          "w": "brain",
+          "t": 0.65
+        },
+        {
+          "w": "will",
+          "t": 0.987
+        },
+        {
+          "w": "hit",
+          "t": 1.18
+        },
+        {
+          "w": "its",
+          "t": 1.35
+        },
+        {
+          "w": "limit",
+          "t": 1.531
+        },
+        {
+          "w": "at",
+          "t": 1.83
+        },
+        {
+          "w": "the",
+          "t": 1.974
+        },
+        {
+          "w": "same",
+          "t": 2.135
+        },
+        {
+          "w": "second.",
+          "t": 2.458
+        }
+      ]
+    },
+    "news:6": {
+      "file": "episodes/no-sleep/vo/news-6-ee654293.wav",
+      "seconds": 5.142,
+      "text": "Their best guess is tonight. Midnight. Exactly seven days after it began.",
+      "words": [
+        {
+          "w": "Their",
+          "t": 0
+        },
+        {
+          "w": "best",
+          "t": 0.161
+        },
+        {
+          "w": "guess",
+          "t": 0.44
+        },
+        {
+          "w": "is",
+          "t": 0.864
+        },
+        {
+          "w": "tonight.",
+          "t": 1.004
+        },
+        {
+          "w": "Midnight.",
+          "t": 1.95
+        },
+        {
+          "w": "Exactly",
+          "t": 3.02
+        },
+        {
+          "w": "seven",
+          "t": 3.736
+        },
+        {
+          "w": "days",
+          "t": 4.078
+        },
+        {
+          "w": "after",
+          "t": 4.459
+        },
+        {
+          "w": "it",
+          "t": 4.7
+        },
+        {
+          "w": "began.",
+          "t": 4.801
+        }
+      ]
+    },
+    "news:7": {
+      "file": "episodes/no-sleep/vo/news-7-6b0f8b80.wav",
+      "seconds": 3.477,
+      "text": "Sleep is coming back. For everyone. All at *once*.",
+      "words": [
+        {
+          "w": "Sleep",
+          "t": 0.08
+        },
+        {
+          "w": "is",
+          "t": 0.442
+        },
+        {
+          "w": "coming",
+          "t": 0.583
+        },
+        {
+          "w": "back.",
+          "t": 0.925
+        },
+        {
+          "w": "For",
+          "t": 1.77
+        },
+        {
+          "w": "everyone.",
+          "t": 1.95
+        },
+        {
+          "w": "All",
+          "t": 2.84
+        },
+        {
+          "w": "at",
+          "t": 3.075
+        },
+        {
+          "w": "once.",
+          "t": 3.256
+        }
+      ]
+    },
+    "drop:0": {
+      "file": "episodes/no-sleep/vo/drop-0-11ca9c0c.wav",
+      "seconds": 2.093,
+      "text": "That sounds like good news. It *isn't*.",
+      "words": [
+        {
+          "w": "That",
+          "t": 0
+        },
+        {
+          "w": "sounds",
+          "t": 0.201
+        },
+        {
+          "w": "like",
+          "t": 0.503
+        },
+        {
+          "w": "good",
+          "t": 0.67
+        },
+        {
+          "w": "news.",
+          "t": 0.906
+        },
+        {
+          "w": "It",
+          "t": 1.8
+        },
+        {
+          "w": "isn't.",
+          "t": 1.952
+        }
+      ]
+    },
+    "drop:1": {
+      "file": "episodes/no-sleep/vo/drop-1-dd82a904.wav",
+      "seconds": 4.218,
+      "text": "After a week awake, nobody will drift off gently. They'll drop wherever they *are*.",
+      "words": [
+        {
+          "w": "After",
+          "t": 0.08
+        },
+        {
+          "w": "a",
+          "t": 0.362
+        },
+        {
+          "w": "week",
+          "t": 0.422
+        },
+        {
+          "w": "awake,",
+          "t": 0.683
+        },
+        {
+          "w": "nobody",
+          "t": 1.24
+        },
+        {
+          "w": "will",
+          "t": 1.607
+        },
+        {
+          "w": "drift",
+          "t": 1.788
+        },
+        {
+          "w": "off",
+          "t": 2.089
+        },
+        {
+          "w": "gently.",
+          "t": 2.27
+        },
+        {
+          "w": "They'll",
+          "t": 3.11
+        },
+        {
+          "w": "drop",
+          "t": 3.294
+        },
+        {
+          "w": "wherever",
+          "t": 3.555
+        },
+        {
+          "w": "they",
+          "t": 3.897
+        },
+        {
+          "w": "are.",
+          "t": 4.158
+        }
+      ]
+    },
+    "drop:2": {
+      "file": "episodes/no-sleep/vo/drop-2-90cfea2d.wav",
+      "seconds": 3.287,
+      "text": "At the wheel. On the stairs. In the middle of the street.",
+      "words": [
+        {
+          "w": "At",
+          "t": 0.04
+        },
+        {
+          "w": "the",
+          "t": 0.14
+        },
+        {
+          "w": "wheel.",
+          "t": 0.261
+        },
+        {
+          "w": "On",
+          "t": 1.06
+        },
+        {
+          "w": "the",
+          "t": 1.202
+        },
+        {
+          "w": "stairs.",
+          "t": 1.323
+        },
+        {
+          "w": "In",
+          "t": 2.35
+        },
+        {
+          "w": "the",
+          "t": 2.485
+        },
+        {
+          "w": "middle",
+          "t": 2.605
+        },
+        {
+          "w": "of",
+          "t": 2.866
+        },
+        {
+          "w": "the",
+          "t": 2.966
+        },
+        {
+          "w": "street.",
+          "t": 3.086
+        }
+      ]
+    },
+    "drop:3": {
+      "file": "episodes/no-sleep/vo/drop-3-62f07b89.wav",
+      "seconds": 3.815,
+      "text": "So the city puts every bus on the road, to get people home before midnight.",
+      "words": [
+        {
+          "w": "So",
+          "t": 0.02
+        },
+        {
+          "w": "the",
+          "t": 0.181
+        },
+        {
+          "w": "city",
+          "t": 0.321
+        },
+        {
+          "w": "puts",
+          "t": 0.61
+        },
+        {
+          "w": "every",
+          "t": 0.92
+        },
+        {
+          "w": "bus",
+          "t": 1.3
+        },
+        {
+          "w": "on",
+          "t": 1.606
+        },
+        {
+          "w": "the",
+          "t": 1.687
+        },
+        {
+          "w": "road,",
+          "t": 1.827
+        },
+        {
+          "w": "to",
+          "t": 2.22
+        },
+        {
+          "w": "get",
+          "t": 2.349
+        },
+        {
+          "w": "people",
+          "t": 2.53
+        },
+        {
+          "w": "home",
+          "t": 2.891
+        },
+        {
+          "w": "before",
+          "t": 3.192
+        },
+        {
+          "w": "midnight.",
+          "t": 3.514
+        }
+      ]
+    },
+    "drop:4": {
+      "file": "episodes/no-sleep/vo/drop-4-cf7b5997.wav",
+      "seconds": 2.631,
+      "text": "And you know Theo. He'll be driving the last one.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "you",
+          "t": 0.141
+        },
+        {
+          "w": "know",
+          "t": 0.281
+        },
+        {
+          "w": "Theo.",
+          "t": 0.57
+        },
+        {
+          "w": "He'll",
+          "t": 1.46
+        },
+        {
+          "w": "be",
+          "t": 1.607
+        },
+        {
+          "w": "driving",
+          "t": 1.707
+        },
+        {
+          "w": "the",
+          "t": 2.069
+        },
+        {
+          "w": "last",
+          "t": 2.169
+        },
+        {
+          "w": "one.",
+          "t": 2.551
+        }
+      ]
+    },
+    "dilemma:0": {
+      "file": "episodes/no-sleep/vo/dilemma-0-989ad59a.wav",
+      "seconds": 4.595,
+      "text": "Eleven thirty p.m. You're at work. Your bed is three kilometres that way.",
+      "words": [
+        {
+          "w": "Eleven",
+          "t": 0.04
+        },
+        {
+          "w": "thirty",
+          "t": 0.44
+        },
+        {
+          "w": "p.m.",
+          "t": 0.742
+        },
+        {
+          "w": "You're",
+          "t": 1.64
+        },
+        {
+          "w": "at",
+          "t": 1.846
+        },
+        {
+          "w": "work.",
+          "t": 1.946
+        },
+        {
+          "w": "Your",
+          "t": 2.79
+        },
+        {
+          "w": "bed",
+          "t": 2.989
+        },
+        {
+          "w": "is",
+          "t": 3.25
+        },
+        {
+          "w": "three",
+          "t": 3.42
+        },
+        {
+          "w": "kilometres",
+          "t": 3.672
+        },
+        {
+          "w": "that",
+          "t": 4.233
+        },
+        {
+          "w": "way.",
+          "t": 4.454
+        }
+      ]
+    },
+    "dilemma:1": {
+      "file": "episodes/no-sleep/vo/dilemma-1-9abcfd15.wav",
+      "seconds": 3.225,
+      "text": "And Theo's last bus ends its run three kilometres the *other* way.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "Theo's",
+          "t": 0.16
+        },
+        {
+          "w": "last",
+          "t": 0.524
+        },
+        {
+          "w": "bus",
+          "t": 0.82
+        },
+        {
+          "w": "ends",
+          "t": 1.209
+        },
+        {
+          "w": "its",
+          "t": 1.411
+        },
+        {
+          "w": "run",
+          "t": 1.572
+        },
+        {
+          "w": "three",
+          "t": 1.85
+        },
+        {
+          "w": "kilometres",
+          "t": 2.116
+        },
+        {
+          "w": "the",
+          "t": 2.681
+        },
+        {
+          "w": "other",
+          "t": 2.842
+        },
+        {
+          "w": "way.",
+          "t": 3.064
+        }
+      ]
+    },
+    "dilemma:2": {
+      "file": "episodes/no-sleep/vo/dilemma-2-3fe34339.wav",
+      "seconds": 1.485,
+      "text": "If he's still at the wheel at midnight...",
+      "words": [
+        {
+          "w": "If",
+          "t": 0
+        },
+        {
+          "w": "he's",
+          "t": 0.1
+        },
+        {
+          "w": "still",
+          "t": 0.281
+        },
+        {
+          "w": "at",
+          "t": 0.542
+        },
+        {
+          "w": "the",
+          "t": 0.63
+        },
+        {
+          "w": "wheel",
+          "t": 0.743
+        },
+        {
+          "w": "at",
+          "t": 1.024
+        },
+        {
+          "w": "midnight...",
+          "t": 1.124
+        }
+      ]
+    },
+    "dilemma:3": {
+      "file": "episodes/no-sleep/vo/dilemma-3-485e8797.wav",
+      "seconds": 3.621,
+      "text": "Your bed, or your best friend? You only have time for one.",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0
+        },
+        {
+          "w": "bed,",
+          "t": 0.181
+        },
+        {
+          "w": "or",
+          "t": 0.81
+        },
+        {
+          "w": "your",
+          "t": 1.026
+        },
+        {
+          "w": "best",
+          "t": 1.187
+        },
+        {
+          "w": "friend?",
+          "t": 1.428
+        },
+        {
+          "w": "You",
+          "t": 2.25
+        },
+        {
+          "w": "only",
+          "t": 2.454
+        },
+        {
+          "w": "have",
+          "t": 2.696
+        },
+        {
+          "w": "time",
+          "t": 2.897
+        },
+        {
+          "w": "for",
+          "t": 3.159
+        },
+        {
+          "w": "one.",
+          "t": 3.501
+        }
+      ]
+    },
+    "run:0": {
+      "file": "episodes/no-sleep/vo/run-0-b7e9a6d9.wav",
+      "seconds": 1.929,
+      "text": "You turn your back on your bed, and you *run*.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "turn",
+          "t": 0.141
+        },
+        {
+          "w": "your",
+          "t": 0.322
+        },
+        {
+          "w": "back",
+          "t": 0.482
+        },
+        {
+          "w": "on",
+          "t": 0.723
+        },
+        {
+          "w": "your",
+          "t": 0.804
+        },
+        {
+          "w": "bed,",
+          "t": 0.944
+        },
+        {
+          "w": "and",
+          "t": 1.46
+        },
+        {
+          "w": "you",
+          "t": 1.567
+        },
+        {
+          "w": "run.",
+          "t": 1.728
+        }
+      ]
+    },
+    "run:1": {
+      "file": "episodes/no-sleep/vo/run-1-c03dbc2c.wav",
+      "seconds": 2.309,
+      "text": "Through streets jammed with people racing the other way.",
+      "words": [
+        {
+          "w": "Through",
+          "t": 0
+        },
+        {
+          "w": "streets",
+          "t": 0.221
+        },
+        {
+          "w": "jammed",
+          "t": 0.643
+        },
+        {
+          "w": "with",
+          "t": 0.944
+        },
+        {
+          "w": "people",
+          "t": 1.09
+        },
+        {
+          "w": "racing",
+          "t": 1.446
+        },
+        {
+          "w": "the",
+          "t": 1.787
+        },
+        {
+          "w": "other",
+          "t": 1.928
+        },
+        {
+          "w": "way.",
+          "t": 2.129
+        }
+      ]
+    },
+    "run:2": {
+      "file": "episodes/no-sleep/vo/run-2-e55af85f.wav",
+      "seconds": 4.105,
+      "text": "Eleven fifty-eight. Theo's bus pulls into the last stop. Empty.",
+      "words": [
+        {
+          "w": "Eleven",
+          "t": 0.04
+        },
+        {
+          "w": "fifty-eight.",
+          "t": 0.48
+        },
+        {
+          "w": "Theo's",
+          "t": 1.46
+        },
+        {
+          "w": "bus",
+          "t": 1.78
+        },
+        {
+          "w": "pulls",
+          "t": 2.063
+        },
+        {
+          "w": "into",
+          "t": 2.363
+        },
+        {
+          "w": "the",
+          "t": 2.543
+        },
+        {
+          "w": "last",
+          "t": 2.663
+        },
+        {
+          "w": "stop.",
+          "t": 2.924
+        },
+        {
+          "w": "Empty.",
+          "t": 3.81
+        }
+      ]
+    },
+    "run:3": {
+      "file": "episodes/no-sleep/vo/run-3-2ae8aedc.wav",
+      "seconds": 2.642,
+      "text": "You hammer on the door, ready for him to shut it in your face.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "hammer",
+          "t": 0.161
+        },
+        {
+          "w": "on",
+          "t": 0.484
+        },
+        {
+          "w": "the",
+          "t": 0.565
+        },
+        {
+          "w": "door,",
+          "t": 0.686
+        },
+        {
+          "w": "ready",
+          "t": 1.049
+        },
+        {
+          "w": "for",
+          "t": 1.3
+        },
+        {
+          "w": "him",
+          "t": 1.432
+        },
+        {
+          "w": "to",
+          "t": 1.573
+        },
+        {
+          "w": "shut",
+          "t": 1.714
+        },
+        {
+          "w": "it",
+          "t": 1.936
+        },
+        {
+          "w": "in",
+          "t": 2.037
+        },
+        {
+          "w": "your",
+          "t": 2.118
+        },
+        {
+          "w": "face.",
+          "t": 2.299
+        }
+      ]
+    },
+    "busdoors:0": {
+      "file": "episodes/no-sleep/vo/busdoors-0-36a2d4ca.wav",
+      "seconds": 3.689,
+      "text": "The doors open. Theo's hands are still on the wheel, the engine running.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "doors",
+          "t": 0.1
+        },
+        {
+          "w": "open.",
+          "t": 0.461
+        },
+        {
+          "w": "Theo's",
+          "t": 1.21
+        },
+        {
+          "w": "hands",
+          "t": 1.504
+        },
+        {
+          "w": "are",
+          "t": 1.825
+        },
+        {
+          "w": "still",
+          "t": 1.945
+        },
+        {
+          "w": "on",
+          "t": 2.206
+        },
+        {
+          "w": "the",
+          "t": 2.286
+        },
+        {
+          "w": "wheel,",
+          "t": 2.386
+        },
+        {
+          "w": "the",
+          "t": 2.92
+        },
+        {
+          "w": "engine",
+          "t": 3.148
+        },
+        {
+          "w": "running.",
+          "t": 3.429
+        }
+      ]
+    },
+    "busdoors:1": {
+      "file": "episodes/no-sleep/vo/busdoors-1-04ca81d8.wav",
+      "seconds": 4.558,
+      "text": "\"I was driving straight to your office,\" he says. \"Soon as the last passenger got off.\"",
+      "words": [
+        {
+          "w": "\"I",
+          "t": 0.02
+        },
+        {
+          "w": "was",
+          "t": 0.12
+        },
+        {
+          "w": "driving",
+          "t": 0.301
+        },
+        {
+          "w": "straight",
+          "t": 0.723
+        },
+        {
+          "w": "to",
+          "t": 1.004
+        },
+        {
+          "w": "your",
+          "t": 1.104
+        },
+        {
+          "w": "office,\"",
+          "t": 1.325
+        },
+        {
+          "w": "he",
+          "t": 1.89
+        },
+        {
+          "w": "says.",
+          "t": 2.028
+        },
+        {
+          "w": "\"Soon",
+          "t": 2.87
+        },
+        {
+          "w": "as",
+          "t": 3.153
+        },
+        {
+          "w": "the",
+          "t": 3.273
+        },
+        {
+          "w": "last",
+          "t": 3.393
+        },
+        {
+          "w": "passenger",
+          "t": 3.695
+        },
+        {
+          "w": "got",
+          "t": 4.197
+        },
+        {
+          "w": "off.\"",
+          "t": 4.397
+        }
+      ]
+    },
+    "busdoors:2": {
+      "file": "episodes/no-sleep/vo/busdoors-2-e895e1b9.wav",
+      "seconds": 3.444,
+      "text": "He kills the engine and checks his watch. \"We're not going to make it home.\"",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "kills",
+          "t": 0.101
+        },
+        {
+          "w": "the",
+          "t": 0.383
+        },
+        {
+          "w": "engine",
+          "t": 0.564
+        },
+        {
+          "w": "and",
+          "t": 0.906
+        },
+        {
+          "w": "checks",
+          "t": 1.067
+        },
+        {
+          "w": "his",
+          "t": 1.349
+        },
+        {
+          "w": "watch.",
+          "t": 1.511
+        },
+        {
+          "w": "\"We're",
+          "t": 2.44
+        },
+        {
+          "w": "not",
+          "t": 2.598
+        },
+        {
+          "w": "going",
+          "t": 2.739
+        },
+        {
+          "w": "to",
+          "t": 2.9
+        },
+        {
+          "w": "make",
+          "t": 2.981
+        },
+        {
+          "w": "it",
+          "t": 3.162
+        },
+        {
+          "w": "home.\"",
+          "t": 3.263
+        }
+      ]
+    },
+    "busdoors:3": {
+      "file": "episodes/no-sleep/vo/busdoors-3-f6d72105.wav",
+      "seconds": 2.302,
+      "text": "He points at the bench by the stop. \"*Sit*.\"",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "points",
+          "t": 0.121
+        },
+        {
+          "w": "at",
+          "t": 0.404
+        },
+        {
+          "w": "the",
+          "t": 0.505
+        },
+        {
+          "w": "bench",
+          "t": 0.626
+        },
+        {
+          "w": "by",
+          "t": 0.888
+        },
+        {
+          "w": "the",
+          "t": 1.03
+        },
+        {
+          "w": "stop.",
+          "t": 1.151
+        },
+        {
+          "w": "\"Sit.\"",
+          "t": 2.05
+        }
+      ]
+    },
+    "busdoors:4": {
+      "file": "episodes/no-sleep/vo/busdoors-4-b0543f6f.wav",
+      "seconds": 2.193,
+      "text": "He says sorry. You say it too.",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "says",
+          "t": 0.141
+        },
+        {
+          "w": "sorry.",
+          "t": 0.624
+        },
+        {
+          "w": "You",
+          "t": 1.51
+        },
+        {
+          "w": "say",
+          "t": 1.71
+        },
+        {
+          "w": "it",
+          "t": 1.891
+        },
+        {
+          "w": "too.",
+          "t": 1.992
+        }
+      ]
+    },
+    "busdoors:5": {
+      "file": "episodes/no-sleep/vo/busdoors-5-395df5f7.wav",
+      "seconds": 2.32,
+      "text": "Neither of you can remember what the fight was even about.",
+      "words": [
+        {
+          "w": "Neither",
+          "t": 0.061
+        },
+        {
+          "w": "of",
+          "t": 0.424
+        },
+        {
+          "w": "you",
+          "t": 0.504
+        },
+        {
+          "w": "can",
+          "t": 0.666
+        },
+        {
+          "w": "remember",
+          "t": 0.827
+        },
+        {
+          "w": "what",
+          "t": 1.17
+        },
+        {
+          "w": "the",
+          "t": 1.311
+        },
+        {
+          "w": "fight",
+          "t": 1.48
+        },
+        {
+          "w": "was",
+          "t": 1.694
+        },
+        {
+          "w": "even",
+          "t": 1.876
+        },
+        {
+          "w": "about.",
+          "t": 2.078
+        }
+      ]
+    },
+    "busdoors:6": {
+      "file": "episodes/no-sleep/vo/busdoors-6-67dc9894.wav",
+      "seconds": 3.074,
+      "text": "Up and down the street, cars pull over, hazard lights blinking.",
+      "words": [
+        {
+          "w": "Up",
+          "t": 0.06
+        },
+        {
+          "w": "and",
+          "t": 0.181
+        },
+        {
+          "w": "down",
+          "t": 0.301
+        },
+        {
+          "w": "the",
+          "t": 0.502
+        },
+        {
+          "w": "street,",
+          "t": 0.623
+        },
+        {
+          "w": "cars",
+          "t": 1.004
+        },
+        {
+          "w": "pull",
+          "t": 1.35
+        },
+        {
+          "w": "over,",
+          "t": 1.607
+        },
+        {
+          "w": "hazard",
+          "t": 1.96
+        },
+        {
+          "w": "lights",
+          "t": 2.391
+        },
+        {
+          "w": "blinking.",
+          "t": 2.69
+        }
+      ]
+    },
+    "midnight:0": {
+      "file": "episodes/no-sleep/vo/midnight-0-02de51d1.wav",
+      "seconds": 5.092,
+      "text": "Midnight. There's no crash. No chaos. The whole city just goes *still*.",
+      "words": [
+        {
+          "w": "Midnight.",
+          "t": 0.04
+        },
+        {
+          "w": "There's",
+          "t": 1.05
+        },
+        {
+          "w": "no",
+          "t": 1.243
+        },
+        {
+          "w": "crash.",
+          "t": 1.403
+        },
+        {
+          "w": "No",
+          "t": 2.4
+        },
+        {
+          "w": "chaos.",
+          "t": 2.666
+        },
+        {
+          "w": "The",
+          "t": 3.74
+        },
+        {
+          "w": "whole",
+          "t": 3.849
+        },
+        {
+          "w": "city",
+          "t": 4.089
+        },
+        {
+          "w": "just",
+          "t": 4.37
+        },
+        {
+          "w": "goes",
+          "t": 4.55
+        },
+        {
+          "w": "still.",
+          "t": 4.791
+        }
+      ]
+    },
+    "midnight:1": {
+      "file": "episodes/no-sleep/vo/midnight-1-a3c77220.wav",
+      "seconds": 5.308,
+      "text": "The buses are parked. Every engine is off. Eight billion people close their eyes together.",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "buses",
+          "t": 0.13
+        },
+        {
+          "w": "are",
+          "t": 0.481
+        },
+        {
+          "w": "parked.",
+          "t": 0.621
+        },
+        {
+          "w": "Every",
+          "t": 1.53
+        },
+        {
+          "w": "engine",
+          "t": 1.963
+        },
+        {
+          "w": "is",
+          "t": 2.263
+        },
+        {
+          "w": "off.",
+          "t": 2.484
+        },
+        {
+          "w": "Eight",
+          "t": 3.11
+        },
+        {
+          "w": "billion",
+          "t": 3.49
+        },
+        {
+          "w": "people",
+          "t": 3.906
+        },
+        {
+          "w": "close",
+          "t": 4.306
+        },
+        {
+          "w": "their",
+          "t": 4.607
+        },
+        {
+          "w": "eyes",
+          "t": 4.807
+        },
+        {
+          "w": "together.",
+          "t": 4.987
+        }
+      ]
+    },
+    "midnight:2": {
+      "file": "episodes/no-sleep/vo/midnight-2-ed8e8a4f.wav",
+      "seconds": 1.824,
+      "text": "And for the first time in a week, you *dream*.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "for",
+          "t": 0.12
+        },
+        {
+          "w": "the",
+          "t": 0.243
+        },
+        {
+          "w": "first",
+          "t": 0.385
+        },
+        {
+          "w": "time",
+          "t": 0.648
+        },
+        {
+          "w": "in",
+          "t": 0.871
+        },
+        {
+          "w": "a",
+          "t": 0.973
+        },
+        {
+          "w": "week,",
+          "t": 1.054
+        },
+        {
+          "w": "you",
+          "t": 1.317
+        },
+        {
+          "w": "dream.",
+          "t": 1.5
+        }
+      ]
+    },
+    "wake:0": {
+      "file": "episodes/no-sleep/vo/wake-0-c339ad72.wav",
+      "seconds": 2.835,
+      "text": "You wake up fourteen hours later, under Theo's driver cap.",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "wake",
+          "t": 0.141
+        },
+        {
+          "w": "up",
+          "t": 0.382
+        },
+        {
+          "w": "fourteen",
+          "t": 0.59
+        },
+        {
+          "w": "hours",
+          "t": 1.025
+        },
+        {
+          "w": "later,",
+          "t": 1.347
+        },
+        {
+          "w": "under",
+          "t": 1.729
+        },
+        {
+          "w": "Theo's",
+          "t": 1.98
+        },
+        {
+          "w": "driver",
+          "t": 2.292
+        },
+        {
+          "w": "cap.",
+          "t": 2.67
+        }
+      ]
+    },
+    "wake:1": {
+      "file": "episodes/no-sleep/vo/wake-1-fce52362.wav",
+      "seconds": 1.81,
+      "text": "And the whole world is waking up *with* you.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.101
+        },
+        {
+          "w": "whole",
+          "t": 0.261
+        },
+        {
+          "w": "world",
+          "t": 0.563
+        },
+        {
+          "w": "is",
+          "t": 0.885
+        },
+        {
+          "w": "waking",
+          "t": 1.046
+        },
+        {
+          "w": "up",
+          "t": 1.408
+        },
+        {
+          "w": "with",
+          "t": 1.529
+        },
+        {
+          "w": "you.",
+          "t": 1.689
+        }
+      ]
+    },
+    "wake:2": {
+      "file": "episodes/no-sleep/vo/wake-2-6b7007e3.wav",
+      "seconds": 2.026,
+      "text": "Those eight hours were never free time.",
+      "words": [
+        {
+          "w": "Those",
+          "t": 0
+        },
+        {
+          "w": "eight",
+          "t": 0.361
+        },
+        {
+          "w": "hours",
+          "t": 0.582
+        },
+        {
+          "w": "were",
+          "t": 0.99
+        },
+        {
+          "w": "never",
+          "t": 1.203
+        },
+        {
+          "w": "free",
+          "t": 1.54
+        },
+        {
+          "w": "time.",
+          "t": 1.765
+        }
+      ]
+    },
+    "wake:3": {
+      "file": "episodes/no-sleep/vo/wake-3-49a43540.wav",
+      "seconds": 2.797,
+      "text": "They were the hours your brain spent keeping you... *you*.",
+      "words": [
+        {
+          "w": "They",
+          "t": 0
+        },
+        {
+          "w": "were",
+          "t": 0.141
+        },
+        {
+          "w": "the",
+          "t": 0.282
+        },
+        {
+          "w": "hours",
+          "t": 0.423
+        },
+        {
+          "w": "your",
+          "t": 0.745
+        },
+        {
+          "w": "brain",
+          "t": 0.926
+        },
+        {
+          "w": "spent",
+          "t": 1.228
+        },
+        {
+          "w": "keeping",
+          "t": 1.55
+        },
+        {
+          "w": "you...",
+          "t": 1.892
+        },
+        {
+          "w": "you.",
+          "t": 2.53
+        }
+      ]
+    },
+    "wake:4": {
+      "file": "episodes/no-sleep/vo/wake-4-36c971db.wav",
+      "seconds": 4.944,
+      "text": "Eight extra hours a day sounded like a superpower. It turns out the superpower was *sleep*.",
+      "words": [
+        {
+          "w": "Eight",
+          "t": 0.02
+        },
+        {
+          "w": "extra",
+          "t": 0.241
+        },
+        {
+          "w": "hours",
+          "t": 0.543
+        },
+        {
+          "w": "a",
+          "t": 0.884
+        },
+        {
+          "w": "day",
+          "t": 0.965
+        },
+        {
+          "w": "sounded",
+          "t": 1.226
+        },
+        {
+          "w": "like",
+          "t": 1.568
+        },
+        {
+          "w": "a",
+          "t": 1.728
+        },
+        {
+          "w": "superpower.",
+          "t": 1.829
+        },
+        {
+          "w": "It",
+          "t": 3
+        },
+        {
+          "w": "turns",
+          "t": 3.175
+        },
+        {
+          "w": "out",
+          "t": 3.537
+        },
+        {
+          "w": "the",
+          "t": 3.71
+        },
+        {
+          "w": "superpower",
+          "t": 3.879
+        },
+        {
+          "w": "was",
+          "t": 4.522
+        },
+        {
+          "w": "sleep.",
+          "t": 4.723
+        }
+      ]
+    },
+    "report:0": {
+      "file": "episodes/no-sleep/vo/report-0-55ab747b.wav",
+      "seconds": 2.238,
+      "text": "Ripple Report. Here's the part that's real.",
+      "words": [
+        {
+          "w": "Ripple",
+          "t": 0.02
+        },
+        {
+          "w": "Report.",
+          "t": 0.323
+        },
+        {
+          "w": "Here's",
+          "t": 1.28
+        },
+        {
+          "w": "the",
+          "t": 1.512
+        },
+        {
+          "w": "part",
+          "t": 1.633
+        },
+        {
+          "w": "that's",
+          "t": 1.83
+        },
+        {
+          "w": "real.",
+          "t": 2.056
+        }
+      ]
+    },
+    "report:1": {
+      "file": "episodes/no-sleep/vo/report-1-657da88d.wav",
+      "seconds": 5.851,
+      "text": "That student from nineteen sixty-four? After his eleven days awake, he slept for almost fifteen hours.",
+      "words": [
+        {
+          "w": "That",
+          "t": 0
+        },
+        {
+          "w": "student",
+          "t": 0.22
+        },
+        {
+          "w": "from",
+          "t": 0.561
+        },
+        {
+          "w": "nineteen",
+          "t": 0.741
+        },
+        {
+          "w": "sixty-four?",
+          "t": 1.162
+        },
+        {
+          "w": "After",
+          "t": 2.34
+        },
+        {
+          "w": "his",
+          "t": 2.625
+        },
+        {
+          "w": "eleven",
+          "t": 2.785
+        },
+        {
+          "w": "days",
+          "t": 3.106
+        },
+        {
+          "w": "awake,",
+          "t": 3.346
+        },
+        {
+          "w": "he",
+          "t": 3.97
+        },
+        {
+          "w": "slept",
+          "t": 4.108
+        },
+        {
+          "w": "for",
+          "t": 4.42
+        },
+        {
+          "w": "almost",
+          "t": 4.629
+        },
+        {
+          "w": "fifteen",
+          "t": 5.03
+        },
+        {
+          "w": "hours.",
+          "t": 5.45
+        }
+      ]
+    },
+    "report:2": {
+      "file": "episodes/no-sleep/vo/report-2-f8e3d075.wav",
+      "seconds": 1.804,
+      "text": "And dolphins never fully fall asleep.",
+      "words": [
+        {
+          "w": "And",
+          "t": 0.02
+        },
+        {
+          "w": "dolphins",
+          "t": 0.162
+        },
+        {
+          "w": "never",
+          "t": 0.649
+        },
+        {
+          "w": "fully",
+          "t": 0.98
+        },
+        {
+          "w": "fall",
+          "t": 1.297
+        },
+        {
+          "w": "asleep.",
+          "t": 1.541
+        }
+      ]
+    },
+    "report:3": {
+      "file": "episodes/no-sleep/vo/report-3-8befcc12.wav",
+      "seconds": 3.089,
+      "text": "They rest one half of their brain at a time, and keep one eye *open*.",
+      "words": [
+        {
+          "w": "They",
+          "t": 0
+        },
+        {
+          "w": "rest",
+          "t": 0.14
+        },
+        {
+          "w": "one",
+          "t": 0.481
+        },
+        {
+          "w": "half",
+          "t": 0.642
+        },
+        {
+          "w": "of",
+          "t": 0.862
+        },
+        {
+          "w": "their",
+          "t": 0.943
+        },
+        {
+          "w": "brain",
+          "t": 1.123
+        },
+        {
+          "w": "at",
+          "t": 1.384
+        },
+        {
+          "w": "a",
+          "t": 1.504
+        },
+        {
+          "w": "time,",
+          "t": 1.565
+        },
+        {
+          "w": "and",
+          "t": 1.986
+        },
+        {
+          "w": "keep",
+          "t": 2.126
+        },
+        {
+          "w": "one",
+          "t": 2.447
+        },
+        {
+          "w": "eye",
+          "t": 2.648
+        },
+        {
+          "w": "open.",
+          "t": 2.888
+        }
+      ]
+    },
+    "report:4": {
+      "file": "episodes/no-sleep/vo/report-4-db389a4d.wav",
+      "seconds": 5.711,
+      "text": "So if sleep vanished, what would break first? The power grid, our memories, or our *friendships*?",
+      "words": [
+        {
+          "w": "So",
+          "t": 0.02
+        },
+        {
+          "w": "if",
+          "t": 0.2
+        },
+        {
+          "w": "sleep",
+          "t": 0.341
+        },
+        {
+          "w": "vanished,",
+          "t": 0.641
+        },
+        {
+          "w": "what",
+          "t": 1.34
+        },
+        {
+          "w": "would",
+          "t": 1.523
+        },
+        {
+          "w": "break",
+          "t": 1.67
+        },
+        {
+          "w": "first?",
+          "t": 1.96
+        },
+        {
+          "w": "The",
+          "t": 2.82
+        },
+        {
+          "w": "power",
+          "t": 2.966
+        },
+        {
+          "w": "grid,",
+          "t": 3.327
+        },
+        {
+          "w": "our",
+          "t": 3.89
+        },
+        {
+          "w": "memories,",
+          "t": 4.088
+        },
+        {
+          "w": "or",
+          "t": 4.82
+        },
+        {
+          "w": "our",
+          "t": 5.03
+        },
+        {
+          "w": "friendships?",
+          "t": 5.18
+        }
+      ]
+    },
+    "report:5": {
+      "file": "episodes/no-sleep/vo/report-5-b1d8c3b4.wav",
+      "seconds": 0.963,
+      "text": "Tell us in the comments.",
+      "words": [
+        {
+          "w": "Tell",
+          "t": 0
+        },
+        {
+          "w": "us",
+          "t": 0.225
+        },
+        {
+          "w": "in",
+          "t": 0.328
+        },
+        {
+          "w": "the",
+          "t": 0.41
+        },
+        {
+          "w": "comments.",
+          "t": 0.512
+        }
+      ]
+    },
+    "end:0": {
+      "file": "episodes/no-sleep/vo/end-0-e1831484.wav",
+      "seconds": 3.41,
+      "text": "Next time: what if you remembered *everything*, and could never forget?",
+      "words": [
+        {
+          "w": "Next",
+          "t": 0.04
+        },
+        {
+          "w": "time:",
+          "t": 0.321
+        },
+        {
+          "w": "what",
+          "t": 0.96
+        },
+        {
+          "w": "if",
+          "t": 1.103
+        },
+        {
+          "w": "you",
+          "t": 1.184
+        },
+        {
+          "w": "remembered",
+          "t": 1.324
+        },
+        {
+          "w": "everything,",
+          "t": 1.846
+        },
+        {
+          "w": "and",
+          "t": 2.47
+        },
+        {
+          "w": "could",
+          "t": 2.648
+        },
+        {
+          "w": "never",
+          "t": 2.849
+        },
+        {
+          "w": "forget?",
+          "t": 3.13
+        }
+      ]
+    }
+  }
+}

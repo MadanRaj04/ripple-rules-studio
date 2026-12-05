@@ -34,6 +34,16 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ episodeId: "gravity-off-24h", captions: true, timing: null }}
           calculateMetadata={calculateEpisodeMetadata}
         />
+        <Composition
+          id="EP03-NoSleep"
+          component={Episode}
+          durationInFrames={300}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={{ episodeId: "no-sleep", captions: true, timing: null }}
+          calculateMetadata={calculateEpisodeMetadata}
+        />
       </Folder>
       <Folder name="Thumbnails">
         <Still

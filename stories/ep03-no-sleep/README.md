@@ -1,7 +1,9 @@
-# EP03 "What If Nobody Ever Needed Sleep?": story draft v3.1 (for review)
+# EP03 "What If Nobody Ever Needed Sleep?": story v3.1 (APPROVED 2026-12-05)
 
-**Status:** third draft plus the v3 review fixes (v3.1), written with `references/story-loop.md` v2.1. Nothing is built yet:
-no episode file, no voice-over.
+**Status:** third draft plus the v3 review fixes (v3.1), written with `references/story-loop.md` v2.1. Approved by the
+review on 2026-12-05 after two polishes (no repeated "cars pull over"; Theo's driver cap planted in
+the `[V]` notes). Built as `remotion/src/episodes/no-sleep.ts` (composition `EP03-NoSleep`): narration
+voiced (457.4 s of narration, runtime 10:00.9), staging next.
 
 - **Script:** `script.md`. It is tagged with the loop steps and with on-screen notes (`[V]`). The clean
   voice-over text is every line without its tags and notes.

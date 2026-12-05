@@ -147,5 +147,6 @@ not an episode.
 
 1. **3D rooms in episodes:** a `stage3d` scene type (room builders plus a shot list) so episode scenes can use
    the 3D stage, with word-anchored camera moves.
-2. **Build EP03** once the user approves the v2 story (voice, word anchors, scenes; 3D rooms where they help).
+2. **Stage EP03.** The story was approved (v3.1) and the narration voiced on 2026-12-05 (runtime 10:00.9). Next come sets,
+   actors and word-anchored actions, with 3D rooms for the interiors (office, tram, bus, news studio).
 3. The next episodes from the idea list in `channel-brand-kit.md`.

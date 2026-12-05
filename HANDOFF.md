@@ -4,7 +4,11 @@ Status:
 - EP02 is voiced (10:08), rendered, limited, upscaled to 4K and uploaded to YouTube. It is not to be
   re-rendered.
 - Since the upload: staging fixes in the engine, and the 3D stage pilot.
-- Next: a `stage3d` scene type for episodes, then story improvements (see `references/project-history.md`).
+- EP03 `no-sleep` ("What If Nobody Ever Needed Sleep?"): story approved (`stories/ep03-no-sleep/`), episode
+  file `src/episodes/no-sleep.ts` scaffolded from the script (35 scenes, 134 lines, narration only), voiced 2026-12-05: 457.4 s of narration, runtime 10:00.9,
+  same voice settings as EP02. Alignment is clean; the 10 takes scoring 84–92% were checked with Whisper and
+  were all word-perfect.
+- Next: stage EP03 (sets, actors, word-anchored actions; a `stage3d` scene type for its interiors).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done

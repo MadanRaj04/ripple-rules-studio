@@ -37,6 +37,7 @@ Other providers: `voicestudio` (the local VoiceStudio app), `sapi` (Windows plac
 | `CharacterSheet` | Pip model sheet: all poses, expressions, cast |
 | `EP02-GravityOff24h` | EP02 "What If Earth's Gravity Switched Off for 24 Hours?" (10:08, uploaded) |
 | `Thumb-GravityOff24h` | EP02 thumbnail |
+| `EP03-NoSleep` | EP03 "What If Nobody Ever Needed Sleep?" (narration voiced; staging in progress) |
 | `Pilot25D` | 24 s test of the 3D stage (Dev folder): fly-in, 3/4 orbit, close-up with DOF, crane |
 
 ## Making a new episode

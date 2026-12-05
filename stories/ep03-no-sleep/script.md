@@ -1,4 +1,4 @@
-# EP03 "What If Nobody Ever Needed Sleep?" (tagged script, draft v3.1)
+# EP03 "What If Nobody Ever Needed Sleep?" (tagged script, v3.1, APPROVED 2026-12-05)
 
 v3 follows the review of v2 and `story-loop.md` v2 (long-form rules):
 - **Six main loops of 60–110 s** instead of 13 thirty-second loops. The fight, the dilemma and the ending get
@@ -69,7 +69,7 @@ The gym is full at midnight. The bakery never closes. Dogs get walked five times
 [V] A coffee shop at 4 a.m., with a queue round the block.
 And rush hour needs coffee. Nobody's tired, but the queue goes round the *block*.
 Without mornings, coffee is the only way to tell when your day has started.
-[V] A night bus glides past, packed; Theo at the wheel.
+[V] A night bus glides past, packed; Theo at the wheel in his driver cap (plant: the cap pays off in the last shot).
 Theo's night bus goes past. For years, he was the only one awake at this hour.
 He always drives the last bus of the night, so nobody gets left behind.
 [V] 8 a.m., back home: the cat, curled on Pip's unused bed, twitches in its sleep.
@@ -182,6 +182,7 @@ You turn your back on your bed, and you *run*.
 Through streets jammed with people racing the other way.
 Eleven fifty-eight. Theo's bus pulls into the last stop. Empty.
 You hammer on the door, ready for him to shut it in your face.
+[V] The bus doors fold open: Theo at the wheel in his driver cap.
 [HEAD FAKE] The doors open. Theo's hands are still on the wheel, the engine running.
 "I was driving straight to your office," he says. "Soon as the last passenger got off."
 [V] HUD: `11:59 PM`. Theo kills the engine.
@@ -194,7 +195,7 @@ Up and down the street, cars pull over, hazard lights blinking.
 [BIG QUESTION (implied): what happens when eight billion brains switch off at once?]
 [V] Midnight. Wide of the city: traffic stops, music stops, every window goes still. Pip and Theo on the bench, heads tipping together.
 [HEAD FAKE] Midnight. There's no crash. No chaos. The whole city just goes *still*.
-The buses are parked. The cars have pulled over. Eight billion people close their eyes together.
+The buses are parked. Every engine is off. Eight billion people close their eyes together.
 And for the first time in a week, you *dream*.
 [V] HUD: `HOURS ASLEEP 14`. Afternoon light. Theo's driver cap over Pip's face; the city waking up all at once.
 [RE-HOOK] You wake up fourteen hours later, under Theo's driver cap.

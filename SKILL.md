@@ -66,7 +66,7 @@ ripple-rules-studio/
 
 Work inside `remotion/`. Do the steps in order; each one has a check.
 
-0. **Story first:** draft the script with `references/story-loop.md` into `stories/<ep-id>/` (loop map, tagged script, honesty notes) and get the user's approval before building anything.
+0. **Story first:** draft the script with `references/story-loop.md` into `stories/<ep-id>/` (loop map, tagged script, honesty notes) and get the user's approval before building anything. Once it's approved, generate the episode file's `lines` from `script.md` (every voiced line once, in order; split scenes at the `[V]` notes) with a small Node script, so no line is retyped by hand. Voice it, then stage. From then on, edit a line in both files.
 1. **Pick the rule** and the angle. Read `references/writing-guide.md`. Decide the one physical/social consequence that carries the episode, plus a real science fact for the Ripple Report. Check the fact.
 2. **Write the narration** as scenes → lines (one short sentence per line, second person, present tense). Follow the 9-beat structure in the writing guide. Audience is teens and adults, not kids. A full episode is at least 7 min, target 8–10 (about 1,200–1,550 words); a Short is 45–60 s, only when asked.
 3. **Author the episode** as `src/episodes/<id>.ts` (copy `gravity-off.ts` as the template), then register it in `src/episodes/index.ts` and add a `<Composition>` block in `src/Root.tsx` (copy EP01; set `id` and `episodeId`). Use only poses, expressions, looks, sets, props and overlays that exist (see `references/episode-format.md`); anchor every visual to narration with `"L<n>"` anchors, never raw seconds, so VO edits don't break sync.

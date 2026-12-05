@@ -172,7 +172,12 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 - **VoxCPM2 on the 8 GB RTX 3070:**
   - close VoiceStudio first, since only one TTS model fits;
   - keep context at 1024 and KV blocks at 32;
-  - exit code 3221225477 means the KV cache ran out.
+  - exit code 3221225477 means the KV cache ran out;
+  - `OSError: The paging file is too small (os error 1455)` while loading the model means Windows ran out of
+    commit memory (RAM plus page file; 16 GB RAM, 16 GB page file). No takes are lost. Close heavy apps
+    (Chrome tabs, Photos) and re-run, which resumes. Check first with `Get-CimInstance
+    Win32_OperatingSystem` (`FreeVirtualMemory`); keep about 8 GB free. Hit on the first EP03 voice run
+    (2026-12-05).
 
 ## House rules
 
