@@ -27,6 +27,8 @@ export type Actor3Key = {
   z?: number;
   /** direction the body faces, degrees: 0 = away from the default camera (+z), 180 = toward it, 90 = +x */
   yaw?: number;
+  /** lean back from upright about the hip, degrees: 90 = lying flat on the back (in a bed) */
+  tilt?: number;
   pose?: PoseName;
   expr?: ExpressionName;
   motion?: Motion;
@@ -42,6 +44,12 @@ export type Actor3 = {
    *  be over the seat, not in front of it. Default: the height that puts the feet flat on the floor (about
    *  86 for adults, a sofa cushion). */
   seatY?: number;
+  /** hip height when lying (tilt 90): the top of a mattress, about 62 for a bed */
+  bedY?: number;
+  /** height of the floor under the actor (a lawn below a window); default 0 */
+  ground?: number;
+  /** draw only the head (the body is under a duvet) */
+  headOnly?: boolean;
 };
 
 /** the seated pose on the 3D stage: a slight forward lean, thighs sloping gently down to the knee (a person
@@ -49,7 +57,7 @@ export type Actor3 = {
 const SIT3 = { ...POSES.sit, lean: 6, hB: 72, kB: -76, hF: 70, kF: -73 };
 const poseOf = (n: PoseName) => (n === "sit" ? SIT3 : POSES[n]);
 
-const num = (keys: Actor3Key[], k: "x" | "z" | "yaw", t: number, dflt: number) => {
+const num = (keys: Actor3Key[], k: "x" | "z" | "yaw" | "tilt", t: number, dflt: number) => {
   const ks = keys.filter((q) => q[k] !== undefined).map((q) => [q.t, q[k] as number, q.ease] as [number, number, Ease?]);
   return ks.length ? track(t, ks) : dflt;
 };
@@ -125,7 +133,11 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const standHip = Math.max(sk.footB.y, sk.footF.y);
   const sitSk = solve(SIT3, false, L);
   const seatHip = a.seatY ?? Math.max(sitSk.footB.y, sitSk.footF.y);
-  const hipY = (standHip + (seatHip - standHip) * sitK) * s;
+  const tilt = num(a.keys, "tilt", t, 0);
+  const lieK = Math.max(0, Math.min(1, Math.abs(tilt) / 90));
+  const g0 = a.ground ?? 0;
+  const hipY0 = (standHip + (seatHip - standHip) * sitK) * s;
+  const hipY = g0 + hipY0 + ((a.bedY ?? 62) - hipY0) * lieK;
   const ry = (yaw * Math.PI) / 180;
   const f: V3 = [Math.sin(ry), 0, Math.cos(ry)]; // forward
   const r: V3 = [Math.cos(ry), 0, -Math.sin(ry)]; // the body's right
@@ -173,13 +185,27 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
       pts.elB = lerp3(pts.elB, rb.elbow, sitK);
       pts.haB = lerp3(pts.haB, rb.hand, sitK);
     }
+    // lying back: the whole skeleton turns about the hip on the body's left-right axis (up tips to -forward)
+    if (tilt) {
+      const th = (tilt * Math.PI) / 180;
+      const k: V3 = mul(r, -1);
+      const c = Math.cos(th);
+      const sn = Math.sin(th);
+      const piv = pts.hip;
+      for (const key of Object.keys(pts) as (keyof typeof pts)[]) {
+        const v = sub(pts[key], piv);
+        const kv = cross(k, v);
+        const kd = dot(k, v) * (1 - c);
+        pts[key] = add(piv, add(add(mul(v, c), mul(kv, sn)), mul(k, kd)));
+      }
+    }
     return pts;
   };
 
   // the space the body takes up, for the stage's depth sort against furniture (head kept slim in depth so a
   // sitter's head doesn't count as "inside" the sofa back)
   const bp = build(1);
-  const lo: V3 = [Infinity, 0, Infinity];
+  const lo: V3 = [Infinity, g0, Infinity];
   const hi: V3 = [-Infinity, -Infinity, -Infinity];
   for (const [key, q] of Object.entries(bp)) {
     const m = key === "headC" ? L.headR * s : 14 * s;
@@ -196,7 +222,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     bias: 40,
     bounds: [lo, hi],
     draw: [
-      floorEllipse(x + f[0] * 34 * sitK, z + f[2] * 34 * sitK, 50 * s, 32 * s, "#1A1410", 0.3),
+      floorEllipse(x + f[0] * 34 * sitK, z + f[2] * 34 * sitK, 50 * s, 32 * s, "#1A1410", 0.3 * (1 - lieK), g0 + 0.5),
       {
         kind: "custom",
         render: (B: Basis) => {
@@ -406,6 +432,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
                 seed={seed}
                 grounded={false}
                 turn={turn}
+                away={Math.max(0, Math.min(1, (fz - 0.15) / 0.5))}
                 joints={joints}
                 light={light && side ? { side, color: light.color, strength: light.strength ?? 0.8 } : null}
                 life={{ blink: blinkAmount(t, seed), look: saccade(t, seed) }}
@@ -415,7 +442,9 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
 
           /* the layer order (see the note at the top) */
           let order: React.ReactNode[];
-          if (front && seated) {
+          if (a.headOnly) {
+            order = [head];
+          } else if (front && seated) {
             const splitFar = sideways > 0.55; // turned well away: the far shoulder is behind the body
             order = [
               hood,

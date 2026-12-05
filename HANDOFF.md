@@ -8,10 +8,25 @@ Status:
   file `src/episodes/no-sleep.ts` scaffolded from the script (35 scenes, 134 lines, narration only), voiced 2026-12-05: 457.4 s of narration, runtime 10:00.9,
   same voice settings as EP02. Alignment is clean; the 10 takes scoring 84–92% were checked with Whisper and
   were all word-perfect.
-- Next: stage EP03 (sets, actors, word-anchored actions; a `stage3d` scene type for its interiors).
+- EP03 staging in progress: the `stage3d` scene type is built, with two rooms (bedroom, office). Staged: the cold
+  open (awake, window, teaser, rule) and Part 1 "The Job" (interview, contract, birthday), checked in
+  stills. All other scenes are still narration-only placeholders.
+- Next: rooms and staging for Part 2 on (street at night, tram, Theo's doorstep, brain diagram, news studio,
+  bus stop), then rebuild the teaser montage from the later shots (the midnight bus clock).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done
+- **`stage3d` scene type + EP03 opening (2026-12-05).** `SceneSpec.stage3d = { room, cam, actors, handheld }`
+  renders `src/stage3d/SceneStage.tsx` in place of the 2D world; HUD, overlays, inserts, captions and audio
+  are unchanged. Camera keys are word-anchored (`sampleCam3`: each move eases with the key it ends on,
+  `cut: true` holds then jumps, `focus`/`blur` give DOF); a hand-held sway is layered on (`handheld`, 0 to
+  turn it off); the 2D `cam.zoom` (punches, retention creep) narrows the fov. Rooms live in
+  `src/stage3d/rooms/` (`kit.ts`: `shell`, `cityBand`, `solid`, `item`; `bedroom.tsx`: window to a lit city
+  and a neighbour mowing at 3 a.m., options `tod`, `curtain`, `clock`, `neighbour`; `office.tsx`: wall clock
+  `hour` for time-lapses, `contract`, `phone`, marks in its header). The 3D rig gained `tilt` (lying down),
+  `bedY`, `ground`, `headOnly`, and passes `away` to StickFigure so the back of a head shows no face.
+  New: `manager` look, `paper` insert (a document with a circled clause), the rule card stacks long values.
+  Helpers: `scripts/check-anchors.mjs` and `scripts/frames.mjs` (see Test helpers).
 - **2.5D stage + pilot (2026-12-05).** `remotion/src/stage3d/stage.tsx` is a true perspective renderer for flat-
   coloured 3D sets: camera with position, yaw, pitch, fov; near-plane clipping (the camera can fly through a
   window); back-face culling and one-light flat shading; boxes, quads with holes (windows), floor ellipses;
@@ -202,6 +217,9 @@ Status:
 ## Test helpers
 - `node scripts/stills.mjs <CompositionId> <outDir> <frame...> [--scale=0.5]`: single PNG frames for checks.
 - `node scripts/runtime.mjs <episodeId>`: scene start times and the total runtime as rendered.
+- `node scripts/check-anchors.mjs <episodeId> [--scene=id]`: resolves every `at`/`until`/`from` (montage
+  slices against the scene they show); fails on misspelled words, missing lines, times past the scene end.
+- `node scripts/frames.mjs <episodeId> scene@anchor ...`: episode frame numbers for stills.mjs.
 
 ## Rendering on a cloud / offline machine
 Remotion normally downloads its own Chrome. If it can't, pass an installed one:

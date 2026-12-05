@@ -46,6 +46,8 @@ export type StickFigureProps = {
   joints?: Joints;
   /** draw only the head (face, hair, cap): the 3D stage draws the body itself (stage3d/actor3d) */
   part?: "all" | "head";
+  /** 0 = the face is toward the camera … 1 = the camera sees the back of the head (the face fades out) */
+  away?: number;
 };
 
 export type Joints = Record<"hip" | "neck" | "shoulder" | "headC" | "elbowB" | "handB" | "elbowF" | "handF" | "kneeB" | "footB" | "kneeF" | "footF" | "shoulderB" | "shoulderF" | "hipB" | "hipF", { x: number; y: number }>;
@@ -128,6 +130,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   turn = 0,
   joints,
   part = "all",
+  away,
 }) => {
   const uid = useId().replace(/:/g, "");
   const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
@@ -576,6 +579,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   // in front, or the hand vanishes and the figure reads as armless.
   const armBehindHead = !fists?.F && (overFace(sk, sk.handF, R) || overFace(sk, lerpPt(sk.elbowF, sk.handF, 0.5), R));
 
+  const faceOp = Math.max(0, Math.min(1, (0.62 - (away ?? 0)) / 0.24));
   const head = (
       <g transform={`translate(${f2(headC.x)} ${f2(headC.y)}) rotate(${f2(headAngle)}) scale(${f2(1 + (life?.pop ?? 0) * 0.07)} ${f2(1 + (life?.pop ?? 0) * 0.04)})`}>
         <defs>
@@ -590,6 +594,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
         <circle r={R} fill={`url(#${gid})`} />
         {rimArc ? <path d={rimArc} stroke={light!.color} strokeOpacity={(light!.strength ?? 0.9) * 0.9} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
         {hairFront}
+        <g opacity={faceOp}>
         {look.blush ? (
           <g fill={look.headShade} opacity={0.55}>
             <ellipse cx={fx - 26} cy={10} rx={7} ry={4} />
@@ -600,6 +605,8 @@ export const StickFigure: React.FC<StickFigureProps> = ({
         {eyes.map(renderBrow)}
         {mouth}
         {face.sweat ? <path d="M 40 -22 q 6 10 0 14 q -6 -4 0 -14 Z" fill="#BDEFFF" opacity={0.9} /> : null}
+        </g>
+        {faceOp < 1 ? <g opacity={1 - faceOp}>{hairBack}</g> : null}
         {accessory}
       </g>
   );

@@ -96,7 +96,7 @@ export const LOOKS = {
     ...SKIN.deep,
     hair: "bun",
     hairColor: w.graphite,
-    outfit: { top: "dress", topColor: w.plum, bottom: "none", bottomColor: w.plum, shoes: w.ink, accent: w.mustard, longSleeves: false },
+    outfit: { top: "dress", topColor: w.rust, bottom: "none", bottomColor: w.rust, shoes: w.ink, accent: w.mustard, longSleeves: false },
     size: 0.98,
   },
   kid: {
@@ -107,6 +107,14 @@ export const LOOKS = {
     outfit: { top: "tee", topColor: w.mustard, bottom: "shorts", bottomColor: w.slate, shoes: w.bone, accent: w.bone },
     size: 0.8,
     build: "kid",
+  },
+  /** EP03: the manager who hires you (night-shift company) */
+  manager: {
+    ...extraBase,
+    ...SKIN.tan,
+    hair: "long",
+    hairColor: w.ink,
+    outfit: { top: "suit", topColor: w.teal, bottom: "pants", bottomColor: w.graphite, shoes: w.ink, accent: w.bone, longSleeves: true },
   },
   scientist: {
     ...extraBase,
@@ -146,7 +154,7 @@ export const LOOKS = {
     accessory: "headphones",
     accessoryColor: w.ink,
     hair: "bob",
-    hairColor: w.plum,
+    hairColor: w.rust,
     outfit: { top: "tee", topColor: w.teal, bottom: "shorts", bottomColor: w.ink, shoes: w.bone, accent: w.bone },
   },
   dad: {
@@ -176,7 +184,7 @@ export type LookName = keyof typeof LOOKS;
 /** Deterministic outfit generator for crowds: same seed → same clothes. */
 export const crowdOutfit = (seed: number): Outfit => {
   const tops: Top[] = ["tee", "hoodie", "jacket", "sweater", "dress", "coat", "vest"];
-  const cols = [w.slate, w.denim, w.plum, w.sage, w.sand, w.teal, w.lilac, w.mustard, w.graphite, w.navy];
+  const cols = [w.slate, w.denim, w.rust, w.sage, w.sand, w.teal, w.apricot, w.mustard, w.graphite, w.navy];
   const r = (k: number) => {
     const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
     return x - Math.floor(x);

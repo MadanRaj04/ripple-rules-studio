@@ -15,7 +15,7 @@ import type { PropKind } from "../engine/types";
  * Each shot is a full 1920×1080 SVG with its own shallow-focus background and a slow camera drift.
  */
 
-export type InsertShot = "phone" | "clock" | "grab" | "object" | "topdown" | "headline";
+export type InsertShot = "phone" | "clock" | "grab" | "object" | "topdown" | "headline" | "paper";
 export type InsertTone = "warm" | "cool" | "day" | "night" | "dusk";
 export type InsertProps = {
   shot: InsertShot;
@@ -575,13 +575,52 @@ const Headline: React.FC<InsertProps> = ({ lt, t, title = "Gravity switched off"
   );
 };
 
+/* ------------------------------------------------------------------ PAPER (a contract or letter on a desk) */
+
+/** A sheet on a wooden desk, top-down: a heading, ruled lines, and one highlighted clause (`text`) that a pen circles. */
+const Paper: React.FC<InsertProps> = ({ lt, t, title = "Employment contract", text = "Shift: 4 PM – 8 AM" }) => {
+  const p = ease(clamp(lt / 0.55));
+  const rot = 3 + (1 - p) * 9 + Math.sin(t * 0.35) * 0.4;
+  const x = 960 + (1 - p) * -260;
+  const s = 1 + clamp(lt / 5) * 0.08;
+  const circle = clamp((lt - 1.1) / 0.7);
+  return (
+    <g>
+      <rect width={1920} height={1080} fill="#8A6142" />
+      {Array.from({ length: 9 }).map((_, i) => (
+        <rect key={i} x={0} y={i * 128 + 30} width={1920} height={4} fill="#7A5438" opacity={0.7} />
+      ))}
+      <g transform={`translate(${x} 560) rotate(${rot}) scale(${s})`}>
+        <rect x={-360} y={-470} width={720} height={940} fill="#000000" opacity={0.25} transform="translate(18 22)" />
+        <rect x={-360} y={-470} width={720} height={940} fill="#FBF8F1" />
+        <text x={0} y={-370} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={46} letterSpacing={5} fill="#1B1D24">
+          {title.toUpperCase()}
+        </text>
+        <rect x={-300} y={-335} width={600} height={4} fill="#1B1D24" />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <rect key={i} x={-300} y={-280 + i * 46} width={i % 2 ? 520 : 600} height={14} rx={5} fill="#CFC8BA" />
+        ))}
+        <text x={0} y={30} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={62} fill="#1B1D24">
+          {text}
+        </text>
+        <ellipse cx={0} cy={10} rx={330} ry={70} fill="none" stroke="#C0392B" strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray={`${circle} 1`} transform="rotate(-3)" />
+        {Array.from({ length: 4 }).map((_, i) => (
+          <rect key={i} x={-300} y={140 + i * 46} width={i % 2 ? 480 : 600} height={14} rx={5} fill="#CFC8BA" />
+        ))}
+        <path d="M -280 400 q 40 -40 80 0 t 80 0 t 60 -10" stroke="#24305E" strokeWidth={5} fill="none" />
+        <rect x={-300} y={420} width={300} height={3} fill="#1B1D24" />
+      </g>
+    </g>
+  );
+};
+
 /* ------------------------------------------------------------------ dispatcher */
 
 export const Insert: React.FC<InsertProps> = (p) => {
   // tiny settle on the cut, like a camera operator finding focus
   const settle = 1.03 - 0.03 * ease(clamp(p.lt / 0.35));
   const node =
-    p.shot === "phone" ? <Phone {...p} /> : p.shot === "clock" ? <Clock {...p} /> : p.shot === "grab" ? <Grab {...p} /> : p.shot === "object" ? <ObjectShot {...p} /> : p.shot === "topdown" ? <TopDown {...p} /> : <Headline {...p} />;
+    p.shot === "phone" ? <Phone {...p} /> : p.shot === "clock" ? <Clock {...p} /> : p.shot === "grab" ? <Grab {...p} /> : p.shot === "object" ? <ObjectShot {...p} /> : p.shot === "topdown" ? <TopDown {...p} /> : p.shot === "paper" ? <Paper {...p} /> : <Headline {...p} />;
   return (
     <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
       <g transform={`translate(960 540) scale(${settle}) translate(-960 -540)`}>{node}</g>

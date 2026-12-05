@@ -249,6 +249,8 @@ export const RuleCard: React.FC<OverlayTime & { rule: string; oldValue: string; 
   const stamp = clamp((lt - 1.35) / 0.25);
   const stampScale = 1.8 - out(stamp) * 0.8;
   const ripple = (i: number) => out(clamp((lt - 1.4 - i * 0.18) / 1.3));
+  // long values ("8 HOURS" → "CANCELLED") stack: the struck-out value, then the stamp under it
+  const stack = oldValue.length + newValue.length > 9;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, display: "flex", alignItems: "center", justifyContent: "center", opacity: exit }}>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
@@ -275,7 +277,7 @@ export const RuleCard: React.FC<OverlayTime & { rule: string; oldValue: string; 
         <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 22, background: c.mint, borderRadius: "10px 10px 0 0" }} />
         <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 30, letterSpacing: 8, color: c.indigo500, marginTop: 6 }}>RULE #{number}</div>
         <div style={{ fontSize: 78, lineHeight: 1.15, marginTop: 6 }}>{rule}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 40, marginTop: 4 }}>
+        <div style={{ display: "flex", flexDirection: stack ? "column" : "row", alignItems: stack ? "flex-start" : "center", gap: stack ? 22 : 40, marginTop: 4, whiteSpace: "nowrap" }}>
           <div style={{ position: "relative", fontSize: 96, lineHeight: 1 }}>
             {oldValue}
             <div style={{ position: "absolute", left: -10, top: "52%", height: 10, width: `${strike * 112}%`, background: c.midnight, borderRadius: 5, rotate: "-6deg" }} />

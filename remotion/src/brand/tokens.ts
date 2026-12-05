@@ -49,12 +49,12 @@ export const palette = {
  * inside the indigo/mint/cream world. No reds/oranges: coral belongs to Pip.
  */
 export const wardrobe = {
-  slate: "#4A5578",
-  denim: "#2E3560",
-  navy: "#24305E",
-  graphite: "#3A3A52",
-  plum: "#7A5A8C",
-  lilac: "#A79BD0",
+  slate: "#4A5A68",
+  denim: "#2F4A6E",
+  navy: "#22344F",
+  graphite: "#3B3E44",
+  rust: "#A0522D",
+  apricot: "#E0A07A",
   sage: "#7FA89A",
   teal: "#2F8F86",
   sand: "#CBBBA0",

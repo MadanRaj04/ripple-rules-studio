@@ -1,0 +1,93 @@
+import React from "react";
+import { resolveAt } from "../engine/timing";
+import type { Cam3Key, SceneSpec, TimedScene } from "../engine/types";
+import { useUid } from "../world/uid";
+import { actorItem, type Actor3 } from "./actor3d";
+import { ROOMS } from "./rooms";
+import type { RoomOpts } from "./rooms/kit";
+import { Stage, basis, project, track, type Cam3 } from "./stage";
+
+/**
+ * A 3D episode scene (`scene.stage3d`): the room, the keyed camera and the 3D-rigged actors, all timed by the
+ * scene's word anchors. The 2D engine still draws the HUD, overlays, inserts, captions and audio on top.
+ *
+ * Camera keys ease from one to the next (each move eases with the key it ends on); a key with `cut: true` is a
+ * hard cut: the camera holds the previous key until then and jumps. `zoom` (the 2D camera's zoom, which carries
+ * punch-ins and the slow retention creep) narrows the field of view.
+ */
+type Props = { spec: SceneSpec; timing: TimedScene; t: number; opts: RoomOpts; zoom: number };
+
+const FIELDS = ["x", "y", "z", "yaw", "pitch", "fov", "roll"] as const;
+
+export const sampleCam3 = (keys: Cam3Key[], timing: TimedScene, t: number): { cam: Cam3; dof?: { focus: number; blur: number } } => {
+  const ks = keys.map((k, i) => ({ ...k, t: resolveAt(k.at, timing), i })).sort((a, b) => a.t - b.t || a.i - b.i);
+  let i = 0;
+  while (i + 1 < ks.length && ks[i + 1].t <= t) i++;
+  const a = ks[i];
+  const b = ks[i + 1];
+  const moving = b && !b.cut && t > a.t;
+  const val = (k: (typeof ks)[number], f: (typeof FIELDS)[number]) => (f === "fov" ? (k.fov ?? 45) : f === "roll" ? (k.roll ?? 0) : k[f]);
+  const cam = {} as Cam3;
+  for (const f of FIELDS) cam[f] = moving ? track(t, [[a.t, val(a, f)], [b.t, val(b, f), b.ease ?? "inOut"]]) : val(a, f);
+  let dof: { focus: number; blur: number } | undefined;
+  if (a.focus !== undefined) {
+    const fb = moving && b.focus !== undefined ? track(t, [[a.t, a.focus], [b.t, b.focus, b.ease ?? "inOut"]]) : a.focus;
+    const bb = moving && b.blur !== undefined ? track(t, [[a.t, a.blur ?? 0], [b.t, b.blur, b.ease ?? "inOut"]]) : (a.blur ?? 5);
+    dof = { focus: fb, blur: bb };
+  }
+  return { cam, dof };
+};
+
+export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => {
+  const u = useUid();
+  const s3 = spec.stage3d!;
+  const room = ROOMS[s3.room];
+  if (!room) throw new Error(`stage3d: no room "${s3.room}" (src/stage3d/rooms)`);
+  const built = room(opts, t, u);
+  const { cam: c0, dof } = sampleCam3(s3.cam, timing, t);
+  // a hand-held operator: slow, layered, never a loop
+  const h = s3.handheld ?? 1;
+  const cam: Cam3 = {
+    ...c0,
+    x: c0.x + (Math.sin(t * 0.47) * 3 + Math.sin(t * 1.21 + 1.3) * 1.2) * h,
+    y: c0.y + (Math.cos(t * 0.39) * 2.2 + Math.sin(t * 1.07 + 0.4) * 0.8) * h,
+    yaw: c0.yaw + (Math.sin(t * 0.31 + 0.7) * 0.22 + Math.sin(t * 0.83) * 0.08) * h,
+    pitch: c0.pitch + (Math.cos(t * 0.27 + 1.9) * 0.18 + Math.sin(t * 0.91 + 2.2) * 0.06) * h,
+    // zoom (punch-ins, retention creep) narrows the lens
+    fov: (2 * Math.atan(Math.tan(((c0.fov ?? 45) * Math.PI) / 360) / Math.max(0.2, zoom)) * 180) / Math.PI,
+  };
+  const B = basis(cam);
+  const lampP = built.lamp ? project(B, built.lamp.at) : null;
+  const light = built.lamp ? { x: lampP?.s[0] ?? (built.lamp.at[0] < cam.x ? -4000 : 6000), color: built.lamp.color, strength: built.lamp.strength } : undefined;
+
+  const actors = (s3.actors ?? []).filter((a) => {
+    const from = a.from !== undefined ? resolveAt(a.from, timing) : -Infinity;
+    const until = a.until !== undefined ? resolveAt(a.until, timing) : Infinity;
+    return t >= from && t < until;
+  });
+  const items = [
+    ...built.items,
+    ...actors.map((a) => {
+      const actor: Actor3 = { id: a.id, look: a.look, seed: a.seed, scale: a.scale, seatY: a.seatY, bedY: a.bedY, ground: a.ground, headOnly: a.headOnly, keys: a.keys.map(({ at, ...k }) => ({ ...k, t: resolveAt(at, timing) })) };
+      return actorItem(actor, t, light);
+    }),
+  ];
+
+  // the sky: a gradient pinned to the true horizon, so it moves with every tilt
+  const horizon = 540 - B.f * Math.tan((cam.pitch * Math.PI) / 180);
+  const [s0, s1, s2] = built.sky;
+  const backdrop = (
+    <>
+      <defs>
+        <linearGradient id={`s3sky${u}`} gradientUnits="userSpaceOnUse" x1={0} y1={horizon - 1400} x2={0} y2={horizon + 60}>
+          <stop offset="0%" stopColor={s0} />
+          <stop offset="62%" stopColor={s1} />
+          <stop offset="100%" stopColor={s2} />
+        </linearGradient>
+        {built.defs}
+      </defs>
+      <rect x={-300} y={-300} width={2520} height={1680} fill={`url(#s3sky${u})`} />
+    </>
+  );
+  return <Stage cam={cam} backdrop={backdrop} under={built.under} items={items} over={built.over} dof={dof} overlay={built.glow?.(B)} />;
+};

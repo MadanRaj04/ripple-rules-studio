@@ -13,6 +13,7 @@ import { Insert } from "../overlays/Inserts";
 import { autoBeatZoom, deadStretches } from "./retention";
 import { autoStrikes, sceneAmbience } from "./ambience";
 import { useEpisode } from "./EpisodeContext";
+import { SceneStage } from "../stage3d/SceneStage";
 import { Layer, SceneProvider, layerWindow, worldToScreen, Cam } from "./SceneContext";
 import { resolveAt, sampleNumber } from "./timing";
 import type { ActorSpec, HookSpec, OverlaySpec, PropSpec, SceneSpec, TimedScene } from "./types";
@@ -256,6 +257,20 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
       <SceneProvider value={ctx}>
         {spec.montage ? (
           <Montage spec={spec} />
+        ) : spec.stage3d ? (
+          <>
+            {/* a true 3D scene: room, keyed camera, 3D-rigged actors (src/stage3d) */}
+            <AbsoluteFill style={{ transform: `translate(${shakeX}px, ${shakeY}px)` }}>
+              <SceneStage spec={spec} timing={timing} t={t} opts={setValues} zoom={cam.zoom} />
+            </AbsoluteFill>
+            <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+              {speed > 0 ? <SpeedLines t={tReal} opacity={speed} /> : null}
+              <ColorGrade grade={grade} t={t} leak={grade === "warm" || grade === "dream"} />
+              {frozen ? <rect width={1920} height={1080} fill="#55606E" opacity={0.35} style={{ mixBlendMode: "color" }} /> : null}
+              <Finish />
+              {glitch > 0 ? <GlitchBars t={tReal} k={glitch} /> : null}
+            </svg>
+          </>
         ) : (
           <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
             <g transform={`translate(${shakeX} ${shakeY})`}>

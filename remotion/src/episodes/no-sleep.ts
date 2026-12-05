@@ -60,8 +60,39 @@ export const noSleep: EpisodeSpec = {
   scenes: [
     {
       id: "awake",
-      set: "bedroom",
-      setProps: { tod: "night" }, grade: "night", hud: hud("HOURS AWAKE 20", "3:00 AM"),
+      set: "void",
+      hud: hud("HOURS AWAKE 20", "3:00 AM"),
+      setProps: { tod: "night", curtain: 0, clock: "3:00" },
+      stage3d: {
+        room: "bedroom",
+        cam: [
+          // high wide from the foot of the bed, creeping in
+          { at: 0, x: -380, y: 540, z: 240, yaw: 26, pitch: 25, fov: 50 },
+          { at: "L0.end", x: -200, y: 470, z: 470, yaw: 24, pitch: 27, fov: 48, ease: "out" },
+          // "lying here in the dark": straight down the bed onto your face
+          { at: "L1", x: 150, y: 600, z: 700, yaw: 0, pitch: 42, fov: 44, cut: true },
+          { at: "L1.end", x: 150, y: 560, z: 760, yaw: 0, pitch: 42, fov: 42, ease: "out" },
+          // "not nervous… not even tired": low from the side of the bed
+          { at: "L2", x: 160, y: 440, z: 520, yaw: 0, pitch: 26, fov: 40, cut: true },
+          { at: "end", x: 155, y: 430, z: 620, yaw: 0, pitch: 27, fov: 36, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            bedY: 112,
+            headOnly: true,
+            keys: [
+              { at: 0, x: 150, z: 1000, yaw: 180, tilt: 74, pose: "relaxed", expr: "neutral", motion: "idle" },
+              { at: "L1:awake", expr: "shocked" },
+              { at: "L2:nervous", expr: "think" },
+              { at: "L2:perfect", expr: "happy" },
+            ],
+          },
+        ],
+      },
+      hooks: [{ type: "insert", at: "L0:three-0.15", until: "L0:In", shot: "clock", title: "3:00", tone: "night" }],
+      sfx: [{ at: "L0:three-0.15", src: "sfx/tick.wav", volume: 0.4 }],
       lines: [
         "It's three a.m. In six hours, you have the job interview you've waited two years for.",
         "You've been lying here in the dark for four hours, wide awake.",
@@ -70,8 +101,44 @@ export const noSleep: EpisodeSpec = {
     },
     {
       id: "window",
-      set: "street",
-      setProps: { tod: "night" }, grade: "night", hud: hud("HOURS AWAKE 20", "3:05 AM"),
+      set: "void",
+      hud: hud("HOURS AWAKE 20", "3:05 AM"),
+      setProps: { tod: "night", neighbour: true },
+      setKeys: [
+        { at: "L0:open", curtain: 0 },
+        { at: "L0:curtains+0.9", curtain: 1 },
+      ],
+      stage3d: {
+        room: "bedroom",
+        cam: [
+          // over your shoulder at the window
+          { at: 0, x: -130, y: 340, z: 520, yaw: -20, pitch: 4, fov: 48 },
+          { at: "L1:Every", x: -170, y: 340, z: 680, yaw: -18, pitch: 4, fov: 46, ease: "out" },
+          // "every light in the city is on": your view through the glass
+          { at: "L1:light", x: -420, y: 330, z: 1330, yaw: 0, pitch: 2, fov: 54, cut: true },
+          { at: "L2", x: -420, y: 340, z: 1360, yaw: 0, pitch: 2, fov: 50, ease: "out" },
+          // down onto the neighbour's lawn
+          { at: "L2:neighbour", x: -420, y: 330, z: 1330, yaw: -9, pitch: 27, fov: 40, cut: true },
+          { at: "L2.end", x: -420, y: 320, z: 1340, yaw: -9, pitch: 27, fov: 36, ease: "out" },
+          // "at midnight, every person on Earth…": out over the city, rising
+          { at: "L3", x: -420, y: 800, z: 1500, yaw: 0, pitch: 1, fov: 56, cut: true },
+          { at: "end", x: -420, y: 1150, z: 1800, yaw: 0, pitch: 3, fov: 58, ease: "inOut" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            until: "L1:light",
+            keys: [
+              { at: 0, x: -400, z: 1080, yaw: 0, pose: "stand", expr: "neutral", motion: "idle" },
+              { at: "L0:open-0.3", pose: "reachForward" },
+              { at: "L0:curtains+0.9", pose: "stand" },
+              { at: "L1:Every", pose: "shock", expr: "shocked" },
+            ],
+          },
+        ],
+      },
+      sfx: [{ at: "L2:mowing-0.4", src: "sfx/whoosh.wav", volume: 0.2 }],
       lines: [
         "You open the curtains, expecting a dark, sleeping street.",
         "Every light in the city is *on*.",
@@ -83,6 +150,24 @@ export const noSleep: EpisodeSpec = {
       id: "teaser",
       set: "void",
       enter: "cut",
+      // muted slices cut on the narration (no spoilers: the mystery only). Cuts land at 4.0 ("Seven") and 7.9 ("And").
+      // Revisit once the later chapters are staged: the midnight bus clock is the "single clock".
+      montage: [
+        { scene: "window", at: "L3", seconds: 4.0 },
+        { scene: "window", at: "L2:neighbour-0.2", seconds: 3.9 },
+        { scene: "interview", at: "L2:lasts-0.2", seconds: 2.0 },
+        { scene: "awake", at: "L2:perfect-0.6", seconds: 2.1 },
+      ],
+      overlays: [
+        { type: "teaser", at: "L0:Eight", until: "L0.end+0.5", text: "8 extra hours a day", sub: "for everyone · forever" },
+        { type: "teaser", at: "L1:Seven", until: "L1.end+0.5", text: "7 days", sub: "to find out what they were for" },
+        { type: "title", at: "L2:clock", until: "end", kicker: "What if nobody ever", line: "Needed sleep?", highlight: "SLEEP" },
+      ],
+      sfx: [
+        { at: "L0:Eight", src: "sfx/impact.wav", volume: 0.35 },
+        { at: "L2:clock", src: "sfx/tick.wav", volume: 0.5 },
+        { at: "L2:choice", src: "sfx/riser.wav", volume: 0.45 },
+      ],
       lines: [
         "Eight extra hours a day, for everyone. Forever.",
         "Seven days from now, you'll find out what those hours were really *for*.",
@@ -104,6 +189,31 @@ export const noSleep: EpisodeSpec = {
       id: "rule",
       set: "void",
       enter: "ripple", hud: hud("DAY 1 / 7", "12:01 AM"),
+      actors: [
+        {
+          id: "pip",
+          look: "pip",
+          keys: [
+            { at: 0, x: 1610, y: 880, scale: 1.15, pose: "stand", expr: "neutral", facing: -1 },
+            { at: "L0:tired", pose: "shrug", expr: "smug" },
+            { at: "L1:third", pose: "think", expr: "think" },
+            { at: "L2:back", pose: "celebrate", motion: "wave", expr: "happy" },
+            { at: "L3:list", pose: "point", motion: "none", expr: "happy" },
+          ],
+        },
+      ],
+      overlays: [
+        { type: "ruleCard", at: 0.15, until: "L0.end+0.3", rule: "Sleep:", oldValue: "8 HOURS", newValue: "CANCELLED", number: 3 },
+        { type: "stat", at: "L1+0.2", until: "L1.end+0.4", label: "Your life, asleep", from: 0, to: 26, unit: "YEARS", verdict: "About a third", sub: "7–9 hours a night" },
+        { type: "bigWord", at: "L2:Eight", until: "L2.end+0.4", text: "+8 HOURS", sub: "every single day" },
+        { type: "list", at: "L3:list", until: "end", title: "With my 8 free hours", items: ["Learn guitar", "Write a book", "Finally get fit"], step: 1.05 },
+      ],
+      ripples: [{ at: "L0:tired", x: 1610, y: 700, scale: 0.6, flat: false }],
+      sfx: [
+        { at: 1.5, src: "sfx/impact.wav", volume: 0.5 },
+        { at: "L0:tired", src: "sfx/ripple.wav", volume: 0.4 },
+        { at: "L2:Eight", src: "sfx/pop.wav", volume: 0.5 },
+      ],
       lines: [
         "Here is the rule. From now on, nobody on Earth ever feels *tired*.",
         "You used to sleep through a third of your life. About twenty-six years, with your eyes closed.",
@@ -117,6 +227,54 @@ export const noSleep: EpisodeSpec = {
       id: "interview",
       set: "void",
       hud: hud("DAY 1 / 7", "9:00 AM"),
+      setProps: { tod: "day" },
+      // the six-hour interview as a time-lapse on the wall clock
+      setKeys: [
+        { at: "L2:lasts", hour: 9 },
+        { at: "L2.end+0.4", hour: 15 },
+      ],
+      stage3d: {
+        room: "office",
+        cam: [
+          // wide from behind your chair, easing in
+          { at: 0, x: 320, y: 430, z: 120, yaw: -16, pitch: 14, fov: 50 },
+          { at: "L0.end", x: 260, y: 400, z: 260, yaw: -16, pitch: 13, fov: 48, ease: "out" },
+          // over your shoulder onto the manager
+          { at: "L1", x: -240, y: 320, z: 280, yaw: 11, pitch: 6, fov: 46, cut: true },
+          { at: "L1.end", x: -230, y: 318, z: 340, yaw: 11, pitch: 6, fov: 42, ease: "out" },
+          // "it lasts six hours": the wall clock races
+          { at: "L2:lasts", x: 0, y: 470, z: 1120, yaw: 0, pitch: 0, fov: 30, cut: true },
+          // "she shakes your hand": side-on, both on their feet
+          { at: "L3", x: -700, y: 320, z: 880, yaw: 90, pitch: 6, fov: 44, cut: true },
+          { at: "end", x: -640, y: 315, z: 880, yaw: 90, pitch: 6, fov: 40, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            keys: [
+              { at: 0, x: 0, z: 690, yaw: 0, pose: "sit", expr: "neutral", motion: "idle" },
+              { at: "L0:rent", expr: "think" },
+              { at: "L1:longer", expr: "neutral" },
+              { at: "L3:Then-0.6", pose: "stand", z: 790 },
+              { at: "L3:shakes", pose: "reachForward" },
+              { at: "L3:got", pose: "celebrate", expr: "happy" },
+            ],
+          },
+          {
+            id: "manager",
+            look: "manager",
+            keys: [
+              { at: 0, x: 0, z: 1080, yaw: 180, pose: "sit", expr: "neutral", motion: "idle" },
+              { at: "L1:smiles", expr: "happy" },
+              { at: "L3:Then-0.6", pose: "stand", z: 1010 },
+              { at: "L3:shakes", pose: "reachForward" },
+              { at: "L3:got", pose: "stand", expr: "happy" },
+            ],
+          },
+        ],
+      },
+      sfx: [{ at: "L2:lasts", src: "sfx/tick.wav", volume: 0.5 }],
       lines: [
         "Nine a.m. This job means the rent paid, and a flat of your own at last.",
         "The manager smiles. \"Since nobody gets tired anymore, we've made the interview a little longer.\"",
@@ -128,6 +286,52 @@ export const noSleep: EpisodeSpec = {
       id: "contract",
       set: "void",
       hud: hud("DAY 1 / 7", "3:00 PM"),
+      setProps: { tod: "day", hour: 15 },
+      setKeys: [
+        { at: "L0:slides-0.1", contract: 0 },
+        { at: "L0:slides+0.4", contract: 1 },
+      ],
+      stage3d: {
+        room: "office",
+        cam: [
+          // over your shoulder: the contract comes across the desk
+          { at: 0, x: -150, y: 330, z: 440, yaw: 8, pitch: 12, fov: 40 },
+          { at: "L0:Your", x: -130, y: 320, z: 520, yaw: 8, pitch: 14, fov: 36, ease: "out" },
+          // "sixteen hours": your face
+          { at: "L1", x: -300, y: 280, z: 960, yaw: 132, pitch: 4, fov: 50, cut: true },
+          { at: "L1.end", x: -290, y: 278, z: 950, yaw: 132, pitch: 4, fov: 45, ease: "out" },
+          // the manager, pleased with the maths
+          { at: "L2", x: 230, y: 300, z: 500, yaw: -12, pitch: 5, fov: 30, cut: true },
+          { at: "L2.end", x: 220, y: 300, z: 560, yaw: -12, pitch: 5, fov: 28, ease: "out" },
+          // "it gave them to your boss": high and wide, you small in the room
+          { at: "L3", x: 0, y: 980, z: -40, yaw: 0, pitch: 36, fov: 52, cut: true },
+          { at: "end", x: 0, y: 1060, z: -100, yaw: 0, pitch: 38, fov: 54, ease: "inOut" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            keys: [{ at: 0, x: 0, z: 690, yaw: 0, pose: "sit", expr: "neutral", motion: "idle" }, { at: "L1:Sixteen", expr: "shocked" }, { at: "L3:boss", expr: "sad" }],
+          },
+          {
+            id: "manager",
+            look: "manager",
+            keys: [{ at: 0, x: 0, z: 1080, yaw: 180, pose: "sit", expr: "neutral", motion: "idle" }, { at: "L2", expr: "happy" }, { at: "L2:home", expr: "smug" }],
+          },
+        ],
+      },
+      hooks: [
+        { type: "insert", at: "L0:Your-0.1", until: "L0.end+0.5", shot: "paper", title: "Employment contract", text: "Shift: 4 PM – 8 AM" },
+        { type: "punch", at: "L1:Sixteen", zoom: 1.08, dur: 1.4 },
+      ],
+      overlays: [
+        { type: "stamp", at: "L1:Sixteen", until: "L1.end+0.5", text: "16 HOURS", x: 1500, y: 230, rot: -8 },
+        { type: "bigWord", at: "L3:gave", until: "end", text: "+8 HOURS", sub: "for your boss", y: 250 },
+      ],
+      sfx: [
+        { at: "L0:slides", src: "sfx/whoosh.wav", volume: 0.35 },
+        { at: "L1:Sixteen", src: "sfx/impact.wav", volume: 0.5 },
+      ],
       lines: [
         "She slides the contract across the desk. Your shift is four p.m. to eight a.m.",
         "Sixteen hours. Every *day*.",
@@ -139,6 +343,35 @@ export const noSleep: EpisodeSpec = {
       id: "birthday",
       set: "void",
       hud: hud("DAY 1 / 7", "3:10 PM"),
+      setProps: { tod: "day", hour: 15.2, contract: 1, phone: 1 },
+      stage3d: {
+        room: "office",
+        cam: [
+          // you, alone at the desk now, from the front
+          { at: 0, x: -340, y: 310, z: 1010, yaw: 136, pitch: 8, fov: 58 },
+          { at: "L1.end", x: -310, y: 300, z: 980, yaw: 134, pitch: 7, fov: 52, ease: "inOut" },
+          // "it doesn't sound fine": slow push on your face
+          { at: "L3", x: -300, y: 280, z: 960, yaw: 132, pitch: 4, fov: 48, cut: true },
+          { at: "end", x: -285, y: 278, z: 945, yaw: 132, pitch: 4, fov: 40, ease: "out" },
+        ],
+        actors: [
+          {
+            id: "pip",
+            look: "pip",
+            keys: [{ at: 0, x: 0, z: 690, yaw: 0, pose: "sit", expr: "neutral", motion: "idle" }, { at: "L0:Theo's", expr: "shocked" }, { at: "L1:best", expr: "sad" }, { at: "L2:fine", expr: "think" }, { at: "L3", expr: "sad" }],
+          },
+        ],
+      },
+      hooks: [
+        { type: "insert", at: "L0:The-0.1", until: "L0.end+0.6", shot: "phone", screen: "message", title: "Calendar", text: "Theo's birthday dinner · 8 PM", tone: "day" },
+        { type: "insert", at: "L2:type-0.1", until: "L2:He", shot: "phone", screen: "message", title: "To: Theo", text: "Sorry. New job.", tone: "day" },
+        { type: "insert", at: "L2:He", until: "L2.end+0.5", shot: "phone", screen: "message", title: "Theo", text: "It's fine. Next week.", tone: "day" },
+      ],
+      overlays: [{ type: "fact", at: "L1:Theo", until: "L1.end+0.3", label: "Theo", text: "Your best friend since you were eleven" }],
+      sfx: [
+        { at: "L0:The", src: "sfx/pop.wav", volume: 0.4 },
+        { at: "L2:He", src: "sfx/pop.wav", volume: 0.4 },
+      ],
       lines: [
         "And your first shift starts tonight. The night of Theo's birthday dinner.",
         "Theo has been your best friend since you were eleven. You promised you'd be there.",

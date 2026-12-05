@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/**
+ * Anchor check: resolves every word anchor (`at`, `until`, `from`) in an episode against the real VO timing,
+ * so a typo ("L2:lasts" when the line says "last") fails here instead of mid-render.
+ *
+ *   node scripts/check-anchors.mjs no-sleep [--scene=id]
+ *
+ * Exit code 1 when an anchor does not resolve.
+ */
+import { build } from "esbuild";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const epId = process.argv[2] ?? "no-sleep";
+const only = process.argv.find((a) => a.startsWith("--scene="))?.split("=")[1];
+const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".ac-"));
+const out = path.join(tmp, "a.mjs");
+await build({
+  stdin: { contents: `export { EPISODES } from "./src/episodes/index"; export { resolveTiming, resolveAt } from "./src/engine/timing";`, resolveDir: root, loader: "ts" },
+  bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error",
+  external: ["remotion", "@remotion/*", "react", "react-dom"],
+});
+const E = await import(pathToFileURL(out).href);
+fs.rmSync(tmp, { recursive: true, force: true });
+const mf = path.join(root, "public", "episodes", epId, "vo", "manifest.json");
+const manifest = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, "utf8")) : null;
+const ep = E.EPISODES[epId];
+const timing = E.resolveTiming(ep, manifest);
+let bad = 0;
+let n = 0;
+const walk = (v, where, sc, sid) => {
+  if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${where}[${i}]`, sc, sid));
+  if (v && typeof v === "object") {
+    for (const [k, x] of Object.entries(v)) {
+      if ((k === "at" || k === "until" || k === "from") && (typeof x === "string" || typeof x === "number")) {
+        n++;
+        const li = typeof x === "string" ? x.match(/^\s*L(\d+)/) : null;
+        if (li && +li[1] >= sc.lines.length) {
+          bad++;
+          console.log(`✗ ${sid} ${where}.${k} = ${JSON.stringify(x)}: line ${li[1]} does not exist (the scene has ${sc.lines.length})`);
+          continue;
+        }
+        let r;
+        try {
+          r = E.resolveAt(x, sc);
+        } catch (e) {
+          r = e;
+        }
+        if (r instanceof Error || typeof r !== "number" || !Number.isFinite(r)) {
+          bad++;
+          console.log(`✗ ${sid} ${where}.${k} = ${JSON.stringify(x)}  ${r instanceof Error ? r.message : r}`);
+        } else if (r > sc.seconds + 0.01) {
+          bad++;
+          console.log(`✗ ${sid} ${where}.${k} = ${JSON.stringify(x)} resolves to ${r.toFixed(2)} s, after the scene ends (${sc.seconds.toFixed(2)} s)`);
+        }
+      } else if (k === "montage" && Array.isArray(x)) {
+        // a montage slice's `at` is a time in the scene it shows, not in this one
+        x.forEach((m, mi) => {
+          const ti = ep.scenes.findIndex((s) => s.id === m.scene);
+          if (ti < 0) {
+            bad++;
+            console.log(`✗ ${sid} ${where}.montage[${mi}]: no scene "${m.scene}"`);
+          } else walk({ at: m.at }, `${where}.montage[${mi}]→${m.scene}`, timing.scenes[ti], sid);
+        });
+      } else if (k !== "lines") walk(x, `${where}.${k}`, sc, sid);
+    }
+  }
+};
+ep.scenes.forEach((s, i) => {
+  if (only && s.id !== only) return;
+  walk(s, "", timing.scenes[i], s.id);
+});
+console.log(`${n} anchors checked, ${bad} bad`);
+process.exit(bad ? 1 : 0);

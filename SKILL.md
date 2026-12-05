@@ -116,8 +116,15 @@ with depth of field, a crane, and fly-ins through windows.
   - The body is drawn in a fixed layer order chosen from which way it faces the lens.
   - StickFigure draws only the head.
   - Default seat height is ~86, with the feet flat on the floor.
-- The reference scene is `src/compositions/Pilot25D.tsx` (Dev folder). Episodes can't use the stage yet;
-  the next step is a `stage3d` scene type.
+- The reference scene is `src/compositions/Pilot25D.tsx` (Dev folder).
+- **In an episode, a scene uses the stage with `stage3d: { room, cam, actors }`** (set `set: "void"`):
+  - `room` names a builder in `src/stage3d/rooms/` (`bedroom`, `office`). The scene's `setProps`/`setKeys`
+    are the room's options (a curtain opening on a word, the wall clock's `hour` racing for a time-lapse).
+  - `cam` is a list of word-anchored keys `{at, x, y, z, yaw, pitch, fov, ease, cut, focus, blur}`. A key
+    eases in from the one before; `cut: true` is a hard cut. Punch-ins and the retention creep narrow fov.
+  - `actors` are 3D rigs with word-anchored keys `{at, x, z, yaw, tilt, pose, expr, motion}`, plus `from`/
+    `until`, `seatY`, `bedY`, `headOnly`. The HUD, overlays, inserts, captions and sound work as usual.
+  - Each room's header comment lists its marks (where people sit and stand) and options.
 - Before calling a 3D scene done, check stills of every shot and during camera moves. Look for:
   - feet on the floor and hips on seats;
   - heads on collars;
@@ -130,6 +137,11 @@ with depth of field, a crane, and fly-ins through windows.
 - New pose / expression / character look → `src/character/rig.ts`, `expressions.ts`, `looks.ts`; verify on the `CharacterSheet` composition (`npx remotion still CharacterSheet out/sheet.png --frame=20`).
 - New set → add a component to `src/world/sets.tsx` and to `SETS`, add the name to `SetName` in `engine/types.ts`, and document its coordinates in `references/episode-format.md`.
 - New prop → `src/world/props.tsx` + `PropKind`.
+- New 3D room → `src/stage3d/rooms/<name>.tsx` built from `kit.ts` (`shell`, `cityBand`, `solid`), added to
+  `ROOMS` in `rooms/index.ts`. Outside scenery goes in `under` (before the shell); every piece of furniture
+  is one simple solid. Write the marks and options in the header comment.
+- After staging: `node scripts/check-anchors.mjs <id>`, then stills at `node scripts/frames.mjs <id>
+  scene@anchor ...` frames, then `node scripts/motion-audit.mjs <id>` (2D actors only).
 - New overlay → component in `src/overlays/Overlays.tsx`, a variant in `OverlaySpec`, a case in `OverlayItem` (`engine/Scene.tsx`), a default life in `DEFAULT_LIFE`.
 - Brand change → `src/brand/tokens.ts` only.
 - Every SVG `<defs>` id must carry `useUid()` (`src/world/uid.ts`).

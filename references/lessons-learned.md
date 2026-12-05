@@ -135,6 +135,28 @@ of field), fly-in zooms, and characters that live in the space. These were the r
    - every item is one simple solid (table top, each leg, each mug, sofa seat and back).
 5. **Check stills from every shot and during camera moves,** not one angle.
 
+### EP03 staging in `stage3d` rooms (my own still checks, 2026-12-05)
+
+6. **A camera inside the window mullions** showed the frame bars across the shot. Put the camera clearly
+   outside the glass (or clearly inside), never in the wall.
+7. **Anything outside the room must be drawn in `under`, before the shell.** The mowing neighbour was an
+   item and got sorted over the wall.
+8. **A person lying in bed.** From the side the head reads as a sideways face, and a duvet box hides the face
+   while the stick body pokes through. Shoot from the foot of the bed or overhead; tilt the actor (`tilt`),
+   rest it on the mattress (`bedY`), draw only the head (`headOnly`) and turn the duvet down below the chin.
+9. **A head seen from behind showed a face.** StickFigure takes `away` (0 facing, 1 back of the head); the
+   rig passes it from the body's facing.
+10. **Close-ups at fov 30–34 from ~400 px cut off the top of the head.** For a face close-up in the office use
+    fov 45–50 from ~400 px, and keep headroom. An over-the-shoulder shot needs fov ~42–46 or the person
+    facing you becomes a face-fill.
+11. **Overlays sit over the room.** A centred big word covered Pip in a high wide shot: move it (`y: 250`)
+    or reframe. On 2D void scenes, keep Pip clear of the centre text (x ≈ 1600).
+12. **Overlays were sized for EP02's short values.** "8 HOURS" → "CANCELLED" wrapped and spilled off the
+    rule card (it now stacks long values), and a 25-character title line was clipped (split it: kicker
+    "What if nobody ever", line "Needed sleep?"). Check every overlay with this episode's real text.
+13. **The motion audit only covers 2D actors.** 3D actors are not audited yet: check them with stills and
+    filmstrips.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.
@@ -159,11 +181,20 @@ of field), fly-in zooms, and characters that live in the space. These were the r
   real 3D, build it in 3D.
 - **Sorting body parts by depth per frame** made them flicker. Use rules for things that touch.
 - **Stopping at one camera angle** missed errors that only show in another shot or mid-move.
+- **Trusting a silent anchor.** `resolveAt` throws on a misspelled word, but `L3` in a three-line scene
+  quietly clamps to the last line, and a montage slice's `at` belongs to the scene it shows. Run
+  `node scripts/check-anchors.mjs <id>` after every staging pass (it checks all of these).
+- **Placing stills by scene-local time.** `stills.mjs` takes episode frames: get them with
+  `node scripts/frames.mjs <id> scene@anchor ...`. A shot at `end-0.2` of a scene can land in the next one
+  when that scene enters with a transition (it overlaps); use `end-0.9`.
 
 ## Tooling gotchas (this Windows machine)
 
 - **Never edit source files through PowerShell 5.1** (`Get-Content -Raw` + `Set-Content`): it turns UTF-8
   characters such as `·` and `—` into mojibake. Use the Edit tool or Node scripts.
+- **Bash quoting eats code.** `node -e "..."` mangles template backticks and `${}`; a heredoc fed to
+  `node -` drops the backslashes in regexes written inside the replacement text (`\s` became `s`). For
+  edits that contain backticks, `${}` or regex escapes, use the Edit tool.
 - **Shell basics:** Node 22.18+ (scripts import the `.ts` episode files directly) and ffmpeg are on PATH. The
   Bash tool's working directory resets after commands that `cd` outside the project; use absolute paths.
 - **ffmpeg `drawtext` crashes** (no fontconfig): make contact sheets without text, or label them in Remotion.

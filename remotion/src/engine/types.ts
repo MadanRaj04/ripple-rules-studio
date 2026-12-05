@@ -232,7 +232,7 @@ export type HookSpec =
       at: At;
       until?: At;
       dur?: number;
-      shot: "phone" | "clock" | "grab" | "object" | "topdown" | "headline";
+      shot: "phone" | "clock" | "grab" | "object" | "topdown" | "headline" | "paper";
       title?: string;
       text?: string;
       screen?: "map" | "news" | "message" | "call";
@@ -304,6 +304,66 @@ export type SceneSpec = {
   minSeconds?: number;
   /** extra seconds after the last line */
   hold?: number;
+  /** a true 3D scene (src/stage3d): a room built in perspective, a keyed 3D camera and 3D-rigged actors.
+   *  Replaces the 2D set/actors/props/camera; HUD, overlays, inserts, hooks, captions and audio work as usual.
+   *  The room reads setProps/setKeys (lights, curtains, screens), so room changes can land on a word. */
+  stage3d?: Stage3dSpec;
+};
+
+/** one camera key on the 3D stage. Moves ease from the previous key; `cut: true` jumps to this key (a hard cut). */
+export type Cam3Key = {
+  at: At;
+  x: number;
+  y: number;
+  z: number;
+  /** degrees: 0 looks along +z, 90 along +x */
+  yaw: number;
+  /** degrees, positive looks down */
+  pitch: number;
+  fov?: number;
+  roll?: number;
+  ease?: "linear" | "inOut" | "in" | "out";
+  cut?: boolean;
+  /** depth of field: distance in focus and the blur beyond it (px) */
+  focus?: number;
+  blur?: number;
+};
+export type Actor3SpecKey = {
+  at: At;
+  x?: number;
+  z?: number;
+  yaw?: number;
+  /** lean back from upright, degrees (90 = lying on the back) */
+  tilt?: number;
+  pose?: PoseName;
+  expr?: ExpressionName;
+  motion?: Motion;
+  ease?: "linear" | "inOut" | "in" | "out";
+};
+export type Actor3Spec = {
+  id: string;
+  look: LookName;
+  keys: Actor3SpecKey[];
+  seed?: number;
+  scale?: number;
+  seatY?: number;
+  /** hip height when lying (tilt 90), e.g. a mattress */
+  bedY?: number;
+  /** floor height under the actor (a lawn below a window) */
+  ground?: number;
+  /** draw only the head (in bed, under the covers) */
+  headOnly?: boolean;
+  /** only on stage between these times */
+  from?: At;
+  until?: At;
+};
+export type Stage3dSpec = {
+  /** a room builder in src/stage3d/rooms */
+  room: string;
+  cam: Cam3Key[];
+  actors?: Actor3Spec[];
+  /** sway the camera a little like a hand-held operator (default 1; 0 = locked off) */
+  handheld?: number;
 };
 
 export type VoiceConfig = {

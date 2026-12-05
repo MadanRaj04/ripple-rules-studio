@@ -212,6 +212,9 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - Layering must hold from every camera angle: a prop on a table stays on top of it, table legs stay under
   the top, hands resting on knees stay in front of the legs, the far arm of a turned body goes behind it,
   heads sit on the collar, plants grow out of the soil on stems (nothing floats above its pot or base). Check stills from each shot and during camera moves, not just one angle.
+- Framing in 3D rooms: face close-ups at fov 45–50 from ~400 px with headroom; over-the-shoulder at fov
+  ~42–46 (the near shoulder and head at the frame edge, the other person in the opposite third); a person
+  in bed from the foot of the bed or overhead, never side-on. Keep centred overlay text off the faces.
 - The engine for this is `src/stage3d/` (see HANDOFF); the pilot is the `Pilot25D` composition.
 
 ## Don't
