@@ -3,3 +3,5 @@
 *.png binary
 *.jpg binary
 *.mp4 binary
+# voice samples: ref.txt is hashed byte for byte (voice.mjs), so keep its exact bytes on every checkout
+remotion/voices/**/ref.txt -text
