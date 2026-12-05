@@ -1046,7 +1046,7 @@ export const gravityOff24h: EpisodeSpec = {
           { at: "L1", expr: "happy" },
           // he pulls: arm in ...
           { at: "L2:pulls", x: 532, y: 760, pose: "pull", expr: "determined" },
-          { at: "L2:pulls+0.5", x: 451, y: 682 },
+          { at: "L2:pulls+0.6", x: 451, y: 682 },
           // ... then hand over hand along the hut to its door
           { at: "L2:Together", x: 451, y: 682, grip: { B: { x: 345, y: 690 } } },
           // ... and they tumble in through the doorway

@@ -476,18 +476,25 @@ export const LogoSting: React.FC<{ lt: number }> = ({ lt }) => {
  * Burned-in kinetic captions. The whole line is visible; words already spoken are cream,
  * upcoming words are dimmed, the current word pops. Words wrapped in *asterisks* in the
  * script are emphasis words: mint + a touch bigger (the asterisks are stripped for TTS).
+ * Each word lights up when it is actually spoken: the VO manifest's per-word start times (aligned
+ * to the take's audio). Without them, the line's duration is spread over its words by length.
  */
-export const Caption: React.FC<{ text: string; lt: number; dur: number }> = ({ text, lt, dur }) => {
+export const Caption: React.FC<{ text: string; lt: number; dur: number; words?: { w: string; t: number }[] }> = ({ text, lt, dur, words: timed }) => {
   if (lt < 0 || lt > dur + 0.15) return null;
   const words = text.split(" ");
-  const weights = words.map((w) => w.replace(/[^\w]/g, "").length + 2);
-  const total = weights.reduce((a, b) => a + b, 0);
-  let acc = 0;
-  const starts = weights.map((w) => {
-    const st = (acc / total) * dur;
-    acc += w;
-    return st;
-  });
+  let starts: number[];
+  if (timed && timed.length === words.length) {
+    starts = timed.map((w) => w.t);
+  } else {
+    const weights = words.map((w) => w.replace(/[^\w]/g, "").length + 2);
+    const total = weights.reduce((a, b) => a + b, 0);
+    let acc = 0;
+    starts = weights.map((w) => {
+      const st = (acc / total) * dur;
+      acc += w;
+      return st;
+    });
+  }
   const o = clamp(Math.min(lt / 0.12, (dur + 0.15 - lt) / 0.12));
   const rise = out(clamp(lt / 0.25));
   return (

@@ -343,7 +343,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
         ) : null}
         {flash > 0 ? <AbsoluteFill style={{ background: flashColor, opacity: flash * 0.85 }} /> : null}
 
-        {captions && !preview ? timing.lines.map((l, i) => <Caption key={i} text={l.text} lt={tReal - l.start} dur={l.dur} />) : null}
+        {captions && !preview ? timing.lines.map((l, i) => <Caption key={i} text={l.text} lt={tReal - l.start} dur={l.dur} words={l.words} />) : null}
 
         {/* voice-over */}
         {!preview

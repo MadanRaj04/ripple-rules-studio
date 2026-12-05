@@ -116,6 +116,12 @@
 5. Done: `voice.mjs` now writes per-word timings into the manifest (`words`) via `scripts/align-words.py`
    (faster-whisper on CPU, mapped back onto the script's own words), so word anchors use the real
    spoken timing. Needs VoiceStudio's venv python, or set `RR_ALIGN_PYTHON`; `--no-align` skips it.
+   - Whisper puts a word that follows a pause 0.3–0.5 s early (inside the silence). The aligner now
+     snaps every start that lands in silence to where sound resumes (measured on EP02's 81 sentence
+     starts: error from median 0.29 s to under 0.01 s). `python scripts/align-words.py --snap <manifest>`
+     re-snaps an existing manifest in place (idempotent), no re-alignment needed.
+   - Captions light each word at its real start time from `words` (they used to spread the line's
+     duration over its words by length, which drifted mid-line, worst around sentence pauses).
 
 ## Rendering on a cloud / offline machine
 Remotion normally downloads its own Chrome. If it can't, pass an installed one:

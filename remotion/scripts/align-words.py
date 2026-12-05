@@ -1,6 +1,7 @@
 """Per-word timings for VO takes, so word anchors ("L2:phone") land on the real spoken word.
 
     python align-words.py <jobs.json> <out.json>
+    python align-words.py --snap <manifest.json>     re-snap the words already in a VO manifest (in place)
 
 jobs.json: [{"key": "wake:0", "file": "<abs wav>", "text": "<script line>"}]
 out.json:  {"wake:0": [{"w": "You", "t": 0.0}, ...]}   t = seconds from the start of the take
@@ -9,10 +10,63 @@ Runs faster-whisper (word timestamps) on each take, then maps the timings back o
 own words: whisper may write "1,670" or "doorframe" where the script says "one thousand six
 hundred and seventy" or "door frame", and an anchor must still find its word. Script words that
 whisper did not match get a time interpolated between their matched neighbours.
+Then each start is checked against the take's own audio: whisper puts a word that follows a pause
+0.3-0.5 s early (inside the silence), so a start that lands in silence moves to where sound resumes.
 Model: RR_WHISPER_MODEL (a faster-whisper model dir or name), default the copy VoiceStudio caches.
 Called by voice.mjs; runs on CPU so it never fights the TTS engine for the GPU.
 """
 import difflib, glob, json, os, re, sys
+
+import numpy as np
+import soundfile as sf
+
+
+def speech_mask(wav, sr, hop=0.01):
+    """10 ms frames, True where there is sound (relative to the take's own level)."""
+    win = int(sr * hop)
+    fr = wav[: len(wav) // win * win].reshape(-1, win)
+    db = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+    return db > max(-45.0, float(np.percentile(db, 95)) - 38)
+
+
+def snap(times, file, hop=0.01):
+    """Move every word start that lies in silence to the end of that silence (where the word is heard).
+    Idempotent: a snapped start sits on sound."""
+    wav, sr = sf.read(file, dtype="float32")
+    if wav.ndim > 1:
+        wav = wav.mean(1)
+    sp = speech_mask(wav, sr, hop)
+    n, out = len(sp), list(times)
+    for i, t in enumerate(times):
+        f = min(n - 1, int(round(t / hop)))
+        if sp[f]:
+            continue
+        g = f
+        while g < n and not sp[g]:
+            g += 1
+        nxt = times[i + 1] if i + 1 < len(times) else n * hop
+        if g < n and g * hop < nxt + 0.25:
+            out[i] = g * hop
+    for i in range(1, len(out)):
+        out[i] = max(out[i], out[i - 1])
+    return out
+
+
+if sys.argv[1] == "--snap":
+    mf_path = sys.argv[2]
+    mf = json.load(open(mf_path, encoding="utf-8"))
+    public = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(mf_path)))))
+    moved = 0
+    for key, l in mf["lines"].items():
+        if not l.get("words"):
+            continue
+        new = snap([w["t"] for w in l["words"]], os.path.join(public, l["file"]))
+        for w, t in zip(l["words"], new):
+            moved += abs(t - w["t"]) > 0.005
+            w["t"] = round(t, 3)
+    json.dump(mf, open(mf_path, "w", encoding="utf-8", newline="\n"), indent=2)
+    print(f"snapped {moved} word starts out of silence in {mf_path}")
+    sys.exit(0)
 
 from faster_whisper import WhisperModel
 
@@ -59,9 +113,10 @@ for n, job in enumerate(jobs, 1):
         p1 = pos[i1] if i1 < len(toks) else pos[-1]
         for i in range(i0 + 1, i1):
             times[i] = t0 + (t1 - t0) * (pos[i] - p0) / max(1, p1 - p0)
-    # keep monotonic
+    # keep monotonic, then pull starts that sit in silence onto the sound
     for i in range(1, len(times)):
         times[i] = max(times[i], times[i - 1])
+    times = snap(times, job["file"])
     out[job["key"]] = [{"w": t, "t": round(x, 3)} for t, x in zip(toks, times)]
     heard_text = " ".join(w.word.strip() for w in heard)
     warn = f"  WARNING: take may be garbled, heard \"{heard_text}\": re-roll it with voice.seeds" if matched < 0.7 * len(toks) else ""

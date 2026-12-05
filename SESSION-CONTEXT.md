@@ -120,7 +120,8 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
    - The episode uses `voice: { provider: "voxcpm", ref: "voices/explainer", seed: 7, sentencePause: 0.5 }`
      and `lineGap: 0.9`. Never time-stretch or style-prompt the narrator: the user found it artificial.
    - Done: `voice.mjs` writes per-word timings into the manifest (`words`, via `scripts/align-words.py`),
-     so word anchors use the real spoken timing instead of the 0.36 s/word estimate.
+     so word anchors and the caption highlight use the real spoken timing instead of an estimate.
+     Starts that whisper puts inside a pause are snapped to where the word is heard.
 2. After voicing, real timing shifts things:
    - re-run `node scripts/motion-audit.mjs gravity-off-24h`;
    - run `npm run storyboard -- EP02-GravityOff24h`;
