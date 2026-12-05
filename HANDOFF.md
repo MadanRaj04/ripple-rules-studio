@@ -89,6 +89,10 @@
       side walls, not empty air. The bedroom set is one frame wide (1920), and the camera never shows
       past a set's edge, so its side walls are the outer ~70 px of the frame: wall contacts sit at
       x ≈ 40 (left) and x ≈ 1890 (right) on the actor plane.
+    - Walls missing in Studio only: Studio keeps neighbouring scenes mounted (six kitchens at once), so
+      fixed SVG ids (`kWall`, `kTile`, ...) were duplicated and `url(#kWall)` picked a copy in a hidden
+      scene, which paints nothing. Every `<defs>` id now carries `useUid()` (`src/world/uid.ts`); new
+      sets, props and overlays must do the same.
   - Music: `scripts/music.mjs` (`npm run music`) composes five original beds sample by sample (no samples,
     no AI model, free to monetise): `curious`, `wander`, `danger`, `countdown`, `resolve`, each looping
     seamlessly and normalised to -16 LUFS. Episodes take `music.beds` (one bed per stretch of scenes,

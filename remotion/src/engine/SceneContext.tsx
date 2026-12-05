@@ -1,4 +1,5 @@
 import React, { createContext, useContext } from "react";
+import { useUid } from "../world/uid";
 import type { SceneSpec, TimedScene } from "./types";
 
 export type Cam = { x: number; y: number; zoom: number; roll: number };
@@ -70,11 +71,12 @@ export const Layer: React.FC<{ depth: number; blur?: number; opacity?: number; c
   children,
 }) => {
   const { cam, setW, setH, dof = 0 } = useScene();
+  const u = useUid();
   // depth of field: the farther a layer is from the actor plane, the softer it gets when the camera is close
   const dist = Math.min(1, Math.abs(1 - depth));
   const total = Math.round((blur + dof * dist * 11) * 2) / 2;
   blur = total;
-  const id = `blur${String(blur).replace(".", "_")}`;
+  const id = `blur${String(blur).replace(".", "_")}${u}`;
   return (
     <g transform={layerTransform(cam, setW, setH, depth)} opacity={opacity}>
       {blur > 0 ? (

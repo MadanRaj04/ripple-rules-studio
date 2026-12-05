@@ -1,4 +1,5 @@
 import React from "react";
+import { useUid } from "./uid";
 import { random } from "remotion";
 import { shade, tint } from "../brand/color";
 import { palette as c, wardrobe as w } from "../brand/tokens";
@@ -39,7 +40,8 @@ const SUN: Record<TimeOfDay, { x: number; y: number; r: number; color: string; g
   night: null,
 };
 
-const Sky: React.FC<{ w: number; h: number; tod: TimeOfDay; id: string; sun?: boolean }> = ({ w: sw, h, tod, id, sun = true }) => {
+const Sky: React.FC<{ w: number; h: number; tod: TimeOfDay; id: string; sun?: boolean }> = ({ w: sw, h, tod, id: idBase, sun = true }) => {
+  const id = idBase + useUid();
   const [a, b, d] = SKY[tod];
   const s = SUN[tod];
   const { t } = useScene();
@@ -190,22 +192,26 @@ const Skyline: React.FC<{ w: number; base: number; tod: TimeOfDay; fill: string;
 };
 
 /** atmospheric haze band (sits between depth layers) */
-const Haze: React.FC<{ y: number; h: number; color: string; opacity?: number; w?: number }> = ({ y, h, color, opacity = 0.35, w: hw = 6000 }) => (
+const Haze: React.FC<{ y: number; h: number; color: string; opacity?: number; w?: number }> = ({ y, h, color, opacity = 0.35, w: hw = 6000 }) => {
+  const u = useUid();
+  return (
   <>
     <defs>
-      <linearGradient id={`haze${y}`} x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={`haze${y}${u}`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor={color} stopOpacity={0} />
         <stop offset="100%" stopColor={color} stopOpacity={opacity} />
       </linearGradient>
     </defs>
-    <rect x={-2000} y={y} width={hw} height={h} fill={`url(#haze${y})`} />
+    <rect x={-2000} y={y} width={hw} height={h} fill={`url(#haze${y}${u})`} />
   </>
-);
+  );
+};
 
 /* ------------------------------ BEDROOM ------------------------------ */
 
 const BedroomBack: React.FC = () => {
   const { setValues, t } = useScene();
+  const u = useUid();
   const tod = (setValues.tod as TimeOfDay) ?? "dawn";
   const zeroG = Boolean(setValues.zeroG);
   const floatY = (i: number) => (zeroG ? Math.sin(t * 0.8 + i) * 8 - 40 : 0);
@@ -219,18 +225,18 @@ const BedroomBack: React.FC = () => {
       <SkyLife w={1920} tod={tod} seed="bd" yTop={140} />
       <Layer depth={1}>
         <defs>
-          <linearGradient id="bedWall" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={`bedWall${u}`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor={env.bedroom.wallA} />
             <stop offset="45%" stopColor={env.bedroom.wallB} />
             <stop offset="100%" stopColor={env.bedroom.wallC} />
           </linearGradient>
-          <linearGradient id="bedBeam" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`bedBeam${u}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={c.sun} stopOpacity={0.28} />
             <stop offset="100%" stopColor={c.sun} stopOpacity={0} />
           </linearGradient>
         </defs>
         {/* wall with window cut-out (evenodd) */}
-        <path d={`M -400 -300 H 2320 V 1400 H -400 Z M 220 190 H 760 V 640 H 220 Z`} fillRule="evenodd" fill="url(#bedWall)" />
+        <path d={`M -400 -300 H 2320 V 1400 H -400 Z M 220 190 H 760 V 640 H 220 Z`} fillRule="evenodd" fill={`url(#bedWall${u})`} />
         {/* wallpaper stripes */}
         {Array.from({ length: 22 }).map((_, i) => (
           <rect key={`wp${i}`} x={-300 + i * 120} y={-300} width={2} height={1000} fill={env.bedroom.stripe} opacity={0.35} />
@@ -244,7 +250,7 @@ const BedroomBack: React.FC = () => {
         <rect x={482} y={190} width={16} height={450} fill={env.bedroom.windowFrame} />
         <rect x={180} y={640} width={620} height={26} rx={6} fill={env.bedroom.windowFrame} />
         {/* sunbeam from the sill onto the floor (never over the glass: that washes the view out) */}
-        {tod === "dawn" || tod === "day" ? <path d="M 220 650 L 760 650 L 1500 1000 L 700 1000 Z" fill="url(#bedBeam)" /> : null}
+        {tod === "dawn" || tod === "day" ? <path d="M 220 650 L 760 650 L 1500 1000 L 700 1000 Z" fill={`url(#bedBeam${u})`} /> : null}
         {/* curtains */}
         <path d="M 150 150 Q 190 400 160 690 L 250 690 Q 230 400 250 150 Z" fill={env.bedroom.curtain} />
         <path d="M 170 150 Q 200 400 180 690 L 196 690 Q 214 400 196 150 Z" fill={env.bedroom.curtainLight} opacity={0.7} />
@@ -338,6 +344,7 @@ const BedLinen: React.FC = () => {
 
 const KitchenBack: React.FC = () => {
   const { setValues, t } = useScene();
+  const u = useUid();
   const tod = (setValues.tod as TimeOfDay) ?? "day";
   const zeroG = Boolean(setValues.zeroG);
   const fy = (i: number) => (zeroG ? Math.sin(t * 0.9 + i * 1.7) * 10 - 30 - i * 4 : 0);
@@ -351,20 +358,20 @@ const KitchenBack: React.FC = () => {
       <SkyLife w={1920} tod={tod} seed="kt" yTop={120} />
       <Layer depth={1}>
         <defs>
-          <linearGradient id="kWall" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={`kWall${u}`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor={env.kitchen.wallA} />
             <stop offset="100%" stopColor={env.kitchen.wallB} />
           </linearGradient>
-          <pattern id="kTile" width={60} height={60} patternUnits="userSpaceOnUse">
+          <pattern id={`kTile${u}`} width={60} height={60} patternUnits="userSpaceOnUse">
             <rect width={60} height={60} fill={env.kitchen.tile} />
             <rect width={58} height={58} fill={env.kitchen.tileFace} />
           </pattern>
-          <linearGradient id="kBeam" x1="0" y1="0" x2="0.4" y2="1">
+          <linearGradient id={`kBeam${u}`} x1="0" y1="0" x2="0.4" y2="1">
             <stop offset="0%" stopColor={c.sun} stopOpacity={0.25} />
             <stop offset="100%" stopColor={c.sun} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <path d="M -400 -300 H 2320 V 1400 H -400 Z M 1300 170 H 1760 V 520 H 1300 Z" fillRule="evenodd" fill="url(#kWall)" />
+        <path d="M -400 -300 H 2320 V 1400 H -400 Z M 1300 170 H 1760 V 520 H 1300 Z" fillRule="evenodd" fill={`url(#kWall${u})`} />
         {/* skirting where the wall meets the floor (right of the counter) */}
         <rect x={1240} y={966} width={1080} height={16} fill={env.kitchen.skirting} />
         <rect x={1240} y={964} width={1080} height={3} fill="#000000" opacity={0.08} />
@@ -390,9 +397,9 @@ const KitchenBack: React.FC = () => {
         {/* window */}
         <rect x={1290} y={160} width={480} height={370} fill="none" stroke={env.kitchen.windowFrame} strokeWidth={18} rx={6} />
         <rect x={1522} y={170} width={14} height={350} fill={env.kitchen.windowFrame} />
-        <path d="M 1300 530 L 1760 530 L 1500 980 L 900 980 Z" fill="url(#kBeam)" />
+        <path d="M 1300 530 L 1760 530 L 1500 980 L 900 980 Z" fill={`url(#kBeam${u})`} />
         {/* tiles backsplash */}
-        <rect x={-400} y={540} width={1640} height={180} fill="url(#kTile)" />
+        <rect x={-400} y={540} width={1640} height={180} fill={`url(#kTile${u})`} />
         {/* upper cabinets */}
         {[0, 1, 2, 3].map((i) => (
           <g key={i}>
@@ -708,6 +715,7 @@ const SkyBack: React.FC = () => {
 
 const OrbitBack: React.FC = () => {
   const { setValues, t } = useScene();
+  const u = useUid();
   const ex = Number(setValues.earthX ?? 960);
   const ey = Number(setValues.earthY ?? 1500);
   const er = Number(setValues.earthR ?? 2.6); // scale of the 200px earth prop
@@ -719,12 +727,12 @@ const OrbitBack: React.FC = () => {
       <Layer depth={0.05}>
         <rect x={-1000} y={-1000} width={4000} height={3000} fill={env.orbit.space} />
         <defs>
-          <radialGradient id="neb" cx="30%" cy="30%" r="60%">
+          <radialGradient id={`neb${u}`} cx="30%" cy="30%" r="60%">
             <stop offset="0%" stopColor={env.orbit.nebula} stopOpacity={0.5} />
             <stop offset="100%" stopColor={env.orbit.nebula} stopOpacity={0} />
           </radialGradient>
         </defs>
-        <rect x={-1000} y={-1000} width={4000} height={3000} fill="url(#neb)" />
+        <rect x={-1000} y={-1000} width={4000} height={3000} fill={`url(#neb${u})`} />
         <Stars t={t} count={160} />
       </Layer>
       <Layer depth={0.2}>
@@ -808,6 +816,7 @@ const RooftopBack: React.FC = () => {
 
 const VoidBack: React.FC = () => {
   const { t, setValues } = useScene();
+  const u = useUid();
   const tone = String(setValues.tone ?? "midnight");
   const base = tone === "indigo" ? c.indigo600 : tone === "alert" ? "#2A1838" : c.midnight;
   const inner = tone === "indigo" ? c.indigo500 : tone === "alert" ? "#4A2A50" : c.indigo700;
@@ -816,25 +825,25 @@ const VoidBack: React.FC = () => {
   return (
     <>
       <defs>
-        <radialGradient id="voidG" cx="50%" cy="45%" r="70%">
+        <radialGradient id={`voidG${u}`} cx="50%" cy="45%" r="70%">
           <stop offset="0%" stopColor={inner} />
           <stop offset="100%" stopColor={base} />
         </radialGradient>
-        <pattern id="voidGrid" width={80} height={80} patternUnits="userSpaceOnUse">
+        <pattern id={`voidGrid${u}`} width={80} height={80} patternUnits="userSpaceOnUse">
           <path d="M 80 0 L 0 0 0 80" fill="none" stroke={c.indigo300} strokeWidth={1} />
         </pattern>
-        <radialGradient id="voidGridMask" cx="50%" cy="50%" r="60%">
+        <radialGradient id={`voidGridMask${u}`} cx="50%" cy="50%" r="60%">
           <stop offset="0%" stopColor="#fff" stopOpacity={1} />
           <stop offset="100%" stopColor="#fff" stopOpacity={0} />
         </radialGradient>
-        <mask id="voidMask">
-          <rect width={1920} height={1080} fill="url(#voidGridMask)" />
+        <mask id={`voidMask${u}`}>
+          <rect width={1920} height={1080} fill={`url(#voidGridMask${u})`} />
         </mask>
       </defs>
-      <rect width={1920} height={1080} fill="url(#voidG)" />
+      <rect width={1920} height={1080} fill={`url(#voidG${u})`} />
       {grid ? (
-        <g mask="url(#voidMask)" opacity={0.1}>
-          <rect x={-80 + ((t * 10) % 80)} y={-80} width={2100} height={1240} fill="url(#voidGrid)" />
+        <g mask={`url(#voidMask${u})`} opacity={0.1}>
+          <rect x={-80 + ((t * 10) % 80)} y={-80} width={2100} height={1240} fill={`url(#voidGrid${u})`} />
         </g>
       ) : null}
       {rings

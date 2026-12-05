@@ -1,4 +1,5 @@
 import React from "react";
+import { useUid } from "./uid";
 import { shade, tint } from "../brand/color";
 import { palette as c, wardrobe as w } from "../brand/tokens";
 import type { PropKind } from "../engine/types";
@@ -10,6 +11,7 @@ import { mat } from "./palettes";
  * `color` tints props that take one (balloon, umbrella, boat, bus, book).
  */
 export const PropShape: React.FC<{ kind: PropKind; t: number; seed?: number; color?: string; v?: number }> = ({ kind, t, seed = 0, color, v = 0 }) => {
+  const u = useUid();
   switch (kind) {
     case "mug":
       return (
@@ -390,18 +392,18 @@ export const PropShape: React.FC<{ kind: PropKind; t: number; seed?: number; col
       return (
         <g>
           <defs>
-            <clipPath id={`earth${seed}`}>
+            <clipPath id={`earth${seed}${u}`}>
               <circle r={200} />
             </clipPath>
-            <radialGradient id={`earthG${seed}`} cx="35%" cy="30%" r="80%">
+            <radialGradient id={`earthG${seed}${u}`} cx="35%" cy="30%" r="80%">
               <stop offset="0%" stopColor={"#4FA3E0"} />
               <stop offset="100%" stopColor={"#1B4F8C"} />
             </radialGradient>
           </defs>
           <circle r={226} fill={"#9ED8FF"} opacity={0.12} />
           <circle r={210} fill={"#6FB6F0"} opacity={0.3} />
-          <circle r={200} fill={`url(#earthG${seed})`} />
-          <g clipPath={`url(#earth${seed})`}>
+          <circle r={200} fill={`url(#earthG${seed}${u})`} />
+          <g clipPath={`url(#earth${seed}${u})`}>
             {Array.from({ length: 7 }).map((_, i) => {
               const a = ((i * 51 + spin) % 360) - 180;
               const x = a * 2.6;

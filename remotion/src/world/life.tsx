@@ -1,4 +1,5 @@
 import React from "react";
+import { useUid } from "./uid";
 import { random } from "remotion";
 import { Layer, useScene } from "../engine/SceneContext";
 import { gravityAt } from "../engine/physics";
@@ -114,6 +115,7 @@ export const Birds: React.FC<{ w: number; yTop?: number; yBand?: number; every?:
 
 export const Plane: React.FC<{ w: number; y?: number; every?: number; tod?: TimeOfDay; seed?: string }> = ({ w, y = 150, every = 26, tod = "day", seed = "pl" }) => {
   const { t } = useScene();
+  const u = useUid();
   const k = Math.floor((t + every * 0.6) / every);
   const start = k * every - every * 0.6 + random(`${seed}${k}`) * 4;
   const life = t - start;
@@ -129,14 +131,14 @@ export const Plane: React.FC<{ w: number; y?: number; every?: number; tod?: Time
   return (
     <g>
       <defs>
-        <linearGradient id={`trail${seed}`} x1={dir > 0 ? "1" : "0"} y1="0" x2={dir > 0 ? "0" : "1"} y2="0">
+        <linearGradient id={`trail${seed}${u}`} x1={dir > 0 ? "1" : "0"} y1="0" x2={dir > 0 ? "0" : "1"} y2="0">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity={night ? 0.15 : 0.75} />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
         </linearGradient>
       </defs>
       <path
         d={`M ${x} ${yy} L ${x - dir * trail} ${yy + trail * 0.03}`}
-        stroke={`url(#trail${seed})`}
+        stroke={`url(#trail${seed}${u})`}
         strokeWidth={5}
         strokeLinecap="round"
       />

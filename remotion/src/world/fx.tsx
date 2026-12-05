@@ -1,4 +1,5 @@
 import React from "react";
+import { useUid } from "./uid";
 import { Easing, random, useCurrentFrame } from "remotion";
 import type { LayerWindow } from "../engine/SceneContext";
 import { palette } from "../brand/tokens";
@@ -99,12 +100,13 @@ export const Stars: React.FC<{ t: number; count?: number; opacity?: number; heig
 /** Film grain + vignette: the finishing layer on every frame. The grain is re-seeded every frame
  * (living film grain); a frozen noise pattern reads as a dirty pane of glass over the picture. */
 export const Finish: React.FC<{ vignette?: number }> = ({ vignette = 0.42 }) => {
+  const u = useUid();
   const frame = useCurrentFrame();
-  const gid = `grain${frame % 8}`;
+  const gid = `grain${frame % 8}${useUid()}`;
   return (
     <g pointerEvents="none">
       <defs>
-        <radialGradient id="vig" cx="50%" cy="50%" r="75%">
+        <radialGradient id={`vig${u}`} cx="50%" cy="50%" r="75%">
           <stop offset="60%" stopColor={palette.ink} stopOpacity={0} />
           <stop offset="100%" stopColor={palette.ink} stopOpacity={vignette} />
         </radialGradient>
@@ -116,7 +118,7 @@ export const Finish: React.FC<{ vignette?: number }> = ({ vignette = 0.42 }) => 
           </feComponentTransfer>
         </filter>
       </defs>
-      <rect width={1920} height={1080} fill="url(#vig)" />
+      <rect width={1920} height={1080} fill={`url(#vig${u})`} />
       <rect width={1920} height={1080} filter={`url(#${gid})`} />
     </g>
   );
@@ -126,12 +128,13 @@ export const Finish: React.FC<{ vignette?: number }> = ({ vignette = 0.42 }) => 
 
 /** soft god rays fanning from a corner (side of the key light) */
 export const GodRays: React.FC<{ t: number; side: -1 | 1; color?: string; opacity?: number }> = ({ t, side, color = palette.sun, opacity = 0.1 }) => {
+  const u = useUid();
   const ox = side > 0 ? 1700 : 220;
   const oy = -120;
   return (
     <g style={{ mixBlendMode: "screen" }}>
       <defs>
-        <linearGradient id="rayG" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`rayG${u}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity={1} />
           <stop offset="100%" stopColor={color} stopOpacity={0} />
         </linearGradient>
@@ -147,7 +150,7 @@ export const GodRays: React.FC<{ t: number; side: -1 | 1; color?: string; opacit
           <path
             key={i}
             d={`M ${ox} ${oy} L ${ox + Math.sin(a1) * len} ${oy + Math.cos(a1) * len} L ${ox + Math.sin(a2) * len} ${oy + Math.cos(a2) * len} Z`}
-            fill="url(#rayG)"
+            fill={`url(#rayG${u})`}
             opacity={op}
           />
         );
@@ -157,10 +160,12 @@ export const GodRays: React.FC<{ t: number; side: -1 | 1; color?: string; opacit
 };
 
 /** out-of-focus foreground light discs drifting across the lens */
-export const Bokeh: React.FC<{ t: number; count?: number; color?: string }> = ({ t, count = 14, color = palette.creamGlow }) => (
+export const Bokeh: React.FC<{ t: number; count?: number; color?: string }> = ({ t, count = 14, color = palette.creamGlow }) => {
+  const u = useUid();
+  return (
   <g>
     <defs>
-      <radialGradient id="bokehG">
+      <radialGradient id={`bokehG${u}`}>
         <stop offset="0%" stopColor={color} stopOpacity={0.5} />
         <stop offset="70%" stopColor={color} stopOpacity={0.25} />
         <stop offset="100%" stopColor={color} stopOpacity={0} />
@@ -171,10 +176,11 @@ export const Bokeh: React.FC<{ t: number; count?: number; color?: string }> = ({
       const x = ((random(`bx${i}`) * 2400 + t * (6 + random(`bv${i}`) * 14)) % 2400) - 240;
       const edge = random(`be${i}`) < 0.5 ? random(`by${i}`) * 220 : 860 + random(`by${i}`) * 220;
       const y = edge + Math.sin(t * 0.4 + i) * 20;
-      return <circle key={i} cx={x} cy={y} r={r} fill="url(#bokehG)" opacity={0.25 + random(`bo${i}`) * 0.35} />;
+      return <circle key={i} cx={x} cy={y} r={r} fill={`url(#bokehG${u})`} opacity={0.25 + random(`bo${i}`) * 0.35} />;
     })}
   </g>
-);
+  );
+};
 
 /** falling / drifting particles: leaves (zero-g drift upwards), snow, bubbles. `win` as for Dust. */
 export const Particles: React.FC<{ t: number; kind: "leaves" | "snow" | "bubbles"; count?: number; up?: boolean; win?: LayerWindow }> = ({ t, kind, count = 34, up = false, win }) => {
@@ -244,6 +250,7 @@ const GRADES: Record<Exclude<Grade, "none">, { color: string; blend: string; op:
 
 /** full-frame colour grade + drifting light leak */
 export const ColorGrade: React.FC<{ grade: Grade; t: number; leak?: boolean }> = ({ grade, t, leak = true }) => {
+  const u = useUid();
   const g = grade === "none" ? null : GRADES[grade];
   const pulse = grade === "alarm" ? 0.75 + 0.25 * Math.sin(t * 5) : 1;
   return (
@@ -252,7 +259,7 @@ export const ColorGrade: React.FC<{ grade: Grade; t: number; leak?: boolean }> =
       {leak ? (
         <>
           <defs>
-            <radialGradient id="leak" cx="50%" cy="50%" r="50%">
+            <radialGradient id={`leak${u}`} cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor={palette.sun} stopOpacity={0.5} />
               <stop offset="100%" stopColor={palette.sun} stopOpacity={0} />
             </radialGradient>
@@ -262,7 +269,7 @@ export const ColorGrade: React.FC<{ grade: Grade; t: number; leak?: boolean }> =
             cy={120 + Math.cos(t * 0.11) * 120}
             rx={700}
             ry={520}
-            fill="url(#leak)"
+            fill={`url(#leak${u})`}
             opacity={0.18 + 0.06 * Math.sin(t * 0.5)}
             style={{ mixBlendMode: "screen" }}
           />

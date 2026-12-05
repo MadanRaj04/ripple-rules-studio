@@ -1,4 +1,5 @@
 import React from "react";
+import { useUid } from "../world/uid";
 import { Easing } from "remotion";
 import { fonts } from "../brand/fonts";
 import { channel, palette as c } from "../brand/tokens";
@@ -304,6 +305,7 @@ export const RuleCard: React.FC<OverlayTime & { rule: string; oldValue: string; 
 /* ------------------------------------------------------------ DIAGRAMS */
 
 export const EarthSpinDiagram: React.FC<OverlayTime & { t: number; tangentAt: number; departAt: number }> = ({ lt, life, t, tangentAt, departAt }) => {
+  const u = useUid();
   const o = fadeIO(lt, life, 0.5);
   const R = 300;
   const cx = 960;
@@ -322,13 +324,13 @@ export const EarthSpinDiagram: React.FC<OverlayTime & { t: number; tangentAt: nu
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: o }}>
       <defs>
-        <clipPath id="earthClip">
+        <clipPath id={`earthClip${u}`}>
           <circle cx={cx} cy={cy} r={R} />
         </clipPath>
       </defs>
       <circle cx={cx} cy={cy} r={R + 26} fill="#8EC7F2" opacity={0.18} />
       <circle cx={cx} cy={cy} r={R} fill="#2F7FC0" />
-      <g clipPath="url(#earthClip)">
+      <g clipPath={`url(#earthClip${u})`}>
         {Array.from({ length: 6 }).map((_, i) => {
           const a = ((i * 60 + spin) % 360) * (Math.PI / 180);
           return <ellipse key={i} cx={cx + Math.cos(a) * R * 0.6} cy={cy + Math.sin(a) * R * 0.5} rx={90} ry={56} fill="#5E9E4A" />;

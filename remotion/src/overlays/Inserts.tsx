@@ -1,4 +1,5 @@
 import React from "react";
+import { useUid } from "../world/uid";
 import { Easing, random } from "remotion";
 import { palette as c, wardrobe as w } from "../brand/tokens";
 import { fonts } from "../brand/fonts";
@@ -45,20 +46,21 @@ const TONES: Record<InsertTone, [string, string, string]> = {
 
 /** out-of-focus background: soft gradient + big bokeh discs */
 const Backdrop: React.FC<{ tone: InsertTone; t: number; seed: string }> = ({ tone, t, seed }) => {
+  const u = useUid();
   const [a, b, glow] = TONES[tone];
   return (
     <g>
       <defs>
-        <radialGradient id={`ib${seed}`} cx="45%" cy="40%" r="80%">
+        <radialGradient id={`ib${seed}${u}`} cx="45%" cy="40%" r="80%">
           <stop offset="0%" stopColor={a} />
           <stop offset="100%" stopColor={b} />
         </radialGradient>
-        <filter id={`ibb${seed}`} x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={`ibb${seed}${u}`} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation={18} />
         </filter>
       </defs>
-      <rect x={-100} y={-100} width={2120} height={1280} fill={`url(#ib${seed})`} />
-      <g filter={`url(#ibb${seed})`}>
+      <rect x={-100} y={-100} width={2120} height={1280} fill={`url(#ib${seed}${u})`} />
+      <g filter={`url(#ibb${seed}${u})`}>
         {Array.from({ length: 14 }).map((_, i) => (
           <circle
             key={i}
@@ -94,6 +96,7 @@ const Hand: React.FC<{ skin: string; shade: string; sleeve?: string; grip?: numb
 /* ------------------------------------------------------------------ PHONE */
 
 const Phone: React.FC<InsertProps> = ({ lt, t, title, text, screen = "news", tone = "warm" }) => {
+  const u = useUid();
   const inP = ease(clamp(lt / 0.5));
   const y = 560 + (1 - inP) * 500 + Math.sin(t * 1.4) * 6;
   const rot = -6 + Math.sin(t * 0.9) * 1.5 + (1 - inP) * 8;
@@ -111,11 +114,11 @@ const Phone: React.FC<InsertProps> = ({ lt, t, title, text, screen = "news", ton
         <rect x={-W / 2} y={-H / 2} width={W} height={H} rx={68} fill="#1B1D24" />
         <rect x={-W / 2 + 8} y={-H / 2 + 8} width={W - 16} height={H - 16} rx={62} fill="#2A2D36" />
         <defs>
-          <clipPath id="phScreen">
+          <clipPath id={`phScreen${u}`}>
             <rect x={sx} y={sy} width={sw} height={sh} rx={18} />
           </clipPath>
         </defs>
-        <g clipPath="url(#phScreen)">
+        <g clipPath={`url(#phScreen${u})`}>
           <rect x={sx} y={sy} width={sw} height={sh} fill={screen === "map" ? "#E9EEE4" : "#F7F5F0"} />
           {screen === "map" ? <MapScreen x={sx} y={sy} w={sw} h={sh} lt={lt} title={title} /> : null}
           {screen === "news" ? <NewsScreen x={sx} y={sy} w={sw} h={sh} lt={lt} title={title} text={text} /> : null}
@@ -528,6 +531,7 @@ const TopDown: React.FC<InsertProps> = ({ lt, t, title, zeroG = true }) => {
 /* ------------------------------------------------------------------ HEADLINE */
 
 const Headline: React.FC<InsertProps> = ({ lt, t, title = "Gravity switched off", text = "Planet holds on to everything but us" }) => {
+  const u = useUid();
   const p = ease(clamp(lt / 0.6));
   const rot = -4 + (1 - p) * -10 + Math.sin(t * 0.4) * 0.6;
   const y = 560 + (1 - p) * 120;
@@ -536,7 +540,7 @@ const Headline: React.FC<InsertProps> = ({ lt, t, title = "Gravity switched off"
     <g>
       <rect width={1920} height={1080} fill="#3A2A20" />
       <defs>
-        <radialGradient id="hlSpot" cx="50%" cy="45%" r="55%">
+        <radialGradient id={`hlSpot${u}`} cx="50%" cy="45%" r="55%">
           <stop offset="0%" stopColor="#FFE7C2" stopOpacity={0.35} />
           <stop offset="100%" stopColor="#000000" stopOpacity={0.5} />
         </radialGradient>
@@ -544,7 +548,7 @@ const Headline: React.FC<InsertProps> = ({ lt, t, title = "Gravity switched off"
       {Array.from({ length: 8 }).map((_, i) => (
         <rect key={i} x={0} y={i * 140} width={1920} height={3} fill="#2A1D15" />
       ))}
-      <rect width={1920} height={1080} fill="url(#hlSpot)" />
+      <rect width={1920} height={1080} fill={`url(#hlSpot${u})`} />
       <g transform={`translate(960 ${y}) rotate(${rot}) scale(${s})`} opacity={p}>
         <rect x={-420} y={-500} width={840} height={1060} fill="#000000" opacity={0.3} transform="translate(20 24)" />
         <rect x={-420} y={-500} width={840} height={1060} fill="#F2EDE2" />

@@ -1,4 +1,5 @@
 import React from "react";
+import { useUid } from "./uid";
 import { useScene } from "../engine/SceneContext";
 import type { Cam } from "../engine/SceneContext";
 
@@ -39,14 +40,15 @@ export const Ground: React.FC<{
   children: (g: GroundKit) => React.ReactNode;
 }> = ({ horizon, gy, children }) => {
   const { cam, setW, setH } = useScene();
+  const u = useUid();
   const P = makeProject(cam, setW, setH, horizon, gy);
-  const kit = groundKit(P, cam, horizon, gy);
+  const kit = groundKit(P, cam, horizon, gy, u);
   return <g transform={`rotate(${cam.roll} 960 540)`}>{children(kit)}</g>;
 };
 
 export type GroundKit = ReturnType<typeof groundKit>;
 
-const groundKit = (P: Project, cam: Cam, horizon: number, gy: number) => {
+const groundKit = (P: Project, cam: Cam, horizon: number, gy: number, u: string) => {
   const span = 6000 / Math.max(0.5, cam.zoom);
   const x0 = cam.x - span;
   const x1 = cam.x + span;
@@ -87,12 +89,12 @@ const groundKit = (P: Project, cam: Cam, horizon: number, gy: number) => {
     return (
       <g>
         <defs>
-          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={0} y1={a[1]} x2={0} y2={b[1]}>
+          <linearGradient id={id + u} gradientUnits="userSpaceOnUse" x1={0} y1={a[1]} x2={0} y2={b[1]}>
             <stop offset="0%" stopColor={color} stopOpacity={opacity} />
             <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <polygon points={[P(x0, dA), P(x1, dA), P(x1, dB), P(x0, dB)].map(pt).join(" ")} fill={`url(#${id})`} />
+        <polygon points={[P(x0, dA), P(x1, dA), P(x1, dB), P(x0, dB)].map(pt).join(" ")} fill={`url(#${id}${u})`} />
       </g>
     );
   };
@@ -123,6 +125,7 @@ export const RoomShell: React.FC<{
   lightColor?: string;
 }> = ({ horizon, gy, baseY, ceilY, left, right, wall, ceiling, trim, lights = [], lightColor = "#FFF6DF" }) => {
   const { cam, setW, setH } = useScene();
+  const u = useUid();
   const d0 = depthAtY(horizon, gy, baseY);
   const Pf = makeProject(cam, setW, setH, horizon, gy);
   const gyC = horizon + (ceilY - horizon) / d0;
@@ -144,13 +147,13 @@ export const RoomShell: React.FC<{
     return (
       <g key={side}>
         <defs>
-          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={a[0]} y1={0} x2={fN[0]} y2={0}>
+          <linearGradient id={id + u} gradientUnits="userSpaceOnUse" x1={a[0]} y1={0} x2={fN[0]} y2={0}>
             <stop offset="0%" stopColor={wall} />
             <stop offset="100%" stopColor="#000000" stopOpacity={1} />
           </linearGradient>
         </defs>
         <polygon points={poly([a, b, fN, [far, fN[1] + 4000], [far, cN[1] - 4000], cN])} fill={wall} />
-        <polygon points={poly([a, b, fN, [far, fN[1] + 4000], [far, cN[1] - 4000], cN])} fill={`url(#${id})`} opacity={0.22} />
+        <polygon points={poly([a, b, fN, [far, fN[1] + 4000], [far, cN[1] - 4000], cN])} fill={`url(#${id}${u})`} opacity={0.22} />
         {/* skirting along the floor edge + crown along the ceiling edge */}
         <line x1={b[0]} y1={b[1]} x2={fN[0]} y2={fN[1]} stroke={trim} strokeWidth={10} />
         <line x1={a[0]} y1={a[1]} x2={cN[0]} y2={cN[1]} stroke={trim} strokeWidth={6} opacity={0.8} />
