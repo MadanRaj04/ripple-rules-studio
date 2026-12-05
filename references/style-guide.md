@@ -178,8 +178,8 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   never fixed x/y. Point it at what the line is about (the toast in "the toast keeps going", not the coffee).
 - **Shadows sit under their owner, not on top of props in front.** Floor shadows are their own pass before each
   layer's props; never draw a shadow inside the actor's group.
-- **Sitting needs a seat.** A tucked pose on bare floor reads as squatting. Give them a bench/chair and put the hip
-  on the seat.
+- **Sitting needs a seat, and they face the way it faces.** A tucked pose on bare floor reads as squatting. A bench
+  seen from the front gets front-facing sitters (`turn: 1`); never sit someone side-on on a front-facing seat.
 - **Stage the action where the narration puts it.** "Drifting up the side of your building" happens beside a
   building with floors you can count, not in the middle of the street. Floors / landmarks pass on the words that
   name them.
@@ -191,6 +191,20 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 - **Measure, don't guess.** Loudness (LUFS) before claiming a mix level, a short timed render before quoting a
   render ETA, and stills of every changed scene before calling it fixed.
 - **Looping music** needs `loopVolumeCurveBehavior="extend"` and an integer frame index in the volume callback.
+
+## 2.5D staging (from the reference study, Dec 2026)
+
+- Shoot a room like a film crew: an establishing wide (one-point, back wall square to the lens), then a tilted
+  3/4 angle of the same room, then close-ups with the background out of focus. Cut between angles, don't stay
+  in one flat side view.
+- Rooms are cutaway sets: the fourth wall is left out so wides can stand back; a fly-in through a real window
+  hides the switch (the opening fills the frame).
+- Camera moves that sell depth: a slow push with a sideways drift (near furniture slides past far walls), a
+  slow orbit on the 3/4 angle, a crane up to a high wide. One continuous move never stops and restarts between
+  two parts of the same shot.
+- Characters keep their depth order with the furniture (a table in front hides their legs) and their size
+  falls off with distance.
+- The engine for this is `src/stage3d/` (see HANDOFF); the pilot is the `Pilot25D` composition.
 
 ## Don't
 

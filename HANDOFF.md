@@ -1,6 +1,18 @@
 # Handoff: EP02 "What If Earth's Gravity Switched Off for 24 Hours?" (updated 2026-12-04)
 
 ## Done
+- **2.5D stage + pilot (2026-12-05).** `remotion/src/stage3d/stage.tsx` is a true perspective renderer for flat-
+  coloured 3D sets: camera with position, yaw, pitch, fov; near-plane clipping (the camera can fly through a
+  window); back-face culling and one-light flat shading; boxes, quads with holes (windows), floor ellipses;
+  painter's sort of furniture and characters by distance; depth of field (everything past focus + range is
+  blurred). `stage3d/actor3d.tsx` stands a StickFigure on the floor as a billboard, sorted with the furniture,
+  and works out profile / 3/4 / front from the angle between its yaw and the camera's. Pilot:
+  `src/compositions/Pilot25D.tsx` (Dev folder, 24 s): fly-in from the street through a floor-3 window, wide push
+  with drift, Theo walks in and sits, tilted 3/4 orbit, medium close-up with DOF, crane up. Output
+  `out/Pilot25D.mp4` (renders in ~40 s). Not yet wired into episode SceneSpecs: next step is a `stage3d` scene
+  type (room builders + shot list) so episodes can use it.
+- **Rig `turn`** (StickFigure prop, actor key): 0 profile … 1 facing the camera. EP02 roof sitters now face out
+  of the bench (`turn: 1`); the `bench` prop is redrawn as a front-view bench with a visible seat top.
 - **Post-upload fixes (2026-12-05, EP02 already on YouTube, not re-rendered):** callouts follow moving props
   (`prop` on callouts, label clamped on screen; toast/bus/GPS/station); actor floor shadows drawn in their own pass
   before props so they no longer paint over a car in front; roof sitters on a bench with `sit`; the "fourth floor,

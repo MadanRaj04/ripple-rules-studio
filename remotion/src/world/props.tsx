@@ -157,13 +157,26 @@ export const PropShape: React.FC<{ kind: PropKind; t: number; seed?: number; col
         </g>
       );
     case "bench":
+      // park bench seen from the front and a little from above (origin = base centre): the seat is a
+      // top surface from its front edge (y -62) back to the backrest (y -80), so a figure sitting with
+      // turn: 1 has a visible seat on both sides of its hips. Front-facing sitters: feet at the base line + 6.
       return (
         <g>
-          <rect x={-110} y={-62} width={220} height={14} rx={6} fill={mat.oak} />
-          <rect x={-110} y={-100} width={220} height={14} rx={6} fill={mat.oak} />
-          <rect x={-110} y={-100} width={220} height={5} rx={2} fill={mat.oakLight} opacity={0.6} />
           <rect x={-96} y={-62} width={12} height={62} fill={mat.iron} />
           <rect x={84} y={-62} width={12} height={62} fill={mat.iron} />
+          <rect x={-100} y={-128} width={10} height={50} fill={mat.iron} />
+          <rect x={90} y={-128} width={10} height={50} fill={mat.iron} />
+          {/* backrest planks */}
+          <rect x={-112} y={-130} width={224} height={14} rx={5} fill={mat.oak} />
+          <rect x={-112} y={-106} width={224} height={14} rx={5} fill={mat.oak} />
+          <rect x={-112} y={-130} width={224} height={4} rx={2} fill={mat.oakLight} opacity={0.6} />
+          {/* seat top, seen from above */}
+          <path d="M -114 -62 L 114 -62 L 110 -82 L -110 -82 Z" fill={mat.oakLight} />
+          <path d="M -110 -82 L 110 -82 L 111 -77 L -111 -77 Z" fill={mat.oakDark} opacity={0.35} />
+          <line x1={-112} y1={-72} x2={112} y2={-72} stroke={mat.oakDark} strokeWidth={2} opacity={0.4} />
+          {/* front edge of the seat */}
+          <rect x={-114} y={-62} width={228} height={12} rx={4} fill={mat.oak} />
+          <rect x={-114} y={-52} width={228} height={2} fill={mat.oakDark} opacity={0.5} />
         </g>
       );
     case "bike":

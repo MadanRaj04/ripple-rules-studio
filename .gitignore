@@ -5,3 +5,6 @@ dist/
 .env.*
 *.log
 .DS_Store
+
+# third-party reference videos (study only, never committed)
+references/*.mp4

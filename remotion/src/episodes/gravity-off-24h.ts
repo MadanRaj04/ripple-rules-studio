@@ -1497,9 +1497,10 @@ export const gravityOff24h: EpisodeSpec = {
         { at: "end", x: 960, y: 640, zoom: 1.2 },
       ],
       actors: [
-        // sitting ON something: a bench on the roof (on the bare floor the tucked pose read as squatting)
-        A("pip", "pip", [{ at: 0, x: 890, y: 898, pose: "sit", motion: "idle", expr: "calm", facing: 1 }, { at: "L2:you", expr: "happy" }]),
-        A("theo", "theo", [{ at: 0, x: 1060, y: 898, pose: "sit", motion: "idle", expr: "calm", facing: 1 }, { at: "L2:Theo", expr: "happy" }]),
+        // sitting ON something, facing the way the bench faces: the bench is seen from the front, so they sit
+        // turned to the camera (turn: 1), never side-on to it
+        A("pip", "pip", [{ at: 0, x: 885, y: 914, pose: "sit", motion: "idle", expr: "calm", facing: 1, turn: 1 }, { at: "L2:you", expr: "happy" }]),
+        A("theo", "theo", [{ at: 0, x: 1065, y: 914, pose: "sit", motion: "idle", expr: "calm", facing: 1, turn: 1 }, { at: "L2:Theo", expr: "happy" }]),
       ],
       props: [P("bench", [{ at: 0, x: 975, y: 900, scale: 1.25 }], { layer: "back" })],
       hooks: [

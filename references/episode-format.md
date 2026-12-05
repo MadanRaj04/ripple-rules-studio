@@ -138,10 +138,15 @@ slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.
 (hands up at a window), `workLow` (crouched, hands at the floor), `brace` (pushing something heavy),
 `holdHead` (after a bonk), `crouchFloat` (tucked, ready to push off). New expressions: `hurt`, `relief`.
 
-Seated characters must sit on something you can see: a bench, chair, bed or sofa with pose `sit`. Put the seat
-under the hip: with `sit` the hip is 75 px above the actor's y, so for a `bench` at scale s on floor F the actor y is
-`F - 62*s + 75` (bench at scale 1.25 on the roof floor 900: actors at y 898). `floorSit` on bare floor reads as
-squatting at video size: use it only when the script says "on the floor", and then legs out, never tucked.
+Seated characters must sit on something you can see: a bench, chair, bed or sofa with pose `sit`, and they face
+the way the seat faces. The `bench` prop is seen from the front, so its sitters take `turn: 1` (facing the camera);
+sitting side-on on a front-facing bench breaks the 2.5D illusion. Front-facing sitters on a bench at scale s on
+floor F: actor y = F + 14 (feet just in front of the bench), bench y = F. Profile sitting is only for seats drawn
+in profile (a chair seen side-on). `floorSit` on bare floor reads as squatting at video size: use it only when the
+script says "on the floor", and then legs out, never tucked.
+
+Actor key `turn` (0 … 1) turns the body toward the camera: 0 = profile (default), 1 = facing the camera, 0.5 =
+3/4. The rig treats the skeleton as 3D, so a forward thigh foreshortens into a lap and the limbs open to the sides.
 
 ## Overlays
 

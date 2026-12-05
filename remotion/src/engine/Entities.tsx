@@ -87,6 +87,8 @@ const MOTION_BLEND = 0.8;
 const TURN_TIME = 0.35;
 
 export type ActorRig = {
+  /** body turn toward the camera, 0 profile … 1 facing the camera */
+  turn: number;
   frame: Frame;
   pose: Pose;
   grounded: boolean;
@@ -279,7 +281,7 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     F: toWorld(frame, arms.handF ?? sk.handF),
     B: toWorld(frame, arms.handB ?? sk.handB),
   };
-  return { frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed, short, footY: Math.max(toWorld(frame, sk.footF).y, toWorld(frame, sk.footB).y), shoulderL: sk.shoulder, shoulderW: toWorld(frame, sk.shoulder), hipW: toWorld(frame, sk.hip), headW: toWorld(frame, sk.headC), headRW: L.headR * Math.abs(frame.sy), hidden };
+  return { turn: sampleNumber(a.keys, "turn", t, scene, 0), frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed, short, footY: Math.max(toWorld(frame, sk.footF).y, toWorld(frame, sk.footB).y), shoulderL: sk.shoulder, shoulderW: toWorld(frame, sk.shoulder), hipW: toWorld(frame, sk.hip), headW: toWorld(frame, sk.headC), headRW: L.headR * Math.abs(frame.sy), hidden };
 };
 
 /** an actor's overall size: keyed scale is applied on top of this (look size × the set's actorScale) */
@@ -392,6 +394,7 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
           light={light && a.lit !== false ? { side: (light.side * r.facing) as 1 | -1, color: light.color, strength: light.strength } : null}
           arms={r.arms}
           fists={r.fists}
+          turn={r.turn}
           life={{ blink, look: saccade(t, r.seed), prevExpression: r.face.prev ?? undefined, exprBlend: r.face.blend, pop: r.face.pop }}
         />
       </g>

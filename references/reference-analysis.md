@@ -32,6 +32,18 @@ channel follows a proven structure without copying anyone's characters, art or w
 | YouTube CC subtitles | Burned-in captions with the spoken word highlighted in mint (better for Shorts and muted autoplay). |
 | Warm amber highlights | Mint highlights; warm tones only in window light and dawn/dusk skies. |
 
+## Second reference: "What If You Had 500 EQ?" (references/what_if_you_had_500_EQ.mp4, 13:07)
+
+Studied for its 2.5D look only (technique, not characters or art):
+- Every interior is a real perspective room (floor, ceiling with light panels, back wall with windows onto a
+  city), not a flat backdrop. The same room is shown from several angles: a one-point wide, a tilted 3/4 view,
+  reverse angles, close-ups with heavy background blur.
+- Locations open with a building cutaway: a schematic of the tower, the camera zooms into one floor, the floor's
+  window opens into the room and fills the frame.
+- Seated people face the way their chair faces; meetings are seen at an angle down a long table.
+- Slow pushes and small drifts on the wides; cuts every 3–6 s.
+Our version is `src/stage3d` (real 3D sets, flat style) — see the style guide's "2.5D staging".
+
 ## Format beats to keep
 
 1. Rule changes in the first 3–5 seconds, title card over the action.

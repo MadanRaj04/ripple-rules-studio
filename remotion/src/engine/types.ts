@@ -60,6 +60,8 @@ export type ActorKey = {
   scale?: number;
   rot?: number;
   facing?: 1 | -1;
+  /** body turn toward the camera: 0 profile (default) … 1 facing the camera (sitting on a bench seen from the front) */
+  turn?: number;
   pose?: PoseName;
   expr?: ExpressionName;
   motion?: Motion;

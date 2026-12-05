@@ -3,6 +3,7 @@ import { Composition, Folder, Still } from "remotion";
 import { CastSheet, CharacterSheet } from "./compositions/CharacterSheet";
 import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandStills";
 import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
+import { PILOT_SECONDS, Pilot25D } from "./compositions/Pilot25D";
 
 /**
  * Composition registry.
@@ -58,6 +59,7 @@ export const RemotionRoot: React.FC = () => {
       <Folder name="Dev">
         <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
         <Composition id="CastSheet" component={CastSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
+        <Composition id="Pilot25D" component={Pilot25D} durationInFrames={PILOT_SECONDS * 30} fps={30} width={1920} height={1080} />
       </Folder>
     </>
   );

@@ -37,6 +37,10 @@ export type StickFigureProps = {
   fists?: { F?: boolean; B?: boolean };
   /** face life from the motion brain: blink (0 open … 1 shut), gaze darts, expression cross-fade, head pop */
   life?: { blink?: number; look?: [number, number]; prevExpression?: ExpressionName; exprBlend?: number; pop?: number };
+  /** body turn toward the camera: 0 = profile (the rig's native view), 1 = facing the camera, between = 3/4.
+   *  The skeleton is treated as 3D (limbs get their own side: back limbs on one side of the body, front
+   *  limbs on the other) and rotated about the vertical axis, so a seated figure faces out of the screen. */
+  turn?: number;
 };
 
 const L = PROPORTIONS;
@@ -83,7 +87,7 @@ const cutPts = (pts: Pt[], len: number): Pt[] => {
   return out;
 };
 const ptsLen = (pts: Pt[]) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
-const limb = (a: Pt, b: Pt, c: Pt) => P(limbPts(a, b, c));
+const limb = (a: Pt, b: Pt, c: Pt, sharp = 0) => (sharp > 0.5 ? P([a, b, c]) : P(limbPts(a, b, c)));
 
 /** A stroked path with an optional rim-light crescent on the lit side. */
 const Stroke: React.FC<{ d: string; color: string; width: number; rim?: { dx: number; dy: number; color: string; op: number } | null }> = ({ d, color, width, rim }) => (
@@ -114,13 +118,54 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   arms,
   fists,
   life,
+  turn = 0,
 }) => {
   const uid = useId().replace(/:/g, "");
   const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
   const outfit = outfitIn === undefined ? look.outfit : outfitIn;
   const hair = hairIn ?? look.hair;
   const face: Face = EXPRESSIONS[expression] ?? EXPRESSIONS.neutral;
-  const sk = { ...solve(pose, grounded, BUILDS[build ?? look.build ?? "adult"]), ...(arms ?? {}) };
+  const sk0 = { ...solve(pose, grounded, BUILDS[build ?? look.build ?? "adult"]), ...(arms ?? {}) };
+  // body turn: x in figure space is the forward axis. Rotating the body toward the camera folds the
+  // forward axis into depth (a thigh pointing forward shortens to a stub, as seen from the front) and opens
+  // the sides out: back limbs swing to one side of the torso, front limbs to the other. Points nearer the
+  // camera sit a little lower (the camera looks slightly down), so forward thighs still read as a lap.
+  const th = (Math.max(0, Math.min(1, turn)) * Math.PI) / 2;
+  const cs = Math.cos(th);
+  const sn = Math.sin(th);
+  const SW = 19;
+  const HW = 12;
+  const tp = (q: Pt, z: number): Pt => ({ x: q.x * cs - z * sn, y: q.y + q.x * sn * 0.2 });
+  // a knee out in front opens a little to the side, so a seated lap reads as a V, not one stick
+  const kz = (q: Pt) => HW + Math.max(0, q.x - sk0.hip.x) * 0.22;
+  const skT = {
+    ...sk0,
+    hip: tp(sk0.hip, 0),
+    neck: tp(sk0.neck, 0),
+    shoulder: tp(sk0.shoulder, 0),
+    headC: tp(sk0.headC, 0),
+    elbowB: tp(sk0.elbowB, -SW),
+    handB: tp(sk0.handB, -SW),
+    elbowF: tp(sk0.elbowF, SW),
+    handF: tp(sk0.handF, SW),
+    kneeB: tp(sk0.kneeB, -kz(sk0.kneeB)),
+    footB: tp(sk0.footB, -kz(sk0.kneeB)),
+    kneeF: tp(sk0.kneeF, kz(sk0.kneeF)),
+    footF: tp(sk0.footF, kz(sk0.kneeF)),
+    shoulderB: tp(sk0.shoulder, -SW),
+    shoulderF: tp(sk0.shoulder, SW),
+    hipB: tp(sk0.hip, -HW),
+    hipF: tp(sk0.hip, HW),
+  };
+  // keep the feet on the ground line after the turn
+  if (grounded && sn > 0) {
+    const dy = Math.max(skT.footB.y, skT.footF.y) - Math.max(sk0.footB.y, sk0.footF.y);
+    (Object.keys(skT) as (keyof typeof skT)[]).forEach((k) => {
+      const v = skT[k];
+      if (typeof v !== "number") (skT as Record<string, unknown>)[k] = { x: v.x, y: v.y - dy };
+    });
+  }
+  const sk = skT;
 
   const rim = light ? { dx: light.side * 3.4, dy: -1.6, color: light.color, op: light.strength ?? 0.9 } : null;
   const rimBack = rim ? { ...rim, op: rim.op * 0.45 } : null;
@@ -141,8 +186,8 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   let scarfBand = "";
   if (look.scarf) {
     const n = sk.neck;
-    const a = { x: n.x - p.x * 17 + u.x * -6, y: n.y - p.y * 17 + u.y * -6 };
-    const b = { x: n.x + p.x * 15 + u.x * -2, y: n.y + p.y * 15 + u.y * -2 };
+    const a = { x: n.x - p.x * 17 * cs + 17 * sn + u.x * -6, y: n.y - p.y * 17 * cs + u.y * -6 };
+    const b = { x: n.x + p.x * 15 * cs - 15 * sn + u.x * -2, y: n.y + p.y * 15 * cs + u.y * -2 };
     scarfBand = `M ${f2(a.x)} ${f2(a.y)} L ${f2(b.x)} ${f2(b.y)}`;
     const cfg = SCARF_BASE[scarf];
     let q = { x: a.x + p.x * 4, y: a.y + p.y * 4 };
@@ -183,7 +228,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   };
   const pantsPath = (hip: Pt, kn: Pt, ft: Pt) => {
     if (!o || o.bottom === "none" || o.bottom === "skirt") return null;
-    const pts = limbPts(hip, kn, ft);
+    const pts = sn > 0.5 ? [hip, kn, ft] : limbPts(hip, kn, ft);
     return P(cutPts(pts, o.bottom === "shorts" ? Math.hypot(kn.x - hip.x, kn.y - hip.y) * 0.8 : ptsLen(pts) - 9));
   };
   const shoe = (kn: Pt, ft: Pt, color: string, key: string) => {
@@ -204,8 +249,8 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     const flare = (o.top === "dress" ? 30 : o.top === "coat" || o.top === "labcoat" ? 14 : 0) + float * (20 + Math.sin(t * 1.3 + seed) * 6);
     const top = { x: sk.neck.x - u.x * 2, y: sk.neck.y - u.y * 2 };
     const bot = { x: sk.hip.x - u.x * ext, y: sk.hip.y - u.y * ext };
-    const hw = 21;
-    const bw = 17 + flare;
+    const hw = 21 * (1 + 0.45 * sn);
+    const bw = (17 + flare) * (1 + 0.45 * sn);
     const tl = { x: top.x - p.x * hw, y: top.y - p.y * hw };
     const tr = { x: top.x + p.x * hw, y: top.y + p.y * hw };
     const sway = long && physics ? { x: Math.max(-22, Math.min(22, physics.air.x * 0.03)), y: Math.max(-14, Math.min(14, physics.air.y * 0.02)) } : { x: 0, y: 0 };
@@ -269,7 +314,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
         />
       ) : null;
     const hood =
-      o.top === "hoodie" ? <ellipse cx={sk.neck.x - p.x * 12 + u.x * 2} cy={sk.neck.y - p.y * 12 + u.y * 2} rx={19} ry={13} fill={shade(o.topColor, 0.2)} /> : null;
+      o.top === "hoodie" ? <ellipse cx={sk.neck.x - p.x * 12 * cs + u.x * 2} cy={sk.neck.y - p.y * 12 * cs + u.y * 2} rx={19 + 8 * sn} ry={13} fill={shade(o.topColor, 0.2)} /> : null;
     return {
       hood,
       node: (
@@ -289,30 +334,30 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   const backLeg = (
     <g>
-      <Stroke d={limb(sk.hip, sk.kneeB, sk.footB)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
-      {o && pantsPath(sk.hip, sk.kneeB, sk.footB) ? <Stroke d={pantsPath(sk.hip, sk.kneeB, sk.footB)!} color={shade(o.bottomColor, 0.2)} width={legW} rim={rimBack} /> : null}
+      <Stroke d={limb(sk.hipB, sk.kneeB, sk.footB, sn)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
+      {o && pantsPath(sk.hipB, sk.kneeB, sk.footB) ? <Stroke d={pantsPath(sk.hipB, sk.kneeB, sk.footB)!} color={shade(o.bottomColor, 0.2)} width={legW} rim={rimBack} /> : null}
       {o ? shoe(sk.kneeB, sk.footB, shade(o.shoes, 0.2), "sb") : null}
     </g>
   );
   const frontLeg = (
     <g>
-      <Stroke d={limb(sk.hip, sk.kneeF, sk.footF)} color={look.limb} width={L.limbWidth} rim={rim} />
-      {o && pantsPath(sk.hip, sk.kneeF, sk.footF) ? <Stroke d={pantsPath(sk.hip, sk.kneeF, sk.footF)!} color={o.bottomColor} width={legW} rim={rim} /> : null}
+      <Stroke d={limb(sk.hipF, sk.kneeF, sk.footF, sn)} color={look.limb} width={L.limbWidth} rim={rim} />
+      {o && pantsPath(sk.hipF, sk.kneeF, sk.footF) ? <Stroke d={pantsPath(sk.hipF, sk.kneeF, sk.footF)!} color={o.bottomColor} width={legW} rim={rim} /> : null}
       {o ? shoe(sk.kneeF, sk.footF, o.shoes, "sf") : null}
     </g>
   );
   const backArm = (
     <g>
-      <Stroke d={limb(sk.shoulder, sk.elbowB, sk.handB)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
-      {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowB, sk.handB)} color={shade(o.topColor, 0.25)} width={sleeveW} rim={rimBack} /> : null}
+      <Stroke d={limb(sk.shoulderB, sk.elbowB, sk.handB)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
+      {o ? <Stroke d={sleevePath(sk.shoulderB, sk.elbowB, sk.handB)} color={shade(o.topColor, 0.25)} width={sleeveW} rim={rimBack} /> : null}
       <circle cx={sk.handB.x} cy={sk.handB.y} r={fists?.B ? 10.5 : 8.5} fill={look.limbBack} />
     </g>
   );
   const frontArm = (
     <g>
-      <Stroke d={limb(sk.shoulder, sk.elbowF, sk.handF)} color={look.limb} width={L.limbWidth} rim={rim} />
-      {o ? <path d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} stroke="#12112A" strokeOpacity={0.28} strokeWidth={sleeveW + 5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
-      {o ? <Stroke d={sleevePath(sk.shoulder, sk.elbowF, sk.handF)} color={sleeveCol} width={sleeveW} rim={rim} /> : null}
+      <Stroke d={limb(sk.shoulderF, sk.elbowF, sk.handF)} color={look.limb} width={L.limbWidth} rim={rim} />
+      {o ? <path d={sleevePath(sk.shoulderF, sk.elbowF, sk.handF)} stroke="#12112A" strokeOpacity={0.28} strokeWidth={sleeveW + 5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {o ? <Stroke d={sleevePath(sk.shoulderF, sk.elbowF, sk.handF)} color={sleeveCol} width={sleeveW} rim={rim} /> : null}
       {rim ? <circle cx={sk.handF.x + rim.dx} cy={sk.handF.y + rim.dy} r={8.5} fill={rim.color} fillOpacity={rim.op} /> : null}
       <circle cx={sk.handF.x} cy={sk.handF.y} r={fists?.F ? 10.5 : 8.5} fill={look.limb} />
     </g>
@@ -320,7 +365,8 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   const torso = o ? torsoGarment?.node : <Stroke d={`M ${f2(sk.hip.x)} ${f2(sk.hip.y)} L ${f2(sk.neck.x)} ${f2(sk.neck.y)}`} color={look.limb} width={L.torsoWidth} rim={rim} />;
 
   /* ------------------------------------------------------------ face */
-  const fx = 9;
+  // the face sits toward the way the figure faces; turned to the camera it is centred
+  const fx = 9 * cs;
   const eyeY = -4;
   const eyes: [number, number][] = [
     [fx - 14, eyeY],
@@ -467,7 +513,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
         return (
           <g>
             <path d={`M ${-R - 1} -12 A ${R + 1} ${R + 1} 0 0 1 ${R + 1} -12 Z`} fill={c} />
-            <rect x={18} y={-18} width={54} height={10} rx={5} fill={shade(c, 0.15)} />
+            <rect x={18 * cs - 27 * sn} y={-18} width={54} height={10} rx={5} fill={shade(c, 0.15)} />
             {look.accessory === "pilotCap" ? <circle cx={6} cy={-30} r={6} fill="#C9B26B" /> : null}
           </g>
         );
