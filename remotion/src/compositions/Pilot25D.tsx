@@ -206,12 +206,12 @@ const PIP: Actor3 = {
   seed: 1,
   keys: [
     // x/z = where the hip rests on the cushion. People on a sofa sit a little turned toward each other
-    { t: 0, x: -270, z: 1182, yaw: 155, pose: "sit", expr: "calm", motion: "idle" },
+    { t: 0, x: -270, z: 1182, yaw: 132, pose: "sit", expr: "calm", motion: "idle" },
     // looks round at the door when Theo comes in, then settles back
-    { t: 7.4, yaw: 155 },
+    { t: 7.4, yaw: 132 },
     { t: 8.2, yaw: 125 },
     { t: 10.6, yaw: 125 },
-    { t: 11.4, yaw: 152, expr: "happy" },
+    { t: 11.4, yaw: 128, expr: "happy" },
     { t: 17.2, expr: "awe" },
     { t: 18.6, expr: "happy" },
   ],
@@ -229,7 +229,7 @@ const THEO: Actor3 = {
     { t: 9.9, x: -30, z: 1095, ease: "out" },
     { t: 9.9, motion: "idle", yaw: -77 },
     // turns to face out of the sofa and sits, in the wide, before the cut
-    { t: 10.35, yaw: -152, pose: "sit" },
+    { t: 10.35, yaw: -138, pose: "sit" },
     { t: 10.85, z: 1182, x: -20 },
     { t: 11.6, expr: "happy" },
   ],

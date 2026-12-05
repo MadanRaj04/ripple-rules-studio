@@ -206,7 +206,8 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
   falls off with distance.
 - Sitters sit IN the seat: hip over the cushion (not at its front edge), feet flat on the floor, thighs coming
   forward out of the body (drawn over the shirt hem), knees just wider than the shoulders (wider reads as
-  sideways legs), bodies angled 20-30 degrees toward each other rather than square to the lens. A lap pointed straight at
+  sideways legs), bodies turned 40-50 degrees toward each other (a 3/4 view, as in a conversation), both arms visible with
+  hands resting on the knees, rather than square to the lens. A lap pointed straight at
   the camera reads as tiny legs: angle the body or raise the camera.
 - The engine for this is `src/stage3d/` (see HANDOFF); the pilot is the `Pilot25D` composition.
 

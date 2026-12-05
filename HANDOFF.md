@@ -5,14 +5,14 @@
   coloured 3D sets: camera with position, yaw, pitch, fov; near-plane clipping (the camera can fly through a
   window); back-face culling and one-light flat shading; boxes, quads with holes (windows), floor ellipses;
   painter's sort of furniture and characters by distance; depth of field (everything past focus + range is
-  blurred). `stage3d/actor3d.tsx` poses the rig's skeleton in 3D (limbs get their side of the body, the body
-  turns to the actor's yaw), stands it with feet on the floor or the hip on the seat, and projects every joint
-  through the camera; StickFigure then draws from those projected `joints`. Sitting actors' x/z is the hip on
-  the seat; seated pose (SIT3) slopes the thighs down to the knee, default seat height puts the feet flat
-  (adult ~86, a sofa cushion). Facing the lens the figure draws a `lap`: legs over the torso hem, hem cut at
-  the hip, knees a bit wider than the shoulders with feet tucked in, and each thigh "cheated" to at least 60%
-  of its length on screen (knee and foot slide down together) so the legs never shrink to stubs or read as
-  sideways bars. Profile / 3/4 / front comes from the angle between its yaw and the camera's. Pilot:
+  blurred). `stage3d/actor3d.tsx` is a 3D rig: the rig's pose angles give the skeleton in the body's plane,
+  then it is built in the world with real body width and depth (shoulders at the torso's edges, hips apart),
+  turned to the actor's yaw, feet on the floor or hip on the seat. Seated + idle, 3D two-bone IK rests the
+  hands on the knees. Every joint is projected and the body is drawn part by part in depth order: torso as a
+  box (front + side faces, so a 3/4 turn shows; hoodie strings/pocket on the front face, hood behind the
+  neck), each arm and leg as one outlined piece, hands, shoes pointing along the feet. Only the head comes
+  from StickFigure (`part="head"`). Seated pose SIT3: thighs slope to the knee, default seat height puts the
+  feet flat (~86); a thigh pointing at the lens is cheated to >=60% of its length on screen. Pilot:
   `src/compositions/Pilot25D.tsx` (Dev folder, 24 s): fly-in from the street through a floor-3 window, wide push
   with drift, Theo walks in and sits, tilted 3/4 orbit, medium close-up with DOF, crane up. Output
   `out/Pilot25D.mp4` (renders in ~40 s). Not yet wired into episode SceneSpecs: next step is a `stage3d` scene
