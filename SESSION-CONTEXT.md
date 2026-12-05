@@ -121,7 +121,8 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
      and `lineGap: 0.9`. Never time-stretch or style-prompt the narrator: the user found it artificial.
    - Done: `voice.mjs` writes per-word timings into the manifest (`words`, via `scripts/align-words.py`),
      so word anchors and the caption highlight use the real spoken timing instead of an estimate.
-     Starts that whisper puts inside a pause are snapped to where the word is heard.
+     Timings come from wav2vec2 forced alignment of the script (~20–30 ms), snapped to the sound after
+     pauses; `voice.mjs <id> --realign` redoes them without re-voicing.
 2. After voicing, real timing shifts things:
    - re-run `node scripts/motion-audit.mjs gravity-off-24h`;
    - run `npm run storyboard -- EP02-GravityOff24h`;

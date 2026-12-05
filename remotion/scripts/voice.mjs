@@ -7,8 +7,9 @@
  *   node scripts/voice.mjs gravity-off --force    # regenerate every line
  *   node scripts/voice.mjs gravity-off --limit=3  # voice only the next 3 missing lines (a test)
  *   node scripts/voice.mjs gravity-off --no-align # skip per-word timing (scripts/align-words.py)
+ *   node scripts/voice.mjs gravity-off --realign  # align every take's words again (no re-voicing)
  *
- * After voicing, each new take is aligned word by word (faster-whisper) and the timings go into the
+ * After voicing, each new take is aligned word by word (wav2vec2 forced alignment) and the timings go into the
  * manifest as `words`, so word anchors hit the real spoken word, not an estimate.
  *
  * Providers (episode.voice.provider):
@@ -237,12 +238,14 @@ for (const [key, line] of Object.entries(manifest.lines)) {
   if (!old.lines?.[key] || old.lines[key].text !== line.text) console.log(`${key}  ${line.seconds}s  ${line.text}`);
 }
 
-// per-word timings (word anchors use them instead of the estimate). Kept from the last run when the
-// take is unchanged; new takes are aligned with faster-whisper via scripts/align-words.py.
-// Python: RR_ALIGN_PYTHON, else VoiceStudio's own venv. Skipped (with a note) when neither exists.
+// per-word timings (word anchors and the caption highlight use them). Kept from the last run when the
+// take is unchanged; new takes are aligned by scripts/align-words.py (wav2vec2 forced alignment).
+// --realign aligns every take again (after the aligner changes). Python: RR_ALIGN_PYTHON, else
+// VoiceStudio's own venv. Skipped (with a note) when neither exists.
+const realign = process.argv.includes("--realign");
 for (const [key, line] of Object.entries(manifest.lines)) {
   const prev = old.lines?.[key];
-  if (prev?.file === line.file && prev.words?.length) line.words = prev.words;
+  if (!realign && prev?.file === line.file && prev.words?.length) line.words = prev.words;
 }
 const unaligned = Object.entries(manifest.lines).filter(([, l]) => !l.words);
 const py = process.env.RR_ALIGN_PYTHON ?? "D:/voicestudio/project/.venv/Scripts/python.exe";

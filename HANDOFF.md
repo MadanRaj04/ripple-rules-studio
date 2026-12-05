@@ -113,15 +113,20 @@
 2. Re-run `npm run storyboard -- EP02-GravityOff24h` after voicing (real timing shifts scenes), check it.
 3. Final render: `npx remotion render EP02-GravityOff24h out/EP02-GravityOff24h.mp4` (≈40–45 min on 4 cores).
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
-5. Done: `voice.mjs` now writes per-word timings into the manifest (`words`) via `scripts/align-words.py`
-   (faster-whisper on CPU, mapped back onto the script's own words), so word anchors use the real
-   spoken timing. Needs VoiceStudio's venv python, or set `RR_ALIGN_PYTHON`; `--no-align` skips it.
-   - Whisper puts a word that follows a pause 0.3–0.5 s early (inside the silence). The aligner now
-     snaps every start that lands in silence to where sound resumes (measured on EP02's 81 sentence
-     starts: error from median 0.29 s to under 0.01 s). `python scripts/align-words.py --snap <manifest>`
-     re-snaps an existing manifest in place (idempotent), no re-alignment needed.
-   - Captions light each word at its real start time from `words` (they used to spread the line's
-     duration over its words by length, which drifted mid-line, worst around sentence pauses).
+5. Done: `voice.mjs` writes per-word timings into the manifest (`words`) via `scripts/align-words.py`,
+   and both word anchors and the caption highlight use them. Needs VoiceStudio's venv python (or
+   `RR_ALIGN_PYTHON`); `--no-align` skips it, `--realign` aligns every take again without re-voicing.
+   - **Forced alignment** (default): torchaudio's `WAV2VEC2_ASR_BASE_960H` (English CTC, 360 MB, in the
+     torch hub cache at `~/.cache/torch/hub/checkpoints`; downloaded 2026-12-05) lines the script's own
+     letters up with the audio: word starts within ~20–30 ms, all of EP02 in ~30 s on CPU. Its greedy
+     transcript is compared with the script (letter by letter) to warn about garbled takes (lines of
+     4+ words). `RR_ALIGN_ENGINE=whisper` uses faster-whisper instead (also the automatic fallback):
+     it put words after a pause 0.3–0.5 s early and ran ~0.08 s early mid-phrase.
+   - Then every start is checked against the take's audio: a word right after a pause starts where the
+     sound starts (EP02's 81 sentence starts: median error 0.29 s with whisper, under 0.01 s now).
+     `python scripts/align-words.py --snap <manifest>` re-applies just that step to a manifest.
+   - Captions used to spread a line's duration over its words by length (start and end matched, the
+     middle drifted); they now light each word at its aligned start.
 
 ## Rendering on a cloud / offline machine
 Remotion normally downloads its own Chrome. If it can't, pass an installed one:
