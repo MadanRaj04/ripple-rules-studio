@@ -13,7 +13,10 @@ Status:
   Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), Part 3 "One Free Hour" (tram,
   doorstep, lost), Part 4 "The Science" (brain, adenosine diagrams), Part 5 "Day Six" (day6, sheep, news) and
   Part 6 "Midnight" (drop, dilemma, run, busdoors, midnight, wake), checked in stills. All other scenes are still narration-only placeholders.
-- EP03 is fully staged (cold open to end card), checked in stills. Next: a full render, then the user's review.
+- EP03 is fully staged and rendered (2026-12-06, after the review fixes, scored music and twist stings):
+  `out/EP03-NoSleep.mp4` (1080p, 10:06), `EP03-NoSleep-fixed.mp4` (peak limiter: -1.5 dBFS true peak,
+  -16.8 LUFS) and the upload copy `EP03-NoSleep-4K.mp4` (lanczos 4K, ~24 Mbps, 1.8 GB). Thumbnail `Thumb-NoSleep`.
+  Render 1080p ≈ 25 min, limiter seconds, upscale ≈ 7 min (recipe: "Setup and finishing notes" step 3).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done

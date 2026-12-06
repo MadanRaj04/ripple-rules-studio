@@ -159,6 +159,8 @@ not an episode.
 - **2026-12-06, EP02 thumbnail v2:** EP02's thumbnail had a poor CTR. It was redesigned for the phone feed
   (`Thumb-GravityOff24h-v2`, component `ThumbPhone`): Pip clinging to a lamppost, a bus, a house and sea
   water falling up into space, and "DON'T / LET GO". To be swapped on YouTube by the user (lessons-learned 83).
+- **2026-12-06, EP03 final render:** preflight PASS, rendered at 1080p, peak-limited and upscaled to 4K
+  (`out/EP03-NoSleep-4K.mp4`); hook thumbnail `Thumb-NoSleep` ("+8 HOURS / FOREVER"). Next: the user's review and upload.
 
 ## 6. Next (agreed with the user)
 
