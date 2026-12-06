@@ -58,7 +58,11 @@ Jumps in the clock are how the story moves forward. Second line = the stat that 
   open-mouth peak expression, everyday objects showing the rule change, dark behind the words. Built for the
   phone feed; see `channel-brand-kit.md` §4.
 - Pinned comment: "Which rule should we change next? Vote below."
-- Add chapters in the description using the scene start times printed by `scripts/storyboard.mjs`.
+- Add chapters in the description using the scene start times printed by `scripts/storyboard.mjs` (or quicker,
+  `node scripts/frames.mjs <episode> ch1@0 ch2@0 … report@0`, frames at 30 fps).
+- Save each episode's title options, description, tags and upload settings in `stories/<episode>/upload.md`
+  (EP03's is the template). The description opens with the hook in two lines (all that shows above the fold),
+  then a spoiler-free teaser, the chapters, the Ripple Report facts with sources, and the comment question.
 
 ## Idea bank (from the starter kit)
 
