@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { fonts } from "../brand/fonts";
-import { StickFigure } from "../character/StickFigure";
+import { Joints, StickFigure } from "../character/StickFigure";
 import { POSES, Pose } from "../character/rig";
 import { ExpressionName } from "../character/expressions";
 import { ThumbWords } from "./ThumbPhone";
@@ -24,12 +24,37 @@ export type ThumbNoSleepProps = {
   turn?: number;
 };
 
-// sitting up straight, both arms thrown up in shock (turn 0.15 keeps both visible beside the head)
+// sitting up straight in bed (legs under the quilt); only used for the clothes and face, the joints below place the body
 const UPRIGHT: Pose = { ...POSES.sit, lean: -4, head: -6, sB: -100, eB: -60, sF: 100, eF: 60 };
+
+/** Pip square to the camera, both hands thrown up beside his head, mirrored left/right. A rig pose seen from
+ *  the front can't do this (the turn folds the arms' forward reach into depth: one arm swung each way and he
+ *  looked half-sideways), so the joints are placed directly (figure units, hip at 0,0, up is -y). */
+const mirror = (p: { x: number; y: number }) => ({ x: -p.x, y: p.y });
+const FRONT_ARM = { shoulder: { x: 19, y: -104 }, elbow: { x: 70, y: -128 }, hand: { x: 82, y: -186 } };
+const FRONT_LEG = { hip: { x: 12, y: 0 }, knee: { x: 34, y: 24 }, foot: { x: 44, y: 84 } };
+const FRONT: Joints = {
+  hip: { x: 0, y: 0 },
+  neck: { x: 0, y: -126 },
+  shoulder: { x: 0, y: -104 },
+  headC: { x: 0, y: -174 },
+  shoulderF: FRONT_ARM.shoulder,
+  elbowF: FRONT_ARM.elbow,
+  handF: FRONT_ARM.hand,
+  shoulderB: mirror(FRONT_ARM.shoulder),
+  elbowB: mirror(FRONT_ARM.elbow),
+  handB: mirror(FRONT_ARM.hand),
+  hipF: FRONT_LEG.hip,
+  kneeF: FRONT_LEG.knee,
+  footF: FRONT_LEG.foot,
+  hipB: mirror(FRONT_LEG.hip),
+  kneeB: mirror(FRONT_LEG.knee),
+  footB: mirror(FRONT_LEG.foot),
+};
 
 const INK = "#0A0E1C";
 
-export const ThumbNoSleep: React.FC<ThumbNoSleepProps> = ({ lines, highlight, chip, expression, clock, fig, pose, turn = 0.15 }) => {
+export const ThumbNoSleep: React.FC<ThumbNoSleepProps> = ({ lines, highlight, chip, expression, clock, fig, pose, turn = 1 }) => {
   // the city through the window: rows of blocks, every window lit
   const blocks = Array.from({ length: 16 }).map((_, i) => {
     const w = 46 + ((i * 29) % 38);
@@ -99,12 +124,12 @@ export const ThumbNoSleep: React.FC<ThumbNoSleepProps> = ({ lines, highlight, ch
         <circle cx={520} cy={520} r={260} fill="url(#tnsClock)" />
 
         {/* brand ripples behind his head: "something just changed", and they lift the head off the lit city */}
-        <circle cx={fig.x - 12 * fig.s} cy={fig.y - 174 * fig.s} r={74 * fig.s} fill="#0A1430" opacity={0.85} />
+        <circle cx={fig.x} cy={fig.y - 174 * fig.s} r={74 * fig.s} fill="#0A1430" opacity={0.85} />
         {[1.12, 1.55, 2.05].map((k, i) => (
-          <circle key={k} cx={fig.x - 12 * fig.s} cy={fig.y - 174 * fig.s} r={70 * fig.s * k} fill="none" stroke="#3DDBB0" strokeWidth={9 - i * 2.5} opacity={0.75 - i * 0.22} />
+          <circle key={k} cx={fig.x} cy={fig.y - 174 * fig.s} r={70 * fig.s * k} fill="none" stroke="#3DDBB0" strokeWidth={9 - i * 2.5} opacity={0.75 - i * 0.22} />
         ))}
         <g transform={`translate(${fig.x} ${fig.y}) scale(${fig.s})`}>
-          <StickFigure pose={{ ...UPRIGHT, ...pose }} expression={expression} look="pip" t={0.5} grounded={false} scarf="hang" turn={turn} light={{ side: -1, color: "#9FF5DC", strength: 1 }} />
+          <StickFigure pose={{ ...UPRIGHT, ...pose }} expression={expression} look="pip" t={0.5} grounded={false} scarf="hang" turn={turn} joints={FRONT} light={{ side: -1, color: "#9FF5DC", strength: 1 }} />
         </g>
         {/* the quilt over his lap, drawn after him */}
         <path d={`M 760 ${fig.y + 10} Q 980 ${fig.y - 46} 1140 ${fig.y - 10} L 1280 ${fig.y + 30} L 1280 720 L 660 720 L 660 ${fig.y + 40} Z`} fill="#4F7FA6" stroke={INK} strokeWidth={6} strokeLinejoin="round" />

@@ -410,7 +410,10 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     turn the head back upright with the pose's `head` angle (here -100 against a -110 rotation).
     EP03's `Thumb-NoSleep` follows the same rules. A head against a busy background (lit windows) needs a
     dark disc and the brand ripples behind it. A figure turned 0.55 toward the camera hid both raised arms
-    behind the head; at `turn` 0.15 both show.
+    behind the head; at `turn` 0.15 both showed but the user rejected it: he read as sideways, one hand pointing
+    each way. **A thumbnail hero faces the camera square with mirrored arms.** The rig can't do that from a pose
+    (the turn folds the arms' forward reach into depth), so `ThumbNoSleep` places the joints directly
+    (`joints`, `turn` 1), with the right side mirrored from the left.
 
 ## Voice, timing, mix
 
