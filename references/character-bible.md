@@ -14,6 +14,9 @@ Pip *is the viewer*: the narration says "you" and Pip acts it out.
 | Ripple | Mint rings at the feet (grounded) or around the body (floating) on rule changes | actor `ripples` |
 | Height | ~300 px at scale 1 (feet to head top) | — |
 
+**Facing the camera:** pass `evenLimbs` to `StickFigure` so the back arm and leg are not drawn darker
+(that shading only makes sense side-on).
+
 **Upgrades over the original sketch:** eyebrows (emotion reads at thumbnail size), head shading,
 fabric scarf with physics, back limbs in a darker cream for depth, procedural motion cycles.
 

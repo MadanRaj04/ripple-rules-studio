@@ -87,7 +87,8 @@ changed a rule, the change is marked **Now:** with a pointer to the doc that rep
     in bed with both arms up, a glowing 3:00 clock, and a city with every light on through the window. Mint
     ripple rings behind his head lift it off the busy lit windows.
   - Pip faces the camera square with mirrored arms in a thumbnail; never half-turned with the arms going
-    opposite ways (EP03 v1 looked awful). Place the joints directly when the rig can't.
+    opposite ways (EP03 v1 looked awful). Place the joints directly when the rig can't, and pass `evenLimbs` so
+    neither arm is shaded darker.
   - `ThumbWords` (exported from `ThumbPhone.tsx`) is the shared words block.
 
 ## 5. Channel description (copy-paste)

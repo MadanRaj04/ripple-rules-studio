@@ -413,7 +413,10 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     behind the head; at `turn` 0.15 both showed but the user rejected it: he read as sideways, one hand pointing
     each way. **A thumbnail hero faces the camera square with mirrored arms.** The rig can't do that from a pose
     (the turn folds the arms' forward reach into depth), so `ThumbNoSleep` places the joints directly
-    (`joints`, `turn` 1), with the right side mirrored from the left.
+    (`joints`, `turn` 1), with the right side mirrored from the left. Then the user caught one arm greyed out:
+    the back limbs are drawn darker for depth side-on, which is wrong for a figure facing the camera.
+    `StickFigure` takes `evenLimbs` for that (off by default, so EP02's front-facing sitters stay as uploaded).
+    Use it for any figure square to the camera in thumbnails and new work.
 
 ## Voice, timing, mix
 

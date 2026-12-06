@@ -48,6 +48,9 @@ export type StickFigureProps = {
   part?: "all" | "head";
   /** 0 = the face is toward the camera … 1 = the camera sees the back of the head (the face fades out) */
   away?: number;
+  /** draw the back arm and leg in the same colour as the front ones. The darker back limbs give depth side-on;
+   *  facing the camera square they make one arm look greyed out (the user, EP03 thumbnail). Off by default. */
+  evenLimbs?: boolean;
 };
 
 export type Joints = Record<"hip" | "neck" | "shoulder" | "headC" | "elbowB" | "handB" | "elbowF" | "handF" | "kneeB" | "footB" | "kneeF" | "footF" | "shoulderB" | "shoulderF" | "hipB" | "hipF", { x: number; y: number }>;
@@ -131,6 +134,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   joints,
   part = "all",
   away,
+  evenLimbs = false,
 }) => {
   const uid = useId().replace(/:/g, "");
   const look: Look = typeof lookIn === "string" ? LOOKS[lookIn] : lookIn;
@@ -182,7 +186,8 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     : skT;
 
   const rim = light ? { dx: light.side * 3.4, dy: -1.6, color: light.color, op: light.strength ?? 0.9 } : null;
-  const rimBack = rim ? { ...rim, op: rim.op * 0.45 } : null;
+  const rimBack = rim ? { ...rim, op: rim.op * (evenLimbs ? 1 : 0.45) } : null;
+  const limbBack = evenLimbs ? look.limb : look.limbBack;
 
   // body axes
   const ux = sk.neck.x - sk.hip.x;
@@ -348,9 +353,9 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   const backLeg = (
     <g>
-      <Stroke d={limb(sk.hipB, sk.kneeB, sk.footB, sn)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
-      {o && pantsPath(sk.hipB, sk.kneeB, sk.footB) ? <Stroke d={pantsPath(sk.hipB, sk.kneeB, sk.footB)!} color={shade(o.bottomColor, 0.2)} width={legW} rim={rimBack} /> : null}
-      {o ? shoe(sk.kneeB, sk.footB, shade(o.shoes, 0.2), "sb") : null}
+      <Stroke d={limb(sk.hipB, sk.kneeB, sk.footB, sn)} color={limbBack} width={L.limbWidth} rim={rimBack} />
+      {o && pantsPath(sk.hipB, sk.kneeB, sk.footB) ? <Stroke d={pantsPath(sk.hipB, sk.kneeB, sk.footB)!} color={shade(o.bottomColor, evenLimbs ? 0 : 0.2)} width={legW} rim={rimBack} /> : null}
+      {o ? shoe(sk.kneeB, sk.footB, shade(o.shoes, evenLimbs ? 0 : 0.2), "sb") : null}
     </g>
   );
   const frontLeg = (
@@ -362,9 +367,9 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   );
   const backArm = (
     <g>
-      <Stroke d={limb(sk.shoulderB, sk.elbowB, sk.handB)} color={look.limbBack} width={L.limbWidth} rim={rimBack} />
-      {o ? <Stroke d={sleevePath(sk.shoulderB, sk.elbowB, sk.handB)} color={shade(o.topColor, 0.25)} width={sleeveW} rim={rimBack} /> : null}
-      <circle cx={sk.handB.x} cy={sk.handB.y} r={fists?.B ? 10.5 : 8.5} fill={look.limbBack} />
+      <Stroke d={limb(sk.shoulderB, sk.elbowB, sk.handB)} color={limbBack} width={L.limbWidth} rim={rimBack} />
+      {o ? <Stroke d={sleevePath(sk.shoulderB, sk.elbowB, sk.handB)} color={shade(o.topColor, evenLimbs ? 0 : 0.25)} width={sleeveW} rim={rimBack} /> : null}
+      <circle cx={sk.handB.x} cy={sk.handB.y} r={fists?.B ? 10.5 : 8.5} fill={limbBack} />
     </g>
   );
   const frontArm = (

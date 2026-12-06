@@ -129,7 +129,7 @@ export const ThumbNoSleep: React.FC<ThumbNoSleepProps> = ({ lines, highlight, ch
           <circle key={k} cx={fig.x} cy={fig.y - 174 * fig.s} r={70 * fig.s * k} fill="none" stroke="#3DDBB0" strokeWidth={9 - i * 2.5} opacity={0.75 - i * 0.22} />
         ))}
         <g transform={`translate(${fig.x} ${fig.y}) scale(${fig.s})`}>
-          <StickFigure pose={{ ...UPRIGHT, ...pose }} expression={expression} look="pip" t={0.5} grounded={false} scarf="hang" turn={turn} joints={FRONT} light={{ side: -1, color: "#9FF5DC", strength: 1 }} />
+          <StickFigure pose={{ ...UPRIGHT, ...pose }} expression={expression} look="pip" t={0.5} grounded={false} scarf="hang" turn={turn} joints={FRONT} evenLimbs light={{ side: -1, color: "#9FF5DC", strength: 1 }} />
         </g>
         {/* the quilt over his lap, drawn after him */}
         <path d={`M 760 ${fig.y + 10} Q 980 ${fig.y - 46} 1140 ${fig.y - 10} L 1280 ${fig.y + 30} L 1280 720 L 660 720 L 660 ${fig.y + 40} Z`} fill="#4F7FA6" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
