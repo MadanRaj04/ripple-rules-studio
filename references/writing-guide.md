@@ -54,7 +54,9 @@ Jumps in the clock are how the story moves forward. Second line = the stat that 
 ## Titles, thumbnails, description
 
 - Title: `What If [Rule Changed]?`, under 60 characters.
-- Thumbnail: max 4 words, one word in mint, Pip on the right with a peak expression (shocked/scared/awe), ripples behind.
+- Thumbnail: 2–3 words that add curiosity (never the title again), one line in mint, one big Pip with an
+  open-mouth peak expression, everyday objects showing the rule change, dark behind the words. Built for the
+  phone feed; see `channel-brand-kit.md` §4.
 - Pinned comment: "Which rule should we change next? Vote below."
 - Add chapters in the description using the scene start times printed by `scripts/storyboard.mjs`.
 

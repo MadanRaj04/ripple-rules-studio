@@ -2,6 +2,7 @@ import React from "react";
 import { Composition, Folder, Still } from "remotion";
 import { CastSheet, CharacterSheet } from "./compositions/CharacterSheet";
 import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandStills";
+import { ThumbPhone } from "./compositions/ThumbPhone";
 import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
 import { PILOT_SECONDS, Pilot25D } from "./compositions/Pilot25D";
 
@@ -59,6 +60,14 @@ export const RemotionRoot: React.FC = () => {
           width={1280}
           height={720}
           defaultProps={{ lines: ["Gravity", "Off for", "24 Hours"], highlight: 0, expression: "shocked", pose: "starfish", bg: "sky", tilt: -14, badge: "What if?" }}
+        />
+        {/* EP02 thumbnail v2: phone-first redesign (v1 above had a poor CTR) */}
+        <Still
+          id="Thumb-GravityOff24h-v2"
+          component={ThumbPhone}
+          width={1280}
+          height={720}
+          defaultProps={{ lines: ["Don't", "let go"], highlight: 1, expression: "shocked", fig: { x: 1018, y: 206, rot: -110, s: 1.7 } }}
         />
       </Folder>
       <Folder name="Brand">

@@ -34,7 +34,7 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
 - Current episode: **EP02 "What If Earth's Gravity Switched Off for 24 Hours?"**
   - Spec: `remotion/src/episodes/gravity-off-24h.ts`
   - Composition: `EP02-GravityOff24h`
-  - Thumbnail: `Thumb-GravityOff24h`
+  - Thumbnail: `Thumb-GravityOff24h-v2` (phone-first redesign; v1 `Thumb-GravityOff24h` had a poor CTR)
 - Cast:
   - Pip: the hero. Coral head, mint scarf. The scarf is the physics indicator.
   - Theo: best friend, green cap.

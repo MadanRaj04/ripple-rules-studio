@@ -156,6 +156,9 @@ not an episode.
 - **2026-12-06, far buildings:** in Studio the user saw the distant city standing across the end of the
   street as a wall facing the camera. The street's rows now run on into the fog, and the window views are
   real blocks in rows (checklist issue 37).
+- **2026-12-06, EP02 thumbnail v2:** EP02's thumbnail had a poor CTR. It was redesigned for the phone feed
+  (`Thumb-GravityOff24h-v2`, component `ThumbPhone`): Pip clinging to a lamppost, a bus, a house and sea
+  water falling up into space, and "DON'T / LET GO". To be swapped on YouTube by the user (lessons-learned 83).
 
 ## 6. Next (agreed with the user)
 

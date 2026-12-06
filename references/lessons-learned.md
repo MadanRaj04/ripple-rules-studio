@@ -392,6 +392,23 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     `reveal.wav` land on 15 twist words with the music dipped just before (scene `musicDips`); measured, the
     music falls to about -32 LUFS before "It *isn't*" and the hit peaks ~2-3 dB over the voice.
 
+### EP02 thumbnail CTR (the user, from YouTube analytics, 2026-12-06)
+
+83. **Design the thumbnail for the phone feed, not the 1280×720 canvas.** EP02's first thumbnail
+    (`Thumb-GravityOff24h`) had a poor click-through rate. It was a wide, busy sky with a small Pip, mid-blue
+    on mid-blue (low contrast), and three lines of text that only repeated the title. v2
+    (`Thumb-GravityOff24h-v2`, component `ThumbPhone`) has:
+    - one focal point: Pip clinging to a lamppost, his body streaming up like a flag, with the lamp's warm
+      glow right behind his face;
+    - a strong value split: black space with stars at the top, bright street-level blue at the bottom;
+    - recognisable everyday things falling UP with speed lines: a bus, a house, a blob of sea water with a fish;
+    - 2–3 words that add curiosity instead of repeating the title ("DON'T / LET GO"), on the darkest part of the
+      frame with a dark outline.
+
+    Always check a thumbnail scaled to 360 px wide next to the old one before upload. Face rules: an open
+    mouth (`shocked`) reads at phone size, a wobbly mouth (`scared`) does not. When the figure is rotated,
+    turn the head back upright with the pose's `head` angle (here -100 against a -110 rotation).
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

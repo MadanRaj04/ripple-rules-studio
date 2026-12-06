@@ -121,6 +121,11 @@ Status:
 - **EP02 storyboard reviewed** (all 40 scenes, estimated timing ≈ 11:07). Fixed: purple globe in the
   spin diagram, purple cars, plum awnings, "UNKNOWN" stamp covering captions.
 - **Thumbnail:** `Thumb-GravityOff24h` (sky background, "GRAVITY / OFF FOR / 24 HOURS", "What if?" badge).
+  Its CTR was poor; it was replaced by **`Thumb-GravityOff24h-v2`** (`src/compositions/ThumbPhone.tsx`):
+  Pip clinging to a lamppost, a bus, a house and sea water falling up into space, and the words
+  "DON'T / LET GO". Render it with `npx remotion still Thumb-GravityOff24h-v2 out/Thumb-GravityOff24h-v2.png`.
+  `ThumbPhone` takes `lines`, `highlight`, `chip`, `expression`, `fig` (Pip's hip x/y, rotation, scale) and
+  `pose` overrides, so it can be reused for later episodes. See lessons-learned 83.
 - **Docs:** `SKILL.md`, `references/style-guide.md`, `character-bible.md`, `episode-format.md` updated with
   the colour rules, cast skin rules, new sets, props, overlays and hooks.
 

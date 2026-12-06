@@ -71,8 +71,17 @@ changed a rule, the change is marked **Now:** with a pointer to the doc that rep
   - "NO GRAVITY TODAY"
   - "NEVER SLEEP AGAIN?"
   - "PERFECT MEMORY 24/7"
-- Engine: the `Thumbnail` component. EP02 uses `Thumb-GravityOff24h` with a sky background, the text
-  "GRAVITY / OFF FOR / 24 HOURS" and a "What if?" badge.
+- **Design for the phone feed** (about 360 px wide), where most clicks happen:
+  - one focal point: Pip, big, with a peak open-mouth expression and the brightest spot behind his face;
+  - strong contrast: a dark area for the words, a bright subject;
+  - recognisable everyday objects that show the rule change (a bus falling up beats a diagram);
+  - 2–3 words that add curiosity and do not repeat the title (the title is printed right under it).
+  - Check it at 360 px next to the last thumbnail before upload.
+- Engine:
+  - `ThumbPhone` (`src/compositions/ThumbPhone.tsx`), the current layout. EP02 v2 is
+    `Thumb-GravityOff24h-v2` ("DON'T / LET GO", Pip clinging to a lamppost);
+  - the older `Thumbnail` component, used by EP02 v1 `Thumb-GravityOff24h` (sky, "GRAVITY / OFF FOR / 24
+    HOURS"; poor CTR).
 
 ## 5. Channel description (copy-paste)
 
