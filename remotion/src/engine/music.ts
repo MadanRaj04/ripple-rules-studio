@@ -1,3 +1,4 @@
+import { resolveAt } from "./timing";
 import type { EpisodeSpec, EpisodeTiming } from "./types";
 
 export type PlannedBed = { key: string; src: string; from: number; frames: number; volume: (frame: number) => number };
@@ -46,6 +47,23 @@ export const planMusic = (ep: EpisodeSpec, timing: EpisodeTiming, fps: number, t
     const cur = blur(blur(d));
     for (let f = 0; f <= total; f++) g[f] = 1 - (1 - duck) * cur[f];
   }
+
+  // drop-outs for twists (scene musicDips): the music falls away before a reveal and swells back after it
+  ep.scenes.forEach((sc, i) => {
+    const s0 = timing.scenes[i].startFrame ?? 0;
+    for (const d of sc.musicDips ?? []) {
+      const a = s0 + resolveAt(d.at, timing.scenes[i]) * fps;
+      const b = s0 + resolveAt(d.until, timing.scenes[i]) * fps;
+      const fall = Math.max(1, (d.fall ?? 0.35) * fps);
+      const rise = Math.max(1, (d.rise ?? 0.6) * fps);
+      const lv = d.level ?? 0.08;
+      for (let f = Math.max(0, Math.floor(a - fall)); f <= Math.min(total, Math.ceil(b + rise)); f++) {
+        const k = f < a ? (a - f) / fall : f > b ? (f - b) / rise : 0; // 0 = fully dipped, 1 = untouched
+        const smooth = k * k * (3 - 2 * k);
+        g[f] *= lv + (1 - lv) * Math.min(1, smooth);
+      }
+    }
+  });
 
   const master = m.volume ?? 0.15;
   const out: PlannedBed[] = [];

@@ -281,7 +281,13 @@ export const noSleep: EpisodeSpec = {
           },
         ],
       },
-      sfx: [{ at: "L2:mowing-0.4", src: "sfx/whoosh.wav", volume: 0.2 }],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L1", until: "L1:on+0.5" }, { at: "L3:same", until: "L3:second+0.4" }],
+      sfx: [
+        { at: "L1:on-0.6", src: "sfx/sting.wav", volume: 0.5 },
+        { at: "L3:second-0.6", src: "sfx/sting.wav", volume: 0.45 },
+        { at: "L2:mowing-0.4", src: "sfx/whoosh.wav", volume: 0.2 },
+      ],
       lines: [
         "You open the curtains, expecting a dark, sleeping street.",
         "Every light in the city is *on*.",
@@ -471,7 +477,11 @@ export const noSleep: EpisodeSpec = {
         { type: "stamp", at: "L1:Sixteen", until: "L1.end+0.5", text: "16 HOURS", x: 1500, y: 230, rot: -8 },
         { type: "bigWord", at: "L3:gave", until: "end", text: "+8 HOURS", sub: "for your boss", y: 250 },
       ],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L1:Every", until: "L1:day+0.4" }, { at: "L3:gave", until: "L3:boss+0.5" }],
       sfx: [
+        { at: "L1:day-0.6", src: "sfx/sting.wav", volume: 0.5 },
+        { at: "L3:boss-0.6", src: "sfx/sting.wav", volume: 0.6 },
         { at: "L0:slides", src: "sfx/whoosh.wav", volume: 0.35 },
         { at: "L1:Sixteen", src: "sfx/impact.wav", volume: 0.5 },
       ],
@@ -896,9 +906,12 @@ export const noSleep: EpisodeSpec = {
           },
         ],
       },
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L7", until: "L7:back+0.5", level: 0.3 }],
       sfx: [
+        { at: "L3:out-0.6", src: "sfx/sting.wav", volume: 0.55 },
+        { at: "L7:back-0.6", src: "sfx/reveal.wav", volume: 0.45 },
         { at: "L2:nine", src: "sfx/tick.wav", volume: 0.5 },
-        { at: "L3:out", src: "sfx/impact.wav", volume: 0.4 },
         { at: "L3:dead", src: "sfx/impact.wav", volume: 0.25 },
       ],
       lines: [
@@ -1016,7 +1029,12 @@ export const noSleep: EpisodeSpec = {
         { type: "shake", at: "L1:explodes", dur: 0.4, amp: 5 },
         { type: "shake", at: "L6:door", dur: 0.45, amp: 9 },
       ],
-      sfx: [{ at: "L6:door", src: "sfx/impact.wav", volume: 0.6 }],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L1:Then", until: "L1:explodes+0.3" }],
+      sfx: [
+        { at: "L1:explodes-0.6", src: "sfx/sting.wav", volume: 0.5 },
+        { at: "L6:door", src: "sfx/impact.wav", volume: 0.6 },
+      ],
       lines: [
         "You reach Theo's door four minutes late.",
         "He looks at his watch. \"Four minutes,\" he says. Then he *explodes*.",
@@ -1074,6 +1092,9 @@ export const noSleep: EpisodeSpec = {
           },
         ],
       },
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L2:three", until: "L2:gone+0.6" }],
+      sfx: [{ at: "L2:gone-0.6", src: "sfx/sting.wav", volume: 0.55 }],
       lines: [
         "You walk away, shaking. You don't even know why you were so angry.",
         "Then, at the corner, you stop. You can't remember the way home.",
@@ -1110,7 +1131,10 @@ export const noSleep: EpisodeSpec = {
           },
         },
       ],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L3:Not", until: "L3:doing+0.3" }],
       sfx: [
+        { at: "L3:job-0.6", src: "sfx/sting.wav", volume: 0.45 },
         { at: "L1:shops", src: "sfx/pop.wav", volume: 0.35 },
         { at: "L1:buses", src: "sfx/pop.wav", volume: 0.35 },
         { at: "L1:speaking", src: "sfx/pop.wav", volume: 0.35 },
@@ -1160,7 +1184,10 @@ export const noSleep: EpisodeSpec = {
           },
         },
       ],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L3:stop", until: "L3:chemical+0.4" }],
       sfx: [
+        { at: "L3:chemical-0.6", src: "sfx/sting.wav", volume: 0.45 },
         { at: "L0:adenosine", src: "sfx/pop.wav", volume: 0.3 },
         { at: "L1:sleepy", src: "sfx/tick.wav", volume: 0.3 },
         { at: "L2:caffeine", src: "sfx/pop.wav", volume: 0.3 },
@@ -1295,14 +1322,16 @@ export const noSleep: EpisodeSpec = {
           },
         },
       ],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L7:All", until: "L7:once+0.5" }],
       sfx: [
+        { at: "L7:once-0.6", src: "sfx/sting.wav", volume: 0.55 },
         { at: "L0:every", src: "sfx/pop.wav", volume: 0.3 },
         { at: "L2-0.4", src: "sfx/whoosh.wav", volume: 0.3 },
         { at: "L3:break", src: "sfx/thunder.wav", volume: 0.35 },
         { at: "L5:second", src: "sfx/impact.wav", volume: 0.4 },
         { at: "L6:tonight", src: "sfx/tick.wav", volume: 0.4 },
         { at: "L6:Midnight", src: "sfx/riser.wav", volume: 0.3 },
-        { at: "L7:once", src: "sfx/ripple.wav", volume: 0.4 },
       ],
       lines: [
         "Then, at noon on day seven, scientists go on every news channel.",
@@ -1353,8 +1382,10 @@ export const noSleep: EpisodeSpec = {
           },
         },
       ],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L0:good", until: "L0:isn't+0.6", level: 0.05 }],
       sfx: [
-        { at: "L0:isn't", src: "sfx/impact.wav", volume: 0.35 },
+        { at: "L0:isn't-0.6", src: "sfx/sting.wav", volume: 0.6 },
         { at: "L1:drop+0.3", src: "sfx/impact.wav", volume: 0.3 },
         { at: "L2:wheel", src: "sfx/pop.wav", volume: 0.25 },
         { at: "L2:stairs", src: "sfx/pop.wav", volume: 0.25 },
@@ -1388,11 +1419,13 @@ export const noSleep: EpisodeSpec = {
           },
         },
       ],
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L3", until: "L3:one+0.4" }],
       sfx: [
+        { at: "L3:one-0.6", src: "sfx/sting.wav", volume: 0.55 },
         { at: "L0:way", src: "sfx/pop.wav", volume: 0.25 },
         { at: "L1:other", src: "sfx/pop.wav", volume: 0.25 },
         { at: "L2:midnight", src: "sfx/tick.wav", volume: 0.4 },
-        { at: "L3:one", src: "sfx/impact.wav", volume: 0.35 },
       ],
       lines: [
         "Eleven thirty p.m. You're at work. Your bed is three kilometres that way.",
@@ -1463,7 +1496,9 @@ export const noSleep: EpisodeSpec = {
           ...runners(16, 21, "L1-0.02", 3.18, 14.7, [-1150, -800], 1400, 9000),
         ],
       },
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
       sfx: [
+        { at: "L2:Empty-0.6", src: "sfx/sting.wav", volume: 0.4 },
         { at: "L0:run", src: "sfx/whoosh.wav", volume: 0.3 },
         { at: "L2:Eleven", src: "sfx/tick.wav", volume: 0.4 },
         { at: "L3:hammer", src: "sfx/impact.wav", volume: 0.25 },
@@ -1753,6 +1788,9 @@ export const noSleep: EpisodeSpec = {
           ...crowd(12, 31, 19, [{ x: -930, spread: 80 }, { x: -820, spread: 40 }]),
         ],
       },
+      // twists: the music drops out and a sting lands on the word (EP02 feedback: twists needed punch)
+      musicDips: [{ at: "L4:turns", until: "L4:sleep+0.6", level: 0.2 }],
+      sfx: [{ at: "L4:sleep-0.6", src: "sfx/reveal.wav", volume: 0.5 }],
       lines: [
         "You wake up fourteen hours later, under Theo's driver cap.",
         "And the whole world is waking up *with* you.",

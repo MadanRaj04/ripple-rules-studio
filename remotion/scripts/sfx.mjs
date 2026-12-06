@@ -9,6 +9,8 @@
  *   public/sfx/tick.wav    — countdown tick
  *   public/sfx/riser.wav   — 2 s tension sweep before a reveal / teaser
  *   public/sfx/glitch.wav  — digital stutter
+ *   public/sfx/sting.wav   — twist hit: 0.6 s swell into a deep boom (cue at "<word>-0.6")
+ *   public/sfx/reveal.wav  — good twist: 0.6 s swell into a bright chord (cue at "<word>-0.6")
  *   public/music/pad.wav   — 64 s seamless ambient pad (loops cleanly)
  * Replace any of these with real recordings later; keep the file names.
  */
@@ -133,4 +135,24 @@ ff(
   ["-f", "lavfi", "-i", "anoisesrc=d=4:c=brown:a=1:seed=81", "-f", "lavfi", "-i", "anoisesrc=d=0.4:c=white:a=0.6:seed=82",
    "-filter_complex", "[0]lowpass=f=300,volume=2.2,afade=t=out:st=0.2:d=3.8:curve=exp[a];[1]highpass=f=1500,afade=t=out:d=0.4[b];[b][a]amix=inputs=2:normalize=0"],
   "sfx/thunder.wav",
+);
+// sting: the twist hit (EP02 feedback: twists needed punch). A 0.6 s reverse swell rising INTO a deep boom with a
+// dark low cluster and a long tail. The hit lands 0.6 s in: cue it at "<word>-0.6" so it lands ON the twist word,
+// and pair it with a music drop-out (scene musicDips) so the silence before the reveal does half the work.
+const stingTail = "aecho=0.8:0.6:70|140|260:0.45|0.3|0.2";
+// the swell: 0.6 s of noise rising steeply (filter opening) into the hit, which follows it at 0.6 s
+const swellFrom = (_hit) => `[2]highpass=f=300,lowpass=f=6000,volume='0.9*pow(t/0.6,2.5)':eval=frame,afade=t=out:st=0.55:d=0.05[s];[0][n]amix=inputs=2:normalize=0,${stingTail}[h];[s][h]concat=n=2:v=0:a=1`;
+ff(
+  ["-f", "lavfi", "-i", "aevalsrc='0.9*sin(2*PI*(34+70*exp(-9*t))*t)*exp(-2.4*t)+0.22*(sin(2*PI*55*t)+0.5*sin(2*PI*110*t)+0.33*sin(2*PI*165*t))*exp(-1.3*t)+0.18*(sin(2*PI*58.3*t)+0.5*sin(2*PI*116.6*t))*exp(-1.3*t)':s=44100:d=3",
+   "-f", "lavfi", "-i", "anoisesrc=d=3:c=pink:a=0.8:seed=91", "-f", "lavfi", "-i", "anoisesrc=d=0.6:c=pink:a=0.6:seed=93",
+   "-filter_complex", `[1]lowpass=f=2500,afade=t=out:d=0.5,volume=0.7[n];${swellFrom(3)},alimiter=limit=0.9,afade=t=out:st=3.0:d=0.6`],
+  "sfx/sting.wav",
+);
+// reveal: the bright twist (a good surprise: the stars come back, the superpower was sleep). The same reverse
+// swell into a shimmering G-major chord. Its peak is also 0.6 s in.
+ff(
+  ["-f", "lavfi", "-i", "aevalsrc='(0.22*sin(2*PI*392*t)+0.18*sin(2*PI*493.9*t)+0.16*sin(2*PI*587.3*t)+0.12*sin(2*PI*784*t)+0.07*sin(2*PI*1174.7*t))*exp(-0.9*t)*(1+0.08*sin(2*PI*5*t))+0.25*sin(2*PI*98*t)*exp(-1.2*t)':s=44100:d=3.5",
+   "-f", "lavfi", "-i", "anoisesrc=d=3.5:c=white:a=0.15:seed=92", "-f", "lavfi", "-i", "anoisesrc=d=0.6:c=white:a=0.35:seed=94",
+   "-filter_complex", `[1]highpass=f=5000,afade=t=out:d=0.4,volume=0.4[n];${swellFrom(3.5)},alimiter=limit=0.9,afade=t=out:st=3.4:d=0.7`],
+  "sfx/reveal.wav",
 );

@@ -388,7 +388,9 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     chapter. From EP03 every stretch gets a scored cue made to its length (ACE-Step 1.5 locally), darker and
     louder where the story is tense. Pin each cue's tempo (`bpm`): the planner chose 70 BPM for a city rush.
     The narrator's emphasis still comes from the script and sound design (short lines on twists, stingers,
-    the music dropping out before a reveal), never from style-prompting the voice.
+    the music dropping out before a reveal), never from style-prompting the voice. Done in EP03: `sting.wav` /
+    `reveal.wav` land on 15 twist words with the music dipped just before (scene `musicDips`); measured, the
+    music falls to about -32 LUFS before "It *isn't*" and the hit peaks ~2-3 dB over the voice.
 
 ## Voice, timing, mix
 

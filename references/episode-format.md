@@ -66,6 +66,7 @@ and `node scripts/retention.mjs <episode>` resolves every anchor, so run it afte
 | `ripples` | world ripple bursts `{ at, x, y, scale?, flat? }` |
 | `fx` | `{ rain?, dust? }` |
 | `sfx` | `[{ at, src: "sfx/ripple.wav", volume? }]` |
+| `musicDips` | `[{ at, until, level?, fall?, rise? }]`: the music drops out for a twist (to `level`, default 0.08, by `at`; back up after `until`). Pair with a `sting.wav` at `"<word>-0.6"` |
 | `enter` | how the scene *enters* (transition): `cut` (default) `ripple` `fade` `whip` (0.6 s overlap) |
 | `minSeconds`, `hold` | minimum length / extra seconds after the last line |
 

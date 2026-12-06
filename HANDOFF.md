@@ -246,6 +246,15 @@ Status:
   faces on the bus front/back and tram front; dim unlit bus cabin; bench legs in the seat item.
 - Office: chair stem in the cushion item, post in the backrest item; desk legs and top one `table` item.
 
+### Twist stings and music drop-outs (2026-12-06)
+
+- Scene `musicDips: [{ at, until, level?, fall?, rise? }]`: `src/engine/music.ts` multiplies the music gain down
+  to `level` (0.08) around a twist, on top of the narrator ducking. Anchors are checked by preflight.
+- `scripts/sfx.mjs` adds `sting.wav` and `reveal.wav` (peak 0.6 s in: cue at `"<word>-0.6"`). Running the whole
+  script rewrites the ambience files (not byte-identical): restore them with git if you only wanted new sounds.
+- Check a twist in the mix with an audio-only render of a few seconds (`npx remotion render <comp> x.wav
+  --codec=wav --frames=a-b`, ~35 s) and momentary loudness (`ffmpeg -v verbose ... ebur128=framelog=verbose`).
+
 ### Bus ceiling and temp bundles (2026-12-06)
 
 - Street bus: the roof is one item with a ceiling face under it (and a strip light while `busLights` is on).

@@ -300,6 +300,10 @@ export type SceneSpec = {
   /** cold-open teaser: plays short muted slices of other scenes */
   montage?: { scene: string; at?: At; seconds: number; label?: string }[];
   sfx?: SfxSpec[];
+  /** the music drops out for a twist: down to `level` (default 0.08) by `at`, held until `until`, then it
+   *  swells back (0.6 s). Pair it with a sting on the twist word: the silence before a reveal is what makes
+   *  it land. Ramps: `fall` s down (default 0.35), `rise` s back up (default 0.6). */
+  musicDips?: { at: At; until: At; level?: number; fall?: number; rise?: number }[];
   /** how this scene enters. default "cut" */
   enter?: "cut" | "ripple" | "fade" | "whip";
   /** ambient sound bed: a file under public/amb (no extension), or false for silence. Default: from weather/set */

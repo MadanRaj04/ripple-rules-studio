@@ -162,6 +162,11 @@ Finish layer on every frame: vignette + light static grain (`Finish` in `world/f
 ## Sound
 
 - `sfx/ripple.wav` plays on every rule change and big reveal. `pop.wav` for cards/stats, `whoosh.wav` for fast moves.
+- **Twists get punch (EP02 feedback: the narrator stayed calm through every twist).** On each real twist the
+  music drops out (`musicDips`, from a word or two before to just after the twist word) and `sting.wav` (a dark
+  hit) or `reveal.wav` (a good surprise) lands ON the twist word: cue it at `"<word>-0.6"`, volume 0.4-0.6.
+  Write twists as short lines ending on the twist word. Keep it to the real twists (EP03: 15 in 10 minutes),
+  or they stop landing. The narrator's voice itself is never style-prompted.
 - **Music follows the stakes (EP02 feedback: a calm lo-fi bed kept rolling under cars losing their brakes and
   the 10-second countdown, which costs watch time).** From EP03 each stretch gets its own scored cue
   (`scripts/music-score.mjs`, ACE-Step on the local GPU): curious and light early, darker and tenser from the
