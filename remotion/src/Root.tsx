@@ -3,6 +3,7 @@ import { Composition, Folder, Still } from "remotion";
 import { CastSheet, CharacterSheet } from "./compositions/CharacterSheet";
 import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandStills";
 import { ThumbPhone } from "./compositions/ThumbPhone";
+import { ThumbNoSleep } from "./compositions/ThumbNoSleep";
 import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
 import { PILOT_SECONDS, Pilot25D } from "./compositions/Pilot25D";
 
@@ -68,6 +69,13 @@ export const RemotionRoot: React.FC = () => {
           width={1280}
           height={720}
           defaultProps={{ lines: ["Don't", "let go"], highlight: 1, expression: "shocked", fig: { x: 1018, y: 206, rot: -110, s: 1.7 } }}
+        />
+        <Still
+          id="Thumb-NoSleep"
+          component={ThumbNoSleep}
+          width={1280}
+          height={720}
+          defaultProps={{ lines: ["+8 hours", "forever"], highlight: 0, expression: "shocked", clock: "3:00", fig: { x: 960, y: 590, s: 1.75 } }}
         />
       </Folder>
       <Folder name="Brand">

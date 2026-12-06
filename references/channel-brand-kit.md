@@ -81,7 +81,12 @@ changed a rule, the change is marked **Now:** with a pointer to the doc that rep
   - `ThumbPhone` (`src/compositions/ThumbPhone.tsx`), the current layout. EP02 v2 is
     `Thumb-GravityOff24h-v2` ("DON'T / LET GO", Pip clinging to a lamppost);
   - the older `Thumbnail` component, used by EP02 v1 `Thumb-GravityOff24h` (sky, "GRAVITY / OFF FOR / 24
-    HOURS"; poor CTR).
+    HOURS"; poor CTR);
+  - `ThumbNoSleep`, the EP03 thumbnail `Thumb-NoSleep`. Its hook is the gift without the catch
+    ("+8 HOURS / FOREVER"), so the viewer clicks to find out what's wrong with it. The picture: Pip bolt upright
+    in bed with both arms up, a glowing 3:00 clock, and a city with every light on through the window. Mint
+    ripple rings behind his head lift it off the busy lit windows.
+  - `ThumbWords` (exported from `ThumbPhone.tsx`) is the shared words block.
 
 ## 5. Channel description (copy-paste)
 

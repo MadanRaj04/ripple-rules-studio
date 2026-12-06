@@ -408,6 +408,9 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     Always check a thumbnail scaled to 360 px wide next to the old one before upload. Face rules: an open
     mouth (`shocked`) reads at phone size, a wobbly mouth (`scared`) does not. When the figure is rotated,
     turn the head back upright with the pose's `head` angle (here -100 against a -110 rotation).
+    EP03's `Thumb-NoSleep` follows the same rules. A head against a busy background (lit windows) needs a
+    dark disc and the brand ripples behind it. A figure turned 0.55 toward the camera hid both raised arms
+    behind the head; at `turn` 0.15 both show.
 
 ## Voice, timing, mix
 

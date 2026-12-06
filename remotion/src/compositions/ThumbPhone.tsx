@@ -158,43 +158,49 @@ export const ThumbPhone: React.FC<ThumbPhoneProps> = ({ lines, highlight, chip, 
       </g>
     </svg>
 
-    <div style={{ position: "absolute", left: 44, top: 26 }}>
-      {lines.map((l, i) => (
-        <div
-          key={i}
-          style={{
-            fontFamily: fonts.display,
-            fontWeight: 700,
-            fontSize: 168,
-            lineHeight: 0.9,
-            color: i === highlight ? c.mint : c.cream,
-            WebkitTextStroke: "6px #03050C",
-            paintOrder: "stroke fill",
-            textShadow: "0 8px 0 #03050C, 0 0 40px rgba(0,0,0,.6)",
-            letterSpacing: -2,
-          }}
-        >
-          {l.toUpperCase()}
-        </div>
-      ))}
-      {chip ? (
-        <div
-          style={{
-            display: "inline-block",
-            marginTop: 14,
-            padding: "6px 18px",
-            borderRadius: 12,
-            background: c.mint,
-            color: "#03050C",
-            fontFamily: fonts.display,
-            fontWeight: 700,
-            fontSize: 48,
-            letterSpacing: 2,
-          }}
-        >
-          {chip.toUpperCase()}
-        </div>
-      ) : null}
-    </div>
+    <ThumbWords lines={lines} highlight={highlight} chip={chip} />
   </AbsoluteFill>
+);
+
+/** The words block shared by the phone-first thumbnails: big display type with a dark outline, one line in mint,
+ *  an optional chip under it. Put it over the darkest part of the frame. */
+export const ThumbWords: React.FC<{ lines: string[]; highlight: number; chip?: string; size?: number }> = ({ lines, highlight, chip, size = 168 }) => (
+  <div style={{ position: "absolute", left: 44, top: 26 }}>
+    {lines.map((l, i) => (
+      <div
+        key={i}
+        style={{
+          fontFamily: fonts.display,
+          fontWeight: 700,
+          fontSize: size,
+          lineHeight: 0.9,
+          color: i === highlight ? c.mint : c.cream,
+          WebkitTextStroke: "6px #03050C",
+          paintOrder: "stroke fill",
+          textShadow: "0 8px 0 #03050C, 0 0 40px rgba(0,0,0,.6)",
+          letterSpacing: -2,
+        }}
+      >
+        {l.toUpperCase()}
+      </div>
+    ))}
+    {chip ? (
+      <div
+        style={{
+          display: "inline-block",
+          marginTop: 14,
+          padding: "6px 18px",
+          borderRadius: 12,
+          background: c.mint,
+          color: "#03050C",
+          fontFamily: fonts.display,
+          fontWeight: 700,
+          fontSize: 48,
+          letterSpacing: 2,
+        }}
+      >
+        {chip.toUpperCase()}
+      </div>
+    ) : null}
+  </div>
 );

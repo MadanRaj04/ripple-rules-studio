@@ -126,6 +126,8 @@ Status:
   "DON'T / LET GO". Render it with `npx remotion still Thumb-GravityOff24h-v2 out/Thumb-GravityOff24h-v2.png`.
   `ThumbPhone` takes `lines`, `highlight`, `chip`, `expression`, `fig` (Pip's hip x/y, rotation, scale) and
   `pose` overrides, so it can be reused for later episodes. See lessons-learned 83.
+- **EP03 thumbnail:** `Thumb-NoSleep` (`src/compositions/ThumbNoSleep.tsx`): "+8 HOURS / FOREVER", Pip upright in
+  bed at 3:00, and a city with every light on. Render it with `npx remotion still Thumb-NoSleep out/Thumb-NoSleep.png`.
 - **Docs:** `SKILL.md`, `references/style-guide.md`, `character-bible.md`, `episode-format.md` updated with
   the colour rules, cast skin rules, new sets, props, overlays and hooks.
 
