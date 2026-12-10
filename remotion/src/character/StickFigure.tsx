@@ -540,20 +540,65 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   /* ------------------------------------------------------------ hair + accessories (head space) */
   const R = L.headR;
   const hc = ageLevel > 0.05 ? mix(look.hairColor, "#D6DEE8", Math.min(0.88, ageLevel * 0.9)) : look.hairColor;
+  // Hair is drawn for the view: side-on (turn 0) the hair sits on the back of the head; turned to the camera
+  // (turn 1) it frames the face symmetrically; seen from behind (away 1) it covers the whole back of the head.
+  // (Side-on shapes alone made a turned or retreating head read as one flap of hair stuck to a bald head.)
+  const frontness = sn; // 0 side-on .. 1 facing the camera
+  const curtain = (k: number) => {
+    switch (hair) {
+      case "long":
+        return <path transform={`scale(${k} 1)`} d={`M ${-R + 2} -6 Q ${-R - 6} 40 ${-R + 10} 62 L ${-10} 56 Q -20 20 -10 -10 Z`} fill={hc} />;
+      case "bob":
+        return <path transform={`scale(${k} 1)`} d={`M ${-R - 2} -8 Q ${-R - 6} 30 ${-R + 8} 40 L -14 38 Q -24 10 -18 -12 Z`} fill={hc} />;
+      default:
+        return null;
+    }
+  };
   const hairBack = (() => {
     switch (hair) {
       case "long":
-        return <path d={`M ${-R + 2} -6 Q ${-R - 6} 40 ${-R + 10} 62 L ${-10} 56 Q -20 20 -10 -10 Z`} fill={hc} />;
-      case "bun":
-        return <circle cx={-28} cy={-48} r={17} fill={hc} />;
       case "bob":
-        return <path d={`M ${-R - 2} -8 Q ${-R - 6} 30 ${-R + 8} 40 L -14 38 Q -24 10 -18 -12 Z`} fill={hc} />;
+        // side-on: one curtain behind the head; toward the camera a second, mirrored one fades in on the other side
+        return (
+          <g>
+            {curtain(1)}
+            {frontness > 0.3 ? <g opacity={Math.min(1, (frontness - 0.3) / 0.35)}>{curtain(-1)}</g> : null}
+          </g>
+        );
+      case "bun":
+        return <circle cx={-28 * (1 - frontness)} cy={-48 - 6 * frontness} r={17} fill={hc} />;
+      default:
+        return null;
+    }
+  })();
+  // the back of the head: hair over the whole skull (how far down depends on the style), drawn over the face as it fades
+  const hairFromBehind = (() => {
+    // the skull cap: the head circle (radius R + 2, centred) from the top down to y = down, the lower edge dipping at the nape
+    const skull = (down: number) => {
+      const xe = Math.sqrt(Math.max(0, (R + 2) ** 2 - down * down));
+      return <path d={`M ${-xe} ${down} A ${R + 2} ${R + 2} 0 1 1 ${xe} ${down} Q 0 ${down + 12} ${-xe} ${down} Z`} fill={hc} />;
+    };
+    switch (hair) {
+      case "long":
+        return <g>{skull(18)}<path d={`M ${-R - 2} 0 Q ${-R - 4} 44 ${-R + 8} 64 Q 0 72 ${R - 8} 64 Q ${R + 4} 44 ${R + 2} 0 Z`} fill={hc} /></g>;
+      case "bob":
+        return <g>{skull(14)}<path d={`M ${-R - 2} 0 Q ${-R - 5} 30 ${-R + 6} 42 Q 0 48 ${R - 6} 42 Q ${R + 5} 30 ${R + 2} 0 Z`} fill={hc} /></g>;
+      case "bun":
+        return <g>{skull(22)}<circle cx={0} cy={-R - 4} r={17} fill={hc} /></g>;
+      case "short":
+      case "spiky":
+        return skull(26);
+      case "curly":
+        return <g fill={hc}>{skull(22)}{[-40, -20, 0, 20, 40].map((x, i) => <circle key={i} cx={x} cy={-26 - Math.cos((x / R) * 1.3) * 16} r={14} />)}</g>;
       default:
         return null;
     }
   })();
   const hairFront = (() => {
-    const dome = `M ${-R - 2} -2 A ${R + 2} ${R + 2} 0 0 1 ${R + 2} -6 Q ${R - 6} -26 ${R - 22} -26 Q ${8} -34 ${-8} -28 Q ${-26} -24 ${-R + 2} -12 Z`;
+    const sideDome = `M ${-R - 2} -2 A ${R + 2} ${R + 2} 0 0 1 ${R + 2} -6 Q ${R - 6} -26 ${R - 22} -26 Q ${8} -34 ${-8} -28 Q ${-26} -24 ${-R + 2} -12 Z`;
+    // facing the camera: a symmetric cap with a soft fringe across the forehead
+    const frontDome = `M ${-R - 2} -2 A ${R + 2} ${R + 2} 0 0 1 ${R + 2} -2 Q ${R - 4} -20 ${R - 18} -24 Q 0 -30 ${-R + 18} -24 Q ${-R + 4} -20 ${-R - 2} -2 Z`;
+    const dome = frontness > 0.55 ? frontDome : sideDome;
     switch (hair) {
       case "short":
       case "bun":
@@ -652,7 +697,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
             <stop offset="100%" stopColor={look.headShade} />
           </radialGradient>
         </defs>
-        {hairBack}
+        {(away ?? 0) < 0.45 ? hairBack : null}
         {rim ? <circle cx={rim.dx * 1.2} cy={rim.dy} r={R} fill={rim.color} fillOpacity={rim.op} /> : null}
         <circle r={R} fill={`url(#${gid})`} />
         {rimArc ? <path d={rimArc} stroke={light!.color} strokeOpacity={(light!.strength ?? 0.9) * 0.9} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
@@ -711,7 +756,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
         ) : null}
         {exhaustion > 0.25 ? <circle r={R} fill="#1E2540" fillOpacity={exhaustion * 0.14} /> : null}
         </g>
-        {faceOp < 1 ? <g opacity={1 - faceOp}>{hairBack}</g> : null}
+        {(away ?? 0) > 0.2 ? <g opacity={Math.min(1, ((away ?? 0) - 0.2) / 0.25)}>{hairFromBehind}</g> : null}
         {accessory}
       </g>
   );

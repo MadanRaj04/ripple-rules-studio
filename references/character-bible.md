@@ -29,6 +29,9 @@ fabric scarf with physics, back limbs in a darker cream for depth, procedural mo
 | `pipCap`, `theoBare` | EP03's last night | Pip wearing Theo's driver cap; Theo without it |
 | `neighbor` | Mrs. Okafor | natural skin, hair bun |
 | `kid` | child | small (0.72), hair tuft |
+
+Hair reads from every angle: front (symmetric dome + fringe), three-quarter, profile, and behind (skull cap +
+back panel). Check `Dev-HairViews` after any change to `StickFigure` hair.
 | `scientist` | expert / explainer | glasses |
 | `crowd`, `crowdBeanie` | background people | natural skin, generated clothes |
 

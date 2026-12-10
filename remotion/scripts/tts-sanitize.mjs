@@ -59,7 +59,7 @@ export const detectNarratorQuotes = (text, speaker = "narrator") => {
   if (speaker !== "narrator") return null;
   const m = text.match(/["\u201C]([^"\u201D]{4,})["\u201D]/);
   if (m && m[1].trim().split(/\s+/).length >= 2) {
-    return `Narrator line contains quoted speech (${JSON.stringify(m[0])}) — assign a character speaker (pip / npc_a / npc_b) instead.`;
+    return `Narrator line contains quoted speech (${JSON.stringify(m[0])}) — assign a character speaker (pip / flint / npc_a / npc_b) instead.`;
   }
   return null;
 };

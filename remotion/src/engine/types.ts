@@ -343,7 +343,8 @@ export type WeatherSpec = {
   wind?: number;
 };
 
-export type SpeakerId = "narrator" | "pip" | "npc_a" | "npc_b";
+/** flint: the Rift Realms hero (Ripple & Rift crossover episodes, EP05 on) */
+export type SpeakerId = "narrator" | "pip" | "flint" | "npc_a" | "npc_b";
 export type DialogueLine = { text: string; speaker?: SpeakerId };
 export type DialogueEntry = string | DialogueLine;
 
@@ -484,7 +485,15 @@ export type Stage3dSpec = {
   actors?: Actor3Spec[];
   /** sway the camera a little like a hand-held operator (default 1; 0 = locked off) */
   handheld?: number;
+  /** recall tags: labels pinned to points in the room that snap on like a camera shutter (a memory being filed) */
+  tags?: RecallTag[];
+  /** a burst of recall tags fanning out around a point, one after another (EP04 the fan effect) */
+  swarm?: { at: At; until?: At; x: number; y: number; z: number; count: number; texts: string[]; radius?: number; dur?: number; tone?: RecallTone }[];
+  /** a playback frame over the shot (a memory replaying): corner brackets, PLAYBACK label, running timecode, scanlines */
+  replay?: { at: At; until?: At; label: string; clock?: string }[];
 };
+export type RecallTone = "mint" | "amber" | "alarm";
+export type RecallTag = { at: At; until?: At; x: number; y: number; z: number; text: string; sub?: string; tone?: RecallTone };
 
 export type VoiceConfig = {
   provider: "voxcpm" | "voicestudio" | "sapi" | "elevenlabs" | "none";
@@ -517,7 +526,7 @@ export type VoiceConfig = {
   url?: string;
   /** SAPI: -10..10. ElevenLabs: ignored */
   rate?: number;
-  /** per-speaker TTS profile overrides (narrator, pip, npc_a, npc_b) */
+  /** per-speaker TTS profile overrides (narrator, pip, flint, npc_a, npc_b) */
   speakers?: Partial<Record<SpeakerId, Partial<Omit<VoiceConfig, "speakers">>>>;
 };
 

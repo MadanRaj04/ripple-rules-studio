@@ -7,6 +7,7 @@ import { actorItem, type Actor3 } from "./actor3d";
 import { ROOMS } from "./rooms";
 import type { RoomOpts } from "./rooms/kit";
 import { Stage, basis, project, track, type Cam3 } from "./stage";
+import { recallOver, ReplayFrame } from "./recall";
 
 /**
  * A 3D episode scene (`scene.stage3d`): the room, the keyed camera and the 3D-rigged actors, all timed by the
@@ -113,5 +114,12 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
       <rect x={-300} y={-300} width={2520} height={1680} fill={`url(#s3sky${u})`} />
     </>
   );
-  return <Stage cam={cam} backdrop={backdrop} under={built.under} items={items} over={built.over} dof={dof} overlay={built.glow?.(B)} fog={built.fog} />;
+  const over = [...(built.over ?? []), ...recallOver(s3, timing, t)];
+  const overlay = (
+    <>
+      {built.glow?.(B)}
+      <ReplayFrame s3={s3} timing={timing} t={t} />
+    </>
+  );
+  return <Stage cam={cam} backdrop={backdrop} under={built.under} items={items} over={over} dof={dof} overlay={overlay} fog={built.fog} />;
 };

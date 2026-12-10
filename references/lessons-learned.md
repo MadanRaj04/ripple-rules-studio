@@ -425,9 +425,9 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     1920×1080 lens space with subtle camera-coupled parallax keeps doorframes, desk edges, and OTS shoulders
     reliably framed at every zoom.
 85. **Never stage an EP04+ episode on legacy flat 2D sets when 3D `stage3d` rooms exist.** The 2D flat sets
-    immediately read far below EP03's quality bar. Match or exceed EP03's formula: ~22–35 short scenes
-    alternating all 4 `stage3d` rooms (`office`, `street`, `terrace`, `bedroom`) with bespoke word-keyed visual
-    boards (`Memory.tsx`, `Science.tsx`, `World.tsx`), cold-open montage, logo sting, rule card, and chapters.
+    immediately read far below EP03's quality bar. Match or exceed EP03's formula: ~22–35 short scenes, bespoke
+    word-keyed visual boards, cold-open montage, logo sting, rule card, and chapters. **But every episode gets its
+    own sets** (see 90): reusing EP03's office/street/terrace/bedroom made EP04 read as a rerun.
 86. **In `terrace.tsx`, stand doorway speakers on the outer doorstep (`x: 855`) rather than inside the hall
     (`x: 960`) for angled doorway close-ups.** Theo's front wall item (`x: 898..902`) packs the adjacent bay-window
     room's back wall (`x: 1320`) inside the same item, so from `z < 250` looking diagonally into `x = 960`, the
@@ -442,6 +442,33 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 89. **Give `StakesTracker` explicit flex gap and `whiteSpace: "nowrap"` on the primary readout**, and time
     `TitleCard` after the teaser's final spoken line (`hold: 2.2`, `at: "L1.end"`) so title letters never collide
     with bottom captions.
+
+### EP04 overhaul (user review 2026-12-10: "same location, ugly sideways hair, not cinematic, lacks effects")
+
+90. **New episode, new locations.** EP04 now has five purpose-built sets: `boardroom` (glass 25th floor,
+    corridor, screen modes), `diner` (LUNA'S, day café / rainy neon night, window street), `apartment` (Pip's flat,
+    curtains, radio, clock, `past` flashback and `morning` switches), `train` (subway car, tunnel streaks) and
+    `lobby` (glass lobby + street + Route 14 bus with a sliding door Theo rides via `ride: "busZ"`). Shared props
+    live in `rooms/furniture.tsx` (chair, table, laptop, mug, plant, rain on glass, pendants, glowAt). Give each
+    set a fourth wall so reverse shots never see the void.
+91. **Hair must read from every angle.** `StickFigure` now draws a symmetric front dome + fringe when facing the
+    lens, a mirrored second curtain for long/bob hair, and a dedicated `hairFromBehind` (skull cap + back panel)
+    when the head turns away. QA with the `Dev-HairViews` still (6 styles × 5 views) after any hair change.
+92. **Stage per-scene in a sidecar file** (`<episode>.stage.ts`, spread with `...STAGE.<id>`) so the story
+    file stays readable. Aim cameras with `aim(at, from, to)`: it computes yaw/pitch, pushes face shots back to
+    ≥450 units, widens the lens until a head fits (~290 px medium, ~380 px with `cu`), and sets DoF focus to the
+    target when `focus` is given.
+93. **Effects are 3D, not pasted inserts.** Recall tags (`tags`), tag swarms (`swarm`) and the playback frame
+    (`replay`) live in `stage3d/recall.tsx`: flash, closing focus brackets, leader line and label pinned to the
+    object in the world. A full-screen diagram must end before a swarm beat (EP04 fan_board ends at
+    "forty-seven" so the 47-tag jam plays in 3D).
+94. **Cut, don't slide, when an actor relocates between shots.** A key 0.04 s before the jump holding the old
+    position, then the new position on the cut, plus a held yaw before each turn; otherwise actors moonwalk
+    or spin across the frame.
+95. **No em dashes in spoken lines at all** (commas, or "..." for an interrupted line). The voice reads them fine
+    and anchors stop breaking.
+96. **The end card teases the next episode in production** (EP04 → "What if everything could pass through
+    walls?"). Flint is a `SpeakerId` (`"flint"`) for Ripple & Rift crossovers from EP05.
 
 ## Voice, timing, mix
 

@@ -12,6 +12,7 @@ import type { EpisodeSpec, EpisodeTiming, FoleyKind, SceneSpec, SpeakerId } from
 const SPEAKER_COLORS: Record<SpeakerId, string> = {
   narrator: palette.mint,
   pip: palette.coral,
+  flint: "#8B7CF6",
   npc_a: "#7DB6FF",
   npc_b: "#F4C96B",
 };

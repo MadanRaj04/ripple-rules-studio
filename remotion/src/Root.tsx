@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, Folder, Still } from "remotion";
 import { CastSheet, CharacterSheet } from "./compositions/CharacterSheet";
+import { HairViews } from "./compositions/HairViews";
 import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandStills";
 import { ThumbPhone } from "./compositions/ThumbPhone";
 import { ThumbNoSleep } from "./compositions/ThumbNoSleep";
@@ -102,6 +103,7 @@ export const RemotionRoot: React.FC = () => {
       <Folder name="Dev">
         <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
         <Composition id="CastSheet" component={CastSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
+        <Still id="Dev-HairViews" component={HairViews} width={1920} height={1080} />
         <Composition id="Pilot25D" component={Pilot25D} durationInFrames={PILOT_SECONDS * 30} fps={30} width={1920} height={1080} />
         <Composition id="Dev-P1-Cinematography" component={DevCinematography} durationInFrames={450} fps={30} width={1920} height={1080} />
         <Composition id="Dev-P2-CharacterActing" component={DevCharacterActing} durationInFrames={360} fps={30} width={1920} height={1080} />

@@ -56,14 +56,15 @@ export const solid = (min: V3, max: V3, color: string, opts: Parameters<typeof b
  * (It used to be flat cards scattered at random, all facing -z: from a window looking -x they stood side-on, and
  * at the end of the street they read as a wall of towers standing across the road.)
  */
-export const cityBand = (opts: { z0: number; z1: number; x0: number; x1: number; groundY: number; base: string; hazeColor: string; lit: number; seed?: number; facing?: "-z" | "+x"; hazeStart?: number; hazeEnd?: number; ref?: number }): Drawable[] => {
+export const cityBand = (opts: { z0: number; z1: number; x0: number; x1: number; groundY: number; base: string; hazeColor: string; lit: number; seed?: number; facing?: "-z" | "+x" | "-x"; hazeStart?: number; hazeEnd?: number; ref?: number }): Drawable[] => {
   const seed = opts.seed ?? 3;
   const fx = opts.facing === "+x";
+  const mx = opts.facing === "-x"; // a viewer looking +x: rows along z, one behind the other toward +x, x0 nearest
   // depth d (away from the viewer) and position a along a row, in the band's own frame
-  const [d0, d1] = fx ? [-opts.x1, -opts.x0] : [opts.z0, opts.z1];
-  const [a0, a1] = fx ? [opts.z0, opts.z1] : [opts.x0, opts.x1];
-  const W = (a: number, y: number, d: number): V3 => (fx ? [-d, y, a] : [a, y, d]);
-  const nFront: V3 = fx ? [1, 0, 0] : [0, 0, -1];
+  const [d0, d1] = fx ? [-opts.x1, -opts.x0] : mx ? [opts.x0, opts.x1] : [opts.z0, opts.z1];
+  const [a0, a1] = fx || mx ? [opts.z0, opts.z1] : [opts.x0, opts.x1];
+  const W = (a: number, y: number, d: number): V3 => (fx ? [-d, y, a] : mx ? [d, y, a] : [a, y, d]);
+  const nFront: V3 = fx ? [1, 0, 0] : mx ? [-1, 0, 0] : [0, 0, -1];
   const y0 = opts.groundY;
   const ROW = 2600; // a block 1500 deep, then a street
   const DEPTH = 1500;

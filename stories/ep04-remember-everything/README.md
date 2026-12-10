@@ -109,3 +109,19 @@ Every science claim woven into the script is real and checkable; the 14-day tota
 
 1. **Approve this story as EP04 (`remember-everything`)?** Or would you like any tweaks to the tone, cast, or ending?
 2. **Voice profiles for the 4 speakers (`narrator`, `pip`, `npc_a`, `npc_b`):** When we stage `remotion/src/episodes/remember-everything.ts`, do you want to use `provider: "voxcpm"` with your existing `voices/explainer` (plus 3 designed character voices we can generate later), or start with `provider: "none"` / `"sapi"` while we verify staging in Remotion Studio first?
+
+## Staging (overhaul 2026-12-10)
+
+Sets are EP04's own, none reused from EP03. The staging sits in `remotion/src/episodes/remember-everything.stage.ts`.
+
+| Set | Scenes |
+|---|---|
+| `boardroom` | pitch, page38, promo, hallway_catch (corridor), qa_freeze, fan_board, ultimatum (blinds), boardroom |
+| `diner` | lunch_walk (day café), theo_porch, forgetting_curve, door_slam (rainy night) |
+| `train` | clutter_street |
+| `apartment` | flat_curtains, raw_replay (rainy-Saturday flashback + playback frame), realisation, morning_after |
+| `lobby` | bus_run (Route 14 bus, Theo rides away) |
+
+Effects: 3D recall tags on every filed detail (14.6% margin, receipt, email Apr 12, Route 14, wristband,
+radio), swarms for the train (22) and the Q3 jam (47), the PLAYBACK frame during replays. End card teases EP05,
+"What if everything could pass through walls?". Preflight passes 5/5. It is not voiced yet (`provider: "none"`).

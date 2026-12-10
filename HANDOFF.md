@@ -38,6 +38,12 @@ Status:
     446/446 anchors, 0 motion glitches, 0 3D sort cycles) and verified across 21 rendered QA stills.
   - Currently `voice.provider: "none"` for fast Studio review; multi-speaker VoxCPM2 profiles (`explainer`,
     `warm-guy`, `explainer-alt`, `british`) are pre-wired in `voice.speakers` for the voicing pass.
+- **EP04 overhaul (2026-12-10, after the user's review):** five new EP04-only 3D sets (`boardroom`, `diner`,
+  `apartment`, `train`, `lobby` + Route 14 bus; shared props in `stage3d/rooms/furniture.tsx`), per-scene staging
+  in `src/episodes/remember-everything.stage.ts` (`aim()` cameras with DoF, cuts, rolls), 3D recall effects in
+  `src/stage3d/recall.tsx` (`tags`, `swarm`, `replay` on Stage3dSpec), hair that reads from every angle
+  (`Dev-HairViews` QA still). The end card now teases EP05 ("What if everything could pass through walls?"), and
+  `"flint"` is a `SpeakerId`. Preflight 5/5. Not voiced yet. Lessons 90–96.
 - **Rift Realms (Flint) ported in (2026-12-10):** `remotion/src/rift/` is `D:/AI/What If/rift-realms-studio/src` copied
   unchanged (brand, Flint rigs, Rift Blade, combat choreography, FX, 2.5D realm sets, scenes); `RiftRoot.tsx` mounts its
   compositions under the "Rift" folder in Studio; its backgrounds are in `public/realms/`. Its fonts still load from Google
@@ -363,6 +369,8 @@ Status:
 - `node scripts/check-anchors.mjs <episodeId> [--scene=id]`: resolves every `at`/`until`/`from` (montage
   slices against the scene they show); fails on misspelled words, missing lines, times past the scene end.
 - `node scripts/frames.mjs <episodeId> scene@anchor ...`: episode frame numbers for stills.mjs.
+- `bash scripts/sheet.sh <episodeId> <outDir> <scale> scene@anchor ...`: renders those stills and tiles them 3
+  across into `<outDir>/sheet.png` (one image to review a whole batch).
 
 - `npm run preflight -- <episodeId>`: typecheck + check-anchors (with key order) + motion audit + sort scan;
   exit 1 on any failure. Run before every render.

@@ -106,6 +106,10 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
     13 cues made by ACE-Step 1.5 on the local GPU (`scripts/music-score.mjs`), one per stretch, following
     the stakes. Lesson 82; setup in HANDOFF.md.
 
+16. **EP04 overhaul (2026-12-10):** the user saw EP04 reusing EP03's office, ugly side hair from behind, flat
+    cameras and no effects. EP04 now has its own five sets, all-angle hair, aimed cinematic cameras and 3D recall
+    tags, swarms and playback frames. Lessons 90–96. Next: EP05 (`flint` speaker is ready).
+
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:
   - sets, weather passes, actors and props, effects, colour grade, `Finish` (grain and vignette), overlays;
