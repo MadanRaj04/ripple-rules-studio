@@ -4,7 +4,7 @@
  *        tilt < 0 = inner ends up (sad/worried). lift < 0 raises brows.
  * look: pupil offset in px (x forward, y down).
  */
-export type EyeType = "dot" | "big" | "closed" | "happy" | "half";
+export type EyeType = "dot" | "big" | "closed" | "happy" | "half" | "tired" | "panic";
 export type MouthType = "smile" | "grin" | "open" | "o" | "flat" | "frown" | "wobble" | "smirk" | "none";
 
 export type Face = {
@@ -13,6 +13,8 @@ export type Face = {
   mouth: MouthType;
   look: [number, number];
   sweat?: boolean;
+  /** draw dark under-eye bags (tired / exhausted) */
+  bags?: boolean;
 };
 
 export const EXPRESSIONS = {
@@ -34,6 +36,17 @@ export const EXPRESSIONS = {
   angry: { eyes: "dot", brows: [26, 4], mouth: "open", look: [2, 0] },
   /** furious but silent between shouts */
   cross: { eyes: "dot", brows: [24, 4], mouth: "frown", look: [2, 0] },
+  /* ---- Phase 2 storytelling expressions ---- */
+  /** heavy drooping lids + under-eye bags */
+  tired: { eyes: "tired", brows: [-8, 2], mouth: "flat", look: [0, 2], bags: true },
+  /** skeptical sideways glance */
+  sideEye: { eyes: "half", brows: [5, -1], mouth: "flat", look: [7, 0] },
+  /** knowing smirk with alert eyes */
+  smirk: { eyes: "dot", brows: [6, -2], mouth: "smirk", look: [2, 0] },
+  /** flat unimpressed stare */
+  deadpan: { eyes: "half", brows: [0, 3], mouth: "flat", look: [0, 0] },
+  /** wide sclera, contracted pinpoint pupils, urgent sweat */
+  panicked: { eyes: "panic", brows: [-20, -12], mouth: "open", look: [0, 1], sweat: true },
 } satisfies Record<string, Face>;
 
 export type ExpressionName = keyof typeof EXPRESSIONS;

@@ -274,6 +274,24 @@ Action props with a state value `v` (0 … 1, keyable on prop keys like x/y):
 `towel` (v = stuffed flat), `coffeePot`, `toaster`. Grip a prop and move both together to show work being
 done: e.g. the tape roll travels along the window while the strip's `v` grows behind it.
 
+## Engine Upgrade Extensions (Phases 1–5, 100% Optional)
+
+All existing EP01–EP03 fields remain valid. New episodes may opt into:
+
+- **Cinematography & 3-Layer Depth (`camera` presets):** `CameraKey` accepts `preset?: "wide" | "medium" | "closeup" | "ots" | "pov"`, `target?: string` (actor id), `drift?: { zoom?, x?, y? }`, `foreground?: "doorframe" | "deskEdge" | "shoulder" | { kind, side?, opacity?, color? } | null`, `blurBg?: boolean` (static `2px` max on tight `closeup`, never animated). `closeup`/`ots` apply a soft dark atmospheric tint (`rgba(6, 12, 28, 0.28)`) over the background + directional rim lighting on characters. `zIndex` on actors/props enforces deterministic z-order; `blockingCheck` emits dev warnings on overlaps/stacking. Never repeat identical consecutive `preset` values.
+- **Character Acting & Visual State:**
+  - `ActorKey.handPose?: { F?: "open" | "point" | "grip" | "fist"; B?: ... }` renders forearm-aligned articulated SVG hands; attach props via `PropSpec.handProp: { actor, hand?, dx?, dy?, alignAngle? }`.
+  - 7 storytelling expressions available in `EXPRESSIONS`: `tired`, `sideEye`, `smirk`, `deadpan`, `worried`, `panicked`, `determined`.
+  - `ActorKey.visualState?: { exhaustion?, frost?, ageLevel? }` (0..1, smoothly interpolated) visibly accumulates stakes across scenes.
+  - `ActorKey.speak?: boolean` (or matching `DialogueLine.speaker === actor.id`) drives dialogue-synced mouth and head-nod micro-life.
+- **Multi-Speaker Audio, `-14 dB` Ducking & Beat Foley:**
+  - `SceneSpec.lines` accepts `(string | { text: string; speaker?: "narrator" | "pip" | "npc_a" | "npc_b" })[]`, routed via `VoiceConfig.speakers`. `scripts/voice.mjs` pre-sanitizes text (`scripts/tts-sanitize.mjs`) and post-checks WAV takes for clipping or abnormal silence.
+  - `EpisodeSpec.strictDucking: true` (or `MusicSpec.duckDb: -14`, `SceneSpec.duckAmbience: true`) ducks both music and ambience beds by **-14 dB** whenever any dialogue clip is active.
+  - `SceneSpec.foley?: { at, kind: "whoosh" | "pop" | "knock" | "alarm" | "thud" | "reveal", volume? }[]` and optional `sfx?: FoleyKind | boolean` on overlays trigger beat-level foley.
+- **Diegetic UI & Safe Zones:**
+  - `SceneSpec.stakesHud?: { mode: "hourTemp" | "survivalTimer" | "age" | "dayCount" | "letterTicker", label, value?, count?, secondaryLabel?, secondaryCount?, unit?, max?, letters?, corner?, tone? }`.
+  - New tactile `OverlaySpec` variants: `speechBubble`, `factCard`, `document` (all clamped inside `SAFE_ZONE` — 64 px sides, 56 px top, 210 px above captions — and auto-avoiding actor heads).
+
 ## Compositions to register (src/Root.tsx)
 
 ```tsx

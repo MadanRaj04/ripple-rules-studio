@@ -18,8 +18,9 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ep = process.argv[2];
+const strictStory = process.argv.includes("--story");
 if (!ep) {
-  console.error("usage: npm run preflight -- <episodeId>");
+  console.error("usage: npm run preflight -- <episodeId> [--story]");
   process.exit(2);
 }
 const steps = [
@@ -27,6 +28,7 @@ const steps = [
   ["anchors + key order", "node", ["scripts/check-anchors.mjs", ep]],
   ["motion audit", "node", ["scripts/motion-audit.mjs", ep]],
   ["3D layering (sort scan)", "node", ["scripts/sort-debug.mjs", ep, "--scan", "--step=0.25"]],
+  ["story & shot-variety lint", "node", ["scripts/lint-story.mjs", ep, ...(strictStory ? ["--strict"] : [])]],
 ];
 const results = [];
 for (const [name, cmd, args] of steps) {

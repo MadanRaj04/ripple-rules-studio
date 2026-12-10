@@ -24,7 +24,11 @@ const pub = path.join(root, "public");
 fs.mkdirSync(path.join(pub, "sfx"), { recursive: true });
 fs.mkdirSync(path.join(pub, "music"), { recursive: true });
 
+const onlyArg = process.argv.find((a) => a.startsWith("--only="));
+const onlySet = onlyArg ? new Set(onlyArg.split("=")[1].split(",").map((s) => s.trim())) : null;
+
 const ff = (args, out) => {
+  if (onlySet && !onlySet.has(path.basename(out, ".wav")) && !onlySet.has(out)) return;
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args, "-ar", "44100", path.join(pub, out)], { stdio: "inherit" });
   console.log("wrote", out);
 };
@@ -155,4 +159,22 @@ ff(
    "-f", "lavfi", "-i", "anoisesrc=d=3.5:c=white:a=0.15:seed=92", "-f", "lavfi", "-i", "anoisesrc=d=0.6:c=white:a=0.35:seed=94",
    "-filter_complex", `[1]highpass=f=5000,afade=t=out:d=0.4,volume=0.4[n];${swellFrom(3.5)},alimiter=limit=0.9,afade=t=out:st=3.4:d=0.7`],
   "sfx/reveal.wav",
+);
+// knock: crisp three-tap wooden door knock (Phase 3 foley kit)
+ff(
+  [
+    "-f", "lavfi", "-i",
+    "aevalsrc='(0.8*sin(2*PI*(180+260*exp(-65*t))*t)*exp(-26*t))*(lt(t,0.16))+(0.75*sin(2*PI*(175+250*exp(-65*(t-0.19)))*(t-0.19))*exp(-26*(t-0.19)))*between(t,0.19,0.35)+(0.85*sin(2*PI*(190+270*exp(-65*(t-0.38)))*(t-0.38))*exp(-24*(t-0.38)))*between(t,0.38,0.65)':s=44100:d=0.7",
+    "-af", "lowpass=f=1800,volume=1.1",
+  ],
+  "sfx/knock.wav",
+);
+// thud: tight low body/object thud (Phase 3 foley kit)
+ff(
+  [
+    "-f", "lavfi", "-i",
+    "aevalsrc='0.95*sin(2*PI*(52+110*exp(-22*t))*t)*exp(-11*t)':s=44100:d=0.55",
+    "-af", "lowpass=f=550,volume=1.15",
+  ],
+  "sfx/thud.wav",
 );

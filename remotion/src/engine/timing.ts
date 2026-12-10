@@ -1,5 +1,6 @@
 import { Easing } from "remotion";
 import { motion } from "../brand/tokens";
+import { lineSpeaker, lineText } from "./audioMix";
 import type { At, Ease, EpisodeSpec, EpisodeTiming, TimedLine, TimedScene, VoManifest } from "./types";
 
 export const lineKey = (sceneId: string, i: number) => `${sceneId}:${i}`;
@@ -15,11 +16,20 @@ export const resolveTiming = (ep: EpisodeSpec, manifest: VoManifest | null): Epi
   const gap = ep.lineGap ?? motion.lineGap;
   const scenes: TimedScene[] = ep.scenes.map((s) => {
     let cursor = motion.sceneHead;
-    const lines: TimedLine[] = s.lines.map((text, i) => {
+    const lines: TimedLine[] = s.lines.map((entry, i) => {
+      const text = lineText(entry);
+      const speaker = lineSpeaker(entry);
       const m = manifest?.lines[lineKey(s.id, i)];
       const dur = m && m.text === text ? m.seconds : estimate(text);
       const real = m && m.text === text;
-      const line: TimedLine = { text, start: cursor, dur, audio: real ? m.file : undefined, words: real ? m.words : undefined };
+      const line: TimedLine = {
+        text,
+        speaker: speaker ?? m?.speaker,
+        start: cursor,
+        dur,
+        audio: real ? m.file : undefined,
+        words: real ? m.words : undefined,
+      };
       cursor += dur + gap;
       return line;
     });

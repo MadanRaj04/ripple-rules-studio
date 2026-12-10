@@ -6,6 +6,11 @@ import { ThumbPhone } from "./compositions/ThumbPhone";
 import { ThumbNoSleep } from "./compositions/ThumbNoSleep";
 import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
 import { PILOT_SECONDS, Pilot25D } from "./compositions/Pilot25D";
+import { DevCinematography } from "./compositions/DevCinematography";
+import { DevCharacterActing } from "./compositions/DevCharacterActing";
+import { DevAudioMix } from "./compositions/DevAudioMix";
+import { DevDiegeticUI } from "./compositions/DevDiegeticUI";
+import { DevStoryLoop } from "./compositions/DevStoryLoop";
 
 /**
  * Composition registry.
@@ -44,6 +49,16 @@ export const RemotionRoot: React.FC = () => {
           width={1920}
           height={1080}
           defaultProps={{ episodeId: "no-sleep", captions: true, timing: null }}
+          calculateMetadata={calculateEpisodeMetadata}
+        />
+        <Composition
+          id="EP04-RememberEverything"
+          component={Episode}
+          durationInFrames={300}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={{ episodeId: "remember-everything", captions: true, timing: null }}
           calculateMetadata={calculateEpisodeMetadata}
         />
       </Folder>
@@ -87,6 +102,11 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
         <Composition id="CastSheet" component={CastSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
         <Composition id="Pilot25D" component={Pilot25D} durationInFrames={PILOT_SECONDS * 30} fps={30} width={1920} height={1080} />
+        <Composition id="Dev-P1-Cinematography" component={DevCinematography} durationInFrames={450} fps={30} width={1920} height={1080} />
+        <Composition id="Dev-P2-CharacterActing" component={DevCharacterActing} durationInFrames={360} fps={30} width={1920} height={1080} />
+        <Composition id="Dev-P3-AudioMix" component={DevAudioMix} durationInFrames={360} fps={30} width={1920} height={1080} />
+        <Composition id="Dev-P4-DiegeticUI" component={DevDiegeticUI} durationInFrames={450} fps={30} width={1920} height={1080} />
+        <Composition id="Dev-P5-StoryLoop" component={DevStoryLoop} durationInFrames={450} fps={30} width={1920} height={1080} />
       </Folder>
     </>
   );

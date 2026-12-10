@@ -193,3 +193,52 @@ export const exprChange = (keys: ExprKey[], t: number) => {
   const pop = dt >= 0 && dt < 0.4 ? Math.sin((Math.PI * dt) / 0.4) * Math.exp(-dt * 4) : 0;
   return { prev: keys[k - 1].expr, cur: keys[k].expr, blend, blink, pop };
 };
+
+export type ActiveSpeechWindow = {
+  start: number;
+  dur: number;
+  words?: { w: string; t: number }[];
+};
+
+/**
+ * Deterministic mouth openness (0..1) and subtle head-nod delta (deg) synced to active dialogue frames.
+ * Uses real word timestamps when present, or a non-repeating syllable wave inside `[start, start + dur]`.
+ */
+export const speechEnergy = (t: number, line: ActiveSpeechWindow | null, seed: number): { mouth: number; headNod: number } => {
+  if (!line) return { mouth: 0, headNod: 0 };
+  const lt = t - line.start;
+  if (lt < 0 || lt > line.dur) return { mouth: 0, headNod: 0 };
+
+  // fade cleanly in/out at line boundaries
+  const edge = Math.min(1, lt / 0.08, (line.dur - lt) / 0.1);
+  let syllable = 0;
+  let emphasis = 0;
+
+  if (line.words?.length) {
+    // pulse on each spoken word onset
+    let wIdx = 0;
+    for (let i = 0; i < line.words.length; i++) {
+      if (line.words[i].t <= lt) wIdx = i;
+    }
+    const w = line.words[wIdx];
+    const nextT = line.words[wIdx + 1]?.t ?? line.dur;
+    const span = Math.max(0.12, Math.min(0.45, nextT - w.t));
+    const u = Math.max(0, Math.min(1, (lt - w.t) / span));
+    // bell curve over the word + crisp syllable flutter for longer words
+    const multi = w.w.length > 5 ? 0.72 + 0.28 * Math.sin(u * Math.PI * 3) : 1;
+    syllable = Math.sin(u * Math.PI) * multi;
+    emphasis = Math.sin(u * Math.PI) * (wIdx % 2 === 0 ? 1 : 0.45);
+  } else {
+    // deterministic multi-frequency speech cadence (~4–6 syllables/sec)
+    const s = seed * 1.37;
+    const raw = 0.52 + 0.32 * Math.sin(lt * 23 + s) + 0.16 * Math.sin(lt * 37 + s * 2.1);
+    const pause = Math.sin(lt * 4.2 + s) > -0.75 ? 1 : 0.18;
+    syllable = Math.max(0, Math.min(1, raw * pause));
+    emphasis = Math.sin(lt * 6.5 + s) * 0.5 + 0.5;
+  }
+
+  return {
+    mouth: Math.max(0, Math.min(1, syllable * edge)),
+    headNod: Math.sin(lt * 7.2 + seed) * 2.4 * emphasis * edge,
+  };
+};

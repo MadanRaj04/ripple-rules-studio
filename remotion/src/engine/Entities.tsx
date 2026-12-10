@@ -1,9 +1,10 @@
 import React from "react";
 import { palette } from "../brand/tokens";
-import { StickFigure, ScarfMode } from "../character/StickFigure";
+import { StickFigure, CharacterVisualState, ScarfMode } from "../character/StickFigure";
+import { HandPose, handAnchor } from "../character/hands";
 import { BUILDS, Pose, PoseName, Motion, addPose, motionLayer, overFace, reachArm, solve } from "../character/rig";
 import { clothAngles, gravityAt, windAt, worldToBody } from "./physics";
-import { ExprKey, Kinematics, PoseKey, blinkAmount, breathing, evalPose, exprChange, impactSquash, saccade, secondaryMotion, toBody } from "../character/motion";
+import { ExprKey, Kinematics, PoseKey, blinkAmount, breathing, evalPose, exprChange, impactSquash, saccade, secondaryMotion, speechEnergy, toBody } from "../character/motion";
 import { ExpressionName } from "../character/expressions";
 import { LOOKS, Look, SKIN, crowdHair, crowdOutfit, crowdSkin } from "../character/looks";
 import { SETS } from "../world/sets";
@@ -100,8 +101,15 @@ export type ActorRig = {
   scarfKey: ScarfMode | undefined;
   arms: { elbowF?: Pt; handF?: Pt; elbowB?: Pt; handB?: Pt };
   fists: { F?: boolean; B?: boolean };
+  handPose?: { F?: HandPose; B?: HandPose };
   /** world positions of both hands after grips */
   hands: { F: Pt; B: Pt };
+  /** world prop-attachment anchors aligned to each forearm */
+  handAnchors: { F: { x: number; y: number; angleDeg: number }; B: { x: number; y: number; angleDeg: number } };
+  /** dialogue-synced mouth energy (0..1) */
+  speaking: number;
+  /** progressive visual state (exhaustion, frost, ageLevel) */
+  visualState?: CharacterVisualState;
   /** head centre (world) and its radius on screen */
   headW: Pt;
   headRW: number;
@@ -178,9 +186,34 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
   const airB = toBody(wind.x - kin.vx, wind.y - kin.vy, st.rot, facing, s);
   const gB = worldToBody({ x: 0, y: g }, st.rot, facing);
   const sec = secondaryMotion(withCycle, vb, ab, grounded, { air: airB, g: gB });
-  // 4. breathing / head drift
+  // 4. breathing / head drift + progressive fatigue/age slump + dialogue-synced head nod
   const br = breathing(t, seed, mo === "walk" || mo === "run" || mo === "flail" ? 0.25 : 1);
-  const pose = addPose(addPose(withCycle, sec), br);
+  const sampleVisual = (field: keyof CharacterVisualState): number => {
+    const pts = a.keys
+      .filter((k) => typeof k.visualState?.[field] === "number")
+      .map((k) => ({ at: k.at, ease: k.ease, v: k.visualState![field] as number }));
+    return pts.length ? sampleNumber(pts, "v", t, scene, 0) : 0;
+  };
+  const exhaustion = sampleVisual("exhaustion");
+  const frost = sampleVisual("frost");
+  const ageLevel = sampleVisual("ageLevel");
+  const visualState: CharacterVisualState | undefined =
+    exhaustion > 0 || frost > 0 || ageLevel > 0 ? { exhaustion, frost, ageLevel } : undefined;
+
+  const speakKey = sampleStep<typeof a.keys[number], boolean | undefined>(a.keys, "speak", t, scene, undefined, false).value;
+  const activeLine =
+    scene.lines.find((l) => {
+      const spk = (l as { speaker?: string }).speaker;
+      const matchesActor = speakKey === true || (spk !== undefined && spk === a.id);
+      return matchesActor && t >= l.start && t <= l.start + l.dur;
+    }) ?? null;
+  const spEnergy = speechEnergy(t, activeLine, seed);
+  const slump: Partial<Pose> =
+    exhaustion > 0 || ageLevel > 0 || spEnergy.headNod !== 0
+      ? { lean: exhaustion * 6 + ageLevel * 8, head: exhaustion * 7 + ageLevel * 5 + spEnergy.headNod }
+      : {};
+  const pose = addPose(addPose(addPose(withCycle, sec), br), slump);
+  const handPoseStep = sampleStep<typeof a.keys[number], { F?: HandPose; B?: HandPose } | undefined>(a.keys, "handPose", t, scene, undefined).value;
   const squash = impactSquash(
     Array.from({ length: 14 }, (_, i) => kinematics(a, t - i * KIN_DT, scene).speed),
     KIN_DT,
@@ -281,7 +314,17 @@ export const solveActor = (a: ActorSpec, spec: SceneSpec, t: number, scene: Time
     F: toWorld(frame, arms.handF ?? sk.handF),
     B: toWorld(frame, arms.handB ?? sk.handB),
   };
-  return { turn: sampleNumber(a.keys, "turn", t, scene, 0), frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, hands, kin, squash, face, seed, short, footY: Math.max(toWorld(frame, sk.footF).y, toWorld(frame, sk.footB).y), shoulderL: sk.shoulder, shoulderW: toWorld(frame, sk.shoulder), hipW: toWorld(frame, sk.hip), headW: toWorld(frame, sk.headC), headRW: L.headR * Math.abs(frame.sy), hidden };
+  const toWorldAnchor = (elbow: Pt, hand: Pt, hp?: HandPose) => {
+    const loc = handAnchor(elbow, hand, hp ?? "grip");
+    const w = toWorld(frame, { x: loc.x, y: loc.y });
+    const dirW = vecToWorld(frame, { x: hand.x - elbow.x, y: hand.y - elbow.y });
+    return { x: w.x, y: w.y, angleDeg: (Math.atan2(dirW.y, dirW.x) * 180) / Math.PI };
+  };
+  const handAnchors = {
+    F: toWorldAnchor(arms.elbowF ?? sk.elbowF, arms.handF ?? sk.handF, handPoseStep?.F),
+    B: toWorldAnchor(arms.elbowB ?? sk.elbowB, arms.handB ?? sk.handB, handPoseStep?.B),
+  };
+  return { turn: sampleNumber(a.keys, "turn", t, scene, 0), frame, pose, grounded, facing, layer, st, mo, expr, scarfKey, arms, fists, handPose: handPoseStep, hands, handAnchors, speaking: spEnergy.mouth, visualState, kin, squash, face, seed, short, footY: Math.max(toWorld(frame, sk.footF).y, toWorld(frame, sk.footB).y), shoulderL: sk.shoulder, shoulderW: toWorld(frame, sk.shoulder), hipW: toWorld(frame, sk.hip), headW: toWorld(frame, sk.headC), headRW: L.headR * Math.abs(frame.sy), hidden };
 };
 
 /** an actor's overall size: keyed scale is applied on top of this (look size × the set's actorScale) */
@@ -337,14 +380,19 @@ export const ActorShadow: React.FC<{ a: ActorSpec }> = ({ a }) => {
 };
 
 export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => {
-  const { t, scene, spec } = useScene();
+  const { t, scene, spec, rimBoost = false } = useScene();
   const rig = solveActor(a, spec, t, scene);
   const { grounded, layer, mo, scarfKey, frame } = rig;
   const st = { ...rig.st, x: frame.x, y: frame.y - layer.bob * frame.sy };
 
   const scarf: ScarfMode = scarfKey ?? (mo === "run" ? "trail" : !grounded || mo === "float" || mo === "flail" ? "up" : mo === "walk" ? "flutter" : "hang");
   const look = LOOKS[a.look];
-  const light = sceneLight(spec);
+  const baseLight = sceneLight(spec);
+  const light = rimBoost && a.lit !== false
+    ? baseLight
+      ? { ...baseLight, strength: Math.max(baseLight.strength, 0.95) }
+      : { side: 1, color: palette.cream, strength: 0.92 }
+    : baseLight;
   const s = frame.sy;
   // physics: the scarf hangs, streams and flaps from gravity + the air moving past (unless keyed)
   const scarfAngles = look.scarf && !scarfKey
@@ -394,6 +442,9 @@ export const Actor: React.FC<{ a: ActorSpec; seed: number }> = ({ a, seed }) => 
           light={light && a.lit !== false ? { side: (light.side * r.facing) as 1 | -1, color: light.color, strength: light.strength } : null}
           arms={r.arms}
           fists={r.fists}
+          handPose={r.handPose}
+          speaking={r.speaking}
+          visualState={r.visualState}
           turn={r.turn}
           life={{ blink, look: saccade(t, r.seed), prevExpression: r.face.prev ?? undefined, exprBlend: r.face.blend, pop: r.face.pop }}
         />
@@ -459,12 +510,25 @@ const Rope: React.FC<{ p: PropSpec }> = ({ p }) => {
 };
 
 export const Prop: React.FC<{ p: PropSpec; seed: number }> = ({ p, seed }) => {
-  const { t, scene } = useScene();
+  const { t, scene, spec } = useScene();
   if (p.kind === "rope") return <Rope p={p} />;
   const f = propFrame(p, seed, t, scene);
   const opacity = sampleNumber(p.keys, "opacity", t, scene, 1);
+  let x = f.x;
+  let y = f.y;
+  let rot = f.rot;
+  if (p.handProp) {
+    const actor = (spec.actors ?? []).find((a) => a.id === p.handProp!.actor);
+    if (actor) {
+      const rig = solveActor(actor, spec, t, scene);
+      const anc = rig.handAnchors[p.handProp.hand ?? "F"];
+      x = anc.x + (p.handProp.dx ?? 0);
+      y = anc.y + (p.handProp.dy ?? 0);
+      if (p.handProp.alignAngle !== false) rot = anc.angleDeg + f.rot;
+    }
+  }
   return (
-    <g transform={`translate(${f.x} ${f.y}) rotate(${f.rot}) scale(${f.sx} ${f.sy})`} opacity={opacity}>
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${f.sx} ${f.sy})`} opacity={opacity}>
       <PropShape kind={p.kind} t={t} seed={p.seed ?? seed} color={p.color} v={sampleNumber(p.keys, "v", t, scene, 0)} />
     </g>
   );

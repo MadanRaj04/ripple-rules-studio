@@ -4,6 +4,8 @@
 
 - **Second person, present tense.** "You wake up. Your blanket is on the ceiling."
 - One sentence per line, 6–16 words. A line is one VO clip and one caption.
+- **Multi-speaker dialogue:** Never make the narrator read quoted character speech — use `{ speaker: "pip" | "npc_a" | "npc_b", text: "..." }` for character lines and plain strings or `{ speaker: "narrator", text: "..." }` for narration.
+- **Thriller pacing:** Sensory hook + mystery within the first 20 seconds; concrete personal threat or dilemma by minute 2; weave real cited science directly into plot decisions (`factCard` inside live scenes) instead of isolated lecture blocks.
 - Concrete before abstract: show the coffee floating before explaining inertia.
 - Calm, curious narrator. Let the visuals be funny; the voice stays dry.
 - Numbers are spoken in words in `lines` ("one thousand six hundred and seventy") and written

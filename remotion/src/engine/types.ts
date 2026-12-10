@@ -17,8 +17,9 @@
 
 import type { PoseName, Motion } from "../character/rig";
 import type { ExpressionName } from "../character/expressions";
+import type { HandPose } from "../character/hands";
 import type { Hair, LookName, Outfit } from "../character/looks";
-import type { ScarfMode } from "../character/StickFigure";
+import type { CharacterVisualState, ScarfMode } from "../character/StickFigure";
 
 export type At = number | string;
 /** drop = fall under gravity, land, two small bounces */
@@ -27,15 +28,38 @@ export type Ease = "smooth" | "linear" | "snap" | "out" | "in" | "spring" | "dro
 export type SetName = "bedroom" | "street" | "sky" | "void" | "rooftop" | "kitchen" | "park" | "ocean" | "orbit";
 export type TimeOfDay = "dawn" | "day" | "dusk" | "night";
 
+export type CameraPreset = "wide" | "medium" | "closeup" | "ots" | "pov";
+
+export type ForegroundKind = "doorframe" | "deskEdge" | "shoulder";
+export type ForegroundFrameSpec =
+  | ForegroundKind
+  | {
+      kind: ForegroundKind;
+      /** which side of the frame the framing silhouette anchors to (doorframe/shoulder) */
+      side?: "left" | "right";
+      opacity?: number;
+      color?: string;
+    };
+
 export type CameraKey = {
   at: At;
-  /** world point at the centre of the frame */
-  x: number;
-  y: number;
+  /** world point at the centre of the frame (optional when `preset` is provided) */
+  x?: number;
+  y?: number;
   zoom?: number;
   /** degrees, tiny dutch-angle for drama */
   roll?: number;
   ease?: Ease;
+  /** optional cinematography shot preset */
+  preset?: CameraPreset;
+  /** optional actor id to auto-frame for `preset` shots */
+  target?: string;
+  /** optional eased push-in/drift over the duration of this shot */
+  drift?: { zoom?: number; x?: number; y?: number };
+  /** optional foreground silhouette framing (defaults to "shoulder" on `ots`; null disables) */
+  foreground?: ForegroundFrameSpec | null;
+  /** static 2px background blur on tight `closeup` shots (default true on closeup; never animated) */
+  blurBg?: boolean;
 };
 
 /**
@@ -65,6 +89,12 @@ export type ActorKey = {
   pose?: PoseName;
   expr?: ExpressionName;
   motion?: Motion;
+  /** optional articulated hand poses per hand (open | point | grip | fist) */
+  handPose?: { F?: HandPose; B?: HandPose };
+  /** progressive physical stakes accumulated across an episode (exhaustion, frost, ageLevel: 0..1) */
+  visualState?: CharacterVisualState;
+  /** explicit speaking toggle for mouth/head-nod micro-life (auto-synced when dialogue lines carry speaker === actor.id) */
+  speak?: boolean;
   scarf?: ScarfMode;
   opacity?: number;
   ease?: Ease;
@@ -84,6 +114,8 @@ export type ActorSpec = {
   lit?: boolean;
   /** draw order: back actors sit behind props, front actors in front of everything */
   layer?: "back" | "mid" | "front";
+  /** deterministic z-order tie-breaker within a layer (higher draws in front) */
+  zIndex?: number;
   keys: ActorKey[];
   /** trademark mint ripple rings around the actor at these moments */
   ripples?: At[];
@@ -152,6 +184,8 @@ export type PropSpec = {
   /** adds a lazy zero-g bob + spin on top of the keys. true = from scene start, or an At anchor = from then */
   drift?: boolean | At;
   layer?: "back" | "mid" | "front";
+  /** deterministic z-order tie-breaker within a layer (higher draws in front) */
+  zIndex?: number;
   seed?: number;
   /** drift spin speed in degrees/second (default ~10–25) */
   spin?: number;
@@ -160,8 +194,29 @@ export type PropSpec = {
   /** rope only */
   from?: RopeEnd;
   to?: RopeEnd;
+  /** attach this prop to an actor's articulated hand anchor (aligned to forearm angle) */
+  handProp?: { actor: string; hand?: "F" | "B"; dx?: number; dy?: number; alignAngle?: boolean };
   /** tint for props that take one (balloon, umbrella, boat) */
   color?: string;
+};
+
+export type StakesHudMode = "hourTemp" | "survivalTimer" | "age" | "dayCount" | "letterTicker";
+
+export type StakesHudSpec = {
+  mode: StakesHudMode;
+  label: string;
+  /** static or animated primary value */
+  value?: number;
+  count?: { from: number; to: number; at?: At; until?: At; ease?: Ease; keys?: { at: At; v: number; ease?: Ease }[] };
+  /** optional secondary counter (e.g. temperature in hourTemp mode) */
+  secondaryLabel?: string;
+  secondaryValue?: number;
+  secondaryCount?: { from: number; to: number; at?: At; until?: At; ease?: Ease };
+  unit?: string;
+  max?: number;
+  letters?: string[];
+  corner?: "top-left" | "top-right";
+  tone?: "calm" | "warn" | "critical";
 };
 
 export type HudSpec = {
@@ -177,7 +232,7 @@ export type HudSpec = {
   count?: { from: number; to: number; at?: At; until?: At; decimals?: number; ease?: Ease; keys?: { at: At; v: number; ease?: Ease }[] };
 };
 
-export type OverlaySpec =
+export type OverlaySpec = (
   | { type: "title"; at: At; until?: At; kicker: string; line: string; highlight?: string }
   | { type: "nameTag"; at: At; until?: At; actor: string; name: string; role?: string; dx?: number; dy?: number }
   /** feeling/stat bar riding above a character: "PANIC 87%". tone: alert | joy | calm | cool */
@@ -186,8 +241,28 @@ export type OverlaySpec =
   | { type: "bigWord"; at: At; until?: At; text: string; sub?: string; y?: number }
   | { type: "ruleCard"; at: At; until?: At; rule: string; oldValue: string; newValue: string; number?: number }
   | { type: "diagram"; at: At; until?: At; name: "earthSpin"; tangentAt?: At; departAt?: At }
-  /** science explainers (EP03): every step keyed to a named beat, resolved from word anchors */
-  | { type: "diagram"; at: At; until?: At; name: "sleepBrain" | "adenosine" | "daySix" | "trySleep" | "newsDam" | "drop" | "dilemma" | "dream" | "reportSleep"; beats: Record<string, At> }
+  /** science & story visual boards (EP03 + EP04): every step keyed to a named beat, resolved from word anchors */
+  | {
+      type: "diagram";
+      at: At;
+      until?: At;
+      name:
+        | "sleepBrain"
+        | "adenosine"
+        | "daySix"
+        | "trySleep"
+        | "newsDam"
+        | "drop"
+        | "dilemma"
+        | "dream"
+        | "reportSleep"
+        | "memoryFilter"
+        | "fanEffect"
+        | "rawReplay"
+        | "memoryDilemma"
+        | "reportMemory";
+      beats: Record<string, At>;
+    }
   | { type: "report"; at: At; until?: At; fact: string; source?: string; question: string; options: string[] }
   | { type: "endCard"; at: At; until?: At; nextRule: string }
   | { type: "logoSting"; at: At }
@@ -210,7 +285,19 @@ export type OverlaySpec =
   /** a full-width fact banner with an icon dot */
   | { type: "fact"; at: At; until?: At; text: string; label?: string }
   /** one-line question to the viewer ("Would YOU let go?") */
-  | { type: "question"; at: At; until?: At; text: string };
+  | { type: "question"; at: At; until?: At; text: string }
+  /** tactile comic/diegetic speech bubble (clamped to safe zone, optional pop SFX) */
+  | { type: "speechBubble"; at: At; until?: At; text: string; speaker?: string; actor?: string; x?: number; y?: number; side?: "left" | "right" }
+  /** compact cited-science fact card (clamped to safe zone, avoids actor heads) */
+  | { type: "factCard"; at: At; until?: At; title: string; stat?: string; body: string; source?: string; side?: "left" | "right" }
+  /** diegetic document / letter / memo card with optional rubber stamp */
+  | { type: "document"; at: At; until?: At; kind?: "letter" | "memo" | "report" | "notice"; header: string; body: string; stamp?: string; footer?: string; side?: "left" | "right" | "center" }
+) & {
+  /** optional beat-level foley trigger when this overlay reveals (true = "pop") */
+  sfx?: FoleyKind | boolean;
+  /** optional safe-zone clamp so this overlay never collides with heads or bottom captions */
+  safeZone?: boolean;
+};
 
 /**
  * HOOKS — camera/edit-level punctuation. These are the "visual hooks" that reset attention:
@@ -256,6 +343,13 @@ export type WeatherSpec = {
   wind?: number;
 };
 
+export type SpeakerId = "narrator" | "pip" | "npc_a" | "npc_b";
+export type DialogueLine = { text: string; speaker?: SpeakerId };
+export type DialogueEntry = string | DialogueLine;
+
+export type FoleyKind = "whoosh" | "pop" | "knock" | "alarm" | "thud" | "reveal";
+export type FoleyCue = { at: At; kind: FoleyKind; volume?: number };
+
 export type SfxSpec = { at: At; src: string; volume?: number };
 
 export type SceneSpec = {
@@ -266,8 +360,10 @@ export type SceneSpec = {
   /** animated numeric set options, e.g. [{ at: 0, altitude: 0 }, { at: "end", altitude: 1 }] */
   setKeys?: ({ at: At } & Record<string, number | string>)[];
   hud?: HudSpec;
-  /** narration, one short sentence per line. Second person, present tense. */
-  lines: string[];
+  /** reusable persistent corner stakes tracker (Hour/Temp, Survival Timer, Age, Day Count, Live Letter Ticker) */
+  stakesHud?: StakesHudSpec;
+  /** narration or multi-speaker dialogue lines (plain string defaults to narrator) */
+  lines: DialogueEntry[];
   camera?: CameraKey[];
   /** camera tracks an actor between at/until (blends in and out over ~0.8s), overriding camera x/y */
   follow?: { actor: string; at: At; until?: At; dx?: number; dy?: number }[];
@@ -300,6 +396,10 @@ export type SceneSpec = {
   /** cold-open teaser: plays short muted slices of other scenes */
   montage?: { scene: string; at?: At; seconds: number; label?: string }[];
   sfx?: SfxSpec[];
+  /** beat-level foley triggers (whoosh | pop | knock | alarm | thud | reveal) */
+  foley?: FoleyCue[];
+  /** duck this scene's ambience bed by -14 dB during dialogue even if episode strictDucking is unset */
+  duckAmbience?: boolean;
   /** the music drops out for a twist: down to `level` (default 0.08) by `at`, held until `until`, then it
    *  swells back (0.6 s). Pair it with a sting on the twist word: the silence before a reveal is what makes
    *  it land. Ramps: `fall` s down (default 0.35), `rise` s back up (default 0.6). */
@@ -314,6 +414,8 @@ export type SceneSpec = {
   minSeconds?: number;
   /** extra seconds after the last line */
   hold?: number;
+  /** emit dev-mode warnings if actors overlap static foreground obstacles or stack on identical coordinates */
+  blockingCheck?: boolean;
   /** a true 3D scene (src/stage3d): a room built in perspective, a keyed 3D camera and 3D-rigged actors.
    *  Replaces the 2D set/actors/props/camera; HUD, overlays, inserts, hooks, captions and audio work as usual.
    *  The room reads setProps/setKeys (lights, curtains, screens), so room changes can land on a word. */
@@ -353,6 +455,10 @@ export type Actor3SpecKey = {
   ease?: "linear" | "inOut" | "in" | "out";
   /** ride a moving set value ("tramZ"): z is relative to it (a passenger in a moving tram) */
   ride?: string;
+  /** progressive visual state (exhaustion, frost, ageLevel: 0..1) applied to 3D actor head & posture */
+  visualState?: CharacterVisualState;
+  /** explicit speaking toggle for 3D dialogue-synced mouth/head-nod micro-life */
+  speak?: boolean;
 };
 export type Actor3Spec = {
   id: string;
@@ -411,6 +517,8 @@ export type VoiceConfig = {
   url?: string;
   /** SAPI: -10..10. ElevenLabs: ignored */
   rate?: number;
+  /** per-speaker TTS profile overrides (narrator, pip, npc_a, npc_b) */
+  speakers?: Partial<Record<SpeakerId, Partial<Omit<VoiceConfig, "speakers">>>>;
 };
 
 /** One music bed: starts on scene `from` (crossfading from the bed before) and loops until the next
@@ -438,6 +546,8 @@ export type MusicSpec = {
   /** level under the narrator, as a fraction of `volume` (default 1 = no ducking). The music rises
    *  between lines only for gaps longer than ~1 s, so it doesn't pump on every sentence. */
   duck?: number;
+  /** strict decibel ducking under any active speech (e.g. -14 dB -> ~0.20x gain); overrides `duck` when set */
+  duckDb?: number;
   beds?: MusicBed[];
 };
 
@@ -455,13 +565,15 @@ export type EpisodeSpec = {
   lineGap?: number;
   /** narration level in the mix (default 1; takes are -16 LUFS). Music, ambience and sfx are set on their own. */
   voiceVolume?: number;
+  /** enforce strict -14 dB ducking on both music and ambience beds whenever any VO/dialogue line is active */
+  strictDucking?: boolean;
   scenes: SceneSpec[];
 };
 
 /* ---------- resolved timing (produced by engine/timing.ts) ---------- */
 
 /** words: per-word start times (s from line start) when the voice engine reports them */
-export type TimedLine = { text: string; start: number; dur: number; audio?: string; words?: { w: string; t: number }[] };
+export type TimedLine = { text: string; speaker?: SpeakerId; start: number; dur: number; audio?: string; words?: { w: string; t: number }[] };
 export type TimedScene = {
   id: string;
   seconds: number;
@@ -474,5 +586,5 @@ export type EpisodeTiming = { scenes: TimedScene[]; transitionSeconds: number };
 
 export type VoManifest = {
   voice: string;
-  lines: Record<string, { file: string; seconds: number; text: string; words?: { w: string; t: number }[] }>;
+  lines: Record<string, { file: string; seconds: number; text: string; speaker?: SpeakerId; words?: { w: string; t: number }[] }>;
 };

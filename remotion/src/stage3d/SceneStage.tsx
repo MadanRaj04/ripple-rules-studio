@@ -1,5 +1,6 @@
 import React from "react";
 import { resolveAt } from "../engine/timing";
+import { speechEnergy } from "../character/motion";
 import type { Cam3Key, SceneSpec, TimedScene } from "../engine/types";
 import { useUid } from "../world/uid";
 import { actorItem, type Actor3 } from "./actor3d";
@@ -68,8 +69,30 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
   });
   const items = [
     ...built.items,
-    ...actors.map((a) => {
-      const actor: Actor3 = { id: a.id, look: a.look, seed: a.seed, scale: a.scale, seatY: a.seatY, bedY: a.bedY, ground: a.ground, headOnly: a.headOnly, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: resolveAt(at, timing) })) };
+    ...actors.map((a, idx) => {
+      const resolvedKeys = a.keys.map(({ at, ride, ...k }) => ({
+        ...k,
+        z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z,
+        t: resolveAt(at, timing),
+      }));
+      let speakFlag = false;
+      for (const rk of resolvedKeys) if (rk.speak !== undefined && rk.t <= t) speakFlag = rk.speak;
+      const activeLine =
+        timing.lines.find((l) => (speakFlag || (l.speaker !== undefined && l.speaker === a.id)) && t >= l.start && t <= l.start + l.dur) ?? null;
+      const sp = speechEnergy(t, activeLine, a.seed ?? idx + 1);
+      const actor: Actor3 = {
+        id: a.id,
+        look: a.look,
+        seed: a.seed,
+        scale: a.scale,
+        seatY: a.seatY,
+        bedY: a.bedY,
+        ground: a.ground,
+        headOnly: a.headOnly,
+        speaking: sp.mouth,
+        headNod: sp.headNod,
+        keys: resolvedKeys,
+      };
       return actorItem(actor, t, light);
     }),
   ];

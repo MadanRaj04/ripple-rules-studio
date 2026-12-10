@@ -1,3 +1,4 @@
+import { buildSpeechDuckCurve, dbToGain, STRICT_DUCK_DB, SpeechWindow } from "./audioMix";
 import { resolveAt } from "./timing";
 import type { EpisodeSpec, EpisodeTiming } from "./types";
 
@@ -16,11 +17,21 @@ export const planMusic = (ep: EpisodeSpec, timing: EpisodeTiming, fps: number, t
     return timing.scenes[i].startFrame ?? 0;
   });
 
-  // ducking: 1 in the clear, `duck` under speech. A line's duck starts 0.3 s before it and holds 0.7 s
-  // after it, so the usual gap between lines stays ducked; then a ~0.5 s smoothing.
-  const duck = m.duck ?? 1;
-  const g = new Float32Array(total + 1).fill(1);
-  if (duck < 1) {
+  // ducking: strict -14 dB auto-ducking when `ep.strictDucking` or `m.duckDb` is configured;
+  // otherwise preserves exact legacy EP01–EP03 `m.duck ?? 1` curve.
+  const strict = Boolean(ep.strictDucking || m.duckDb !== undefined);
+  const duck = strict ? dbToGain(m.duckDb ?? STRICT_DUCK_DB) : (m.duck ?? 1);
+  let g: Float32Array = new Float32Array(total + 1).fill(1);
+  if (strict) {
+    const windows: SpeechWindow[] = [];
+    ep.scenes.forEach((_, i) => {
+      const s0 = timing.scenes[i].startFrame ?? 0;
+      for (const l of timing.scenes[i].lines) {
+        windows.push({ startFrame: s0 + l.start * fps, endFrame: s0 + (l.start + l.dur) * fps });
+      }
+    });
+    g = buildSpeechDuckCurve(windows, fps, total, duck);
+  } else if (duck < 1) {
     const d = new Float32Array(total + 1);
     ep.scenes.forEach((_, i) => {
       const s0 = timing.scenes[i].startFrame ?? 0;

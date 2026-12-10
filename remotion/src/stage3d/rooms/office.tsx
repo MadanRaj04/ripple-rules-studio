@@ -167,11 +167,33 @@ export const office: Room = (o, _t, u) => {
     },
   }], { bounds: [[-280, 0, 820], [280, TOP, 980]], table: true }));
   items.push(solid([-250, 40, 820], [250, TOP - 8, 828], dk("#A57A50"))); // modesty panel on your side (the manager's knees go under)
-  items.push(laptop(130, TOP, 928, night, dk));
+  items.push(laptop(130, TOP, 928, night, dk, num(o, "laptopOff", 0) > 0.5));
   // contract and phone on your side
   const contract = num(o, "contract", 0);
   if (contract > 0) items.push(item([-40, TOP + 1, 870], [quad([-110, TOP + 0.6, 840], [30, TOP + 0.6, 840], [30, TOP + 0.6, 920], [-110, TOP + 0.6, 920], "#FFFFFF", { opacity: contract })], { bounds: [[-110, TOP, 838], [30, TOP + 1, 922]] }));
   if (num(o, "phone", 0) > 0) items.push(solid([120, TOP, 845], [170, TOP + 3, 890], "#1C1C20", { top: night ? "#7FD1C4" : "#2B2E35" }));
+  // optional EP04 props (default 0 -> EP03 unchanged): mug with yellow sticky note, 42-page binder, single index card
+  if (num(o, "mugNote", 0) > 0) {
+    items.push(
+      item([-165, TOP + 15, 932], [
+        ...box([-182, TOP, 915], [-148, TOP + 30, 949], dk("#E9E4DA"), { top: dk("#3A281E") }),
+        // bright yellow sticky note stuck to the side facing Pip (-z)
+        quad([-178, TOP + 6, 914.2], [-152, TOP + 6, 914.2], [-152, TOP + 24, 914.2], [-178, TOP + 24, 914.2], "#FFE066", { normal: [0, 0, -1] }),
+      ], { bounds: [[-184, TOP, 913], [-146, TOP + 31, 951]] }),
+    );
+  }
+  if (num(o, "binder", 0) > 0) {
+    items.push(solid([-100, TOP, 836], [24, TOP + 14, 906], dk("#243B5E"), { top: dk("#2F4E7A") }));
+  }
+  if (num(o, "card", 0) > 0) {
+    items.push(
+      item([-30, TOP + 1, 868], [
+        quad([-74, TOP + 0.8, 848], [14, TOP + 0.8, 848], [14, TOP + 0.8, 888], [-74, TOP + 0.8, 888], "#FFFDF7"),
+        { kind: "line", a: [-62, TOP + 1.2, 874], b: [2, TOP + 1.2, 874], stroke: "#2B3A55", width: 2.5 },
+        { kind: "line", a: [-62, TOP + 1.2, 862], b: [-10, TOP + 1.2, 862], stroke: "#2B3A55", width: 2 },
+      ], { bounds: [[-76, TOP, 846], [16, TOP + 2, 890]] }),
+    );
+  }
   // chairs
   items.push(...chair(0, 1080, true, dk("#3F4A57"), 300));
   items.push(...chair(0, 690, false, dk("#4E6E8E"), 230));
@@ -191,7 +213,7 @@ export const office: Room = (o, _t, u) => {
  * its screen glowing on the manager's side and a logo on the back. One item, drawn base then lid: from your side
  * the lid's back hides the base, from theirs the screen faces back-face cull away the lid's back.
  */
-const laptop = (cx: number, y: number, cz: number, night: boolean, dk: (c: string) => string): Item => {
+const laptop = (cx: number, y: number, cz: number, night: boolean, dk: (c: string) => string, off = false): Item => {
   const w = 33; // half width (66 = 33 cm)
   const z0 = cz - 23; // hinge
   const z1 = cz + 23; // front edge
@@ -204,7 +226,7 @@ const laptop = (cx: number, y: number, cz: number, night: boolean, dk: (c: strin
   const P = (pts: V3[], col: string, nn: V3): Drawable => ({ kind: "poly", pts, fill: lit(col, nn), normal: nn });
   const L = (x: number, yy: number, z: number): V3 => [cx + x, yy, z];
   const lid = (u: number, v: number, off: number): V3 => [cx + u, y + tk + v * Math.cos(lean) + n[1] * off, z0 - v * Math.sin(lean) + n[2] * off];
-  const screen = night ? "#BFE8F0" : "#A9D2E6";
+  const screen = off ? "#0B0D14" : night ? "#BFE8F0" : "#A9D2E6";
   return item([cx, y + 20, cz], [
     ...box([cx - w, y, z0], [cx + w, y + tk, z1], shell, { top: dk("#B4BAC2") }),
     P([L(-w + 4, y + tk + 0.3, z0 + 4), L(w - 4, y + tk + 0.3, z0 + 4), L(w - 4, y + tk + 0.3, z0 + 26), L(-w + 4, y + tk + 0.3, z0 + 26)], dk("#2B2E35"), [0, 1, 0]),

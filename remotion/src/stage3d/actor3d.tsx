@@ -1,6 +1,6 @@
 import React from "react";
 import { shade, tint } from "../brand/color";
-import { StickFigure, Joints } from "../character/StickFigure";
+import { StickFigure, CharacterVisualState, Joints } from "../character/StickFigure";
 import { BUILDS, POSES, PoseName, Motion, addPose, lerpPose, motionLayer, solve } from "../character/rig";
 import { ExpressionName } from "../character/expressions";
 import { LOOKS, Look, LookName } from "../character/looks";
@@ -33,6 +33,8 @@ export type Actor3Key = {
   expr?: ExpressionName;
   motion?: Motion;
   ease?: Ease;
+  visualState?: CharacterVisualState;
+  speak?: boolean;
 };
 export type Actor3 = {
   id: string;
@@ -40,6 +42,9 @@ export type Actor3 = {
   keys: Actor3Key[];
   seed?: number;
   scale?: number;
+  /** dialogue-synced mouth energy (0..1) and head nod delta (deg) passed from SceneStage */
+  speaking?: number;
+  headNod?: number;
   /** height of the hip joint when seated. Sitting actors' x/z is where the hip rests on the seat, so it must
    *  be over the seat, not in front of it. Default: the height that puts the feet flat on the floor (about
    *  86 for adults, a sofa cushion). */
@@ -131,6 +136,22 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   let p = lerpPose(poseOf(pose.prev), poseOf(pose.v), k);
   p = addPose(p, motionLayer(motion, t, seed).d);
   p = addPose(p, breathing(t, seed, motion === "idle" ? 1 : 0.3));
+  // progressive visual state (exhaustion, frost, ageLevel) + speech head-nod micro-life
+  const visField = (field: keyof CharacterVisualState) => {
+    const ks = a.keys
+      .filter((q) => typeof q.visualState?.[field] === "number")
+      .map((q) => [q.t, q.visualState![field] as number, q.ease] as [number, number, Ease?]);
+    return ks.length ? track(t, ks) : 0;
+  };
+  const exhaustion = visField("exhaustion");
+  const frost = visField("frost");
+  const ageLevel = visField("ageLevel");
+  const visualState: CharacterVisualState | undefined =
+    exhaustion > 0 || frost > 0 || ageLevel > 0 ? { exhaustion, frost, ageLevel } : undefined;
+  const headNod = a.headNod ?? 0;
+  if (exhaustion > 0 || ageLevel > 0 || headNod !== 0) {
+    p = addPose(p, { lean: exhaustion * 5 + ageLevel * 7, head: exhaustion * 6 + ageLevel * 4 + headNod });
+  }
   const inSet = (set: Set<PoseName>) => (set.has(pose.v) ? (set.has(pose.prev) ? 1 : k) : set.has(pose.prev) ? 1 - k : 0);
   const sitK = inSet(SEATED);
   const restK = inSet(RESTING);
@@ -452,6 +473,8 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
                 turn={turn}
                 away={Math.max(0, Math.min(1, (fz - 0.15) / 0.5))}
                 joints={joints}
+                speaking={a.speaking}
+                visualState={visualState}
                 light={light && side ? { side, color: light.color, strength: light.strength ?? 0.8 } : null}
                 life={{ blink: blinkAmount(t, seed), look: saccade(t, seed) }}
               />

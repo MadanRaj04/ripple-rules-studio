@@ -161,6 +161,18 @@ not an episode.
   water falling up into space, and "DON'T / LET GO". To be swapped on YouTube by the user (lessons-learned 83).
 - **2026-12-06, EP03 final render:** preflight PASS, rendered at 1080p, peak-limited and upscaled to 4K
   (`out/EP03-NoSleep-4K.mp4`); hook thumbnail `Thumb-NoSleep` ("+8 HOURS / FOREVER"). Next: the user's review and upload.
+- **2026-12-08, Engine Upgrade Phases 1–5:** upgraded cinematography (`cinematography.tsx` lens-space foreground
+  frames, shot presets, deterministic z-order), character acting (`hands.tsx`, 5 new expressions, `speechEnergy()`,
+  progressive `visualState` in both 2D and 3D `stage3d`), multi-speaker audio & -14 dB ducking (`audioMix.ts`,
+  `tts-sanitize.mjs`, `voice.mjs` speakers, `knock.wav`/`thud.wav`), diegetic UI & safe zones (`safeZone.ts`,
+  `DiegeticUI.tsx`), and strict story/shot-variety linting (`lint-story.mjs` in `preflight.mjs`). Five `Dev-P1`..`Dev-P5`
+  showcase compositions added; EP01–EP03 100% backward-compatible.
+- **2026-12-08, EP04 staged (`remember-everything` — "What If You Remembered Everything?"):** approved story bible &
+  multi-speaker script (`stories/ep04-remember-everything/`), 5 bespoke word-keyed visual boards (`src/overlays/Memory.tsx`),
+  optional 3D office props (`laptopOff`, `mugNote`, `binder`, `card`), 3D `weather`/`ripples` support in `Scene.tsx`,
+  and 24-scene `src/episodes/remember-everything.ts` (`EP04-RememberEverything`). Passes 5/5 strict preflight and
+  visual QA across 21 rendered stills. Next: user review in Remotion Studio, multi-speaker VoxCPM2 voicing, ACE-Step
+  music scoring, and phone-first EP04 thumbnail.
 
 ## 6. Next (agreed with the user)
 

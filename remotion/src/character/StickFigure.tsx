@@ -1,10 +1,18 @@
 import React, { useId } from "react";
-import { shade, tint } from "../brand/color";
+import { mix, shade, tint } from "../brand/color";
 import { EXPRESSIONS, ExpressionName, EyeType, Face } from "./expressions";
+import { ArticulatedHand, HandPose } from "./hands";
 import { Hair, LOOKS, Look, LookName, Outfit } from "./looks";
 import { BUILDS, Build, Pose, PROPORTIONS, overFace, solve } from "./rig";
 
 export type ScarfMode = "hang" | "trail" | "up" | "flutter";
+
+/** Progressive physical stakes accumulated across an episode (each 0..1). */
+export type CharacterVisualState = {
+  exhaustion?: number;
+  frost?: number;
+  ageLevel?: number;
+};
 
 /** Key light as seen in figure space: side -1 = light from the back, +1 = from the front. */
 export type FigureLight = { side: -1 | 1; color: string; strength?: number };
@@ -35,6 +43,12 @@ export type StickFigureProps = {
   arms?: { elbowF?: Pt; handF?: Pt; elbowB?: Pt; handB?: Pt };
   /** which hands are closed around something (drawn as a fist) */
   fists?: { F?: boolean; B?: boolean };
+  /** optional articulated SVG hand poses aligned to forearm angle (falls back to legacy circle when omitted) */
+  handPose?: { F?: HandPose; B?: HandPose };
+  /** dialogue-synced mouth energy (0 = silent, 1 = peak syllable openness) */
+  speaking?: number;
+  /** progressive visual state modifiers (exhaustion, frost, ageLevel: 0..1) */
+  visualState?: CharacterVisualState;
   /** face life from the motion brain: blink (0 open … 1 shut), gaze darts, expression cross-fade, head pop */
   life?: { blink?: number; look?: [number, number]; prevExpression?: ExpressionName; exprBlend?: number; pop?: number };
   /** body turn toward the camera: 0 = profile (the rig's native view), 1 = facing the camera, between = 3/4.
@@ -129,6 +143,9 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   blink,
   arms,
   fists,
+  handPose,
+  speaking = 0,
+  visualState,
   life,
   turn = 0,
   joints,
@@ -369,7 +386,11 @@ export const StickFigure: React.FC<StickFigureProps> = ({
     <g>
       <Stroke d={limb(sk.shoulderB, sk.elbowB, sk.handB)} color={limbBack} width={L.limbWidth} rim={rimBack} />
       {o ? <Stroke d={sleevePath(sk.shoulderB, sk.elbowB, sk.handB)} color={shade(o.topColor, evenLimbs ? 0 : 0.25)} width={sleeveW} rim={rimBack} /> : null}
-      <circle cx={sk.handB.x} cy={sk.handB.y} r={fists?.B ? 10.5 : 8.5} fill={limbBack} />
+      {handPose?.B ? (
+        <ArticulatedHand elbow={sk.elbowB} hand={sk.handB} pose={handPose.B} color={limbBack} rim={rimBack} />
+      ) : (
+        <circle cx={sk.handB.x} cy={sk.handB.y} r={fists?.B ? 10.5 : 8.5} fill={limbBack} />
+      )}
     </g>
   );
   const frontArm = (
@@ -377,8 +398,14 @@ export const StickFigure: React.FC<StickFigureProps> = ({
       <Stroke d={limb(sk.shoulderF, sk.elbowF, sk.handF)} color={look.limb} width={L.limbWidth} rim={rim} />
       {o ? <path d={sleevePath(sk.shoulderF, sk.elbowF, sk.handF)} stroke="#12112A" strokeOpacity={0.28} strokeWidth={sleeveW + 5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
       {o ? <Stroke d={sleevePath(sk.shoulderF, sk.elbowF, sk.handF)} color={sleeveCol} width={sleeveW} rim={rim} /> : null}
-      {rim ? <circle cx={sk.handF.x + rim.dx} cy={sk.handF.y + rim.dy} r={8.5} fill={rim.color} fillOpacity={rim.op} /> : null}
-      <circle cx={sk.handF.x} cy={sk.handF.y} r={fists?.F ? 10.5 : 8.5} fill={look.limb} />
+      {handPose?.F ? (
+        <ArticulatedHand elbow={sk.elbowF} hand={sk.handF} pose={handPose.F} color={look.limb} rim={rim} />
+      ) : (
+        <>
+          {rim ? <circle cx={sk.handF.x + rim.dx} cy={sk.handF.y + rim.dy} r={8.5} fill={rim.color} fillOpacity={rim.op} /> : null}
+          <circle cx={sk.handF.x} cy={sk.handF.y} r={fists?.F ? 10.5 : 8.5} fill={look.limb} />
+        </>
+      )}
     </g>
   );
   const torso = o ? torsoGarment?.node : <Stroke d={`M ${f2(sk.hip.x)} ${f2(sk.hip.y)} L ${f2(sk.neck.x)} ${f2(sk.neck.y)}`} color={look.limb} width={L.torsoWidth} rim={rim} />;
@@ -397,6 +424,10 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   const [lx, ly] = [face.look[0] + dart[0], face.look[1] + dart[1]];
   const shine = "#FFF4E0";
 
+  const exhaustion = Math.max(0, Math.min(1, visualState?.exhaustion ?? 0));
+  const frost = Math.max(0, Math.min(1, visualState?.frost ?? 0));
+  const ageLevel = Math.max(0, Math.min(1, visualState?.ageLevel ?? 0));
+
   const renderEye = ([ex, ey]: [number, number], i: number) => {
     switch (eyeType) {
       case "big":
@@ -405,6 +436,22 @@ export const StickFigure: React.FC<StickFigureProps> = ({
             <circle cx={ex} cy={ey} r={12} fill="#FFF4E0" />
             <circle cx={ex + lx * 0.8} cy={ey + ly * 0.8} r={5.5} fill={look.face} />
             <circle cx={ex + lx * 0.8 + 2} cy={ey + ly * 0.8 - 2.2} r={1.8} fill={shine} />
+          </g>
+        );
+      case "panic":
+        return (
+          <g key={i}>
+            <circle cx={ex} cy={ey} r={13} fill="#FFF4E0" stroke={look.face} strokeWidth={1.8} />
+            <circle cx={ex + lx * 0.6} cy={ey + ly * 0.6} r={3.1} fill={look.face} />
+            <circle cx={ex + lx * 0.6 + 1.1} cy={ey + ly * 0.6 - 1.2} r={1} fill={shine} />
+          </g>
+        );
+      case "tired":
+        return (
+          <g key={i}>
+            <circle cx={ex + lx * 0.7} cy={ey + 3 + ly * 0.5} r={5} fill={look.face} />
+            {/* heavy drooping eyelid hood */}
+            <path d={`M ${ex - 9.5} ${ey - 2} Q ${ex} ${ey + 3.5} ${ex + 9.5} ${ey - 1}`} fill={look.head} stroke={look.face} strokeWidth={3.8} strokeLinecap="round" />
           </g>
         );
       case "closed":
@@ -445,8 +492,19 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   const mx = fx;
   const my = 19;
   const tongue = "#E9798A";
+  const sp = Math.max(0, Math.min(1, speaking));
   const mouth = (() => {
     const s = { stroke: look.face, strokeWidth: 4.5, fill: "none", strokeLinecap: "round" as const };
+    if (sp > 0.08 && face.mouth !== "none") {
+      const rx = face.mouth === "o" ? 5 + sp * 2.5 : 7.5 + sp * 2.8;
+      const ry = 2.2 + sp * 6.8;
+      return (
+        <g>
+          <ellipse cx={mx} cy={my + 2.5} rx={rx} ry={ry} fill={look.face} />
+          {sp > 0.45 ? <ellipse cx={mx} cy={my + 2.5 + ry * 0.48} rx={rx * 0.55} ry={ry * 0.32} fill={tongue} /> : null}
+        </g>
+      );
+    }
     switch (face.mouth) {
       case "smile":
         return <path d={`M ${mx - 8} ${my - 1} Q ${mx} ${my + 7} ${mx + 8} ${my - 1}`} {...s} />;
@@ -481,7 +539,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   /* ------------------------------------------------------------ hair + accessories (head space) */
   const R = L.headR;
-  const hc = look.hairColor;
+  const hc = ageLevel > 0.05 ? mix(look.hairColor, "#D6DEE8", Math.min(0.88, ageLevel * 0.9)) : look.hairColor;
   const hairBack = (() => {
     switch (hair) {
       case "long":
@@ -607,9 +665,51 @@ export const StickFigure: React.FC<StickFigureProps> = ({
           </g>
         ) : null}
         {eyes.map(renderEye)}
+        {face.bags || exhaustion > 0.12 ? (
+          <g opacity={face.bags ? Math.max(0.75, exhaustion) : exhaustion * 0.9} fill="none" stroke={look.face} strokeWidth={2.4} strokeLinecap="round">
+            {eyes.map(([ex, ey], i) => (
+              <g key={`bag${i}`}>
+                <path d={`M ${ex - 7.5} ${ey + 9.5} Q ${ex} ${ey + 14} ${ex + 7.5} ${ey + 9.5}`} strokeOpacity={0.55} />
+                {exhaustion > 0.5 || face.bags ? (
+                  <path d={`M ${ex - 5.5} ${ey + 13} Q ${ex} ${ey + 16.2} ${ex + 5.5} ${ey + 13}`} strokeOpacity={0.32} strokeWidth={1.8} />
+                ) : null}
+              </g>
+            ))}
+          </g>
+        ) : null}
+        {ageLevel > 0.12 ? (
+          <g opacity={ageLevel * 0.65} fill="none" stroke={look.face} strokeWidth={1.8} strokeLinecap="round">
+            <path d={`M ${fx - 12} -28 Q ${fx} -31 ${fx + 12} -28`} />
+            <path d={`M ${fx - 9} -23 Q ${fx} -25.5 ${fx + 9} -23`} />
+            <path d={`M ${fx - 20} 12 Q ${fx - 17} 20 ${fx - 13} 25`} />
+            <path d={`M ${fx + 20} 12 Q ${fx + 17} 20 ${fx + 13} 25`} />
+          </g>
+        ) : null}
         {eyes.map(renderBrow)}
         {mouth}
         {face.sweat ? <path d="M 40 -22 q 6 10 0 14 q -6 -4 0 -14 Z" fill="#BDEFFF" opacity={0.9} /> : null}
+        {face.eyes === "panic" ? <path d="M -38 -16 q -5 9 0 12 q 5 -3 0 -12 Z" fill="#BDEFFF" opacity={0.85} /> : null}
+        {frost > 0.1 ? (
+          <g>
+            {/* subtle icy rim + frost glints */}
+            <circle r={R} fill="#A5E8FF" fillOpacity={frost * 0.22} />
+            <circle r={R - 1} fill="none" stroke="#D8F5FF" strokeWidth={3.5} strokeOpacity={frost * 0.65} />
+            <g stroke="#EBF9FF" strokeWidth={2.2} strokeLinecap="round" opacity={frost * 0.85}>
+              <path d="M -18 -34 L -18 -24 M -23 -29 L -13 -29" />
+              <path d="M 24 -26 L 24 -18 M 20 -22 L 28 -22" />
+            </g>
+            {/* cold breath mist puff */}
+            <ellipse
+              cx={fx + 26 + ((t * 14 + seed * 3) % 18)}
+              cy={my + 2 - ((t * 5) % 6)}
+              rx={9 + frost * 6}
+              ry={5 + frost * 3}
+              fill="#E2F6FF"
+              opacity={frost * 0.48 * (1 - ((t * 14 + seed * 3) % 18) / 18)}
+            />
+          </g>
+        ) : null}
+        {exhaustion > 0.25 ? <circle r={R} fill="#1E2540" fillOpacity={exhaustion * 0.14} /> : null}
         </g>
         {faceOp < 1 ? <g opacity={1 - faceOp}>{hairBack}</g> : null}
         {accessory}

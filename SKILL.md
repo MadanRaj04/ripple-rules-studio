@@ -34,9 +34,9 @@ ripple-rules-studio/
     ├── src/episodes/         one .ts file per episode + index.ts registry
     ├── src/stage3d/          the true-perspective 3D stage (stage.tsx) and 3D-rigged actors (actor3d.tsx)
     ├── src/compositions/     thumbnails, logo, banner, intro sting, character sheet, Pilot25D
-    ├── scripts/              voice.mjs (+ clone_narration.py, align-words.py), music-score.mjs (+ music_acestep.py), music.mjs, sfx.mjs, storyboard.mjs,
+    ├── scripts/              voice.mjs (+ clone_narration.py, align-words.py, tts-sanitize.mjs), music-score.mjs (+ music_acestep.py), music.mjs, sfx.mjs, storyboard.mjs,
     │                         filmstrip.mjs, reel.mjs, stills.mjs, runtime.mjs, words.mjs, motion-audit.mjs,
-    │                         probe.mjs, retention.mjs
+    │                         probe.mjs, retention.mjs, lint-story.mjs, preflight.mjs
     ├── voices/               designed narrator voices (ref.flac + ref.txt + voice.json)
     └── public/               episodes/<id>/vo (generated), sfx, music
 ```

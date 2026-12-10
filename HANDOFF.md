@@ -1,22 +1,43 @@
-# Handoff: Ripple Rules engine (EP02 "What If Earth's Gravity Switched Off for 24 Hours?" uploaded; updated 2026-12-05)
+# Handoff: Ripple Rules engine (EP03 rendered; Engine Upgrade Phases 1–5 & EP04 staged; updated 2026-12-08)
 
 Status:
 - EP02 is voiced (10:08), rendered, limited, upscaled to 4K and uploaded to YouTube. It is not to be
   re-rendered.
-- Since the upload: staging fixes in the engine, and the 3D stage pilot.
-- EP03 `no-sleep` ("What If Nobody Ever Needed Sleep?"): story approved (`stories/ep03-no-sleep/`), episode
-  file `src/episodes/no-sleep.ts` scaffolded from the script (35 scenes, 134 lines, narration only), voiced 2026-12-05: 457.4 s of narration, runtime 10:03.0 with holds,
-  same voice settings as EP02. Alignment is clean; the 10 takes scoring 84–92% were checked with Whisper and
-  were all word-perfect.
-- EP03 staging in progress: the `stage3d` scene type is built, with four rooms (bedroom, office, street, terrace).
-  Staged: the cold open (awake, window, teaser, rule), Part 1 "The Job" (interview, contract, birthday) and
-  Part 2 "The City That Never Sleeps" (rush, nightbus, cat, grid, blackouts), Part 3 "One Free Hour" (tram,
-  doorstep, lost), Part 4 "The Science" (brain, adenosine diagrams), Part 5 "Day Six" (day6, sheep, news) and
-  Part 6 "Midnight" (drop, dilemma, run, busdoors, midnight, wake), checked in stills. All other scenes are still narration-only placeholders.
-- EP03 is fully staged and rendered (2026-12-06, after the review fixes, scored music and twist stings):
-  `out/EP03-NoSleep.mp4` (1080p, 10:06), `EP03-NoSleep-fixed.mp4` (peak limiter: -1.5 dBFS true peak,
-  -16.8 LUFS) and the upload copy `EP03-NoSleep-4K.mp4` (lanczos 4K, ~24 Mbps, 1.8 GB). Thumbnail `Thumb-NoSleep`.
-  Render 1080p ≈ 25 min, limiter seconds, upscale ≈ 7 min (recipe: "Setup and finishing notes" step 3).
+- EP03 `no-sleep` ("What If Nobody Ever Needed Sleep?") is fully staged, voiced, scored, and rendered
+  (`out/EP03-NoSleep-4K.mp4`, thumbnail `Thumb-NoSleep`). 100% backward-compatible after all engine upgrades
+  (`npm run preflight -- no-sleep` passes 5/5).
+- **Engine Upgrade Phases 1–5 completed (2026-12-08)** with full EP01–EP03 backward compatibility and five
+  visual `Dev-P1`..`Dev-P5` showcase compositions in `src/Root.tsx`:
+  - **Phase 1 (Cinematography & 2.5D Depth):** `src/engine/cinematography.tsx` (`wide`/`medium`/`closeup`/`ots`/`pov`
+    presets, lens-space `ForegroundFrame` silhouettes with camera-coupled parallax + POV vignette, deterministic
+    `sortDeterministic`, `checkBlockingGuardrails`, static max `2px` background blur in preset depth mode).
+  - **Phase 2 (Character Acting, Hands & Visual State):** `src/character/hands.tsx` (`open`/`point`/`grip`/`fist`),
+    new expressions (`tired`, `sideEye`, `smirk`, `deadpan`, `panicked`), `speechEnergy()` live mouth + head-nod
+    micro-life, progressive `visualState: { exhaustion, frost, ageLevel }` wired into BOTH 2D `StickFigure` and
+    3D `stage3d/actor3d.tsx` (`Actor3SpecKey.visualState`, `speak`).
+  - **Phase 3 (Multi-Voice Audio, -14 dB Ducking & Foley):** `src/engine/audioMix.ts` (`STRICT_DUCK_DB = -14`,
+    `buildSpeechDuckCurve`, `FOLEY_MAP`), `scripts/tts-sanitize.mjs` (markdown/asterisk strip + quote audit +
+    WAV silence/clip check), multi-speaker `voice.speakers` routing in `scripts/voice.mjs`, synthesized `knock.wav`
+    and `thud.wav`.
+  - **Phase 4 (Diegetic UI & Safe Zones):** `src/engine/safeZone.ts` (`SAFE_ZONE`, `placeInSafeZone` avoiding
+    actor heads & bottom 210 px captions), `src/overlays/DiegeticUI.tsx` (`StakesTracker`, `SpeechBubble`,
+    `FactCard`, `DocumentOverlay`).
+  - **Phase 5 (Story Rules & Linter):** `scripts/lint-story.mjs` integrated into `scripts/preflight.mjs`
+    (`--story` strict flag for Cold-Open Visual Rule, Shot Variety, Multi-Speaker Quotes, 7–10 min pacing,
+    In-Plot Science).
+- **EP04 `remember-everything` ("What If You Remembered Everything?") staged & QA-verified in stills (2026-12-08):**
+  - Story bible & approved multi-speaker script: `stories/ep04-remember-everything/` (`README.md`, `script.md`;
+    1,245 spoken words, 85 lines, locked 14-day calendar).
+  - Episode `src/episodes/remember-everything.ts` (`EP04-RememberEverything`): 24 scenes alternating all four 3D
+    `stage3d` rooms (`office` with optional `laptopOff`/`mugNote`/`binder`/`card`, `street` daytime/rainy with
+    moving crowds + Route 14 bus, `terrace`, `bedroom` rain/sunlit) plus 5 bespoke word-keyed boards in
+    `src/overlays/Memory.tsx` (`memoryFilter`, `fanEffect`, `rawReplay`, `memoryDilemma` wipe-up into 3D street,
+    `reportMemory` right-hand Ripple Report column). `Scene.tsx` now also renders `weather` and `ripples` on
+    `stage3d` scenes.
+  - Passes all 5 strict preflight gates (`npm run preflight -- remember-everything --story`: 0 errors, 0 warnings,
+    446/446 anchors, 0 motion glitches, 0 3D sort cycles) and verified across 21 rendered QA stills.
+  - Currently `voice.provider: "none"` for fast Studio review; multi-speaker VoxCPM2 profiles (`explainer`,
+    `warm-guy`, `explainer-alt`, `british`) are pre-wired in `voice.speakers` for the voicing pass.
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done

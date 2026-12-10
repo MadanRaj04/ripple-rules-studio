@@ -418,6 +418,31 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     `StickFigure` takes `evenLimbs` for that (off by default, so EP02's front-facing sitters stay as uploaded).
     Use it for any figure square to the camera in thumbnails and new work.
 
+### Engine upgrade & EP04 staging (still checks & Studio review, 2026-12-08)
+
+84. **Keep `ForegroundFrame` silhouettes in lens space, not world-space `<Layer depth={1.18}>`.** At high POV
+    or close-up zoom, world-space foreground frames scaled completely off-screen. Anchoring `ForegroundFrame` in
+    1920×1080 lens space with subtle camera-coupled parallax keeps doorframes, desk edges, and OTS shoulders
+    reliably framed at every zoom.
+85. **Never stage an EP04+ episode on legacy flat 2D sets when 3D `stage3d` rooms exist.** The 2D flat sets
+    immediately read far below EP03's quality bar. Match or exceed EP03's formula: ~22–35 short scenes
+    alternating all 4 `stage3d` rooms (`office`, `street`, `terrace`, `bedroom`) with bespoke word-keyed visual
+    boards (`Memory.tsx`, `Science.tsx`, `World.tsx`), cold-open montage, logo sting, rule card, and chapters.
+86. **In `terrace.tsx`, stand doorway speakers on the outer doorstep (`x: 855`) rather than inside the hall
+    (`x: 960`) for angled doorway close-ups.** Theo's front wall item (`x: 898..902`) packs the adjacent bay-window
+    room's back wall (`x: 1320`) inside the same item, so from `z < 250` looking diagonally into `x = 960`, the
+    front-wall item sorts in front of `x = 960` and the bay room's back wall paints over the doorway. Standing
+    Theo on the stone doorstep (`x: 855, ground: 60`) sorts cleanly in front of `x = 898` from every angle.
+87. **In `office.tsx`, angle Pip's face close-ups toward the bookcase wall (`yaw: 122–125`, `x: -350, z: 980`).**
+    Looking back at `yaw: 140` from `z: 1120` looks past the open `-z` wall (`z = 0`) and exposes raw blue sky
+    behind Pip inside an interior office.
+88. **Em-dash-joined words (`eyelids—down`, `digits—four`) are one token to `resolveAt`.** Never target a word
+    touching an em-dash without spaces as a word anchor; pick a clean adjacent word (`L1:taped`, `L1:nine`) and
+    verify with `check-anchors.mjs`.
+89. **Give `StakesTracker` explicit flex gap and `whiteSpace: "nowrap"` on the primary readout**, and time
+    `TitleCard` after the teaser's final spoken line (`hold: 2.2`, `at: "L1.end"`) so title letters never collide
+    with bottom captions.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

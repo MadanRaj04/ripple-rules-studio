@@ -208,6 +208,15 @@ Deliver, as files in `stories/<ep-id>/`:
 
 Once the user approves it, the lines go into `remotion/src/episodes/<id>.ts`.
 
+- **Tight 7–10 Min Thriller Pacing (v2.2 / Engine Upgrade):**
+  - Sensory hook + mystery in the **first 20 seconds**.
+  - Concrete personal threat or dilemma by **minute 2**.
+  - **Weave real cited science directly inside plot decisions** (e.g. via inline `factCard` overlays during active character scenes) rather than isolating science into an empty `void` lecture block.
+- **Cold-Open Visual Rule:** Atmospheric tease only — never flash the climax `diagram`, `report`, or `endCard` finale graphic during the intro or cold-open montage.
+- **Shot Variety Rule:** Never assign the exact same `camera` preset (`wide`, `medium`, `closeup`, `ots`, `pov`) to two consecutive beats.
+- **Multi-Speaker Rule:** Never make the narrator read quoted character lines; tag spoken dialogue with `{ speaker: "pip" | "npc_a" | "npc_b", text: "..." }` so each character maps to a distinct voice profile.
+- **Automated check:** Run `node scripts/lint-story.mjs <episodeId> --strict` (also wired into `npm run preflight -- <episodeId>`).
+
 ## Checks before handing a script over
 
 - [ ] Stakes (you, the risk, the clock) within the first 3 s; the rule visibly broken within 5 s.

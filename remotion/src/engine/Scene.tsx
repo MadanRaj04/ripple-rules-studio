@@ -12,13 +12,18 @@ import { Burst, Weather } from "../world/weather";
 import { Insert } from "../overlays/Inserts";
 import { autoBeatZoom, deadStretches } from "./retention";
 import { autoStrikes, sceneAmbience } from "./ambience";
+import { FOLEY_MAP, FOLEY_VOLUME, STRICT_DUCK_DB, buildSpeechDuckCurve, dbToGain } from "./audioMix";
 import { useEpisode } from "./EpisodeContext";
 import { SceneStage } from "../stage3d/SceneStage";
 import { Layer, SceneProvider, layerWindow, worldToScreen, Cam } from "./SceneContext";
+import { ForegroundFrame, checkBlockingGuardrails, resolveCameraShot, sortDeterministic } from "./cinematography";
 import { resolveAt, sampleNumber } from "./timing";
 import type { ActorSpec, HookSpec, OverlaySpec, PropSpec, SceneSpec, TimedScene } from "./types";
 import { SleepBrainDiagram, AdenosineDiagram } from "../overlays/Science";
 import { DaySixDiagram, DilemmaDiagram, DreamDiagram, DropDiagram, NewsDamDiagram, ReportSleepDiagram, TrySleepDiagram } from "../overlays/World";
+import { FanEffectDiagram, MemoryDilemmaDiagram, MemoryFilterDiagram, RawReplayDiagram, ReportMemoryDiagram } from "../overlays/Memory";
+import { DocumentOverlay, FactCard, SpeechBubble, StakesTracker } from "../overlays/DiegeticUI";
+import type { ScreenRect } from "./safeZone";
 import {
   BigWord,
   Callout,
@@ -63,10 +68,14 @@ const DEFAULT_LIFE: Record<OverlaySpec["type"], number> = {
   list: 8,
   fact: 4.5,
   question: 3.5,
+  speechBubble: 3.2,
+  factCard: 4.8,
+  document: 5.0,
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const out = Easing.bezier(0.16, 1, 0.3, 1);
+const loggedBlocking = new Set<string>();
 
 /** attack/hold/release envelope for hooks */
 const env = (t: number, a: number, hold: number, atk = 0.08, rel = 0.35) => {
@@ -86,7 +95,8 @@ const headAbove = (actor: ActorSpec, spec: SceneSpec, keyScale: number, grounded
 };
 
 export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false }) => {
-  const voiceVolume = useEpisode()?.ep.voiceVolume ?? 1;
+  const ep = useEpisode()?.ep;
+  const voiceVolume = ep?.voiceVolume ?? 1;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const tReal = frame / fps;
@@ -108,18 +118,21 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
     }
   }
 
-  // camera (+ a whisper of handheld drift so frames never feel frozen)
+  // camera: either preset-driven cinematography (Section 1) or legacy keyed camera (+ handheld drift)
   const ck = spec.camera ?? [];
-  const cam: Cam = {
-    // layered, non-repeating handheld drift (an operator breathing, not a sine wave)
-    x: sampleNumber(ck, "x", t, timing, set.w / 2) + Math.sin(t * 0.45) * 4 + Math.sin(t * 1.13 + 1.7) * 1.8 + Math.sin(t * 2.71 + 0.4) * 0.6,
-    y: sampleNumber(ck, "y", t, timing, set.h / 2) + Math.cos(t * 0.33) * 3.5 + Math.sin(t * 0.97 + 2.3) * 1.6 + Math.sin(t * 2.31 + 1.1) * 0.5,
-    zoom: sampleNumber(ck, "zoom", t, timing, 1) * (1 + Math.sin(t * 0.21 + 0.5) * 0.004),
-    roll: sampleNumber(ck, "roll", t, timing, 0) + Math.sin(t * 0.29 + 0.9) * 0.22,
-  };
+  const shot = resolveCameraShot(spec, timing, t, fps, set.w, set.h);
+  const cam: Cam = shot
+    ? { ...shot.cam }
+    : {
+        // layered, non-repeating handheld drift (an operator breathing, not a sine wave)
+        x: sampleNumber(ck, "x", t, timing, set.w / 2) + Math.sin(t * 0.45) * 4 + Math.sin(t * 1.13 + 1.7) * 1.8 + Math.sin(t * 2.71 + 0.4) * 0.6,
+        y: sampleNumber(ck, "y", t, timing, set.h / 2) + Math.cos(t * 0.33) * 3.5 + Math.sin(t * 0.97 + 2.3) * 1.6 + Math.sin(t * 2.31 + 1.1) * 0.5,
+        zoom: sampleNumber(ck, "zoom", t, timing, 1) * (1 + Math.sin(t * 0.21 + 0.5) * 0.004),
+        roll: sampleNumber(ck, "roll", t, timing, 0) + Math.sin(t * 0.29 + 0.9) * 0.22,
+      };
 
-  // retention: creep in slowly through long stretches where nothing new happens
-  if (spec.autoBeats !== false && !spec.montage) cam.zoom *= autoBeatZoom(deadStretches(spec, timing, 6), tReal);
+  // retention: creep in slowly through long stretches where nothing new happens (skipped when preset drift drives the shot)
+  if (!shot && spec.autoBeats !== false && !spec.montage) cam.zoom *= autoBeatZoom(deadStretches(spec, timing, 6), tReal);
 
   // camera follow: blend toward an actor while a follow window is active
   for (const f of spec.follow ?? []) {
@@ -221,27 +234,78 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
 
   const actors = spec.actors ?? [];
   const props = spec.props ?? [];
+  const headBoxes: ScreenRect[] = actors
+    .map((a) => {
+      const st = actorState(a, t, timing);
+      if (st.opacity < 0.1) return null;
+      const grounded = a.grounded ?? true;
+      const h = headAbove(a, spec, st.scale, grounded);
+      const r = 54 * st.scale * actorSize(a, spec);
+      const center = worldToScreen(cam, st.x, st.y - h + r);
+      return { x: center.x - r, y: center.y - r, w: r * 2, h: r * 2 };
+    })
+    .filter((b): b is ScreenRect => b !== null);
+  const useDeterministicSort = Boolean(shot) || actors.some((a) => a.zIndex !== undefined) || props.some((p) => p.zIndex !== undefined);
   const byLayer = <T extends { layer?: string }>(arr: T[], l: string) => arr.filter((a) => (a.layer ?? "mid") === l);
-  const renderActors = (arr: ActorSpec[]) => arr.map((a) => <Actor key={a.id} a={a} seed={actors.indexOf(a) + 1} />);
-  const renderProps = (arr: PropSpec[]) => arr.map((p) => <Prop key={props.indexOf(p)} p={p} seed={props.indexOf(p) + 1} />);
-  const renderShadows = (arr: ActorSpec[]) => arr.map((a) => <ActorShadow key={a.id} a={a} />);
+  const orderActors = (arr: ActorSpec[]) => (useDeterministicSort ? sortDeterministic(arr, (a) => actorState(a, t, timing).y) : arr);
+  const orderProps = (arr: PropSpec[]) => (useDeterministicSort ? sortDeterministic(arr, (p) => propFrame(p, props.indexOf(p) + 1, t, timing).y) : arr);
+  const renderActors = (arr: ActorSpec[]) => orderActors(arr).map((a) => <Actor key={a.id} a={a} seed={actors.indexOf(a) + 1} />);
+  const renderProps = (arr: PropSpec[]) => orderProps(arr).map((p) => <Prop key={props.indexOf(p)} p={p} seed={props.indexOf(p) + 1} />);
+  const renderShadows = (arr: ActorSpec[]) => orderActors(arr).map((a) => <ActorShadow key={a.id} a={a} />);
 
-  // depth of field: wide shots stay sharp, pushing in throws the background out of focus.
-  // scene.dof scales it (0 = always sharp); `focus` hooks pull focus on demand.
-  let dof = clamp((cam.zoom - 1.08) / 0.55) * (spec.dof ?? 1);
-  for (const h of hooks) {
-    if (h.type !== "focus") continue;
-    const a = resolveAt(h.at, timing);
-    const b = h.until !== undefined ? resolveAt(h.until, timing) : a + 3;
-    const k = clamp(Math.min((tReal - a) / 0.5, (b - tReal) / 0.5));
-    dof = Math.max(dof, k * (h.amount ?? 1));
+  // depth of field: wide shots stay sharp, pushing in throws the background out of focus (legacy scenes).
+  // Preset scenes disable animated dof blur and use crisp 3-layer separation (static <=2px blur on tight closeup).
+  let dof = shot ? 0 : clamp((cam.zoom - 1.08) / 0.55) * (spec.dof ?? 1);
+  if (!shot) {
+    for (const h of hooks) {
+      if (h.type !== "focus") continue;
+      const a = resolveAt(h.at, timing);
+      const b = h.until !== undefined ? resolveAt(h.until, timing) : a + 3;
+      const k = clamp(Math.min((tReal - a) / 0.5, (b - tReal) / 0.5));
+      dof = Math.max(dof, k * (h.amount ?? 1));
+    }
   }
-  const ctx = { spec, scene: timing, t, cam, setW: set.w, setH: set.h, setValues, dof };
+  const ctx = {
+    spec,
+    scene: timing,
+    t,
+    cam,
+    setW: set.w,
+    setH: set.h,
+    setValues,
+    dof,
+    presetDepthMode: Boolean(shot),
+    staticBgBlur: shot?.staticBgBlur ?? 0,
+    rimBoost: shot?.rimBoost ?? false,
+  };
+  // dev-mode blocking guardrails (only active when preset mode or blockingCheck is explicitly enabled)
+  if (!preview && process.env.NODE_ENV !== "production" && spec.blockingCheck !== false && (shot || spec.blockingCheck)) {
+    const warnings = checkBlockingGuardrails(spec, timing, t, cam, shot?.foreground ?? null);
+    for (const w of warnings) {
+      const k = `${spec.id}|${w.kind}|${w.actors.join(",")}`;
+      if (!loggedBlocking.has(k) && loggedBlocking.size < 200) {
+        loggedBlocking.add(k);
+        console.warn(w.message);
+      }
+    }
+  }
   const lightningHooks = hooks.filter((h) => h.type === "lightning").map((h) => resolveAt(h.at, timing));
   const bursts = hooks.flatMap((h, i) => (h.type === "burst" ? [{ ...h, a: resolveAt(h.at, timing), i }] : []));
   const floorY = set.floor ?? 900;
   const amb = sceneAmbience(spec);
   const ambOut = spec.ambienceOut !== undefined ? resolveAt(spec.ambienceOut, timing) * fps : null;
+  const strictDuckAmb = Boolean(ep?.strictDucking || spec.duckAmbience || ep?.music?.duckDb !== undefined);
+  const ambDuckCurve = React.useMemo(() => {
+    if (!strictDuckAmb || !amb) return null;
+    const totalF = Math.max(1, Math.ceil(timing.seconds * fps));
+    const wins = timing.lines.map((l) => ({ startFrame: l.start * fps, endFrame: (l.start + l.dur) * fps }));
+    return buildSpeechDuckCurve(wins, fps, totalF, dbToGain(ep?.music?.duckDb ?? STRICT_DUCK_DB));
+  }, [strictDuckAmb, amb, timing.seconds, timing.lines, fps, ep?.music?.duckDb]);
+  const overlayFoley = (spec.overlays ?? []).flatMap((o, i) => {
+    if (!o.sfx) return [];
+    const kind = o.sfx === true ? "pop" : o.sfx;
+    return [{ key: `ovf${i}`, at: resolveAt(o.at, timing), kind, volume: FOLEY_VOLUME[kind] }];
+  });
   const thunder = [...lightningHooks, ...(spec.weather?.kind === "storm" ? autoStrikes(timing.seconds) : [])];
   const insertCuts = hooks.filter((h) => h.type === "insert").map((h) => resolveAt(h.at, timing));
   // insert shot (cutaway) active right now?
@@ -267,6 +331,10 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
               <SceneStage spec={spec} timing={timing} t={t} opts={setValues} zoom={cam.zoom} />
             </AbsoluteFill>
             <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+              {spec.weather ? <Weather spec={spec.weather} pass="front" lightningHooks={lightningHooks} floorY={1080} /> : null}
+              {(spec.ripples ?? []).map((r, i) => (
+                <RippleRing key={i} x={r.x} y={r.y} t={t - resolveAt(r.at, timing)} scale={r.scale ?? 1} flat={r.flat ?? true} />
+              ))}
               {speed > 0 ? <SpeedLines t={tReal} opacity={speed} /> : null}
               <ColorGrade grade={grade} t={t} leak={grade === "warm" || grade === "dream"} />
               {frozen ? <rect width={1920} height={1080} fill="#55606E" opacity={0.35} style={{ mixBlendMode: "color" }} /> : null}
@@ -279,6 +347,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
             <g transform={`translate(${shakeX} ${shakeY})`}>
               <set.Back />
               <Weather spec={spec.weather} pass="back" lightningHooks={lightningHooks} floorY={floorY} />
+              {shot?.backdropTint ? <rect width={1920} height={1080} fill={shot.backdropTint} /> : null}
               <Layer depth={1}>
                 {renderShadows(byLayer(actors, "back"))}
                 {renderProps(byLayer(props, "back"))}
@@ -299,6 +368,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
                   <Burst key={b.i} x={b.x} y={b.y} t={t - b.a} kind={b.kind} count={b.count} scale={b.scale} seed={b.i} />
                 ))}
               </Layer>
+              {shot?.foreground || shot?.preset === "pov" ? <ForegroundFrame fg={shot.foreground} setW={set.w} setH={set.h} preset={shot.preset} /> : null}
               <Weather spec={spec.weather} pass="mid" lightningHooks={lightningHooks} floorY={floorY} />
               <Weather spec={spec.weather} pass="front" lightningHooks={lightningHooks} floorY={floorY} />
               {spec.fx?.rays && light ? <GodRays t={t} side={light.side as -1 | 1} color={light.color} /> : null}
@@ -354,8 +424,50 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
             }
           />
         ) : null}
+        {spec.stakesHud && !preview ? (
+          <StakesTracker
+            t={tReal}
+            mode={spec.stakesHud.mode}
+            label={spec.stakesHud.label}
+            value={
+              spec.stakesHud.count
+                ? sampleNumber(
+                    spec.stakesHud.count.keys ?? [
+                      { at: spec.stakesHud.count.at ?? 0, v: spec.stakesHud.count.from },
+                      { at: spec.stakesHud.count.until ?? "end", v: spec.stakesHud.count.to, ease: spec.stakesHud.count.ease ?? ("smooth" as const) },
+                    ],
+                    "v",
+                    t,
+                    timing,
+                    spec.stakesHud.count.from,
+                  )
+                : (spec.stakesHud.value ?? 0)
+            }
+            secondaryLabel={spec.stakesHud.secondaryLabel}
+            secondaryValue={
+              spec.stakesHud.secondaryCount
+                ? sampleNumber(
+                    [
+                      { at: spec.stakesHud.secondaryCount.at ?? 0, v: spec.stakesHud.secondaryCount.from },
+                      { at: spec.stakesHud.secondaryCount.until ?? "end", v: spec.stakesHud.secondaryCount.to, ease: spec.stakesHud.secondaryCount.ease ?? ("smooth" as const) },
+                    ],
+                    "v",
+                    t,
+                    timing,
+                    spec.stakesHud.secondaryCount.from,
+                  )
+                : spec.stakesHud.secondaryValue
+            }
+            unit={spec.stakesHud.unit}
+            max={spec.stakesHud.max}
+            letters={spec.stakesHud.letters}
+            corner={spec.stakesHud.corner}
+            tone={spec.stakesHud.tone}
+            headBoxes={headBoxes}
+          />
+        ) : null}
         {/* in a montage slice only the diagrams play (for a board scene they are the picture); text overlays stay out */}
-        {!insert ? (spec.overlays ?? []).filter((o) => !preview || o.type === "diagram").map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} spec={spec} />) : null}
+        {!insert ? (spec.overlays ?? []).filter((o) => !preview || o.type === "diagram").map((o, i) => <OverlayItem key={i} o={o} t={tReal} timing={timing} cam={cam} actors={actors} spec={spec} headBoxes={headBoxes} />) : null}
         {frozen ? <FreezeLabel lt={frozenLt} dur={frozen.dur ?? 1.4} label={frozen.label} sub={frozen.sub} /> : null}
 
         {/* letterbox + flash sit above everything but captions */}
@@ -379,12 +491,16 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
               ) : null,
             )
           : null}
-        {/* ambience bed (fades in/out with the scene) + thunder + cut whooshes */}
+        {/* ambience bed (fades in/out with the scene; ducks -14 dB under speech when strictDucking is enabled) */}
         {!preview && amb ? (
           <Audio
             src={staticFile(amb.src)}
             loop
-            volume={(f) => amb.volume * Math.min(1, f / (fps * 0.6), Math.max(0, (timing.seconds * fps - f) / (fps * 0.6)), ambOut === null ? 1 : Math.max(0, 1 - (f - ambOut) / (fps * 2)))}
+            volume={(f) => {
+              const envVol = amb.volume * Math.min(1, f / (fps * 0.6), Math.max(0, (timing.seconds * fps - f) / (fps * 0.6)), ambOut === null ? 1 : Math.max(0, 1 - (f - ambOut) / (fps * 2)));
+              const duckMul = ambDuckCurve ? ambDuckCurve[Math.min(ambDuckCurve.length - 1, Math.max(0, Math.floor(f)))] : 1;
+              return envVol * duckMul;
+            }}
           />
         ) : null}
         {!preview
@@ -405,6 +521,20 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
           ? (spec.sfx ?? []).map((s, i) => (
               <Sequence key={`sfx${i}`} from={Math.round(resolveAt(s.at, timing) * fps)} name={`SFX ${s.src}`}>
                 <Audio src={staticFile(s.src)} volume={s.volume ?? 0.6} />
+              </Sequence>
+            ))
+          : null}
+        {!preview
+          ? (spec.foley ?? []).map((c, i) => (
+              <Sequence key={`foley${i}`} from={Math.max(0, Math.round(resolveAt(c.at, timing) * fps))} name={`Foley ${c.kind}`}>
+                <Audio src={staticFile(FOLEY_MAP[c.kind])} volume={c.volume ?? FOLEY_VOLUME[c.kind]} />
+              </Sequence>
+            ))
+          : null}
+        {!preview
+          ? overlayFoley.map((c) => (
+              <Sequence key={c.key} from={Math.max(0, Math.round(c.at * fps))} name={`UI Foley ${c.kind}`}>
+                <Audio src={staticFile(FOLEY_MAP[c.kind])} volume={c.volume} />
               </Sequence>
             ))
           : null}
@@ -486,7 +616,7 @@ const GlitchBars: React.FC<{ t: number; k: number }> = ({ t, k }) => {
   );
 };
 
-const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam: Cam; actors: ActorSpec[]; spec: SceneSpec }> = ({ o, t, timing, cam, actors, spec }) => {
+const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam: Cam; actors: ActorSpec[]; spec: SceneSpec; headBoxes: ScreenRect[] }> = ({ o, t, timing, cam, actors, spec, headBoxes }) => {
   const a = resolveAt(o.at, timing);
   const b = "until" in o && o.until !== undefined ? resolveAt(o.until, timing) : Math.min(timing.seconds, a + DEFAULT_LIFE[o.type]);
   if (t < a || t > b) return null;
@@ -523,7 +653,22 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       if (o.name === "earthSpin")
         return <EarthSpinDiagram lt={lt} life={life} t={t} tangentAt={resolveAt(o.tangentAt, timing, a + 1.2) - a} departAt={resolveAt(o.departAt, timing, a + 2.2) - a} />;
       const beats = Object.fromEntries(Object.entries(o.beats).map(([k, v]) => [k, resolveAt(v, timing) - a]));
-      const D = { sleepBrain: SleepBrainDiagram, adenosine: AdenosineDiagram, daySix: DaySixDiagram, trySleep: TrySleepDiagram, newsDam: NewsDamDiagram, drop: DropDiagram, dilemma: DilemmaDiagram, dream: DreamDiagram, reportSleep: ReportSleepDiagram }[o.name];
+      const D = {
+        sleepBrain: SleepBrainDiagram,
+        adenosine: AdenosineDiagram,
+        daySix: DaySixDiagram,
+        trySleep: TrySleepDiagram,
+        newsDam: NewsDamDiagram,
+        drop: DropDiagram,
+        dilemma: DilemmaDiagram,
+        dream: DreamDiagram,
+        reportSleep: ReportSleepDiagram,
+        memoryFilter: MemoryFilterDiagram,
+        fanEffect: FanEffectDiagram,
+        rawReplay: RawReplayDiagram,
+        memoryDilemma: MemoryDilemmaDiagram,
+        reportMemory: ReportMemoryDiagram,
+      }[o.name];
       return <D lt={lt} life={life} t={t} beats={beats} />;
     }
     case "report":
@@ -576,6 +721,25 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       return <FactBanner lt={lt} life={life} text={o.text} label={o.label} />;
     case "question":
       return <Question lt={lt} life={life} text={o.text} />;
+    case "speechBubble": {
+      let bx = o.x ?? 960;
+      let by = o.y ?? 480;
+      if (o.actor) {
+        const actor = actors.find((q) => q.id === o.actor);
+        if (actor) {
+          const st = actorState(actor, t, timing);
+          const grounded = actor.grounded ?? true;
+          const p = worldToScreen(cam, st.x, st.y - headAbove(actor, spec, st.scale, grounded));
+          bx = p.x;
+          by = p.y;
+        }
+      }
+      return <SpeechBubble lt={lt} life={life} text={o.text} speaker={o.speaker} x={bx} y={by} side={o.side} headBoxes={headBoxes} />;
+    }
+    case "factCard":
+      return <FactCard lt={lt} life={life} title={o.title} stat={o.stat} body={o.body} source={o.source} side={o.side} headBoxes={headBoxes} />;
+    case "document":
+      return <DocumentOverlay lt={lt} life={life} kind={o.kind} header={o.header} body={o.body} stamp={o.stamp} footer={o.footer} side={o.side} headBoxes={headBoxes} />;
     default:
       return null;
   }

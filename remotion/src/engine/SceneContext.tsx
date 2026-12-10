@@ -16,6 +16,12 @@ export type SceneCtxValue = {
   setValues: Record<string, number | string | boolean>;
   /** depth of field 0..1: how strongly layers off the actor plane are blurred (rises with camera zoom) */
   dof?: number;
+  /** fast-render 2.5D preset depth mode: disables animated dof blur; caps background blur to static 2px on closeup */
+  presetDepthMode?: boolean;
+  /** static background blur in px (max 2, applied only to depth < 1 layers in presetDepthMode) */
+  staticBgBlur?: number;
+  /** boost/ensure directional rim light on characters (active on closeup/ots shots) */
+  rimBoost?: boolean;
 };
 
 const Ctx = createContext<SceneCtxValue | null>(null);
@@ -70,11 +76,16 @@ export const Layer: React.FC<{ depth: number; blur?: number; opacity?: number; c
   opacity = 1,
   children,
 }) => {
-  const { cam, setW, setH, dof = 0 } = useScene();
+  const { cam, setW, setH, dof = 0, presetDepthMode = false, staticBgBlur = 0 } = useScene();
   const u = useUid();
-  // depth of field: the farther a layer is from the actor plane, the softer it gets when the camera is close
+  // depth of field: legacy mode softens layers off actor plane with zoom; presetDepthMode never animates blur
+  // and applies at most a static 2px blur on background layers (depth < 1) during tight close-ups.
   const dist = Math.min(1, Math.abs(1 - depth));
-  const total = Math.round((blur + dof * dist * 11) * 2) / 2;
+  const total = presetDepthMode
+    ? depth < 1 && staticBgBlur > 0
+      ? Math.min(2, staticBgBlur)
+      : blur
+    : Math.round((blur + dof * dist * 11) * 2) / 2;
   blur = total;
   const id = `blur${String(blur).replace(".", "_")}${u}`;
   return (
