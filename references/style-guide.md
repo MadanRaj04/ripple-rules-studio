@@ -34,6 +34,10 @@ All values live in `remotion/src/brand/tokens.ts`. Change them there, never inli
 | 3D `terrace` (EP03) | the blackout: brick terraces (warm reds, browns, a cream and a sage-grey) under slate roofs, varied doors (Theo's is teal, like his bus), dark windows with the odd candle, a clean navy sky with stars and a pale moon; Theo's hall is the one warm light |
 | 3D `street` (EP03) | night: navy sky to warm brown horizon, sodium-warm lamp pools, cream lit windows, teal night bus, neon shop signs in mint/cream/amber; "glow" (a city that never switches off): orange-brown sky `#6A3A24 → #A9582E → #E8904E` |
 
+**Exception (2026-12-10): the Rift.** Flint (*Rift Realms*) wears an arcane-violet cape (`#7C3AED`) and the Rift
+void is violet (`#14112B`), per `rift-realms/brand/ripple_and_rift_brand_kit.md`. Violet belongs only to Flint and
+to Rift scenes (the tear, the shards, the realms); it never spills onto Pip's world, its people, props or skies.
+
 **No purple in the real world.** No lavender people, purple cars, purple props or purple skies.
 Shadows darken toward a neutral near-black (`shade()` in `brand/color.ts`), not toward indigo.
 
