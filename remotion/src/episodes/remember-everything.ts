@@ -1,5 +1,6 @@
 import type { EpisodeSpec, SceneSpec } from "../engine/types";
-import { STAGE } from "./remember-everything.stage";
+// .ts extension: the node scripts (voice, music, preflight) load episode files directly
+import { STAGE } from "./remember-everything.stage.ts";
 
 /**
  * EP 04 (long form, ~8.5 min) — What If You Remembered Everything?
@@ -19,8 +20,7 @@ import { STAGE } from "./remember-everything.stage";
  *    animation (`speak`), progressive 3D `visualState.exhaustion`, -14 dB `strictDucking`, `stakesHud`
  *    day/countdown tracker, `DocumentOverlay`, `FactCard`, and 3D `weather` rain + `RippleRing`.
  *
- * Audio status: `voice.provider: "none"` for fast staging review in Remotion Studio; multi-speaker
- * VoxCPM2 profiles (explainer / warm-guy / british / explainer-alt) are pre-wired in `speakers` below.
+ * Audio: VoxCPM2 multi-speaker voices (see `voice.speakers`), scored cues by ACE-Step 1.5 (`music.beds`).
  */
 
 const chapter = (id: string, n: number, title: string, sub: string): SceneSpec => ({
@@ -41,17 +41,20 @@ const chapter = (id: string, n: number, title: string, sub: string): SceneSpec =
 export const rememberEverything: EpisodeSpec = {
   id: "remember-everything",
   title: "What If You Remembered Everything?",
-  // Ready for VoxCPM2 multi-speaker voicing once staging is approved (switch provider -> "voxcpm")
+  // VoxCPM2 multi-speaker (accelerated, designed voices): narrator explainer, Pip warm-guy, Theo british-alt, Vance warm-woman
   voice: {
-    provider: "none",
+    provider: "voxcpm",
     ref: "voices/explainer",
     seed: 11,
     sentencePause: 0.48,
+    // re-rolled takes (the first ones mumbled a word)
+    seeds: { "forgetting_curve:4": 41, "bus_run:3": 43 },
     speakers: {
       narrator: { ref: "voices/explainer", seed: 11, speed: 1.0 },
       pip: { ref: "voices/warm-guy", seed: 19, speed: 1.02 },
-      npc_a: { ref: "voices/explainer-alt", seed: 23, speed: 0.98 },
-      npc_b: { ref: "voices/british", seed: 31, speed: 0.96 },
+      // npc_a = Theo, npc_b = Vance (a woman: a woman's voice)
+      npc_a: { ref: "voices/british-alt", seed: 23, speed: 0.98 },
+      npc_b: { ref: "voices/warm-woman", seed: 31, speed: 0.96 },
     },
   },
   lineGap: 0.8,
@@ -61,6 +64,21 @@ export const rememberEverything: EpisodeSpec = {
     volume: 0.28,
     duck: 0.2,
     duckDb: -14,
+    // Scored cues (scripts/music-score.mjs: ACE-Step 1.5 on the local GPU), one per stretch, each made to its length:
+    // nerves and wonder, swagger, the catch, the diner, the fight, overload, the warning, silence, the run, the win, calm.
+    beds: [
+      { from: "pitch", src: "episodes/remember-everything/music/pitch.wav", prompt: "Nervous morning before a big pitch: soft ticking pulse, felt piano, airy pad, 92 BPM, building to a shimmering moment of wonder as something switches on in the mind, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 92 },
+      { from: "rule", src: "episodes/remember-everything/music/rule.wav", prompt: "Confident superpower swagger: plucked marimba, glassy mallets, snappy light kit, warm bass, 108 BPM, playful and pleased with itself, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 108 },
+      { from: "hallway_catch", src: "episodes/remember-everything/music/hallway_catch.wav", volume: 0.9, prompt: "Awkward office tension: muted pizzicato strings, sparse upright bass, uneasy pauses, 90 BPM, the mood souring, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 90 },
+      { from: "theo_porch", src: "episodes/remember-everything/music/theo_porch.wav", prompt: "Rainy night in a cosy diner with an old friend: lo-fi electric piano, soft brushed drums, warm bass, 78 BPM, comfortable, slowly turning bittersweet, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 78 },
+      { from: "door_slam", src: "episodes/remember-everything/music/door_slam.wav", volume: 0.85, prompt: "A painful falling-out between best friends: solo piano and cello, slow 66 BPM, sad and quiet, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 66, key: "A minor", fade: 1.5 },
+      { from: "clutter_street", src: "episodes/remember-everything/music/clutter_street.wav", volume: 1.15, prompt: "Sensory overload on a packed morning train: layered ticking arpeggios and clicks stacking up, 118 BPM, busy, cluttered, anxious and building, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 118 },
+      { from: "ultimatum", src: "episodes/remember-everything/music/ultimatum.wav", volume: 1.1, prompt: "A cold final warning: low drone, sparse heartbeat kick, distant strings, 70 BPM, ominous and still, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 70, key: "D minor" },
+      { from: "flat_curtains", src: "episodes/remember-everything/music/flat_curtains.wav", prompt: "Alone in a silent apartment at night: sparse piano, soft rain texture, gentle tape warble like an old memory, 72 BPM, introspective, ending on a quiet revelation, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 72, fade: 1.2 },
+      { from: "bus_run", src: "episodes/remember-everything/music/bus_run.wav", volume: 1.2, prompt: "Running for the bus in the rain to say sorry: urgent staccato strings, driving toms, pulsing bass, 132 BPM, desperate and hopeful, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 132, key: "E minor", fade: 0.6 },
+      { from: "boardroom", src: "episodes/remember-everything/music/boardroom.wav", volume: 1.1, prompt: "Countdown to the big meeting: ticking clock, rising strings, 110 BPM, tense, then resolving into a confident uplifting win, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 110 },
+      { from: "morning_after", src: "episodes/remember-everything/music/morning_after.wav", prompt: "Calm sunlit morning, a quiet head at last: gentle acoustic guitar and soft piano, then a light playful outro with plucks and claps, 96 BPM, warm and resolved, instrumental underscore for a narrated animated explainer, no vocals, leaves room for the voice", bpm: 96, fade: 4 },
+    ],
   },
   captions: true,
   progress: true,

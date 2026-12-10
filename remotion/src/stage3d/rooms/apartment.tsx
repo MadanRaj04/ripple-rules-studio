@@ -116,14 +116,14 @@ export const apartment: Room = (o, t, u) => {
     const face: Drawable[] = [
       ...box([-730, 180, 770], [-650, 245, 870], dk("#8A6142"), { top: dk("#9A7150") }),
       // speaker grille (left), tuning window with its needle (right), two knobs, the antenna
-      quad([fx, 190, 780], [fx, 190, 822], [fx, 236, 822], [fx, 236, 780], dk("#3A2E26"), { normal: [1, 0, 0] }),
+      quad([fx, 190, 780], [fx, 190, 822], [fx, 236, 822], [fx, 236, 780], dk("#CDB78C"), { normal: [1, 0, 0] }),
       quad([fx - 0.5, 214, 830], [fx - 0.5, 214, 862], [fx - 0.5, 236, 862], [fx - 0.5, 236, 830], on > 0 ? "#FFD58A" : dk("#2B2B2B"), { normal: [1, 0, 0] }),
       { kind: "line", a: [fx + 1, 215, 846], b: [fx + 1, 235, 846], stroke: "#C0392B", width: 2 },
       ...box([fx, 194, 834], [fx + 6, 206, 846], dk("#D9D3C4")),
       ...box([fx, 194, 850], [fx + 6, 206, 862], dk("#D9D3C4")),
       { kind: "line", a: [-690, 245, 860], b: [-660, 330, 880], stroke: dk("#8C9299"), width: 2.5 },
     ];
-    for (let y = 196; y < 234; y += 6) face.push({ kind: "line", a: [fx + 1, y, 782], b: [fx + 1, y, 820], stroke: dk("#6B5444"), width: 1.6 });
+    for (let y = 196; y < 234; y += 6) face.push({ kind: "line", a: [fx + 1, y, 782], b: [fx + 1, y, 820], stroke: dk("#7A6248"), width: 2.2 });
     items.push(item([-690, 212, 820], face, { bounds: [[-732, 180, 768], [-642, 330, 882]] }));
   }
   // floor lamp

@@ -1,0 +1,5793 @@
+{
+  "voice": "voxcpm|ref:54d029dc|11|2|10|sp0.48",
+  "lines": {
+    "pitch:0": {
+      "file": "episodes/remember-everything/vo/pitch-0-23192e65.wav",
+      "seconds": 3.556,
+      "text": "Eight o'clock on a Tuesday morning, and your rent depends on the next five minutes.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Eight",
+          "t": 0.02
+        },
+        {
+          "w": "o'clock",
+          "t": 0.181
+        },
+        {
+          "w": "on",
+          "t": 0.583
+        },
+        {
+          "w": "a",
+          "t": 0.683
+        },
+        {
+          "w": "Tuesday",
+          "t": 0.764
+        },
+        {
+          "w": "morning,",
+          "t": 1.165
+        },
+        {
+          "w": "and",
+          "t": 1.75
+        },
+        {
+          "w": "your",
+          "t": 1.828
+        },
+        {
+          "w": "rent",
+          "t": 2.009
+        },
+        {
+          "w": "depends",
+          "t": 2.21
+        },
+        {
+          "w": "on",
+          "t": 2.552
+        },
+        {
+          "w": "the",
+          "t": 2.632
+        },
+        {
+          "w": "next",
+          "t": 2.733
+        },
+        {
+          "w": "five",
+          "t": 2.97
+        },
+        {
+          "w": "minutes.",
+          "t": 3.215
+        }
+      ]
+    },
+    "pitch:1": {
+      "file": "episodes/remember-everything/vo/pitch-1-db82d025.wav",
+      "seconds": 3.793,
+      "text": "You've been rehearsing this client pitch for three weeks, and your hands are still shaking.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You've",
+          "t": 0
+        },
+        {
+          "w": "been",
+          "t": 0.201
+        },
+        {
+          "w": "rehearsing",
+          "t": 0.381
+        },
+        {
+          "w": "this",
+          "t": 0.843
+        },
+        {
+          "w": "client",
+          "t": 1.023
+        },
+        {
+          "w": "pitch",
+          "t": 1.41
+        },
+        {
+          "w": "for",
+          "t": 1.69
+        },
+        {
+          "w": "three",
+          "t": 1.866
+        },
+        {
+          "w": "weeks,",
+          "t": 2.127
+        },
+        {
+          "w": "and",
+          "t": 2.509
+        },
+        {
+          "w": "your",
+          "t": 2.609
+        },
+        {
+          "w": "hands",
+          "t": 2.769
+        },
+        {
+          "w": "are",
+          "t": 3.03
+        },
+        {
+          "w": "still",
+          "t": 3.171
+        },
+        {
+          "w": "shaking.",
+          "t": 3.452
+        }
+      ]
+    },
+    "pitch:2": {
+      "file": "episodes/remember-everything/vo/pitch-2-0846cf4a.wav",
+      "seconds": 4.31,
+      "text": "You press the spacebar to open the final financial slide, and your laptop dies *flat*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "press",
+          "t": 0.14
+        },
+        {
+          "w": "the",
+          "t": 0.401
+        },
+        {
+          "w": "spacebar",
+          "t": 0.501
+        },
+        {
+          "w": "to",
+          "t": 1.062
+        },
+        {
+          "w": "open",
+          "t": 1.223
+        },
+        {
+          "w": "the",
+          "t": 1.443
+        },
+        {
+          "w": "final",
+          "t": 1.58
+        },
+        {
+          "w": "financial",
+          "t": 1.87
+        },
+        {
+          "w": "slide,",
+          "t": 2.386
+        },
+        {
+          "w": "and",
+          "t": 3
+        },
+        {
+          "w": "your",
+          "t": 3.107
+        },
+        {
+          "w": "laptop",
+          "t": 3.288
+        },
+        {
+          "w": "dies",
+          "t": 3.769
+        },
+        {
+          "w": "flat.",
+          "t": 4.11
+        }
+      ]
+    },
+    "pitch:3": {
+      "file": "episodes/remember-everything/vo/pitch-3-0776c88d.wav",
+      "seconds": 4.111,
+      "text": "That's fine, Pip. Just walk us through page thirty-eight from memory.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "That's",
+          "t": 0.06
+        },
+        {
+          "w": "fine,",
+          "t": 0.361
+        },
+        {
+          "w": "Pip.",
+          "t": 0.722
+        },
+        {
+          "w": "Just",
+          "t": 1.56
+        },
+        {
+          "w": "walk",
+          "t": 1.945
+        },
+        {
+          "w": "us",
+          "t": 2.226
+        },
+        {
+          "w": "through",
+          "t": 2.37
+        },
+        {
+          "w": "page",
+          "t": 2.607
+        },
+        {
+          "w": "thirty-eight",
+          "t": 2.99
+        },
+        {
+          "w": "from",
+          "t": 3.47
+        },
+        {
+          "w": "memory.",
+          "t": 3.69
+        }
+      ]
+    },
+    "pitch:4": {
+      "file": "episodes/remember-everything/vo/pitch-4-89ea1037.wav",
+      "seconds": 2.409,
+      "text": "You open your mouth to stall, and freeze.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "open",
+          "t": 0.241
+        },
+        {
+          "w": "your",
+          "t": 0.502
+        },
+        {
+          "w": "mouth",
+          "t": 0.663
+        },
+        {
+          "w": "to",
+          "t": 0.93
+        },
+        {
+          "w": "stall,",
+          "t": 1.084
+        },
+        {
+          "w": "and",
+          "t": 1.72
+        },
+        {
+          "w": "freeze.",
+          "t": 1.947
+        }
+      ]
+    },
+    "page38:0": {
+      "file": "episodes/remember-everything/vo/page38-0-5d9dbcde.wav",
+      "seconds": 1.3,
+      "text": "You don't just remember the headline.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "don't",
+          "t": 0.122
+        },
+        {
+          "w": "just",
+          "t": 0.284
+        },
+        {
+          "w": "remember",
+          "t": 0.487
+        },
+        {
+          "w": "the",
+          "t": 0.853
+        },
+        {
+          "w": "headline.",
+          "t": 0.975
+        }
+      ]
+    },
+    "page38:1": {
+      "file": "episodes/remember-everything/vo/page38-1-149cfc8a.wav",
+      "seconds": 5.605,
+      "text": "You see page thirty-eight like it's taped to the back of your eyelids, down to the missing comma in footnote four.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "see",
+          "t": 0.14
+        },
+        {
+          "w": "page",
+          "t": 0.39
+        },
+        {
+          "w": "thirty-eight",
+          "t": 0.7
+        },
+        {
+          "w": "like",
+          "t": 1.2
+        },
+        {
+          "w": "it's",
+          "t": 1.441
+        },
+        {
+          "w": "taped",
+          "t": 1.621
+        },
+        {
+          "w": "to",
+          "t": 1.922
+        },
+        {
+          "w": "the",
+          "t": 2.042
+        },
+        {
+          "w": "back",
+          "t": 2.18
+        },
+        {
+          "w": "of",
+          "t": 2.442
+        },
+        {
+          "w": "your",
+          "t": 2.522
+        },
+        {
+          "w": "eyelids,",
+          "t": 2.742
+        },
+        {
+          "w": "down",
+          "t": 3.47
+        },
+        {
+          "w": "to",
+          "t": 3.743
+        },
+        {
+          "w": "the",
+          "t": 3.843
+        },
+        {
+          "w": "missing",
+          "t": 3.984
+        },
+        {
+          "w": "comma",
+          "t": 4.344
+        },
+        {
+          "w": "in",
+          "t": 4.804
+        },
+        {
+          "w": "footnote",
+          "t": 4.99
+        },
+        {
+          "w": "four.",
+          "t": 5.41
+        }
+      ]
+    },
+    "page38:2": {
+      "file": "episodes/remember-everything/vo/page38-2-eb5a2e2c.wav",
+      "seconds": 6.61,
+      "text": "Fourteen point six percent margin, capped in October, and footnote four has a typo in the shipping code.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "Fourteen",
+          "t": 0.02
+        },
+        {
+          "w": "point",
+          "t": 0.561
+        },
+        {
+          "w": "six",
+          "t": 0.881
+        },
+        {
+          "w": "percent",
+          "t": 1.14
+        },
+        {
+          "w": "margin,",
+          "t": 1.502
+        },
+        {
+          "w": "capped",
+          "t": 2.47
+        },
+        {
+          "w": "in",
+          "t": 2.764
+        },
+        {
+          "w": "October,",
+          "t": 2.904
+        },
+        {
+          "w": "and",
+          "t": 4.17
+        },
+        {
+          "w": "footnote",
+          "t": 4.326
+        },
+        {
+          "w": "four",
+          "t": 4.807
+        },
+        {
+          "w": "has",
+          "t": 5.168
+        },
+        {
+          "w": "a",
+          "t": 5.348
+        },
+        {
+          "w": "typo",
+          "t": 5.448
+        },
+        {
+          "w": "in",
+          "t": 5.869
+        },
+        {
+          "w": "the",
+          "t": 5.969
+        },
+        {
+          "w": "shipping",
+          "t": 6.069
+        },
+        {
+          "w": "code.",
+          "t": 6.389
+        }
+      ]
+    },
+    "page38:3": {
+      "file": "episodes/remember-everything/vo/page38-3-b24791f3.wav",
+      "seconds": 3.31,
+      "text": "At eight o'clock sharp, your brain quietly stopped *deleting* anything.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "At",
+          "t": 0.04
+        },
+        {
+          "w": "eight",
+          "t": 0.181
+        },
+        {
+          "w": "o'clock",
+          "t": 0.341
+        },
+        {
+          "w": "sharp,",
+          "t": 0.682
+        },
+        {
+          "w": "your",
+          "t": 1.21
+        },
+        {
+          "w": "brain",
+          "t": 1.364
+        },
+        {
+          "w": "quietly",
+          "t": 1.725
+        },
+        {
+          "w": "stopped",
+          "t": 2.227
+        },
+        {
+          "w": "deleting",
+          "t": 2.548
+        },
+        {
+          "w": "anything.",
+          "t": 3.029
+        }
+      ]
+    },
+    "teaser:0": {
+      "file": "episodes/remember-everything/vo/teaser-0-60268138.wav",
+      "seconds": 3.032,
+      "text": "At first, total recall feels like the ultimate cheat code.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "At",
+          "t": 0
+        },
+        {
+          "w": "first,",
+          "t": 0.15
+        },
+        {
+          "w": "total",
+          "t": 0.78
+        },
+        {
+          "w": "recall",
+          "t": 1.124
+        },
+        {
+          "w": "feels",
+          "t": 1.58
+        },
+        {
+          "w": "like",
+          "t": 1.807
+        },
+        {
+          "w": "the",
+          "t": 1.968
+        },
+        {
+          "w": "ultimate",
+          "t": 2.169
+        },
+        {
+          "w": "cheat",
+          "t": 2.55
+        },
+        {
+          "w": "code.",
+          "t": 2.791
+        }
+      ]
+    },
+    "teaser:1": {
+      "file": "episodes/remember-everything/vo/teaser-1-51b6cef3.wav",
+      "seconds": 4.27,
+      "text": "Fourteen days from now, you'll realize why the human brain fights so hard to *erase*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Fourteen",
+          "t": 0
+        },
+        {
+          "w": "days",
+          "t": 0.461
+        },
+        {
+          "w": "from",
+          "t": 0.722
+        },
+        {
+          "w": "now,",
+          "t": 0.902
+        },
+        {
+          "w": "you'll",
+          "t": 1.21
+        },
+        {
+          "w": "realize",
+          "t": 1.423
+        },
+        {
+          "w": "why",
+          "t": 1.844
+        },
+        {
+          "w": "the",
+          "t": 2.025
+        },
+        {
+          "w": "human",
+          "t": 2.165
+        },
+        {
+          "w": "brain",
+          "t": 2.486
+        },
+        {
+          "w": "fights",
+          "t": 2.86
+        },
+        {
+          "w": "so",
+          "t": 3.107
+        },
+        {
+          "w": "hard",
+          "t": 3.368
+        },
+        {
+          "w": "to",
+          "t": 3.668
+        },
+        {
+          "w": "erase.",
+          "t": 3.829
+        }
+      ]
+    },
+    "promo:0": {
+      "file": "episodes/remember-everything/vo/promo-0-b10e1e9a.wav",
+      "seconds": 3.952,
+      "text": "By noon, Vance hands you the Northbridge account, the biggest contract on the floor.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "By",
+          "t": 0
+        },
+        {
+          "w": "noon,",
+          "t": 0.201
+        },
+        {
+          "w": "Vance",
+          "t": 0.622
+        },
+        {
+          "w": "hands",
+          "t": 0.943
+        },
+        {
+          "w": "you",
+          "t": 1.204
+        },
+        {
+          "w": "the",
+          "t": 1.324
+        },
+        {
+          "w": "Northbridge",
+          "t": 1.445
+        },
+        {
+          "w": "account,",
+          "t": 1.866
+        },
+        {
+          "w": "the",
+          "t": 2.45
+        },
+        {
+          "w": "biggest",
+          "t": 2.63
+        },
+        {
+          "w": "contract",
+          "t": 2.969
+        },
+        {
+          "w": "on",
+          "t": 3.471
+        },
+        {
+          "w": "the",
+          "t": 3.571
+        },
+        {
+          "w": "floor.",
+          "t": 3.692
+        }
+      ]
+    },
+    "promo:1": {
+      "file": "episodes/remember-everything/vo/promo-1-34d043d4.wav",
+      "seconds": 4.181,
+      "text": "Keep Northbridge happy through the board review, and your raise clears next month.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "Keep",
+          "t": 0.02
+        },
+        {
+          "w": "Northbridge",
+          "t": 0.302
+        },
+        {
+          "w": "happy",
+          "t": 0.824
+        },
+        {
+          "w": "through",
+          "t": 1.166
+        },
+        {
+          "w": "the",
+          "t": 1.367
+        },
+        {
+          "w": "board",
+          "t": 1.467
+        },
+        {
+          "w": "review,",
+          "t": 1.729
+        },
+        {
+          "w": "and",
+          "t": 2.41
+        },
+        {
+          "w": "your",
+          "t": 2.573
+        },
+        {
+          "w": "raise",
+          "t": 2.814
+        },
+        {
+          "w": "clears",
+          "t": 3.156
+        },
+        {
+          "w": "next",
+          "t": 3.578
+        },
+        {
+          "w": "month.",
+          "t": 3.879
+        }
+      ]
+    },
+    "promo:2": {
+      "file": "episodes/remember-everything/vo/promo-2-9942cb46.wav",
+      "seconds": 4.38,
+      "text": "You glance at the yellow sticky note on Vance's mug, and your brain files it like a photograph.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "glance",
+          "t": 0.161
+        },
+        {
+          "w": "at",
+          "t": 0.482
+        },
+        {
+          "w": "the",
+          "t": 0.57
+        },
+        {
+          "w": "yellow",
+          "t": 0.703
+        },
+        {
+          "w": "sticky",
+          "t": 1.005
+        },
+        {
+          "w": "note",
+          "t": 1.346
+        },
+        {
+          "w": "on",
+          "t": 1.547
+        },
+        {
+          "w": "Vance's",
+          "t": 1.647
+        },
+        {
+          "w": "mug,",
+          "t": 2.089
+        },
+        {
+          "w": "and",
+          "t": 2.57
+        },
+        {
+          "w": "your",
+          "t": 2.672
+        },
+        {
+          "w": "brain",
+          "t": 2.853
+        },
+        {
+          "w": "files",
+          "t": 3.21
+        },
+        {
+          "w": "it",
+          "t": 3.556
+        },
+        {
+          "w": "like",
+          "t": 3.636
+        },
+        {
+          "w": "a",
+          "t": 3.91
+        },
+        {
+          "w": "photograph.",
+          "t": 3.91
+        }
+      ]
+    },
+    "lunch_walk:0": {
+      "file": "episodes/remember-everything/vo/lunch_walk-0-03fa3f03.wav",
+      "seconds": 4.101,
+      "text": "On your lunch walk, you buy a black coffee and glance at the paper receipt once.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "On",
+          "t": 0.04
+        },
+        {
+          "w": "your",
+          "t": 0.161
+        },
+        {
+          "w": "lunch",
+          "t": 0.322
+        },
+        {
+          "w": "walk,",
+          "t": 0.623
+        },
+        {
+          "w": "you",
+          "t": 1.07
+        },
+        {
+          "w": "buy",
+          "t": 1.226
+        },
+        {
+          "w": "a",
+          "t": 1.407
+        },
+        {
+          "w": "black",
+          "t": 1.508
+        },
+        {
+          "w": "coffee",
+          "t": 1.829
+        },
+        {
+          "w": "and",
+          "t": 2.292
+        },
+        {
+          "w": "glance",
+          "t": 2.453
+        },
+        {
+          "w": "at",
+          "t": 2.774
+        },
+        {
+          "w": "the",
+          "t": 2.875
+        },
+        {
+          "w": "paper",
+          "t": 2.995
+        },
+        {
+          "w": "receipt",
+          "t": 3.317
+        },
+        {
+          "w": "once.",
+          "t": 3.86
+        }
+      ]
+    },
+    "lunch_walk:1": {
+      "file": "episodes/remember-everything/vo/lunch_walk-1-6016e68d.wav",
+      "seconds": 4.45,
+      "text": "Fourteen digits, four, nine, zero, two, eight, locked in your skull like a tattoo.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Fourteen",
+          "t": 0
+        },
+        {
+          "w": "digits,",
+          "t": 0.481
+        },
+        {
+          "w": "four,",
+          "t": 1.03
+        },
+        {
+          "w": "nine,",
+          "t": 1.323
+        },
+        {
+          "w": "zero,",
+          "t": 1.664
+        },
+        {
+          "w": "two,",
+          "t": 2.065
+        },
+        {
+          "w": "eight,",
+          "t": 2.405
+        },
+        {
+          "w": "locked",
+          "t": 2.91
+        },
+        {
+          "w": "in",
+          "t": 3.227
+        },
+        {
+          "w": "your",
+          "t": 3.307
+        },
+        {
+          "w": "skull",
+          "t": 3.488
+        },
+        {
+          "w": "like",
+          "t": 3.788
+        },
+        {
+          "w": "a",
+          "t": 3.949
+        },
+        {
+          "w": "tattoo.",
+          "t": 4.029
+        }
+      ]
+    },
+    "hallway_catch:0": {
+      "file": "episodes/remember-everything/vo/hallway_catch-0-e2eedf86.wav",
+      "seconds": 5.261,
+      "text": "By three o'clock, you think you've finally outrun paycheck-to-paycheck life, until Vance steps into the hallway.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "By",
+          "t": 0
+        },
+        {
+          "w": "three",
+          "t": 0.17
+        },
+        {
+          "w": "o'clock,",
+          "t": 0.382
+        },
+        {
+          "w": "you",
+          "t": 0.91
+        },
+        {
+          "w": "think",
+          "t": 1.06
+        },
+        {
+          "w": "you've",
+          "t": 1.205
+        },
+        {
+          "w": "finally",
+          "t": 1.446
+        },
+        {
+          "w": "outrun",
+          "t": 1.827
+        },
+        {
+          "w": "paycheck-to-paycheck",
+          "t": 2.209
+        },
+        {
+          "w": "life,",
+          "t": 3.233
+        },
+        {
+          "w": "until",
+          "t": 3.73
+        },
+        {
+          "w": "Vance",
+          "t": 4.036
+        },
+        {
+          "w": "steps",
+          "t": 4.39
+        },
+        {
+          "w": "into",
+          "t": 4.659
+        },
+        {
+          "w": "the",
+          "t": 4.819
+        },
+        {
+          "w": "hallway.",
+          "t": 4.94
+        }
+      ]
+    },
+    "hallway_catch:1": {
+      "file": "episodes/remember-everything/vo/hallway_catch-1-a10b9983.wav",
+      "seconds": 3.594,
+      "text": "Remember, I told the client we'd absorb the shipping delay ourselves.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "Remember,",
+          "t": 0.02
+        },
+        {
+          "w": "I",
+          "t": 0.82
+        },
+        {
+          "w": "told",
+          "t": 1.004
+        },
+        {
+          "w": "the",
+          "t": 1.225
+        },
+        {
+          "w": "client",
+          "t": 1.325
+        },
+        {
+          "w": "we'd",
+          "t": 1.706
+        },
+        {
+          "w": "absorb",
+          "t": 1.927
+        },
+        {
+          "w": "the",
+          "t": 2.349
+        },
+        {
+          "w": "shipping",
+          "t": 2.449
+        },
+        {
+          "w": "delay",
+          "t": 2.771
+        },
+        {
+          "w": "ourselves.",
+          "t": 3.052
+        }
+      ]
+    },
+    "hallway_catch:2": {
+      "file": "episodes/remember-everything/vo/hallway_catch-2-52138e06.wav",
+      "seconds": 6.515,
+      "text": "Actually, on April twelfth at two-fourteen, you emailed them the exact opposite. Paragraph three.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "Actually,",
+          "t": 0.08
+        },
+        {
+          "w": "on",
+          "t": 1.04
+        },
+        {
+          "w": "April",
+          "t": 1.263
+        },
+        {
+          "w": "twelfth",
+          "t": 1.564
+        },
+        {
+          "w": "at",
+          "t": 1.965
+        },
+        {
+          "w": "two-fourteen,",
+          "t": 2.085
+        },
+        {
+          "w": "you",
+          "t": 3.36
+        },
+        {
+          "w": "emailed",
+          "t": 3.588
+        },
+        {
+          "w": "them",
+          "t": 3.909
+        },
+        {
+          "w": "the",
+          "t": 4.089
+        },
+        {
+          "w": "exact",
+          "t": 4.25
+        },
+        {
+          "w": "opposite.",
+          "t": 4.811
+        },
+        {
+          "w": "Paragraph",
+          "t": 5.74
+        },
+        {
+          "w": "three.",
+          "t": 6.274
+        }
+      ]
+    },
+    "hallway_catch:3": {
+      "file": "episodes/remember-everything/vo/hallway_catch-3-16f6df2f.wav",
+      "seconds": 0.974,
+      "text": "Nobody laughs.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Nobody",
+          "t": 0.081
+        },
+        {
+          "w": "laughs.",
+          "t": 0.527
+        }
+      ]
+    },
+    "hallway_catch:4": {
+      "file": "episodes/remember-everything/vo/hallway_catch-4-d11440b0.wav",
+      "seconds": 4.34,
+      "text": "Vance doesn't thank you for saving the account, he just closes his folder and walks away.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Vance",
+          "t": 0.04
+        },
+        {
+          "w": "doesn't",
+          "t": 0.402
+        },
+        {
+          "w": "thank",
+          "t": 0.75
+        },
+        {
+          "w": "you",
+          "t": 0.984
+        },
+        {
+          "w": "for",
+          "t": 1.125
+        },
+        {
+          "w": "saving",
+          "t": 1.286
+        },
+        {
+          "w": "the",
+          "t": 1.627
+        },
+        {
+          "w": "account,",
+          "t": 1.748
+        },
+        {
+          "w": "he",
+          "t": 2.34
+        },
+        {
+          "w": "just",
+          "t": 2.451
+        },
+        {
+          "w": "closes",
+          "t": 2.712
+        },
+        {
+          "w": "his",
+          "t": 3.134
+        },
+        {
+          "w": "folder",
+          "t": 3.34
+        },
+        {
+          "w": "and",
+          "t": 3.677
+        },
+        {
+          "w": "walks",
+          "t": 3.797
+        },
+        {
+          "w": "away.",
+          "t": 4.099
+        }
+      ]
+    },
+    "hallway_catch:5": {
+      "file": "episodes/remember-everything/vo/hallway_catch-5-d9e7587d.wav",
+      "seconds": 4.812,
+      "text": "Because people don't actually want someone in the room who keeps *receipts* on every sentence they've ever spoken.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Because",
+          "t": 0
+        },
+        {
+          "w": "people",
+          "t": 0.27
+        },
+        {
+          "w": "don't",
+          "t": 0.561
+        },
+        {
+          "w": "actually",
+          "t": 0.882
+        },
+        {
+          "w": "want",
+          "t": 1.263
+        },
+        {
+          "w": "someone",
+          "t": 1.524
+        },
+        {
+          "w": "in",
+          "t": 1.825
+        },
+        {
+          "w": "the",
+          "t": 1.885
+        },
+        {
+          "w": "room",
+          "t": 2.025
+        },
+        {
+          "w": "who",
+          "t": 2.266
+        },
+        {
+          "w": "keeps",
+          "t": 2.446
+        },
+        {
+          "w": "receipts",
+          "t": 2.727
+        },
+        {
+          "w": "on",
+          "t": 3.208
+        },
+        {
+          "w": "every",
+          "t": 3.409
+        },
+        {
+          "w": "sentence",
+          "t": 3.669
+        },
+        {
+          "w": "they've",
+          "t": 4.08
+        },
+        {
+          "w": "ever",
+          "t": 4.271
+        },
+        {
+          "w": "spoken.",
+          "t": 4.471
+        }
+      ]
+    },
+    "theo_porch:0": {
+      "file": "episodes/remember-everything/vo/theo_porch-0-de2232e6.wav",
+      "seconds": 3.376,
+      "text": "The next evening, you meet your best friend Theo to celebrate the promotion.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "next",
+          "t": 0.121
+        },
+        {
+          "w": "evening,",
+          "t": 0.422
+        },
+        {
+          "w": "you",
+          "t": 0.88
+        },
+        {
+          "w": "meet",
+          "t": 1.045
+        },
+        {
+          "w": "your",
+          "t": 1.206
+        },
+        {
+          "w": "best",
+          "t": 1.346
+        },
+        {
+          "w": "friend",
+          "t": 1.63
+        },
+        {
+          "w": "Theo",
+          "t": 1.89
+        },
+        {
+          "w": "to",
+          "t": 2.21
+        },
+        {
+          "w": "celebrate",
+          "t": 2.391
+        },
+        {
+          "w": "the",
+          "t": 2.873
+        },
+        {
+          "w": "promotion.",
+          "t": 3
+        }
+      ]
+    },
+    "theo_porch:1": {
+      "file": "episodes/remember-everything/vo/theo_porch-1-3c3c76aa.wav",
+      "seconds": 7.703,
+      "text": "Proud of you, Pip. My eight-fifty-five Route fourteen bus passes right past your lobby now, wave if you're ever early.",
+      "speaker": "npc_a",
+      "words": [
+        {
+          "w": "Proud",
+          "t": 0.02
+        },
+        {
+          "w": "of",
+          "t": 0.341
+        },
+        {
+          "w": "you,",
+          "t": 0.421
+        },
+        {
+          "w": "Pip.",
+          "t": 0.642
+        },
+        {
+          "w": "My",
+          "t": 1.47
+        },
+        {
+          "w": "eight-fifty-five",
+          "t": 1.725
+        },
+        {
+          "w": "Route",
+          "t": 2.688
+        },
+        {
+          "w": "fourteen",
+          "t": 2.929
+        },
+        {
+          "w": "bus",
+          "t": 3.47
+        },
+        {
+          "w": "passes",
+          "t": 3.831
+        },
+        {
+          "w": "right",
+          "t": 4.313
+        },
+        {
+          "w": "past",
+          "t": 4.57
+        },
+        {
+          "w": "your",
+          "t": 4.875
+        },
+        {
+          "w": "lobby",
+          "t": 5.075
+        },
+        {
+          "w": "now,",
+          "t": 5.456
+        },
+        {
+          "w": "wave",
+          "t": 6.12
+        },
+        {
+          "w": "if",
+          "t": 6.77
+        },
+        {
+          "w": "you're",
+          "t": 6.901
+        },
+        {
+          "w": "ever",
+          "t": 7.182
+        },
+        {
+          "w": "early.",
+          "t": 7.462
+        }
+      ]
+    },
+    "forgetting_curve:0": {
+      "file": "episodes/remember-everything/vo/forgetting_curve-0-e30b6d28.wav",
+      "seconds": 2.079,
+      "text": "That's when the rule shows you its first real tooth.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "That's",
+          "t": 0
+        },
+        {
+          "w": "when",
+          "t": 0.222
+        },
+        {
+          "w": "the",
+          "t": 0.343
+        },
+        {
+          "w": "rule",
+          "t": 0.464
+        },
+        {
+          "w": "shows",
+          "t": 0.727
+        },
+        {
+          "w": "you",
+          "t": 0.989
+        },
+        {
+          "w": "its",
+          "t": 1.11
+        },
+        {
+          "w": "first",
+          "t": 1.312
+        },
+        {
+          "w": "real",
+          "t": 1.635
+        },
+        {
+          "w": "tooth.",
+          "t": 1.918
+        }
+      ]
+    },
+    "forgetting_curve:1": {
+      "file": "episodes/remember-everything/vo/forgetting_curve-1-6b462370.wav",
+      "seconds": 5.795,
+      "text": "The words Route fourteen don't just bring up tomorrow's bus, they snap open a rainy Saturday two years ago.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "words",
+          "t": 0.1
+        },
+        {
+          "w": "Route",
+          "t": 0.481
+        },
+        {
+          "w": "fourteen",
+          "t": 0.75
+        },
+        {
+          "w": "don't",
+          "t": 1.45
+        },
+        {
+          "w": "just",
+          "t": 1.725
+        },
+        {
+          "w": "bring",
+          "t": 1.97
+        },
+        {
+          "w": "up",
+          "t": 2.186
+        },
+        {
+          "w": "tomorrow's",
+          "t": 2.326
+        },
+        {
+          "w": "bus,",
+          "t": 2.81
+        },
+        {
+          "w": "they",
+          "t": 3.41
+        },
+        {
+          "w": "snap",
+          "t": 3.589
+        },
+        {
+          "w": "open",
+          "t": 3.97
+        },
+        {
+          "w": "a",
+          "t": 4.211
+        },
+        {
+          "w": "rainy",
+          "t": 4.311
+        },
+        {
+          "w": "Saturday",
+          "t": 4.652
+        },
+        {
+          "w": "two",
+          "t": 5.153
+        },
+        {
+          "w": "years",
+          "t": 5.354
+        },
+        {
+          "w": "ago.",
+          "t": 5.615
+        }
+      ]
+    },
+    "forgetting_curve:2": {
+      "file": "episodes/remember-everything/vo/forgetting_curve-2-64b03699.wav",
+      "seconds": 4.934,
+      "text": "Normally, your brain drops about seventy percent of raw daily detail within twenty-four hours.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Normally,",
+          "t": 0.04
+        },
+        {
+          "w": "your",
+          "t": 0.602
+        },
+        {
+          "w": "brain",
+          "t": 0.79
+        },
+        {
+          "w": "drops",
+          "t": 1.083
+        },
+        {
+          "w": "about",
+          "t": 1.424
+        },
+        {
+          "w": "seventy",
+          "t": 1.705
+        },
+        {
+          "w": "percent",
+          "t": 2.086
+        },
+        {
+          "w": "of",
+          "t": 2.487
+        },
+        {
+          "w": "raw",
+          "t": 2.647
+        },
+        {
+          "w": "daily",
+          "t": 2.948
+        },
+        {
+          "w": "detail",
+          "t": 3.289
+        },
+        {
+          "w": "within",
+          "t": 3.73
+        },
+        {
+          "w": "twenty-four",
+          "t": 4.031
+        },
+        {
+          "w": "hours.",
+          "t": 4.553
+        }
+      ]
+    },
+    "forgetting_curve:3": {
+      "file": "episodes/remember-everything/vo/forgetting_curve-3-6fb83dea.wav",
+      "seconds": 6.376,
+      "text": "That's not a design flaw, it's the filter that lets old arguments soften until you can still sit across from the people you love.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "That's",
+          "t": 0.04
+        },
+        {
+          "w": "not",
+          "t": 0.361
+        },
+        {
+          "w": "a",
+          "t": 0.561
+        },
+        {
+          "w": "design",
+          "t": 0.642
+        },
+        {
+          "w": "flaw,",
+          "t": 1.13
+        },
+        {
+          "w": "it's",
+          "t": 1.73
+        },
+        {
+          "w": "the",
+          "t": 1.91
+        },
+        {
+          "w": "filter",
+          "t": 2.09
+        },
+        {
+          "w": "that",
+          "t": 2.426
+        },
+        {
+          "w": "lets",
+          "t": 2.587
+        },
+        {
+          "w": "old",
+          "t": 2.907
+        },
+        {
+          "w": "arguments",
+          "t": 3.188
+        },
+        {
+          "w": "soften",
+          "t": 3.589
+        },
+        {
+          "w": "until",
+          "t": 4.131
+        },
+        {
+          "w": "you",
+          "t": 4.371
+        },
+        {
+          "w": "can",
+          "t": 4.492
+        },
+        {
+          "w": "still",
+          "t": 4.71
+        },
+        {
+          "w": "sit",
+          "t": 4.933
+        },
+        {
+          "w": "across",
+          "t": 5.15
+        },
+        {
+          "w": "from",
+          "t": 5.494
+        },
+        {
+          "w": "the",
+          "t": 5.634
+        },
+        {
+          "w": "people",
+          "t": 5.735
+        },
+        {
+          "w": "you",
+          "t": 6.015
+        },
+        {
+          "w": "love.",
+          "t": 6.176
+        }
+      ]
+    },
+    "forgetting_curve:4": {
+      "file": "episodes/remember-everything/vo/forgetting_curve-4-041ef5d9.wav",
+      "seconds": 1.45,
+      "text": "Tonight, your filter is *off*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Tonight,",
+          "t": 0.02
+        },
+        {
+          "w": "your",
+          "t": 0.63
+        },
+        {
+          "w": "filter",
+          "t": 0.84
+        },
+        {
+          "w": "is",
+          "t": 1.189
+        },
+        {
+          "w": "off.",
+          "t": 1.35
+        }
+      ]
+    },
+    "door_slam:0": {
+      "file": "episodes/remember-everything/vo/door_slam-0-4bf822d4.wav",
+      "seconds": 8.435,
+      "text": "Funny you mention Route fourteen. Two years ago, when you bailed on helping me move, you said you got stuck on Route fourteen at six-thirty.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "Funny",
+          "t": 0.04
+        },
+        {
+          "w": "you",
+          "t": 0.62
+        },
+        {
+          "w": "mention",
+          "t": 0.741
+        },
+        {
+          "w": "Route",
+          "t": 1.102
+        },
+        {
+          "w": "fourteen.",
+          "t": 1.362
+        },
+        {
+          "w": "Two",
+          "t": 2.49
+        },
+        {
+          "w": "years",
+          "t": 2.745
+        },
+        {
+          "w": "ago,",
+          "t": 3.005
+        },
+        {
+          "w": "when",
+          "t": 3.41
+        },
+        {
+          "w": "you",
+          "t": 3.526
+        },
+        {
+          "w": "bailed",
+          "t": 3.7
+        },
+        {
+          "w": "on",
+          "t": 4.027
+        },
+        {
+          "w": "helping",
+          "t": 4.147
+        },
+        {
+          "w": "me",
+          "t": 4.468
+        },
+        {
+          "w": "move,",
+          "t": 4.608
+        },
+        {
+          "w": "you",
+          "t": 5.88
+        },
+        {
+          "w": "said",
+          "t": 6.071
+        },
+        {
+          "w": "you",
+          "t": 6.291
+        },
+        {
+          "w": "got",
+          "t": 6.431
+        },
+        {
+          "w": "stuck",
+          "t": 6.612
+        },
+        {
+          "w": "on",
+          "t": 6.912
+        },
+        {
+          "w": "Route",
+          "t": 7.033
+        },
+        {
+          "w": "fourteen",
+          "t": 7.273
+        },
+        {
+          "w": "at",
+          "t": 7.734
+        },
+        {
+          "w": "six-thirty.",
+          "t": 7.874
+        }
+      ]
+    },
+    "door_slam:1": {
+      "file": "episodes/remember-everything/vo/door_slam-1-8ebacaff.wav",
+      "seconds": 5.791,
+      "text": "Except I just remembered the transit notice on the wall that week, Route fourteen wasn't even running at six-thirty.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "Except",
+          "t": 0.04
+        },
+        {
+          "w": "I",
+          "t": 0.521
+        },
+        {
+          "w": "just",
+          "t": 0.621
+        },
+        {
+          "w": "remembered",
+          "t": 0.821
+        },
+        {
+          "w": "the",
+          "t": 1.182
+        },
+        {
+          "w": "transit",
+          "t": 1.342
+        },
+        {
+          "w": "notice",
+          "t": 1.763
+        },
+        {
+          "w": "on",
+          "t": 2.044
+        },
+        {
+          "w": "the",
+          "t": 2.124
+        },
+        {
+          "w": "wall",
+          "t": 2.224
+        },
+        {
+          "w": "that",
+          "t": 2.444
+        },
+        {
+          "w": "week,",
+          "t": 2.625
+        },
+        {
+          "w": "Route",
+          "t": 3.46
+        },
+        {
+          "w": "fourteen",
+          "t": 3.707
+        },
+        {
+          "w": "wasn't",
+          "t": 4.328
+        },
+        {
+          "w": "even",
+          "t": 4.588
+        },
+        {
+          "w": "running",
+          "t": 4.809
+        },
+        {
+          "w": "at",
+          "t": 5.069
+        },
+        {
+          "w": "six-thirty.",
+          "t": 5.21
+        }
+      ]
+    },
+    "door_slam:2": {
+      "file": "episodes/remember-everything/vo/door_slam-2-2bd095f0.wav",
+      "seconds": 1.869,
+      "text": "Theo puts his mug down very slowly.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Theo",
+          "t": 0
+        },
+        {
+          "w": "puts",
+          "t": 0.27
+        },
+        {
+          "w": "his",
+          "t": 0.482
+        },
+        {
+          "w": "mug",
+          "t": 0.623
+        },
+        {
+          "w": "down",
+          "t": 0.864
+        },
+        {
+          "w": "very",
+          "t": 1.186
+        },
+        {
+          "w": "slowly.",
+          "t": 1.528
+        }
+      ]
+    },
+    "door_slam:3": {
+      "file": "episodes/remember-everything/vo/door_slam-3-dc691c37.wav",
+      "seconds": 1.88,
+      "text": "You've been sitting on that for two years?",
+      "speaker": "npc_a",
+      "words": [
+        {
+          "w": "You've",
+          "t": 0.02
+        },
+        {
+          "w": "been",
+          "t": 0.202
+        },
+        {
+          "w": "sitting",
+          "t": 0.404
+        },
+        {
+          "w": "on",
+          "t": 0.708
+        },
+        {
+          "w": "that",
+          "t": 0.809
+        },
+        {
+          "w": "for",
+          "t": 1.051
+        },
+        {
+          "w": "two",
+          "t": 1.233
+        },
+        {
+          "w": "years?",
+          "t": 1.476
+        }
+      ]
+    },
+    "door_slam:4": {
+      "file": "episodes/remember-everything/vo/door_slam-4-6ece4a98.wav",
+      "seconds": 4.59,
+      "text": "If you're going to put our friendship on trial, Pip, I'm not sitting in the witness box.",
+      "speaker": "npc_a",
+      "words": [
+        {
+          "w": "If",
+          "t": 0.04
+        },
+        {
+          "w": "you're",
+          "t": 0.12
+        },
+        {
+          "w": "going",
+          "t": 0.321
+        },
+        {
+          "w": "to",
+          "t": 0.521
+        },
+        {
+          "w": "put",
+          "t": 0.621
+        },
+        {
+          "w": "our",
+          "t": 0.822
+        },
+        {
+          "w": "friendship",
+          "t": 0.982
+        },
+        {
+          "w": "on",
+          "t": 1.463
+        },
+        {
+          "w": "trial,",
+          "t": 1.644
+        },
+        {
+          "w": "Pip,",
+          "t": 2.105
+        },
+        {
+          "w": "I'm",
+          "t": 2.89
+        },
+        {
+          "w": "not",
+          "t": 3.107
+        },
+        {
+          "w": "sitting",
+          "t": 3.367
+        },
+        {
+          "w": "in",
+          "t": 3.668
+        },
+        {
+          "w": "the",
+          "t": 3.748
+        },
+        {
+          "w": "witness",
+          "t": 3.868
+        },
+        {
+          "w": "box.",
+          "t": 4.229
+        }
+      ]
+    },
+    "door_slam:5": {
+      "file": "episodes/remember-everything/vo/door_slam-5-9e0bcd4e.wav",
+      "seconds": 5.522,
+      "text": "You don't chase him, because your brain is already replaying the exact scrape of his chair, at full volume, on a loop.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "don't",
+          "t": 0.141
+        },
+        {
+          "w": "chase",
+          "t": 0.402
+        },
+        {
+          "w": "him,",
+          "t": 0.723
+        },
+        {
+          "w": "because",
+          "t": 1.04
+        },
+        {
+          "w": "your",
+          "t": 1.245
+        },
+        {
+          "w": "brain",
+          "t": 1.406
+        },
+        {
+          "w": "is",
+          "t": 1.687
+        },
+        {
+          "w": "already",
+          "t": 1.787
+        },
+        {
+          "w": "replaying",
+          "t": 2.088
+        },
+        {
+          "w": "the",
+          "t": 2.53
+        },
+        {
+          "w": "exact",
+          "t": 2.651
+        },
+        {
+          "w": "scrape",
+          "t": 3.012
+        },
+        {
+          "w": "of",
+          "t": 3.313
+        },
+        {
+          "w": "his",
+          "t": 3.414
+        },
+        {
+          "w": "chair,",
+          "t": 3.574
+        },
+        {
+          "w": "at",
+          "t": 4.03
+        },
+        {
+          "w": "full",
+          "t": 4.27
+        },
+        {
+          "w": "volume,",
+          "t": 4.518
+        },
+        {
+          "w": "on",
+          "t": 5.02
+        },
+        {
+          "w": "a",
+          "t": 5.201
+        },
+        {
+          "w": "loop.",
+          "t": 5.281
+        }
+      ]
+    },
+    "door_slam:6": {
+      "file": "episodes/remember-everything/vo/door_slam-6-82272ef9.wav",
+      "seconds": 3.605,
+      "text": "And by day eleven, it isn't just Theo's voice that refuses to fade.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "by",
+          "t": 0.17
+        },
+        {
+          "w": "day",
+          "t": 0.401
+        },
+        {
+          "w": "eleven,",
+          "t": 0.601
+        },
+        {
+          "w": "it",
+          "t": 1.25
+        },
+        {
+          "w": "isn't",
+          "t": 1.382
+        },
+        {
+          "w": "just",
+          "t": 1.582
+        },
+        {
+          "w": "Theo's",
+          "t": 1.86
+        },
+        {
+          "w": "voice",
+          "t": 2.243
+        },
+        {
+          "w": "that",
+          "t": 2.55
+        },
+        {
+          "w": "refuses",
+          "t": 2.684
+        },
+        {
+          "w": "to",
+          "t": 3.144
+        },
+        {
+          "w": "fade.",
+          "t": 3.32
+        }
+      ]
+    },
+    "clutter_street:0": {
+      "file": "episodes/remember-everything/vo/clutter_street-0-2ca7d7dc.wav",
+      "seconds": 2.184,
+      "text": "Eleven days without deleting a single byte.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Eleven",
+          "t": 0.02
+        },
+        {
+          "w": "days",
+          "t": 0.405
+        },
+        {
+          "w": "without",
+          "t": 0.769
+        },
+        {
+          "w": "deleting",
+          "t": 1.092
+        },
+        {
+          "w": "a",
+          "t": 1.537
+        },
+        {
+          "w": "single",
+          "t": 1.659
+        },
+        {
+          "w": "byte.",
+          "t": 2.023
+        }
+      ]
+    },
+    "clutter_street:1": {
+      "file": "episodes/remember-everything/vo/clutter_street-1-c0434428.wav",
+      "seconds": 7.687,
+      "text": "Every grocery jingle, every license plate, every stranger's cough on the morning train sits in the front row of your skull, equally loud, equally urgent.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.08
+        },
+        {
+          "w": "grocery",
+          "t": 0.36
+        },
+        {
+          "w": "jingle,",
+          "t": 0.801
+        },
+        {
+          "w": "every",
+          "t": 1.27
+        },
+        {
+          "w": "license",
+          "t": 1.602
+        },
+        {
+          "w": "plate,",
+          "t": 2.05
+        },
+        {
+          "w": "every",
+          "t": 2.34
+        },
+        {
+          "w": "stranger's",
+          "t": 2.643
+        },
+        {
+          "w": "cough",
+          "t": 3.143
+        },
+        {
+          "w": "on",
+          "t": 3.483
+        },
+        {
+          "w": "the",
+          "t": 3.563
+        },
+        {
+          "w": "morning",
+          "t": 3.684
+        },
+        {
+          "w": "train",
+          "t": 4.004
+        },
+        {
+          "w": "sits",
+          "t": 4.384
+        },
+        {
+          "w": "in",
+          "t": 4.624
+        },
+        {
+          "w": "the",
+          "t": 4.704
+        },
+        {
+          "w": "front",
+          "t": 4.88
+        },
+        {
+          "w": "row",
+          "t": 5.085
+        },
+        {
+          "w": "of",
+          "t": 5.285
+        },
+        {
+          "w": "your",
+          "t": 5.365
+        },
+        {
+          "w": "skull,",
+          "t": 5.545
+        },
+        {
+          "w": "equally",
+          "t": 6.11
+        },
+        {
+          "w": "loud,",
+          "t": 6.566
+        },
+        {
+          "w": "equally",
+          "t": 7.027
+        },
+        {
+          "w": "urgent.",
+          "t": 7.467
+        }
+      ]
+    },
+    "qa_freeze:0": {
+      "file": "episodes/remember-everything/vo/qa_freeze-0-7cdc4dbc.wav",
+      "seconds": 4.637,
+      "text": "Friday afternoon, two o'clock: Vance calls a dry-run Q&A for the Northbridge contract.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Friday",
+          "t": 0
+        },
+        {
+          "w": "afternoon,",
+          "t": 0.341
+        },
+        {
+          "w": "two",
+          "t": 0.883
+        },
+        {
+          "w": "o'clock:",
+          "t": 1.084
+        },
+        {
+          "w": "Vance",
+          "t": 1.74
+        },
+        {
+          "w": "calls",
+          "t": 2.088
+        },
+        {
+          "w": "a",
+          "t": 2.348
+        },
+        {
+          "w": "dry-run",
+          "t": 2.429
+        },
+        {
+          "w": "Q&A",
+          "t": 2.971
+        },
+        {
+          "w": "for",
+          "t": 3.46
+        },
+        {
+          "w": "the",
+          "t": 3.573
+        },
+        {
+          "w": "Northbridge",
+          "t": 3.693
+        },
+        {
+          "w": "contract.",
+          "t": 4.215
+        }
+      ]
+    },
+    "qa_freeze:1": {
+      "file": "episodes/remember-everything/vo/qa_freeze-1-efe88b18.wav",
+      "seconds": 4.124,
+      "text": "Give me the Q-three rollout margin, Pip. Just the one number.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "Give",
+          "t": 0
+        },
+        {
+          "w": "me",
+          "t": 0.221
+        },
+        {
+          "w": "the",
+          "t": 0.382
+        },
+        {
+          "w": "Q-three",
+          "t": 0.563
+        },
+        {
+          "w": "rollout",
+          "t": 1.167
+        },
+        {
+          "w": "margin,",
+          "t": 1.589
+        },
+        {
+          "w": "Pip.",
+          "t": 2.032
+        },
+        {
+          "w": "Just",
+          "t": 2.84
+        },
+        {
+          "w": "the",
+          "t": 3.239
+        },
+        {
+          "w": "one",
+          "t": 3.5
+        },
+        {
+          "w": "number.",
+          "t": 3.721
+        }
+      ]
+    },
+    "qa_freeze:2": {
+      "file": "episodes/remember-everything/vo/qa_freeze-2-e5290304.wav",
+      "seconds": 4.659,
+      "text": "You have eleven days of flawless memory, so why is remembering *more* suddenly making you slower?",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "have",
+          "t": 0.161
+        },
+        {
+          "w": "eleven",
+          "t": 0.341
+        },
+        {
+          "w": "days",
+          "t": 0.703
+        },
+        {
+          "w": "of",
+          "t": 1.004
+        },
+        {
+          "w": "flawless",
+          "t": 1.125
+        },
+        {
+          "w": "memory,",
+          "t": 1.586
+        },
+        {
+          "w": "so",
+          "t": 2.31
+        },
+        {
+          "w": "why",
+          "t": 2.49
+        },
+        {
+          "w": "is",
+          "t": 2.711
+        },
+        {
+          "w": "remembering",
+          "t": 2.811
+        },
+        {
+          "w": "more",
+          "t": 3.293
+        },
+        {
+          "w": "suddenly",
+          "t": 3.514
+        },
+        {
+          "w": "making",
+          "t": 3.936
+        },
+        {
+          "w": "you",
+          "t": 4.197
+        },
+        {
+          "w": "slower?",
+          "t": 4.358
+        }
+      ]
+    },
+    "fan_board:0": {
+      "file": "episodes/remember-everything/vo/fan_board-0-638aaae9.wav",
+      "seconds": 2.506,
+      "text": "Cognitive psychologists call it the *fan effect*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Cognitive",
+          "t": 0
+        },
+        {
+          "w": "psychologists",
+          "t": 0.521
+        },
+        {
+          "w": "call",
+          "t": 1.303
+        },
+        {
+          "w": "it",
+          "t": 1.564
+        },
+        {
+          "w": "the",
+          "t": 1.67
+        },
+        {
+          "w": "fan",
+          "t": 1.88
+        },
+        {
+          "w": "effect.",
+          "t": 2.125
+        }
+      ]
+    },
+    "fan_board:1": {
+      "file": "episodes/remember-everything/vo/fan_board-1-6b312961.wav",
+      "seconds": 7.994,
+      "text": "Your conscious focus only holds about four chunks at a time, and the more facts you attach to a single word, the slower your brain gets at pulling the right one out.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0
+        },
+        {
+          "w": "conscious",
+          "t": 0.16
+        },
+        {
+          "w": "focus",
+          "t": 0.64
+        },
+        {
+          "w": "only",
+          "t": 1.122
+        },
+        {
+          "w": "holds",
+          "t": 1.342
+        },
+        {
+          "w": "about",
+          "t": 1.623
+        },
+        {
+          "w": "four",
+          "t": 1.92
+        },
+        {
+          "w": "chunks",
+          "t": 2.184
+        },
+        {
+          "w": "at",
+          "t": 2.504
+        },
+        {
+          "w": "a",
+          "t": 2.605
+        },
+        {
+          "w": "time,",
+          "t": 2.685
+        },
+        {
+          "w": "and",
+          "t": 3.34
+        },
+        {
+          "w": "the",
+          "t": 3.426
+        },
+        {
+          "w": "more",
+          "t": 3.546
+        },
+        {
+          "w": "facts",
+          "t": 3.81
+        },
+        {
+          "w": "you",
+          "t": 4.087
+        },
+        {
+          "w": "attach",
+          "t": 4.248
+        },
+        {
+          "w": "to",
+          "t": 4.648
+        },
+        {
+          "w": "a",
+          "t": 4.789
+        },
+        {
+          "w": "single",
+          "t": 4.889
+        },
+        {
+          "w": "word,",
+          "t": 5.229
+        },
+        {
+          "w": "the",
+          "t": 5.65
+        },
+        {
+          "w": "slower",
+          "t": 5.81
+        },
+        {
+          "w": "your",
+          "t": 6.151
+        },
+        {
+          "w": "brain",
+          "t": 6.311
+        },
+        {
+          "w": "gets",
+          "t": 6.592
+        },
+        {
+          "w": "at",
+          "t": 6.832
+        },
+        {
+          "w": "pulling",
+          "t": 6.932
+        },
+        {
+          "w": "the",
+          "t": 7.253
+        },
+        {
+          "w": "right",
+          "t": 7.373
+        },
+        {
+          "w": "one",
+          "t": 7.654
+        },
+        {
+          "w": "out.",
+          "t": 7.854
+        }
+      ]
+    },
+    "fan_board:2": {
+      "file": "episodes/remember-everything/vo/fan_board-2-31578d06.wav",
+      "seconds": 3.252,
+      "text": "When Vance says Q-three, your brain doesn't pull *one* margin.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "When",
+          "t": 0
+        },
+        {
+          "w": "Vance",
+          "t": 0.141
+        },
+        {
+          "w": "says",
+          "t": 0.422
+        },
+        {
+          "w": "Q-three,",
+          "t": 0.723
+        },
+        {
+          "w": "your",
+          "t": 1.58
+        },
+        {
+          "w": "brain",
+          "t": 1.767
+        },
+        {
+          "w": "doesn't",
+          "t": 2.068
+        },
+        {
+          "w": "pull",
+          "t": 2.369
+        },
+        {
+          "w": "one",
+          "t": 2.73
+        },
+        {
+          "w": "margin.",
+          "t": 2.911
+        }
+      ]
+    },
+    "fan_board:3": {
+      "file": "episodes/remember-everything/vo/fan_board-3-4fb09fb2.wav",
+      "seconds": 8.742,
+      "text": "It fires forty-seven Q-three figures from three emails, two old decks, and a podcast you overheard on Tuesday, all colliding at the exact same doorway.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "It",
+          "t": 0.02
+        },
+        {
+          "w": "fires",
+          "t": 0.19
+        },
+        {
+          "w": "forty-seven",
+          "t": 0.62
+        },
+        {
+          "w": "Q-three",
+          "t": 1.323
+        },
+        {
+          "w": "figures",
+          "t": 1.86
+        },
+        {
+          "w": "from",
+          "t": 2.26
+        },
+        {
+          "w": "three",
+          "t": 2.49
+        },
+        {
+          "w": "emails,",
+          "t": 2.847
+        },
+        {
+          "w": "two",
+          "t": 3.48
+        },
+        {
+          "w": "old",
+          "t": 3.749
+        },
+        {
+          "w": "decks,",
+          "t": 3.95
+        },
+        {
+          "w": "and",
+          "t": 4.45
+        },
+        {
+          "w": "a",
+          "t": 4.591
+        },
+        {
+          "w": "podcast",
+          "t": 4.672
+        },
+        {
+          "w": "you",
+          "t": 5.233
+        },
+        {
+          "w": "overheard",
+          "t": 5.434
+        },
+        {
+          "w": "on",
+          "t": 5.875
+        },
+        {
+          "w": "Tuesday,",
+          "t": 5.995
+        },
+        {
+          "w": "all",
+          "t": 6.76
+        },
+        {
+          "w": "colliding",
+          "t": 7.018
+        },
+        {
+          "w": "at",
+          "t": 7.519
+        },
+        {
+          "w": "the",
+          "t": 7.599
+        },
+        {
+          "w": "exact",
+          "t": 7.759
+        },
+        {
+          "w": "same",
+          "t": 8.14
+        },
+        {
+          "w": "doorway.",
+          "t": 8.401
+        }
+      ]
+    },
+    "ultimatum:0": {
+      "file": "episodes/remember-everything/vo/ultimatum-0-5b5375a0.wav",
+      "seconds": 7.465,
+      "text": "It's... fourteen, no, eleven point eight, wait, that was the...",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "It's...",
+          "t": 0.04
+        },
+        {
+          "w": "fourteen,",
+          "t": 0.85
+        },
+        {
+          "w": "no,",
+          "t": 2.45
+        },
+        {
+          "w": "eleven",
+          "t": 3.76
+        },
+        {
+          "w": "point",
+          "t": 4.214
+        },
+        {
+          "w": "eight,",
+          "t": 4.515
+        },
+        {
+          "w": "wait,",
+          "t": 6.06
+        },
+        {
+          "w": "that",
+          "t": 6.94
+        },
+        {
+          "w": "was",
+          "t": 7.124
+        },
+        {
+          "w": "the...",
+          "t": 7.304
+        }
+      ]
+    },
+    "ultimatum:1": {
+      "file": "episodes/remember-everything/vo/ultimatum-1-b27ede39.wav",
+      "seconds": 0.535,
+      "text": "Stop.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "Stop.",
+          "t": 0.103
+        }
+      ]
+    },
+    "ultimatum:2": {
+      "file": "episodes/remember-everything/vo/ultimatum-2-3ba6d88a.wav",
+      "seconds": 8.081,
+      "text": "You have the weekend. Monday morning, nine sharp, you brief the board live, or I hand Northbridge to someone who can finish a sentence.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "have",
+          "t": 0.16
+        },
+        {
+          "w": "the",
+          "t": 0.35
+        },
+        {
+          "w": "weekend.",
+          "t": 0.461
+        },
+        {
+          "w": "Monday",
+          "t": 1.5
+        },
+        {
+          "w": "morning,",
+          "t": 1.905
+        },
+        {
+          "w": "nine",
+          "t": 2.56
+        },
+        {
+          "w": "sharp,",
+          "t": 2.888
+        },
+        {
+          "w": "you",
+          "t": 3.55
+        },
+        {
+          "w": "brief",
+          "t": 3.75
+        },
+        {
+          "w": "the",
+          "t": 4.091
+        },
+        {
+          "w": "board",
+          "t": 4.191
+        },
+        {
+          "w": "live,",
+          "t": 4.492
+        },
+        {
+          "w": "or",
+          "t": 5.27
+        },
+        {
+          "w": "I",
+          "t": 5.454
+        },
+        {
+          "w": "hand",
+          "t": 5.575
+        },
+        {
+          "w": "Northbridge",
+          "t": 5.916
+        },
+        {
+          "w": "to",
+          "t": 6.437
+        },
+        {
+          "w": "someone",
+          "t": 6.577
+        },
+        {
+          "w": "who",
+          "t": 6.858
+        },
+        {
+          "w": "can",
+          "t": 6.978
+        },
+        {
+          "w": "finish",
+          "t": 7.159
+        },
+        {
+          "w": "a",
+          "t": 7.48
+        },
+        {
+          "w": "sentence.",
+          "t": 7.56
+        }
+      ]
+    },
+    "ultimatum:3": {
+      "file": "episodes/remember-everything/vo/ultimatum-3-936e1271.wav",
+      "seconds": 5.711,
+      "text": "So you lock yourself in your apartment for forty-eight hours, convinced that total silence will finally clear your head.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "So",
+          "t": 0.02
+        },
+        {
+          "w": "you",
+          "t": 0.14
+        },
+        {
+          "w": "lock",
+          "t": 0.321
+        },
+        {
+          "w": "yourself",
+          "t": 0.55
+        },
+        {
+          "w": "in",
+          "t": 0.942
+        },
+        {
+          "w": "your",
+          "t": 1.022
+        },
+        {
+          "w": "apartment",
+          "t": 1.182
+        },
+        {
+          "w": "for",
+          "t": 1.69
+        },
+        {
+          "w": "forty-eight",
+          "t": 1.91
+        },
+        {
+          "w": "hours,",
+          "t": 2.364
+        },
+        {
+          "w": "convinced",
+          "t": 3.03
+        },
+        {
+          "w": "that",
+          "t": 3.467
+        },
+        {
+          "w": "total",
+          "t": 3.687
+        },
+        {
+          "w": "silence",
+          "t": 4.068
+        },
+        {
+          "w": "will",
+          "t": 4.5
+        },
+        {
+          "w": "finally",
+          "t": 4.689
+        },
+        {
+          "w": "clear",
+          "t": 5.09
+        },
+        {
+          "w": "your",
+          "t": 5.33
+        },
+        {
+          "w": "head.",
+          "t": 5.49
+        }
+      ]
+    },
+    "flat_curtains:0": {
+      "file": "episodes/remember-everything/vo/flat_curtains-0-622d40bf.wav",
+      "seconds": 5.084,
+      "text": "Sunday night, eleven o'clock. Ten hours until the boardroom, and you haven't made it past page four.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Sunday",
+          "t": 0.04
+        },
+        {
+          "w": "night,",
+          "t": 0.362
+        },
+        {
+          "w": "eleven",
+          "t": 0.703
+        },
+        {
+          "w": "o'clock.",
+          "t": 1.005
+        },
+        {
+          "w": "Ten",
+          "t": 1.9
+        },
+        {
+          "w": "hours",
+          "t": 2.15
+        },
+        {
+          "w": "until",
+          "t": 2.472
+        },
+        {
+          "w": "the",
+          "t": 2.713
+        },
+        {
+          "w": "boardroom,",
+          "t": 2.833
+        },
+        {
+          "w": "and",
+          "t": 3.43
+        },
+        {
+          "w": "you",
+          "t": 3.537
+        },
+        {
+          "w": "haven't",
+          "t": 3.698
+        },
+        {
+          "w": "made",
+          "t": 3.999
+        },
+        {
+          "w": "it",
+          "t": 4.24
+        },
+        {
+          "w": "past",
+          "t": 4.28
+        },
+        {
+          "w": "page",
+          "t": 4.602
+        },
+        {
+          "w": "four.",
+          "t": 4.89
+        }
+      ]
+    },
+    "flat_curtains:1": {
+      "file": "episodes/remember-everything/vo/flat_curtains-1-a2b90d2e.wav",
+      "seconds": 4.713,
+      "text": "You pull the curtains, turn off your phone, and sit in dead silence so nothing new can get in.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "pull",
+          "t": 0.12
+        },
+        {
+          "w": "the",
+          "t": 0.321
+        },
+        {
+          "w": "curtains,",
+          "t": 0.421
+        },
+        {
+          "w": "turn",
+          "t": 1.03
+        },
+        {
+          "w": "off",
+          "t": 1.263
+        },
+        {
+          "w": "your",
+          "t": 1.404
+        },
+        {
+          "w": "phone,",
+          "t": 1.59
+        },
+        {
+          "w": "and",
+          "t": 2.11
+        },
+        {
+          "w": "sit",
+          "t": 2.306
+        },
+        {
+          "w": "in",
+          "t": 2.507
+        },
+        {
+          "w": "dead",
+          "t": 2.66
+        },
+        {
+          "w": "silence",
+          "t": 2.928
+        },
+        {
+          "w": "so",
+          "t": 3.57
+        },
+        {
+          "w": "nothing",
+          "t": 3.79
+        },
+        {
+          "w": "new",
+          "t": 4.131
+        },
+        {
+          "w": "can",
+          "t": 4.312
+        },
+        {
+          "w": "get",
+          "t": 4.472
+        },
+        {
+          "w": "in.",
+          "t": 4.653
+        }
+      ]
+    },
+    "raw_replay:0": {
+      "file": "episodes/remember-everything/vo/raw_replay-0-e42e14e9.wav",
+      "seconds": 3.063,
+      "text": "Except shutting out the room doesn't quiet a brain that cannot forget.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Except",
+          "t": 0
+        },
+        {
+          "w": "shutting",
+          "t": 0.383
+        },
+        {
+          "w": "out",
+          "t": 0.685
+        },
+        {
+          "w": "the",
+          "t": 0.806
+        },
+        {
+          "w": "room",
+          "t": 0.947
+        },
+        {
+          "w": "doesn't",
+          "t": 1.27
+        },
+        {
+          "w": "quiet",
+          "t": 1.592
+        },
+        {
+          "w": "a",
+          "t": 1.915
+        },
+        {
+          "w": "brain",
+          "t": 1.975
+        },
+        {
+          "w": "that",
+          "t": 2.237
+        },
+        {
+          "w": "cannot",
+          "t": 2.378
+        },
+        {
+          "w": "forget.",
+          "t": 2.74
+        }
+      ]
+    },
+    "raw_replay:1": {
+      "file": "episodes/remember-everything/vo/raw_replay-1-d05b3f92.wav",
+      "seconds": 6.246,
+      "text": "In the real world, fewer than a hundred people have a condition called hyperthymesia, near-total autobiographical recall.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "In",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.1
+        },
+        {
+          "w": "real",
+          "t": 0.24
+        },
+        {
+          "w": "world,",
+          "t": 0.48
+        },
+        {
+          "w": "fewer",
+          "t": 0.95
+        },
+        {
+          "w": "than",
+          "t": 1.221
+        },
+        {
+          "w": "a",
+          "t": 1.361
+        },
+        {
+          "w": "hundred",
+          "t": 1.501
+        },
+        {
+          "w": "people",
+          "t": 1.842
+        },
+        {
+          "w": "have",
+          "t": 2.222
+        },
+        {
+          "w": "a",
+          "t": 2.382
+        },
+        {
+          "w": "condition",
+          "t": 2.442
+        },
+        {
+          "w": "called",
+          "t": 2.943
+        },
+        {
+          "w": "hyperthymesia,",
+          "t": 3.283
+        },
+        {
+          "w": "near-total",
+          "t": 4.27
+        },
+        {
+          "w": "autobiographical",
+          "t": 5.005
+        },
+        {
+          "w": "recall.",
+          "t": 5.906
+        }
+      ]
+    },
+    "raw_replay:2": {
+      "file": "episodes/remember-everything/vo/raw_replay-2-8045a2f7.wav",
+      "seconds": 8.59,
+      "text": "They don't describe it as a superpower. They describe being trapped in involuntary playback, where a bad night from years ago hits with the exact sting of five minutes ago.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "They",
+          "t": 0.02
+        },
+        {
+          "w": "don't",
+          "t": 0.16
+        },
+        {
+          "w": "describe",
+          "t": 0.36
+        },
+        {
+          "w": "it",
+          "t": 0.781
+        },
+        {
+          "w": "as",
+          "t": 0.861
+        },
+        {
+          "w": "a",
+          "t": 0.981
+        },
+        {
+          "w": "superpower.",
+          "t": 1.061
+        },
+        {
+          "w": "They",
+          "t": 2.23
+        },
+        {
+          "w": "describe",
+          "t": 2.423
+        },
+        {
+          "w": "being",
+          "t": 2.843
+        },
+        {
+          "w": "trapped",
+          "t": 3.104
+        },
+        {
+          "w": "in",
+          "t": 3.464
+        },
+        {
+          "w": "involuntary",
+          "t": 3.564
+        },
+        {
+          "w": "playback,",
+          "t": 4.265
+        },
+        {
+          "w": "where",
+          "t": 4.81
+        },
+        {
+          "w": "a",
+          "t": 4.986
+        },
+        {
+          "w": "bad",
+          "t": 5.1
+        },
+        {
+          "w": "night",
+          "t": 5.426
+        },
+        {
+          "w": "from",
+          "t": 5.64
+        },
+        {
+          "w": "years",
+          "t": 5.827
+        },
+        {
+          "w": "ago",
+          "t": 6.087
+        },
+        {
+          "w": "hits",
+          "t": 6.39
+        },
+        {
+          "w": "with",
+          "t": 6.628
+        },
+        {
+          "w": "the",
+          "t": 6.768
+        },
+        {
+          "w": "exact",
+          "t": 6.888
+        },
+        {
+          "w": "sting",
+          "t": 7.349
+        },
+        {
+          "w": "of",
+          "t": 7.689
+        },
+        {
+          "w": "five",
+          "t": 7.84
+        },
+        {
+          "w": "minutes",
+          "t": 8.109
+        },
+        {
+          "w": "ago.",
+          "t": 8.41
+        }
+      ]
+    },
+    "raw_replay:3": {
+      "file": "episodes/remember-everything/vo/raw_replay-3-ccd9ee7f.wav",
+      "seconds": 5.363,
+      "text": "And right there in the dark, your brain pulls that rainy Saturday two years ago back to the front, unedited.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "right",
+          "t": 0.141
+        },
+        {
+          "w": "there",
+          "t": 0.4
+        },
+        {
+          "w": "in",
+          "t": 0.603
+        },
+        {
+          "w": "the",
+          "t": 0.683
+        },
+        {
+          "w": "dark,",
+          "t": 0.804
+        },
+        {
+          "w": "your",
+          "t": 1.34
+        },
+        {
+          "w": "brain",
+          "t": 1.527
+        },
+        {
+          "w": "pulls",
+          "t": 1.888
+        },
+        {
+          "w": "that",
+          "t": 2.21
+        },
+        {
+          "w": "rainy",
+          "t": 2.431
+        },
+        {
+          "w": "Saturday",
+          "t": 2.772
+        },
+        {
+          "w": "two",
+          "t": 3.294
+        },
+        {
+          "w": "years",
+          "t": 3.515
+        },
+        {
+          "w": "ago",
+          "t": 3.776
+        },
+        {
+          "w": "back",
+          "t": 4.058
+        },
+        {
+          "w": "to",
+          "t": 4.299
+        },
+        {
+          "w": "the",
+          "t": 4.419
+        },
+        {
+          "w": "front,",
+          "t": 4.56
+        },
+        {
+          "w": "unedited.",
+          "t": 4.86
+        }
+      ]
+    },
+    "raw_replay:4": {
+      "file": "episodes/remember-everything/vo/raw_replay-4-e59b11cf.wav",
+      "seconds": 2.623,
+      "text": "Not the version your pride kept, the *raw* recording.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Not",
+          "t": 0.04
+        },
+        {
+          "w": "the",
+          "t": 0.24
+        },
+        {
+          "w": "version",
+          "t": 0.363
+        },
+        {
+          "w": "your",
+          "t": 0.686
+        },
+        {
+          "w": "pride",
+          "t": 0.888
+        },
+        {
+          "w": "kept,",
+          "t": 1.251
+        },
+        {
+          "w": "the",
+          "t": 1.79
+        },
+        {
+          "w": "raw",
+          "t": 1.957
+        },
+        {
+          "w": "recording.",
+          "t": 2.24
+        }
+      ]
+    },
+    "raw_replay:5": {
+      "file": "episodes/remember-everything/vo/raw_replay-5-b2d57d8f.wav",
+      "seconds": 10.201,
+      "text": "In the background, your own kitchen radio is murmuring a traffic alert you completely tuned out while packing boxes: a three-car pileup on Fifth, Route fourteen buses rerouted straight to General Hospital.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "In",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.08
+        },
+        {
+          "w": "background,",
+          "t": 0.2
+        },
+        {
+          "w": "your",
+          "t": 0.721
+        },
+        {
+          "w": "own",
+          "t": 0.942
+        },
+        {
+          "w": "kitchen",
+          "t": 1.122
+        },
+        {
+          "w": "radio",
+          "t": 1.443
+        },
+        {
+          "w": "is",
+          "t": 1.844
+        },
+        {
+          "w": "murmuring",
+          "t": 1.984
+        },
+        {
+          "w": "a",
+          "t": 2.385
+        },
+        {
+          "w": "traffic",
+          "t": 2.465
+        },
+        {
+          "w": "alert",
+          "t": 2.886
+        },
+        {
+          "w": "you",
+          "t": 3.23
+        },
+        {
+          "w": "completely",
+          "t": 3.387
+        },
+        {
+          "w": "tuned",
+          "t": 3.948
+        },
+        {
+          "w": "out",
+          "t": 4.249
+        },
+        {
+          "w": "while",
+          "t": 4.409
+        },
+        {
+          "w": "packing",
+          "t": 4.589
+        },
+        {
+          "w": "boxes:",
+          "t": 4.95
+        },
+        {
+          "w": "a",
+          "t": 5.72
+        },
+        {
+          "w": "three-car",
+          "t": 5.872
+        },
+        {
+          "w": "pileup",
+          "t": 6.373
+        },
+        {
+          "w": "on",
+          "t": 6.834
+        },
+        {
+          "w": "Fifth,",
+          "t": 7.02
+        },
+        {
+          "w": "Route",
+          "t": 7.47
+        },
+        {
+          "w": "fourteen",
+          "t": 7.79
+        },
+        {
+          "w": "buses",
+          "t": 8.197
+        },
+        {
+          "w": "rerouted",
+          "t": 8.577
+        },
+        {
+          "w": "straight",
+          "t": 9.078
+        },
+        {
+          "w": "to",
+          "t": 9.359
+        },
+        {
+          "w": "General",
+          "t": 9.479
+        },
+        {
+          "w": "Hospital.",
+          "t": 9.82
+        }
+      ]
+    },
+    "raw_replay:6": {
+      "file": "episodes/remember-everything/vo/raw_replay-6-faff4d66.wav",
+      "seconds": 7.308,
+      "text": "And the next frame, Sunday morning, Theo handing you a spare roll of tape, a pale blue clinic wristband peeking half an inch under his cuff.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.1
+        },
+        {
+          "w": "next",
+          "t": 0.24
+        },
+        {
+          "w": "frame,",
+          "t": 0.501
+        },
+        {
+          "w": "Sunday",
+          "t": 1.02
+        },
+        {
+          "w": "morning,",
+          "t": 1.442
+        },
+        {
+          "w": "Theo",
+          "t": 2.23
+        },
+        {
+          "w": "handing",
+          "t": 2.523
+        },
+        {
+          "w": "you",
+          "t": 2.863
+        },
+        {
+          "w": "a",
+          "t": 3.023
+        },
+        {
+          "w": "spare",
+          "t": 3.123
+        },
+        {
+          "w": "roll",
+          "t": 3.444
+        },
+        {
+          "w": "of",
+          "t": 3.664
+        },
+        {
+          "w": "tape,",
+          "t": 3.804
+        },
+        {
+          "w": "a",
+          "t": 4.3
+        },
+        {
+          "w": "pale",
+          "t": 4.445
+        },
+        {
+          "w": "blue",
+          "t": 4.725
+        },
+        {
+          "w": "clinic",
+          "t": 4.985
+        },
+        {
+          "w": "wristband",
+          "t": 5.326
+        },
+        {
+          "w": "peeking",
+          "t": 5.846
+        },
+        {
+          "w": "half",
+          "t": 6.247
+        },
+        {
+          "w": "an",
+          "t": 6.487
+        },
+        {
+          "w": "inch",
+          "t": 6.587
+        },
+        {
+          "w": "under",
+          "t": 6.787
+        },
+        {
+          "w": "his",
+          "t": 6.967
+        },
+        {
+          "w": "cuff.",
+          "t": 7.127
+        }
+      ]
+    },
+    "realisation:0": {
+      "file": "episodes/remember-everything/vo/realisation-0-cfac2824.wav",
+      "seconds": 5.425,
+      "text": "He didn't bail on me. He drove a passenger to the ER... and never even threw it in my face.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "didn't",
+          "t": 0.1
+        },
+        {
+          "w": "bail",
+          "t": 0.36
+        },
+        {
+          "w": "on",
+          "t": 0.641
+        },
+        {
+          "w": "me.",
+          "t": 0.741
+        },
+        {
+          "w": "He",
+          "t": 1.4
+        },
+        {
+          "w": "drove",
+          "t": 1.542
+        },
+        {
+          "w": "a",
+          "t": 1.822
+        },
+        {
+          "w": "passenger",
+          "t": 1.902
+        },
+        {
+          "w": "to",
+          "t": 2.41
+        },
+        {
+          "w": "the",
+          "t": 2.543
+        },
+        {
+          "w": "ER...",
+          "t": 2.723
+        },
+        {
+          "w": "and",
+          "t": 3.63
+        },
+        {
+          "w": "never",
+          "t": 3.804
+        },
+        {
+          "w": "even",
+          "t": 4.184
+        },
+        {
+          "w": "threw",
+          "t": 4.43
+        },
+        {
+          "w": "it",
+          "t": 4.685
+        },
+        {
+          "w": "in",
+          "t": 4.765
+        },
+        {
+          "w": "my",
+          "t": 4.885
+        },
+        {
+          "w": "face.",
+          "t": 5.045
+        }
+      ]
+    },
+    "realisation:1": {
+      "file": "episodes/remember-everything/vo/realisation-1-1a611965.wav",
+      "seconds": 2.342,
+      "text": "Your perfect memory didn't prove Theo betrayed you.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0
+        },
+        {
+          "w": "perfect",
+          "t": 0.182
+        },
+        {
+          "w": "memory",
+          "t": 0.606
+        },
+        {
+          "w": "didn't",
+          "t": 0.969
+        },
+        {
+          "w": "prove",
+          "t": 1.232
+        },
+        {
+          "w": "Theo",
+          "t": 1.58
+        },
+        {
+          "w": "betrayed",
+          "t": 1.878
+        },
+        {
+          "w": "you.",
+          "t": 2.282
+        }
+      ]
+    },
+    "realisation:2": {
+      "file": "episodes/remember-everything/vo/realisation-2-b74c8743.wav",
+      "seconds": 4.846,
+      "text": "It proved you spent two years punishing your best friend because your anger edited out the part that didn't fit.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "It",
+          "t": 0.02
+        },
+        {
+          "w": "proved",
+          "t": 0.14
+        },
+        {
+          "w": "you",
+          "t": 0.421
+        },
+        {
+          "w": "spent",
+          "t": 0.581
+        },
+        {
+          "w": "two",
+          "t": 0.881
+        },
+        {
+          "w": "years",
+          "t": 1.122
+        },
+        {
+          "w": "punishing",
+          "t": 1.43
+        },
+        {
+          "w": "your",
+          "t": 1.822
+        },
+        {
+          "w": "best",
+          "t": 1.98
+        },
+        {
+          "w": "friend",
+          "t": 2.27
+        },
+        {
+          "w": "because",
+          "t": 2.583
+        },
+        {
+          "w": "your",
+          "t": 2.824
+        },
+        {
+          "w": "anger",
+          "t": 3.064
+        },
+        {
+          "w": "edited",
+          "t": 3.405
+        },
+        {
+          "w": "out",
+          "t": 3.725
+        },
+        {
+          "w": "the",
+          "t": 3.865
+        },
+        {
+          "w": "part",
+          "t": 3.985
+        },
+        {
+          "w": "that",
+          "t": 4.24
+        },
+        {
+          "w": "didn't",
+          "t": 4.386
+        },
+        {
+          "w": "fit.",
+          "t": 4.72
+        }
+      ]
+    },
+    "bus_run:0": {
+      "file": "episodes/remember-everything/vo/bus_run-0-eecc1eb9.wav",
+      "seconds": 4.566,
+      "text": "Monday morning, eight fifty-five. Five minutes until Vance walks into the boardroom.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Monday",
+          "t": 0.02
+        },
+        {
+          "w": "morning,",
+          "t": 0.32
+        },
+        {
+          "w": "eight",
+          "t": 0.98
+        },
+        {
+          "w": "fifty-five.",
+          "t": 1.26
+        },
+        {
+          "w": "Five",
+          "t": 2.34
+        },
+        {
+          "w": "minutes",
+          "t": 2.644
+        },
+        {
+          "w": "until",
+          "t": 2.944
+        },
+        {
+          "w": "Vance",
+          "t": 3.204
+        },
+        {
+          "w": "walks",
+          "t": 3.565
+        },
+        {
+          "w": "into",
+          "t": 3.865
+        },
+        {
+          "w": "the",
+          "t": 4.046
+        },
+        {
+          "w": "boardroom.",
+          "t": 4.146
+        }
+      ]
+    },
+    "bus_run:1": {
+      "file": "episodes/remember-everything/vo/bus_run-1-2d5e2f63.wav",
+      "seconds": 4.621,
+      "text": "Through the glass lobby doors, Route fourteen pulls up to the red light, Theo behind the wheel.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Through",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.161
+        },
+        {
+          "w": "glass",
+          "t": 0.281
+        },
+        {
+          "w": "lobby",
+          "t": 0.623
+        },
+        {
+          "w": "doors,",
+          "t": 0.924
+        },
+        {
+          "w": "Route",
+          "t": 1.306
+        },
+        {
+          "w": "fourteen",
+          "t": 1.58
+        },
+        {
+          "w": "pulls",
+          "t": 2.129
+        },
+        {
+          "w": "up",
+          "t": 2.451
+        },
+        {
+          "w": "to",
+          "t": 2.551
+        },
+        {
+          "w": "the",
+          "t": 2.672
+        },
+        {
+          "w": "red",
+          "t": 2.792
+        },
+        {
+          "w": "light,",
+          "t": 3.013
+        },
+        {
+          "w": "Theo",
+          "t": 3.68
+        },
+        {
+          "w": "behind",
+          "t": 3.998
+        },
+        {
+          "w": "the",
+          "t": 4.339
+        },
+        {
+          "w": "wheel.",
+          "t": 4.44
+        }
+      ]
+    },
+    "bus_run:2": {
+      "file": "episodes/remember-everything/vo/bus_run-2-11568627.wav",
+      "seconds": 5.48,
+      "text": "Five minutes to cram forty-two pages and save your apartment, or step outside and fix the friend you wronged?",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Five",
+          "t": 0
+        },
+        {
+          "w": "minutes",
+          "t": 0.281
+        },
+        {
+          "w": "to",
+          "t": 0.562
+        },
+        {
+          "w": "cram",
+          "t": 0.703
+        },
+        {
+          "w": "forty-two",
+          "t": 1.05
+        },
+        {
+          "w": "pages",
+          "t": 1.546
+        },
+        {
+          "w": "and",
+          "t": 2.027
+        },
+        {
+          "w": "save",
+          "t": 2.188
+        },
+        {
+          "w": "your",
+          "t": 2.449
+        },
+        {
+          "w": "apartment,",
+          "t": 2.61
+        },
+        {
+          "w": "or",
+          "t": 3.31
+        },
+        {
+          "w": "step",
+          "t": 3.473
+        },
+        {
+          "w": "outside",
+          "t": 3.754
+        },
+        {
+          "w": "and",
+          "t": 4.236
+        },
+        {
+          "w": "fix",
+          "t": 4.376
+        },
+        {
+          "w": "the",
+          "t": 4.617
+        },
+        {
+          "w": "friend",
+          "t": 4.778
+        },
+        {
+          "w": "you",
+          "t": 5.018
+        },
+        {
+          "w": "wronged?",
+          "t": 5.179
+        }
+      ]
+    },
+    "bus_run:3": {
+      "file": "episodes/remember-everything/vo/bus_run-3-66767aca.wav",
+      "seconds": 1.532,
+      "text": "You leave the binder on the bench.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "leave",
+          "t": 0.222
+        },
+        {
+          "w": "the",
+          "t": 0.464
+        },
+        {
+          "w": "binder",
+          "t": 0.564
+        },
+        {
+          "w": "on",
+          "t": 0.967
+        },
+        {
+          "w": "the",
+          "t": 1.068
+        },
+        {
+          "w": "bench.",
+          "t": 1.169
+        }
+      ]
+    },
+    "bus_run:4": {
+      "file": "episodes/remember-everything/vo/bus_run-4-5fbd265c.wav",
+      "seconds": 7.368,
+      "text": "Route fourteen was rerouted to General Hospital that night. I saw the wristband. I misread the whole thing, Theo, I'm sorry.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "Route",
+          "t": 0.02
+        },
+        {
+          "w": "fourteen",
+          "t": 0.24
+        },
+        {
+          "w": "was",
+          "t": 0.761
+        },
+        {
+          "w": "rerouted",
+          "t": 0.941
+        },
+        {
+          "w": "to",
+          "t": 1.401
+        },
+        {
+          "w": "General",
+          "t": 1.522
+        },
+        {
+          "w": "Hospital",
+          "t": 1.882
+        },
+        {
+          "w": "that",
+          "t": 2.302
+        },
+        {
+          "w": "night.",
+          "t": 2.483
+        },
+        {
+          "w": "I",
+          "t": 3.304
+        },
+        {
+          "w": "saw",
+          "t": 3.424
+        },
+        {
+          "w": "the",
+          "t": 3.664
+        },
+        {
+          "w": "wristband.",
+          "t": 3.764
+        },
+        {
+          "w": "I",
+          "t": 4.82
+        },
+        {
+          "w": "misread",
+          "t": 4.985
+        },
+        {
+          "w": "the",
+          "t": 5.406
+        },
+        {
+          "w": "whole",
+          "t": 5.526
+        },
+        {
+          "w": "thing,",
+          "t": 5.726
+        },
+        {
+          "w": "Theo,",
+          "t": 5.946
+        },
+        {
+          "w": "I'm",
+          "t": 6.92
+        },
+        {
+          "w": "sorry.",
+          "t": 7.088
+        }
+      ]
+    },
+    "bus_run:5": {
+      "file": "episodes/remember-everything/vo/bus_run-5-358b3f2b.wav",
+      "seconds": 1.222,
+      "text": "You remembered the wristband?",
+      "speaker": "npc_a",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "remembered",
+          "t": 0.143
+        },
+        {
+          "w": "the",
+          "t": 0.53
+        },
+        {
+          "w": "wristband?",
+          "t": 0.652
+        }
+      ]
+    },
+    "bus_run:6": {
+      "file": "episodes/remember-everything/vo/bus_run-6-dff93e8d.wav",
+      "seconds": 4.112,
+      "text": "Get back inside before Vance fires you. Coffee's on you tonight.",
+      "speaker": "npc_a",
+      "words": [
+        {
+          "w": "Get",
+          "t": 0
+        },
+        {
+          "w": "back",
+          "t": 0.21
+        },
+        {
+          "w": "inside",
+          "t": 0.481
+        },
+        {
+          "w": "before",
+          "t": 1.063
+        },
+        {
+          "w": "Vance",
+          "t": 1.404
+        },
+        {
+          "w": "fires",
+          "t": 1.785
+        },
+        {
+          "w": "you.",
+          "t": 2.166
+        },
+        {
+          "w": "Coffee's",
+          "t": 2.87
+        },
+        {
+          "w": "on",
+          "t": 3.35
+        },
+        {
+          "w": "you",
+          "t": 3.49
+        },
+        {
+          "w": "tonight.",
+          "t": 3.751
+        }
+      ]
+    },
+    "boardroom:0": {
+      "file": "episodes/remember-everything/vo/boardroom-0-83027eca.wav",
+      "seconds": 6.328,
+      "text": "You walk into the boardroom soaked, sixty seconds to spare, with zero slides and a single handwritten index card.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "walk",
+          "t": 0.18
+        },
+        {
+          "w": "into",
+          "t": 0.461
+        },
+        {
+          "w": "the",
+          "t": 0.681
+        },
+        {
+          "w": "boardroom",
+          "t": 0.81
+        },
+        {
+          "w": "soaked,",
+          "t": 1.362
+        },
+        {
+          "w": "sixty",
+          "t": 1.802
+        },
+        {
+          "w": "seconds",
+          "t": 2.223
+        },
+        {
+          "w": "to",
+          "t": 2.603
+        },
+        {
+          "w": "spare,",
+          "t": 2.743
+        },
+        {
+          "w": "with",
+          "t": 3.28
+        },
+        {
+          "w": "zero",
+          "t": 3.504
+        },
+        {
+          "w": "slides",
+          "t": 3.945
+        },
+        {
+          "w": "and",
+          "t": 4.465
+        },
+        {
+          "w": "a",
+          "t": 4.586
+        },
+        {
+          "w": "single",
+          "t": 4.706
+        },
+        {
+          "w": "handwritten",
+          "t": 5.126
+        },
+        {
+          "w": "index",
+          "t": 5.787
+        },
+        {
+          "w": "card.",
+          "t": 6.127
+        }
+      ]
+    },
+    "boardroom:1": {
+      "file": "episodes/remember-everything/vo/boardroom-1-8a9649c5.wav",
+      "seconds": 0.77,
+      "text": "Where is your deck?",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "Where",
+          "t": 0
+        },
+        {
+          "w": "is",
+          "t": 0.203
+        },
+        {
+          "w": "your",
+          "t": 0.284
+        },
+        {
+          "w": "deck?",
+          "t": 0.466
+        }
+      ]
+    },
+    "boardroom:2": {
+      "file": "episodes/remember-everything/vo/boardroom-2-00c0daf6.wav",
+      "seconds": 4.885,
+      "text": "Putting the one thing that matters on paper lets your overcrowded head finally stop fighting itself.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Putting",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.24
+        },
+        {
+          "w": "one",
+          "t": 0.46
+        },
+        {
+          "w": "thing",
+          "t": 0.67
+        },
+        {
+          "w": "that",
+          "t": 0.821
+        },
+        {
+          "w": "matters",
+          "t": 0.981
+        },
+        {
+          "w": "on",
+          "t": 1.361
+        },
+        {
+          "w": "paper",
+          "t": 1.502
+        },
+        {
+          "w": "lets",
+          "t": 2.13
+        },
+        {
+          "w": "your",
+          "t": 2.342
+        },
+        {
+          "w": "overcrowded",
+          "t": 2.583
+        },
+        {
+          "w": "head",
+          "t": 3.203
+        },
+        {
+          "w": "finally",
+          "t": 3.54
+        },
+        {
+          "w": "stop",
+          "t": 3.944
+        },
+        {
+          "w": "fighting",
+          "t": 4.29
+        },
+        {
+          "w": "itself.",
+          "t": 4.605
+        }
+      ]
+    },
+    "boardroom:3": {
+      "file": "episodes/remember-everything/vo/boardroom-3-a4568b68.wav",
+      "seconds": 5.244,
+      "text": "You don't recite forty-two pages. You answer the single line from the sticky note on Vance's mug.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "don't",
+          "t": 0.08
+        },
+        {
+          "w": "recite",
+          "t": 0.241
+        },
+        {
+          "w": "forty-two",
+          "t": 0.683
+        },
+        {
+          "w": "pages.",
+          "t": 1.125
+        },
+        {
+          "w": "You",
+          "t": 2.12
+        },
+        {
+          "w": "answer",
+          "t": 2.431
+        },
+        {
+          "w": "the",
+          "t": 2.712
+        },
+        {
+          "w": "single",
+          "t": 2.873
+        },
+        {
+          "w": "line",
+          "t": 3.235
+        },
+        {
+          "w": "from",
+          "t": 3.536
+        },
+        {
+          "w": "the",
+          "t": 3.677
+        },
+        {
+          "w": "sticky",
+          "t": 3.797
+        },
+        {
+          "w": "note",
+          "t": 4.159
+        },
+        {
+          "w": "on",
+          "t": 4.46
+        },
+        {
+          "w": "Vance's",
+          "t": 4.581
+        },
+        {
+          "w": "mug.",
+          "t": 5.063
+        }
+      ]
+    },
+    "boardroom:4": {
+      "file": "episodes/remember-everything/vo/boardroom-4-487b3406.wav",
+      "seconds": 7.376,
+      "text": "Three risks can delay Northbridge, customs, warehouse capacity, and Friday handoffs. We cut all three by staging stock locally.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "Three",
+          "t": 0
+        },
+        {
+          "w": "risks",
+          "t": 0.261
+        },
+        {
+          "w": "can",
+          "t": 0.621
+        },
+        {
+          "w": "delay",
+          "t": 0.782
+        },
+        {
+          "w": "Northbridge,",
+          "t": 1.142
+        },
+        {
+          "w": "customs,",
+          "t": 1.85
+        },
+        {
+          "w": "warehouse",
+          "t": 2.55
+        },
+        {
+          "w": "capacity,",
+          "t": 2.966
+        },
+        {
+          "w": "and",
+          "t": 3.76
+        },
+        {
+          "w": "Friday",
+          "t": 3.949
+        },
+        {
+          "w": "handoffs.",
+          "t": 4.309
+        },
+        {
+          "w": "We",
+          "t": 5.34
+        },
+        {
+          "w": "cut",
+          "t": 5.492
+        },
+        {
+          "w": "all",
+          "t": 5.692
+        },
+        {
+          "w": "three",
+          "t": 5.873
+        },
+        {
+          "w": "by",
+          "t": 6.153
+        },
+        {
+          "w": "staging",
+          "t": 6.314
+        },
+        {
+          "w": "stock",
+          "t": 6.715
+        },
+        {
+          "w": "locally.",
+          "t": 7.035
+        }
+      ]
+    },
+    "boardroom:5": {
+      "file": "episodes/remember-everything/vo/boardroom-5-a215c0f5.wav",
+      "seconds": 4.17,
+      "text": "That's the cleanest briefing I've heard all year. The account is yours.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "That's",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.261
+        },
+        {
+          "w": "cleanest",
+          "t": 0.461
+        },
+        {
+          "w": "briefing",
+          "t": 1
+        },
+        {
+          "w": "I've",
+          "t": 1.383
+        },
+        {
+          "w": "heard",
+          "t": 1.564
+        },
+        {
+          "w": "all",
+          "t": 1.945
+        },
+        {
+          "w": "year.",
+          "t": 2.165
+        },
+        {
+          "w": "The",
+          "t": 3.07
+        },
+        {
+          "w": "account",
+          "t": 3.27
+        },
+        {
+          "w": "is",
+          "t": 3.609
+        },
+        {
+          "w": "yours.",
+          "t": 3.709
+        }
+      ]
+    },
+    "morning_after:0": {
+      "file": "episodes/remember-everything/vo/morning_after-0-1bb99abe.wav",
+      "seconds": 3.71,
+      "text": "At midnight, fourteen days to the second, the rule quietly flips back off.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "At",
+          "t": 0
+        },
+        {
+          "w": "midnight,",
+          "t": 0.12
+        },
+        {
+          "w": "fourteen",
+          "t": 0.68
+        },
+        {
+          "w": "days",
+          "t": 1.123
+        },
+        {
+          "w": "to",
+          "t": 1.404
+        },
+        {
+          "w": "the",
+          "t": 1.524
+        },
+        {
+          "w": "second,",
+          "t": 1.645
+        },
+        {
+          "w": "the",
+          "t": 2.17
+        },
+        {
+          "w": "rule",
+          "t": 2.286
+        },
+        {
+          "w": "quietly",
+          "t": 2.64
+        },
+        {
+          "w": "flips",
+          "t": 3.09
+        },
+        {
+          "w": "back",
+          "t": 3.349
+        },
+        {
+          "w": "off.",
+          "t": 3.55
+        }
+      ]
+    },
+    "morning_after:1": {
+      "file": "episodes/remember-everything/vo/morning_after-1-89aed31b.wav",
+      "seconds": 3.905,
+      "text": "Tuesday morning, you reach into your pocket and pull out yesterday's blue coffee receipt.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Tuesday",
+          "t": 0.02
+        },
+        {
+          "w": "morning,",
+          "t": 0.382
+        },
+        {
+          "w": "you",
+          "t": 0.704
+        },
+        {
+          "w": "reach",
+          "t": 0.865
+        },
+        {
+          "w": "into",
+          "t": 1.087
+        },
+        {
+          "w": "your",
+          "t": 1.248
+        },
+        {
+          "w": "pocket",
+          "t": 1.429
+        },
+        {
+          "w": "and",
+          "t": 1.832
+        },
+        {
+          "w": "pull",
+          "t": 1.973
+        },
+        {
+          "w": "out",
+          "t": 2.194
+        },
+        {
+          "w": "yesterday's",
+          "t": 2.355
+        },
+        {
+          "w": "blue",
+          "t": 2.898
+        },
+        {
+          "w": "coffee",
+          "t": 3.18
+        },
+        {
+          "w": "receipt.",
+          "t": 3.542
+        }
+      ]
+    },
+    "morning_after:2": {
+      "file": "episodes/remember-everything/vo/morning_after-2-9c8f9ddf.wav",
+      "seconds": 3.166,
+      "text": "You try to recite the fourteen-digit code, and nothing comes.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "try",
+          "t": 0.12
+        },
+        {
+          "w": "to",
+          "t": 0.361
+        },
+        {
+          "w": "recite",
+          "t": 0.461
+        },
+        {
+          "w": "the",
+          "t": 0.841
+        },
+        {
+          "w": "fourteen-digit",
+          "t": 1.02
+        },
+        {
+          "w": "code,",
+          "t": 1.743
+        },
+        {
+          "w": "and",
+          "t": 2.27
+        },
+        {
+          "w": "nothing",
+          "t": 2.444
+        },
+        {
+          "w": "comes.",
+          "t": 2.805
+        }
+      ]
+    },
+    "morning_after:3": {
+      "file": "episodes/remember-everything/vo/morning_after-3-98f3c360.wav",
+      "seconds": 3.535,
+      "text": "You don't panic. For the first time in two weeks, your head is *quiet*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "don't",
+          "t": 0.161
+        },
+        {
+          "w": "panic.",
+          "t": 0.382
+        },
+        {
+          "w": "For",
+          "t": 1.32
+        },
+        {
+          "w": "the",
+          "t": 1.426
+        },
+        {
+          "w": "first",
+          "t": 1.56
+        },
+        {
+          "w": "time",
+          "t": 1.828
+        },
+        {
+          "w": "in",
+          "t": 2.089
+        },
+        {
+          "w": "two",
+          "t": 2.21
+        },
+        {
+          "w": "weeks,",
+          "t": 2.431
+        },
+        {
+          "w": "your",
+          "t": 2.712
+        },
+        {
+          "w": "head",
+          "t": 2.893
+        },
+        {
+          "w": "is",
+          "t": 3.094
+        },
+        {
+          "w": "quiet.",
+          "t": 3.234
+        }
+      ]
+    },
+    "morning_after:4": {
+      "file": "episodes/remember-everything/vo/morning_after-4-553db62a.wav",
+      "seconds": 2.189,
+      "text": "Because forgetting isn't a bug in the human brain.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Because",
+          "t": 0
+        },
+        {
+          "w": "forgetting",
+          "t": 0.37
+        },
+        {
+          "w": "isn't",
+          "t": 0.864
+        },
+        {
+          "w": "a",
+          "t": 1.105
+        },
+        {
+          "w": "bug",
+          "t": 1.165
+        },
+        {
+          "w": "in",
+          "t": 1.426
+        },
+        {
+          "w": "the",
+          "t": 1.506
+        },
+        {
+          "w": "human",
+          "t": 1.607
+        },
+        {
+          "w": "brain.",
+          "t": 1.908
+        }
+      ]
+    },
+    "morning_after:5": {
+      "file": "episodes/remember-everything/vo/morning_after-5-238d071a.wav",
+      "seconds": 2.771,
+      "text": "Forgetting is the only reason you get to choose what's worth *keeping*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Forgetting",
+          "t": 0
+        },
+        {
+          "w": "is",
+          "t": 0.402
+        },
+        {
+          "w": "the",
+          "t": 0.522
+        },
+        {
+          "w": "only",
+          "t": 0.763
+        },
+        {
+          "w": "reason",
+          "t": 1.004
+        },
+        {
+          "w": "you",
+          "t": 1.285
+        },
+        {
+          "w": "get",
+          "t": 1.425
+        },
+        {
+          "w": "to",
+          "t": 1.566
+        },
+        {
+          "w": "choose",
+          "t": 1.707
+        },
+        {
+          "w": "what's",
+          "t": 2.028
+        },
+        {
+          "w": "worth",
+          "t": 2.249
+        },
+        {
+          "w": "keeping.",
+          "t": 2.51
+        }
+      ]
+    },
+    "report:0": {
+      "file": "episodes/remember-everything/vo/report-0-390f4a3c.wav",
+      "seconds": 1.083,
+      "text": "Time for the Ripple Report.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Time",
+          "t": 0.02
+        },
+        {
+          "w": "for",
+          "t": 0.32
+        },
+        {
+          "w": "the",
+          "t": 0.429
+        },
+        {
+          "w": "Ripple",
+          "t": 0.531
+        },
+        {
+          "w": "Report.",
+          "t": 0.818
+        }
+      ]
+    },
+    "report:1": {
+      "file": "episodes/remember-everything/vo/report-1-9d092f19.wav",
+      "seconds": 12.722,
+      "text": "Real science: psychologists found that healthy brains drop roughly seventy percent of raw details within twenty-four hours, and fewer than a hundred people on Earth have verified hyperthymesia, most of whom call involuntary playback exhausting.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Real",
+          "t": 0.04
+        },
+        {
+          "w": "science:",
+          "t": 0.321
+        },
+        {
+          "w": "psychologists",
+          "t": 0.97
+        },
+        {
+          "w": "found",
+          "t": 1.7
+        },
+        {
+          "w": "that",
+          "t": 1.903
+        },
+        {
+          "w": "healthy",
+          "t": 2.043
+        },
+        {
+          "w": "brains",
+          "t": 2.404
+        },
+        {
+          "w": "drop",
+          "t": 2.77
+        },
+        {
+          "w": "roughly",
+          "t": 3.025
+        },
+        {
+          "w": "seventy",
+          "t": 3.446
+        },
+        {
+          "w": "percent",
+          "t": 3.827
+        },
+        {
+          "w": "of",
+          "t": 4.227
+        },
+        {
+          "w": "raw",
+          "t": 4.367
+        },
+        {
+          "w": "details",
+          "t": 4.628
+        },
+        {
+          "w": "within",
+          "t": 5.089
+        },
+        {
+          "w": "twenty-four",
+          "t": 5.389
+        },
+        {
+          "w": "hours,",
+          "t": 5.89
+        },
+        {
+          "w": "and",
+          "t": 6.57
+        },
+        {
+          "w": "fewer",
+          "t": 6.75
+        },
+        {
+          "w": "than",
+          "t": 6.992
+        },
+        {
+          "w": "a",
+          "t": 7.152
+        },
+        {
+          "w": "hundred",
+          "t": 7.292
+        },
+        {
+          "w": "people",
+          "t": 7.613
+        },
+        {
+          "w": "on",
+          "t": 7.974
+        },
+        {
+          "w": "Earth",
+          "t": 8.114
+        },
+        {
+          "w": "have",
+          "t": 8.354
+        },
+        {
+          "w": "verified",
+          "t": 8.494
+        },
+        {
+          "w": "hyperthymesia,",
+          "t": 8.995
+        },
+        {
+          "w": "most",
+          "t": 10.08
+        },
+        {
+          "w": "of",
+          "t": 10.418
+        },
+        {
+          "w": "whom",
+          "t": 10.518
+        },
+        {
+          "w": "call",
+          "t": 10.718
+        },
+        {
+          "w": "involuntary",
+          "t": 11.019
+        },
+        {
+          "w": "playback",
+          "t": 11.72
+        },
+        {
+          "w": "exhausting.",
+          "t": 12.221
+        }
+      ]
+    },
+    "report:2": {
+      "file": "episodes/remember-everything/vo/report-2-109b7056.wav",
+      "seconds": 3.715,
+      "text": "The fourteen-day switch is our what-if, so here's the question for the comments.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "fourteen-day",
+          "t": 0.15
+        },
+        {
+          "w": "switch",
+          "t": 0.843
+        },
+        {
+          "w": "is",
+          "t": 1.185
+        },
+        {
+          "w": "our",
+          "t": 1.325
+        },
+        {
+          "w": "what-if,",
+          "t": 1.486
+        },
+        {
+          "w": "so",
+          "t": 2.12
+        },
+        {
+          "w": "here's",
+          "t": 2.309
+        },
+        {
+          "w": "the",
+          "t": 2.55
+        },
+        {
+          "w": "question",
+          "t": 2.671
+        },
+        {
+          "w": "for",
+          "t": 3.032
+        },
+        {
+          "w": "the",
+          "t": 3.153
+        },
+        {
+          "w": "comments.",
+          "t": 3.253
+        }
+      ]
+    },
+    "report:3": {
+      "file": "episodes/remember-everything/vo/report-3-329ce11e.wav",
+      "seconds": 6.032,
+      "text": "If you gained total recall for two weeks, what breaks first: your job, your friendships, or your peace of mind?",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "If",
+          "t": 0
+        },
+        {
+          "w": "you",
+          "t": 0.08
+        },
+        {
+          "w": "gained",
+          "t": 0.261
+        },
+        {
+          "w": "total",
+          "t": 0.541
+        },
+        {
+          "w": "recall",
+          "t": 0.862
+        },
+        {
+          "w": "for",
+          "t": 1.25
+        },
+        {
+          "w": "two",
+          "t": 1.403
+        },
+        {
+          "w": "weeks,",
+          "t": 1.603
+        },
+        {
+          "w": "what",
+          "t": 2.17
+        },
+        {
+          "w": "breaks",
+          "t": 2.4
+        },
+        {
+          "w": "first:",
+          "t": 2.79
+        },
+        {
+          "w": "your",
+          "t": 3.47
+        },
+        {
+          "w": "job,",
+          "t": 3.687
+        },
+        {
+          "w": "your",
+          "t": 4.2
+        },
+        {
+          "w": "friendships,",
+          "t": 4.409
+        },
+        {
+          "w": "or",
+          "t": 5.14
+        },
+        {
+          "w": "your",
+          "t": 5.25
+        },
+        {
+          "w": "peace",
+          "t": 5.431
+        },
+        {
+          "w": "of",
+          "t": 5.671
+        },
+        {
+          "w": "mind?",
+          "t": 5.792
+        }
+      ]
+    },
+    "end:0": {
+      "file": "episodes/remember-everything/vo/end-0-3591c3b9.wav",
+      "seconds": 4.04,
+      "text": "Vote below. And next time, what if everything could pass through *walls*?",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Vote",
+          "t": 0.04
+        },
+        {
+          "w": "below.",
+          "t": 0.32
+        },
+        {
+          "w": "And",
+          "t": 1.2
+        },
+        {
+          "w": "next",
+          "t": 1.347
+        },
+        {
+          "w": "time,",
+          "t": 1.588
+        },
+        {
+          "w": "what",
+          "t": 2.21
+        },
+        {
+          "w": "if",
+          "t": 2.412
+        },
+        {
+          "w": "everything",
+          "t": 2.613
+        },
+        {
+          "w": "could",
+          "t": 2.974
+        },
+        {
+          "w": "pass",
+          "t": 3.155
+        },
+        {
+          "w": "through",
+          "t": 3.44
+        },
+        {
+          "w": "walls?",
+          "t": 3.658
+        }
+      ]
+    }
+  }
+}

@@ -44,6 +44,10 @@ Status:
   `src/stage3d/recall.tsx` (`tags` on real objects, screen `pops` lists/bursts, `replay`; actor `hold` for poles), hair that reads from every angle
   (`Dev-HairViews` QA still). The end card now teases EP05 ("What if everything could pass through walls?"), and
   `"flint"` is a `SpeakerId`. Preflight 5/5. Not voiced yet. Lessons 90–96.
+- **EP04 finished (2026-12-11):** voiced (85 lines, 390 s, runtime 8:09; narrator explainer, Pip warm-guy, Theo
+  british-alt, Vance warm-woman), 11 ACE-Step cues (`music.beds`), thumbnail `Thumb-RememberEverything`
+  (component `ThumbRecall`), upload copy in `stories/ep04-remember-everything/upload.md`. Render:
+  `out/EP04-RememberEverything.mp4` → limiter → `-4K.mp4` (recipe below).
 - **Rift Realms (Flint) ported in (2026-12-10):** `remotion/src/rift/` is `D:/AI/What If/rift-realms-studio/src` copied
   unchanged (brand, Flint rigs, Rift Blade, combat choreography, FX, 2.5D realm sets, scenes); `RiftRoot.tsx` mounts its
   compositions under the "Rift" folder in Studio; its backgrounds are in `public/realms/`. Its fonts still load from Google

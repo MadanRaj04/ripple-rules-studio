@@ -46,29 +46,68 @@ export const table = (x0: number, x1: number, z0: number, z1: number, top: numbe
 
 /**
  * A laptop on a surface at height y, its screen facing `faces` (toward the person using it). `off` blacks the
- * screen; `glow` 0..1 brightens it (a slide on). The base, then the lid leaning back 14 degrees from the hinge.
+ * screen. A 60 x 42 aluminium body (about 30 x 21 cm) with a keyboard well and key grid, a trackpad and a hinge;
+ * the lid leans back 15 degrees: black bezel, the screen (a slide: title bar and a bar chart), and on the back a
+ * lighter logo disc.
  */
 export const laptop = (cx: number, y: number, cz: number, faces: Dir, off: boolean, screen = "#A9D2E6"): Item => {
   const d = DV[faces];
-  const side: V3 = [d[2], 0, -d[0]]; // along the hinge
-  const w = 33;
-  const lean = (14 * Math.PI) / 180;
-  const LH = 44;
-  const hinge: V3 = [cx - d[0] * 23, y + 3, cz - d[2] * 23];
-  const P = (u: number, v: number, off2 = 0): V3 => [
-    hinge[0] + side[0] * u - d[0] * (v * Math.sin(lean)) + d[0] * off2,
-    hinge[1] + v * Math.cos(lean),
-    hinge[2] + side[2] * u - d[2] * (v * Math.sin(lean)) + d[2] * off2,
+  const sd: V3 = [d[2], 0, -d[0]]; // along the hinge
+  const HW = 30; // half width
+  const HD = 21; // half depth
+  const T = 2.6; // body thickness
+  // a point on the body: u along the hinge, f toward the user, h up
+  const Q = (u: number, fw: number, h: number): V3 => [cx + sd[0] * u + d[0] * fw, y + h, cz + sd[2] * u + d[2] * fw];
+  const flat = (u0: number, u1: number, f0: number, f1: number, h: number, fill: string, opacity?: number): Drawable => ({
+    kind: "poly",
+    pts: [Q(u0, f0, h), Q(u1, f0, h), Q(u1, f1, h), Q(u0, f1, h)],
+    fill,
+    normal: [0, 1, 0],
+    ...(opacity !== undefined ? { opacity } : {}),
+  });
+  const c0 = Q(-HW, -HD, 0);
+  const c1 = Q(HW, HD, T);
+  const draw: Drawable[] = [
+    ...box([Math.min(c0[0], c1[0]), y, Math.min(c0[2], c1[2])], [Math.max(c0[0], c1[0]), y + T, Math.max(c0[2], c1[2])], "#AEB4BC", { top: "#CDD2D8" }),
+    // the keyboard well, its key grid, the trackpad
+    flat(-26, 26, -HD + 3, 1, T + 0.05, "#24272D"),
+    flat(-9, 9, 4, 17, T + 0.05, "#BCC2C9"),
   ];
+  for (let r = 1; r < 5; r++) draw.push({ kind: "line", a: Q(-26, -HD + 3 + r * 3.6, T + 0.1), b: Q(26, -HD + 3 + r * 3.6, T + 0.1), stroke: "#4A4F57", width: 0.6 });
+  for (let k = 1; k < 13; k++) draw.push({ kind: "line", a: Q(-26 + k * 4, -HD + 3, T + 0.1), b: Q(-26 + k * 4, 1, T + 0.1), stroke: "#4A4F57", width: 0.6 });
+  draw.push({ kind: "line", a: Q(-9, 4, T + 0.1), b: Q(9, 4, T + 0.1), stroke: "#9AA0A8", width: 0.6 });
+  // the lid: hinged at the back edge, leaning back
+  const lean = (15 * Math.PI) / 180;
+  const LH = 40;
+  const L = (u: number, v: number, out = 0): V3 => {
+    const fw = -HD - v * Math.sin(lean) + out * Math.cos(lean);
+    const h = T + v * Math.cos(lean) + out * Math.sin(lean);
+    return Q(u, fw, h);
+  };
   const n: V3 = [d[0] * Math.cos(lean), Math.sin(lean), d[2] * Math.cos(lean)];
   const bn: V3 = [-n[0], -n[1], -n[2]];
-  const minX = Math.min(cx - 33, cx + 33);
-  return item([cx, y + 20, cz], [
-    ...box([Math.min(cx - w * Math.abs(side[0]) - 23 * Math.abs(d[0]), minX), y, Math.min(cz - w * Math.abs(side[2]) - 23 * Math.abs(d[2]), cz)], [Math.max(cx + w * Math.abs(side[0]) + 23 * Math.abs(d[0]), cx), y + 3, Math.max(cz + w * Math.abs(side[2]) + 23 * Math.abs(d[2]), cz)], "#9EA4AC", { top: "#B4BAC2" }),
-    { kind: "poly", pts: [P(w, 0, -1.5), P(-w, 0, -1.5), P(-w, LH, -1.5), P(w, LH, -1.5)], fill: lit("#9EA4AC", bn), normal: bn },
-    { kind: "poly", pts: [P(-w, 0, 0.5), P(w, 0, 0.5), P(w, LH, 0.5), P(-w, LH, 0.5)], fill: "#1C1E22", normal: n },
-    { kind: "poly", pts: [P(-w + 3, 3, 0.8), P(w - 3, 3, 0.8), P(w - 3, LH - 3, 0.8), P(-w + 3, LH - 3, 0.8)], fill: off ? "#0B0D14" : screen, normal: n },
-  ], { bounds: [[cx - 50, y, cz - 50], [cx + 50, y + 50, cz + 50]] });
+  const lq = (u0: number, u1: number, v0: number, v1: number, out: number, fill: string, nn: V3): Drawable => ({ kind: "poly", pts: [L(u0, v0, out), L(u1, v0, out), L(u1, v1, out), L(u0, v1, out)], fill, normal: nn });
+  // the back of the lid with its logo
+  draw.push(lq(HW, -HW, 0, LH, -1.6, lit("#B4BAC2", bn), bn));
+  const logo: V3[] = Array.from({ length: 12 }, (_, i) => {
+    const a2 = (i / 12) * Math.PI * 2;
+    return L(Math.cos(a2) * 4.5, LH * 0.55 + Math.sin(a2) * 4.5, -1.7);
+  });
+  draw.push({ kind: "poly", pts: logo, fill: lit("#E4E8EC", bn), normal: bn });
+  // the lid's top edge
+  draw.push({ kind: "poly", pts: [L(-HW, LH, -1.6), L(HW, LH, -1.6), L(HW, LH, 0.4), L(-HW, LH, 0.4)], fill: "#C6CBD1", normal: [0, 1, 0] });
+  // the front: bezel, screen, the slide on it
+  draw.push(lq(-HW, HW, 0, LH, 0.4, "#15171B", n));
+  draw.push(lq(-HW + 2.2, HW - 2.2, 3.2, LH - 2.2, 0.6, off ? "#0B0D14" : screen, n));
+  if (!off) {
+    draw.push(lq(-HW + 4.5, HW - 4.5, LH - 8, LH - 5, 0.75, "#3B5875", n));
+    [[-18, 0.35], [-8, 0.5], [2, 0.42], [12, 0.75]].forEach(([u, k], i) =>
+      draw.push(lq(u, u + 7, 7, 7 + k * 22, 0.75, i === 3 ? "#3DDBB0" : "#5D7FA0", n)),
+    );
+  }
+  // the hinge
+  draw.push({ kind: "line", a: L(-HW + 4, 0.6, -0.6), b: L(HW - 4, 0.6, -0.6), stroke: "#3A3E45", width: 2.2 });
+  return item([cx, y + 18, cz], draw, { bounds: [[cx - 40, y, cz - 40], [cx + 40, y + 46, cz + 40]] });
 };
 
 /** a mug at (x, y top of surface, z); `note` sticks a yellow sticky note on the side facing `noteFaces` */

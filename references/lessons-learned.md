@@ -488,6 +488,22 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 101. **Standing passengers hold something.** `hold: { at: [x, y, z], from?, until? }` on an actor puts the
     nearer hand on a world point by IK (poles at shoulder height); stand them beside the pole, not mid-aisle.
 
+### EP04 finishing (2026-12-11)
+
+102. **Props get real detail when the camera goes close.** The laptop is now a 60 x 42 aluminium body with a
+    keyboard well and key grid, trackpad, hinge, a lid with bezel, a slide on the screen and a logo on the back
+    (`furniture.tsx` `laptop`). A plain box with a panel read as "not a laptop" in the pitch close-up.
+103. **Match each speaker's voice to the character.** EP04's `npc_b` (Vance, a woman) was pre-wired to a male
+    British voice; she is on `warm-woman`, Theo on `british-alt`, Pip on `warm-guy`, the narrator `explainer`.
+104. **Episode files that import a sidecar must use the `.ts` extension** (`./x.stage.ts`, with
+    `allowImportingTsExtensions`): the node scripts (voice, music, preflight) load episodes with Node's own
+    loader, which does not resolve extensionless imports.
+105. **Re-roll short takes the aligner flags** (transcript match under ~90%) with `voice.seeds`
+    (`{ "scene:line": n }`); only those lines are re-voiced.
+106. **Before voicing, check the VoxCPM2 weights exist** (`D:/voicestudio/models/models--openbmb--VoxCPM2`). They were
+    missing on 2026-12-11 and were downloaded again (4.96 GB, `snapshot_download('openbmb/VoxCPM2',
+    cache_dir=r'D:\voicestudio\models')` with the voxcpm-accel python). Don't delete that folder in clean-ups.
+
 ## Voice, timing, mix
 
 1. **Narrator:** VoxCPM2 sounds far better than OmniVoice, and it runs accelerated (nano-vllm) on the laptop.

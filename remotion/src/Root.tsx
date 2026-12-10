@@ -5,6 +5,7 @@ import { HairViews } from "./compositions/HairViews";
 import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandStills";
 import { ThumbPhone } from "./compositions/ThumbPhone";
 import { ThumbNoSleep } from "./compositions/ThumbNoSleep";
+import { ThumbRecall } from "./compositions/ThumbRecall";
 import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
 import { PILOT_SECONDS, Pilot25D } from "./compositions/Pilot25D";
 import { DevCinematography } from "./compositions/DevCinematography";
@@ -93,6 +94,13 @@ export const RemotionRoot: React.FC = () => {
           width={1280}
           height={720}
           defaultProps={{ lines: ["+8 hours", "forever"], highlight: 0, expression: "shocked", clock: "3:00", fig: { x: 960, y: 590, s: 1.75 } }}
+        />
+        <Still
+          id="Thumb-RememberEverything"
+          component={ThumbRecall}
+          width={1280}
+          height={720}
+          defaultProps={{ lines: ["Can't", "forget"], highlight: 1, chip: "14 DAYS", expression: "panicked", fig: { x: 900, y: 640, s: 1.9 } }}
         />
       </Folder>
       <Folder name="Brand">
