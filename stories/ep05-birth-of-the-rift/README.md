@@ -1,6 +1,6 @@
 # EP05 "Birth of the Rift" (channel transition special)
 
-- **Script:** `script.md` (draft, not yet reviewed against `story-loop.md`). It was written as "EP04" in
+- **Script:** `script.md`, **v2** (2026-12-10), rewritten from the review below. Awaiting the user's approval. It was written as "EP04" in
   `rift-realms/brand/ep04_birth_of_the_rift_script.md`; it became **EP05** on 2026-12-10 because EP03's end card
   promises "what if you remembered everything" next, so `remember-everything` is EP04.
 - **What it does:** starts as a normal Pip episode ("What If Impossible Odds Happened Every Time?"), reality
@@ -41,3 +41,67 @@ tunnelling; flash memory stores charge by tunnelling); a 3-option vote.
 
 **Smaller notes:** Theo's cap is green, not mint (mint is Pip's scarf). Give Flint one spoken line on landing
 (multi-speaker voices are now supported) so he has a voice. Packaging: title option C spoils the twist; use A.
+
+## v2 (2026-12-10)
+
+- **Title:** "What If Everything Could Pass Through Walls?" (44 characters). It stays a stealth transition: the title
+  and thumbnail read as a normal Ripple Rules episode, and the Rift is the surprise.
+- **Length:** 112 lines, ~1,210 spoken words, ≈ 8:05 estimated, plus wordless holds (the split, the fight
+  flurry, the train) for ≈ 8:40.
+- **Speakers:** narrator, `pip` (2 lines), `npc_a` Theo (2), `npc_b` Mrs. Okafor (1), and a new `flint` (5).
+  Staging needs `"flint"` added to the speaker union in `engine/types.ts` and a voice profile in `voice.speakers`.
+- **Questions spoken in the story:** 3 (the wave, the dilemma, the report aside), plus the vote.
+
+### Loop map
+
+| Loop | Scene | Stakes (you, the risk, the clock) | Head fake (A → B) | Re-hook | Joined by |
+|---|---|---|---|---|---|
+| 0 | whole episode | "nothing stays where you put it, including *you*" | — | closes in Ch 7 | — |
+| 1 | kitchen | Theo's deposit, keys due by 10:00 | you reach for a mug → your hand goes through it | the keys fall through the floor | so you go down for them |
+| 2 | kitchen (rule) | the keys are gone | tunnelling is real but tiny → today it's one in a hundred | Mrs. Okafor has the keys | so you go downstairs |
+| 3 | stairs, street | you're running late | you lean to rest → you're in a stranger's living room | Theo runs to meet you, then the air cracks | because the rule is still rolling dice |
+| 4 | street (crack) | Theo pulled toward the tear | your ripple pulses as always → it shatters; the narrator breaks | eyes open in the tear | so something comes through |
+| 5 | street (split) | the claw reaches for Theo | you aren't a fighter → you hit the tear and split; Flint is born | Flint grins | so the fight starts |
+| 6 | street (fight) | Flint can't cut the shell | strikes fail → your maths makes swing 73 go *through* | the tear won't close | so someone must hold it |
+| 7 | street, station | half of you, and Theo's train | you keep yourself whole → you let Flint go; the realms are the rules you bent | — (Loop 0 closes) | — |
+
+### Plants and payoffs
+
+| Plant | Payoff |
+|---|---|
+| A wave hitting a wall splits: part bounces back, part goes through (Ch 2) | You hit the tear: Pip bounces back, Flint comes through (Ch 5) |
+| One in a hundred; things bounce "off, off, then through" (keys Ch 1, football Ch 3) | The pebble on the lamppost, and Flint's seventy-third swing (Ch 6) |
+| Theo's keys, the deposit, the ten o'clock train (Ch 1) | The keys reach Theo at 9:59, still smelling of soup (Ch 7) |
+| Mrs. Okafor's soup (Ch 3) | The keys "still smell of Mrs. Okafor's soup" (Ch 7) |
+| Glimpses through the tear: a floating city, a 3 a.m. citadel (Ch 4) | They are EP02's and EP03's rules; every bent rule "went somewhere" (Ch 7) |
+
+### Clock and continuity
+
+08:00 kitchen → keys fall → 08:10 Mrs. Okafor → 08:40 street → 09:15 Theo calls (the station is ten minutes away)
+→ 09:20 the crack; the HUD clock freezes during the crisis → 09:44 it restarts, Flint leaves → a ten-minute run
+→ 09:59 platform. Gentle touches never tunnel (only hits), which is why people can walk and nobody falls
+through floors ("everyone tiptoes"). Theo's cap is green.
+
+### Science and honesty notes
+
+- Tunnelling and wave splitting at a barrier (reflection and transmission): standard quantum mechanics;
+  Gamow (1928) explained alpha decay with it.
+- The Sun fuses protons by tunnelling through their mutual repulsion (Atkinson & Houtermans 1929); its core
+  (~15 million K) is far too cool to do it classically.
+- Flash memory writes and erases by pushing electrons through a thin oxide by tunnelling (Fowler–Nordheim).
+- A hand tunnelling through a table: order-of-magnitude estimates give about 1 in 10^(10^25), a number with
+  roughly 10^25 zeroes, about the number of atoms in a hand.
+- False vacuum decay: Coleman (1977); with current Higgs and top-quark masses our vacuum looks metastable with a
+  lifetime far longer than the universe's age (Andreassen, Frost & Schwartz 2018: ~10^139 years). Said aloud as
+  "where real physics stops": a real decay bubble would destroy everything at light speed, not open a portal.
+- Fiction, flagged in the report: the 1-in-100 odds, the portal, the realms, the monster and Flint.
+
+### Packaging
+
+- Title A (recommended): "What If Everything Could Pass Through Walls?"
+- Title B: "What If Walls Only Worked 99% of the Time?"
+- Thumbnail idea (ThumbPhone rules): Pip half through a brick wall, shocked, a violet-gold crack in the sky
+  behind; words "IT BROKE".
+- **EP04 tease:** EP04's end card currently promises "what if everyone could hear your thoughts". EP04 isn't
+  uploaded yet, so its last line should tease this episode instead ("…what if everything could pass through
+  walls?"), or EP05 breaks a promise.
