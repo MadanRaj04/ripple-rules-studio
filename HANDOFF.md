@@ -38,6 +38,10 @@ Status:
     446/446 anchors, 0 motion glitches, 0 3D sort cycles) and verified across 21 rendered QA stills.
   - Currently `voice.provider: "none"` for fast Studio review; multi-speaker VoxCPM2 profiles (`explainer`,
     `warm-guy`, `explainer-alt`, `british`) are pre-wired in `voice.speakers` for the voicing pass.
+- **Rift Realms (Flint) ported in (2026-12-10):** `remotion/src/rift/` is `D:/AI/What If/rift-realms-studio/src` copied
+  unchanged (brand, Flint rigs, Rift Blade, combat choreography, FX, 2.5D realm sets, scenes); `RiftRoot.tsx` mounts its
+  compositions under the "Rift" folder in Studio; its backgrounds are in `public/realms/`. Its fonts still load from Google
+  Fonts at render time (Cinzel is not bundled yet). Next: EP05 "Birth of the Rift" (`stories/ep05-birth-of-the-rift/`).
 - Every correction is listed in `references/lessons-learned.md`.
 
 ## Done

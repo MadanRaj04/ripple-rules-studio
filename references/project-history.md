@@ -159,6 +159,10 @@ not an episode.
 - **2026-12-06, EP02 thumbnail v2:** EP02's thumbnail had a poor CTR. It was redesigned for the phone feed
   (`Thumb-GravityOff24h-v2`, component `ThumbPhone`): Pip clinging to a lamppost, a bus, a house and sea
   water falling up into space, and "DON'T / LET GO". To be swapped on YouTube by the user (lessons-learned 83).
+- **2026-12-10, engine upgrade committed and Rift ported:** the engine upgrade (camera presets, hands and speech,
+  multi-speaker audio, diegetic UI, story linter) and EP04 "Remember Everything" staging were checked (preflight 5/5
+  on EP03 and EP04; EP03 stills match the final render) and committed. The Rift Realms brand kit came in; its
+  "Birth of the Rift" script became EP05; Flint's project was ported into `remotion/src/rift/`.
 - **2026-12-06, EP03 final render:** preflight PASS, rendered at 1080p, peak-limited and upscaled to 4K
   (`out/EP03-NoSleep-4K.mp4`); hook thumbnail `Thumb-NoSleep` ("+8 HOURS / FOREVER"). Next: the user's review and upload.
 - **2026-12-08, Engine Upgrade Phases 1–5:** upgraded cinematography (`cinematography.tsx` lens-space foreground

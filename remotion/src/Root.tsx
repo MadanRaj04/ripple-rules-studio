@@ -11,6 +11,7 @@ import { DevCharacterActing } from "./compositions/DevCharacterActing";
 import { DevAudioMix } from "./compositions/DevAudioMix";
 import { DevDiegeticUI } from "./compositions/DevDiegeticUI";
 import { DevStoryLoop } from "./compositions/DevStoryLoop";
+import { RiftCompositions } from "./rift/RiftRoot";
 
 /**
  * Composition registry.
@@ -107,6 +108,9 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="Dev-P3-AudioMix" component={DevAudioMix} durationInFrames={360} fps={30} width={1920} height={1080} />
         <Composition id="Dev-P4-DiegeticUI" component={DevDiegeticUI} durationInFrames={450} fps={30} width={1920} height={1080} />
         <Composition id="Dev-P5-StoryLoop" component={DevStoryLoop} durationInFrames={450} fps={30} width={1920} height={1080} />
+      </Folder>
+      <Folder name="Rift">
+        <RiftCompositions />
       </Folder>
     </>
   );
