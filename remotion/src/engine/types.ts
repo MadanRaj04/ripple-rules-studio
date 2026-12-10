@@ -477,6 +477,8 @@ export type Actor3Spec = {
   /** only on stage between these times */
   from?: At;
   until?: At;
+  /** one hand holds a point in the room (a pole, a rail, a door handle) by IK, between from and until */
+  hold?: { at: [number, number, number]; from?: At; until?: At };
 };
 export type Stage3dSpec = {
   /** a room builder in src/stage3d/rooms */
@@ -487,12 +489,16 @@ export type Stage3dSpec = {
   handheld?: number;
   /** recall tags: labels pinned to points in the room that snap on like a camera shutter (a memory being filed) */
   tags?: RecallTag[];
-  /** a burst of recall tags fanning out around a point, one after another (EP04 the fan effect) */
-  swarm?: { at: At; until?: At; x: number; y: number; z: number; count: number; texts: string[]; radius?: number; dur?: number; tone?: RecallTone }[];
+/** memories with nothing in the shot to point at: cards that pop on screen (not pinned to the room).
+   *  "burst": `count` cards (cycling the items) pop faster and faster over `dur` seconds, around the edges of the
+   *  frame; "list": a readout column, each item popping at its own `at` (a spoken word) */
+  pops?: RecallPops[];
   /** a playback frame over the shot (a memory replaying): corner brackets, PLAYBACK label, running timecode, scanlines */
   replay?: { at: At; until?: At; label: string; clock?: string }[];
 };
 export type RecallTone = "mint" | "amber" | "alarm";
+export type RecallPopItem = { text: string; sub?: string; tone?: RecallTone; at?: At };
+export type RecallPops = { at: At; until?: At; layout?: "burst" | "list"; items: RecallPopItem[]; count?: number; dur?: number; header?: string; side?: "left" | "right"; tone?: RecallTone };
 export type RecallTag = { at: At; until?: At; x: number; y: number; z: number; text: string; sub?: string; tone?: RecallTone };
 
 export type VoiceConfig = {

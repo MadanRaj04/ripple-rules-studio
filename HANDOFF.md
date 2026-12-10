@@ -41,7 +41,7 @@ Status:
 - **EP04 overhaul (2026-12-10, after the user's review):** five new EP04-only 3D sets (`boardroom`, `diner`,
   `apartment`, `train`, `lobby` + Route 14 bus; shared props in `stage3d/rooms/furniture.tsx`), per-scene staging
   in `src/episodes/remember-everything.stage.ts` (`aim()` cameras with DoF, cuts, rolls), 3D recall effects in
-  `src/stage3d/recall.tsx` (`tags`, `swarm`, `replay` on Stage3dSpec), hair that reads from every angle
+  `src/stage3d/recall.tsx` (`tags` on real objects, screen `pops` lists/bursts, `replay`; actor `hold` for poles), hair that reads from every angle
   (`Dev-HairViews` QA still). The end card now teases EP05 ("What if everything could pass through walls?"), and
   `"flint"` is a `SpeakerId`. Preflight 5/5. Not voiced yet. Lessons 90–96.
 - **Rift Realms (Flint) ported in (2026-12-10):** `remotion/src/rift/` is `D:/AI/What If/rift-realms-studio/src` copied

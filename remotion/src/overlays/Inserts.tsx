@@ -600,9 +600,14 @@ const Paper: React.FC<InsertProps> = ({ lt, t, title = "Employment contract", te
         {Array.from({ length: 5 }).map((_, i) => (
           <rect key={i} x={-300} y={-280 + i * 46} width={i % 2 ? 520 : 600} height={14} rx={5} fill="#CFC8BA" />
         ))}
-        <text x={0} y={30} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={62} fill="#1B1D24">
-          {text}
-        </text>
+        {(text.length > 18 && text.includes(" · ") ? text.split(" · ") : [text]).map((ln, i, all) => {
+          const fsz = Math.min(62, 600 / (ln.length * 0.6));
+          return (
+            <text key={i} x={0} y={30 + (i - (all.length - 1) / 2) * 74} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={fsz} fill="#1B1D24">
+              {ln}
+            </text>
+          );
+        })}
         <ellipse cx={0} cy={10} rx={330} ry={70} fill="none" stroke="#C0392B" strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray={`${circle} 1`} transform="rotate(-3)" />
         {Array.from({ length: 4 }).map((_, i) => (
           <rect key={i} x={-300} y={140 + i * 46} width={i % 2 ? 480 : 600} height={14} rx={5} fill="#CFC8BA" />

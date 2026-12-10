@@ -1,14 +1,15 @@
 import React from "react";
 import { fonts } from "../brand/fonts";
 import { resolveAt } from "../engine/timing";
-import type { RecallTag, RecallTone, Stage3dSpec, TimedScene } from "../engine/types";
+import type { RecallPopItem, RecallPops, RecallTag, RecallTone, Stage3dSpec, TimedScene } from "../engine/types";
 import type { Drawable } from "./stage";
 
 /**
  * TOTAL RECALL EFFECTS (EP04): what the rule looks like from inside your head.
  *  - tags:   a label pinned to a point in the room snaps on like a camera shutter: a white flash at the point,
  *            focus brackets closing on it, a leader line up to the label. It is drawn over the room (`over`).
- *  - swarm:  dozens of tags fanning out around one point, one after another (the fan effect's 47 answers).
+ *  - pops:   memories with nothing in the shot to point at: cards popping on screen, faster and faster (burst),
+ *            or a readout column filling in word by word (list). Tags only ever point at a real object.
  *  - replay: a playback frame over the whole shot (a memory replaying): brackets, label, timecode, scanlines.
  */
 const TONE: Record<RecallTone, { line: string; fill: string; text: string }> = {
@@ -66,29 +67,125 @@ export const recallOver = (s3: Stage3dSpec, timing: TimedScene, t: number): Draw
     if (t < a || t > b) return;
     out.push(tagBill(tag, [a, b], t, 1, tag.x > 0 && i % 2 ? -1 : 1, `rt${i}`));
   });
-  (s3.swarm ?? []).forEach((sw, j) => {
-    const a = resolveAt(sw.at, timing);
-    const b = sw.until !== undefined ? resolveAt(sw.until, timing) : timing.seconds;
+  return out;
+};
+
+/* ---------------------------------------------------------------- pops (screen space, 1920 x 1080) */
+const FS = 28;
+const cardSize = (it: RecallPopItem, fs: number) => {
+  const w = Math.max(it.text.length * fs * 0.64, (it.sub ?? "").length * fs * 0.72 * 0.64) + fs * 1.4;
+  return { w, h: it.sub ? fs * 2.25 : fs * 1.55 };
+};
+const backOut = (x: number) => {
+  const c = 1.9;
+  return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
+};
+/** one card: pops in (overshoot, flash), fades with age when the screen fills */
+const Card: React.FC<{ it: RecallPopItem; x: number; y: number; lt: number; out: number; dim: number; rot: number; tone: RecallTone; fs?: number }> = ({ it, x, y, lt, out, dim, rot, tone, fs = FS }) => {
+  const k = clamp(lt / 0.16, 0, 1);
+  if (k <= 0 || out <= 0) return null;
+  const { w, h } = cardSize(it, fs);
+  const T = TONE[it.tone ?? tone];
+  const sc = 0.35 + 0.65 * backOut(k);
+  const flash = clamp(1 - lt / 0.2, 0, 1);
+  return (
+    <g opacity={Math.min(1, k * 2) * out * dim} transform={`translate(${x + w / 2} ${y + h / 2}) rotate(${rot}) scale(${sc}) translate(${-w / 2} ${-h / 2})`}>
+      <rect x={3} y={5} width={w} height={h} rx={fs * 0.28} fill="#000" opacity={0.28} />
+      <rect width={w} height={h} rx={fs * 0.28} fill={T.fill} stroke={T.line} strokeWidth={2.2} />
+      <rect x={0} y={0} width={fs * 0.32} height={h} rx={fs * 0.16} fill={T.line} />
+      <text x={fs * 0.75} y={fs * 1.08} fontFamily={fonts.display} fontWeight={700} fontSize={fs} fill={T.text} letterSpacing={0.6}>{it.text}</text>
+      {it.sub ? <text x={fs * 0.75} y={fs * 1.92} fontFamily={fonts.display} fontWeight={500} fontSize={fs * 0.72} fill={T.line}>{it.sub}</text> : null}
+      {flash > 0 ? <rect width={w} height={h} rx={fs * 0.28} fill="#FFFFFF" opacity={0.85 * flash} /> : null}
+    </g>
+  );
+};
+// burst layout: each card takes the first free spot (shuffled) clear of the HUD (top left), the chapter label
+// (top right), the captions (bottom) and the middle of the frame (the face), never overlapping another card; when
+// the edges are full the rest pile onto the middle (the overload)
+type Rect = { x: number; y: number; w: number; h: number };
+const hit = (p: Rect, q: Rect, m = 10) => p.x < q.x + q.w + m && q.x < p.x + p.w + m && p.y < q.y + q.h + m && q.y < p.y + p.h + m;
+const BLOCK: Rect[] = [{ x: 0, y: 0, w: 600, h: 215 }, { x: 1360, y: 0, w: 560, h: 115 }];
+const MID: Rect = { x: 720, y: 190, w: 480, h: 620 };
+const layoutCache = new Map<string, Rect[]>();
+const burstLayout = (sizes: { w: number; h: number }[], seed: number): Rect[] => {
+  const key = seed + ":" + sizes.map((z) => Math.round(z.w)).join(",");
+  const hitC = layoutCache.get(key);
+  if (hitC) return hitC;
+  const cand: [number, number, number][] = [];
+  for (let y = 140; y <= 760; y += 46) for (let x = 30; x <= 1880; x += 40) cand.push([x, y, rnd(x * 0.37 + y * 1.71, seed)]);
+  cand.sort((p, q) => p[2] - q[2]);
+  const placed: Rect[] = [];
+  for (const sz of sizes) {
+    let got: Rect | null = null;
+    for (const phase of [0, 1, 2]) {
+      for (const [x, y] of cand) {
+        const r = { x, y, w: sz.w, h: sz.h };
+        if (x + sz.w > 1890 || y + sz.h > 800) continue;
+        if (BLOCK.some((b) => hit(r, b, 0))) continue;
+        if (phase === 0 && hit(r, MID, 0)) continue;
+        if (phase < 2 && placed.some((p) => hit(r, p))) continue;
+        got = r;
+        break;
+      }
+      if (got) break;
+    }
+    placed.push(got ?? { x: 760, y: 400, w: sz.w, h: sz.h });
+  }
+  layoutCache.set(key, placed);
+  return placed;
+};
+
+const popsWindow = (p: RecallPops, timing: TimedScene) => [resolveAt(p.at, timing), p.until !== undefined ? resolveAt(p.until, timing) : timing.seconds] as const;
+
+export const RecallPopsLayer: React.FC<{ s3: Stage3dSpec; timing: TimedScene; t: number }> = ({ s3, timing, t }) => {
+  const nodes: React.ReactNode[] = [];
+  (s3.pops ?? []).forEach((p, j) => {
+    const [a, b] = popsWindow(p, timing);
     if (t < a || t > b) return;
-    const r = sw.radius ?? 260;
-    const dur = sw.dur ?? Math.min(2.6, (b - a) * 0.6);
-    for (let i = 0; i < sw.count; i++) {
-      const start = a + (i / sw.count) * dur;
-      if (t < start) continue;
-      const ang = rnd(i + j * 50, 1) * Math.PI * 2;
-      const rr = r * (0.35 + 0.65 * rnd(i + j * 50, 2));
-      const tag: RecallTag = {
-        at: 0,
-        x: sw.x + Math.cos(ang) * rr,
-        y: sw.y + Math.sin(ang) * rr * 0.65 + 30,
-        z: sw.z + (rnd(i + j * 50, 3) - 0.5) * r * 0.8,
-        text: sw.texts[i % sw.texts.length],
-        tone: sw.tone ?? (i % 5 === 4 ? "alarm" : i % 3 === 2 ? "amber" : "mint"),
-      };
-      out.push(tagBill(tag, [start, b], t, 0.72, Math.cos(ang) >= 0 ? 1 : -1, `sw${j}_${i}`));
+    const out = clamp((b - t) / 0.3, 0, 1);
+    const tone = p.tone ?? "mint";
+    if ((p.layout ?? "burst") === "list") {
+      // a readout column: header, then each item on its word
+      const fs = 34;
+      const left = p.side !== "right";
+      const widths = p.items.map((it) => cardSize(it, fs).w);
+      const colW = Math.max(...widths, (p.header ?? "").length * 15 + 40);
+      const x0 = left ? 70 : 1850 - colW;
+      let y = 250;
+      if (p.header) {
+        nodes.push(
+          <g key={`ph${j}`} opacity={clamp((t - a) / 0.25, 0, 1) * out}>
+            <rect x={x0} y={y - 24} width={p.header.length * 16.5 + 28} height={34} rx={6} fill={TONE[tone].line} />
+            <text x={x0 + 14} y={y} fontFamily={fonts.display} fontWeight={700} fontSize={20} letterSpacing={4} fill="#0E1628">{p.header}</text>
+          </g>,
+        );
+        y += 26;
+      }
+      p.items.forEach((it, i) => {
+        const at = it.at !== undefined ? resolveAt(it.at, timing) : a + i * 0.35;
+        const { h } = cardSize(it, fs);
+        nodes.push(<Card key={`pl${j}_${i}`} it={it} x={left ? x0 : x0 + colW - widths[i]} y={y} lt={t - at} out={out} dim={1} rot={0} tone={tone} fs={fs} />);
+        y += h + 14;
+      });
+      return;
+    }
+    // burst: faster and faster (gap shrinks as the pile grows)
+    const n = p.count ?? p.items.length;
+    const dur = p.dur ?? Math.min(3, (b - a) * 0.7);
+    const spots = burstLayout(Array.from({ length: n }, (_, i) => cardSize(p.items[i % p.items.length], FS)), j * 13 + n);
+    for (let i = 0; i < n; i++) {
+      const it = p.items[i % p.items.length];
+      const at = it.at !== undefined && n === p.items.length ? resolveAt(it.at, timing) : a + dur * Math.pow(i / Math.max(1, n), 0.62);
+      if (t < at) continue;
+      const slot = spots[i];
+      // older cards dim a little as newer ones pile on
+      const newer = Math.max(0, Math.min(n, Math.floor(((t - a) / dur) ** (1 / 0.62) * n)) - i);
+      const dim = 1 - 0.38 * clamp(newer / 18, 0, 1);
+      nodes.push(<Card key={`pb${j}_${i}`} it={it} x={slot.x} y={slot.y} lt={t - at} out={out} dim={dim} rot={(rnd(i + j * 31, 11) - 0.5) * 7} tone={it.tone ?? (p.tone ?? (i % 5 === 4 ? "alarm" : i % 3 === 2 ? "amber" : "mint"))} />);
     }
   });
-  return out;
+  if (!nodes.length) return null;
+  return <g style={{ pointerEvents: "none" }}>{nodes}</g>;
 };
 
 /** the playback frame (screen space, 1920 x 1080) */

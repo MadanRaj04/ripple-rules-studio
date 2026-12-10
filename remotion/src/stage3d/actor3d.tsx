@@ -58,6 +58,8 @@ export type Actor3 = {
   /** both hands hold a bar in front of the body (a mower's or a pram's handle): `f` ahead of the hip, `y` above
    *  the ground, hands `w` apart. The arms reach for it by IK, whatever the pose or the walk swing. */
   grip?: { f: number; y: number; w: number };
+  /** one hand on a world point (a pole, a rail), blended in by k */
+  hold?: { p: V3; k: number };
 };
 
 /** the seated pose on the 3D stage: a slight forward lean, thighs sloping gently down to the knee (a person
@@ -222,6 +224,14 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
         const q = ik2(side > 0 ? pts.shF : pts.shB, target, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
         if (side > 0) { pts.elF = q.elbow; pts.haF = q.hand; } else { pts.elB = q.elbow; pts.haB = q.hand; }
       }
+    }
+    // one hand holding a point in the room: the hand on that side reaches it
+    if (a.hold) {
+      const T = a.hold.p;
+      const side = dot(r, sub(T, [x, 0, z])) * near >= 0 ? 1 : -1;
+      const q = ik2(side > 0 ? pts.shF : pts.shB, T, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
+      if (side > 0) { pts.elF = lerp3(pts.elF, q.elbow, a.hold.k); pts.haF = lerp3(pts.haF, q.hand, a.hold.k); }
+      else { pts.elB = lerp3(pts.elB, q.elbow, a.hold.k); pts.haB = lerp3(pts.haB, q.hand, a.hold.k); }
     }
     // lying back: the whole skeleton turns about the hip on the body's left-right axis (up tips to -forward)
     if (tilt) {

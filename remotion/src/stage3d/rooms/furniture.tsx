@@ -1,3 +1,4 @@
+import { mix } from "../../brand/color";
 import type { Basis, Drawable, Item, V3 } from "../stage";
 import { box, drawOne, lit, project, quad } from "../stage";
 import { item, rnd } from "./kit";
@@ -71,16 +72,45 @@ export const laptop = (cx: number, y: number, cz: number, faces: Dir, off: boole
 };
 
 /** a mug at (x, y top of surface, z); `note` sticks a yellow sticky note on the side facing `noteFaces` */
-export const mug = (x: number, y: number, z: number, col: string, note?: Dir): Item => {
-  // the body with coffee in it, and a handle on the +x side
-  const draw: Drawable[] = [...box([x - 15, y, z - 15], [x + 15, y + 30, z + 15], col, { top: "#5A3A26" }), ...box([x + 15, y + 8, z - 3], [x + 24, y + 24, z + 3], col)];
-  if (note) {
-    const d = DV[note];
-    const c: V3 = [x + d[0] * 15.8, y + 15, z + d[2] * 15.8];
-    const s: V3 = [d[2], 0, d[0]];
-    draw.push(quad([c[0] - s[0] * 12, c[1] - 9, c[2] - s[2] * 12], [c[0] + s[0] * 12, c[1] - 9, c[2] + s[2] * 12], [c[0] + s[0] * 12, c[1] + 9, c[2] + s[2] * 12], [c[0] - s[0] * 12, c[1] + 9, c[2] - s[2] * 12], "#FFE066", { normal: d }));
+export const mug = (x: number, y: number, z: number, col: string, note?: Dir): Item[] => {
+  // a round body (16 facets, lit), a rim with coffee inside, a looped handle on the side away from the note
+  const R = 14;
+  const N = 16;
+  const Hh = 32;
+  const draw: Drawable[] = [];
+  const ring = (r: number, yy: number) => Array.from({ length: N }, (_, i) => [x + Math.cos((i / N) * Math.PI * 2) * r, yy, z + Math.sin((i / N) * Math.PI * 2) * r] as V3);
+  const lo = ring(R, y);
+  const hi = ring(R, y + Hh);
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N;
+    const a = ((i + 0.5) / N) * Math.PI * 2;
+    const n: V3 = [Math.cos(a), 0, Math.sin(a)];
+    draw.push({ kind: "poly", pts: [lo[i], lo[j], hi[j], hi[i]], fill: lit(col, n), normal: n });
   }
-  return item([x, y + 15, z], draw, { bounds: [[x - 17, y, z - 17], [x + 17, y + 31, z + 17]] });
+  draw.push({ kind: "poly", pts: hi, fill: mix(col, "#FFFFFF", 0.15), normal: [0, 1, 0] });
+  draw.push({ kind: "poly", pts: ring(R - 2.5, y + Hh - 3), fill: "#4A2E1E", normal: [0, 1, 0] });
+  const hd = note ? DV[note] : ([1, 0, 0] as V3);
+  // the handle at a right angle to the note, so both read from the note side
+  const hs: V3 = note ? [-hd[2], 0, hd[0]] : [1, 0, 0];
+  const H = (o: number, yy: number): V3 => [x + hs[0] * o, y + yy, z + hs[2] * o];
+  const loop = [H(R - 1, 25), H(R + 7, 25), H(R + 10, 17), H(R + 7, 9), H(R - 1, 9)];
+  // the handle is its own item, so the sort puts it behind or in front of the body
+  const handle: Drawable[] = [];
+  for (let i = 0; i < loop.length - 1; i++) handle.push({ kind: "line", a: loop[i], b: loop[i + 1], stroke: lit(col, hs), width: 4.5 });
+  if (note) {
+    const d = hd;
+    const c: V3 = [x + d[0] * (R + 0.8), y + 16, z + d[2] * (R + 0.8)];
+    const s: V3 = [d[2], 0, d[0]];
+    draw.push(quad([c[0] - s[0] * 10, c[1] - 9, c[2] - s[2] * 10], [c[0] + s[0] * 10, c[1] - 9, c[2] + s[2] * 10], [c[0] + s[0] * 10, c[1] + 9, c[2] + s[2] * 10], [c[0] - s[0] * 10, c[1] + 9, c[2] - s[2] * 10], "#FFE066", { normal: d }));
+    draw.push({ kind: "line", a: [c[0] - s[0] * 6, c[1] + 3, c[2] - s[2] * 6], b: [c[0] + s[0] * 6, c[1] + 3, c[2] + s[2] * 6], stroke: "#8A7A3A", width: 1.2, opacity: 0.8 });
+    draw.push({ kind: "line", a: [c[0] - s[0] * 6, c[1] - 1, c[2] - s[2] * 6], b: [c[0] + s[0] * 3, c[1] - 1, c[2] + s[2] * 3], stroke: "#8A7A3A", width: 1.2, opacity: 0.8 });
+  }
+  const hx = [x + hs[0] * (R - 1), x + hs[0] * (R + 11)];
+  const hz = [z + hs[2] * (R - 1), z + hs[2] * (R + 11)];
+  return [
+    item([x, y + 16, z], draw, { bounds: [[x - R - 1, y, z - R - 1], [x + R + 1, y + Hh + 1, z + R + 1]] }),
+    item([x + hs[0] * (R + 5), y + 17, z + hs[2] * (R + 5)], handle, { bounds: [[Math.min(...hx), y + 8, Math.min(...hz) - 3], [Math.max(...hx), y + 26, Math.max(...hz) + 3]] }),
+  ];
 };
 
 /** a potted plant: pot solid plus a leafy billboard */

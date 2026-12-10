@@ -458,10 +458,9 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     file stays readable. Aim cameras with `aim(at, from, to)`: it computes yaw/pitch, pushes face shots back to
     ≥450 units, widens the lens until a head fits (~290 px medium, ~380 px with `cu`), and sets DoF focus to the
     target when `focus` is given.
-93. **Effects are 3D, not pasted inserts.** Recall tags (`tags`), tag swarms (`swarm`) and the playback frame
-    (`replay`) live in `stage3d/recall.tsx`: flash, closing focus brackets, leader line and label pinned to the
-    object in the world. A full-screen diagram must end before a swarm beat (EP04 fan_board ends at
-    "forty-seven" so the 47-tag jam plays in 3D).
+93. **Effects are 3D, not pasted inserts.** Recall tags (`tags`) and the playback frame (`replay`) live in
+    `stage3d/recall.tsx`: flash, closing focus brackets, leader line and label pinned to the object in the world.
+    A full-screen diagram must end before a pops beat (EP04 fan_board ends at "forty-seven").
 94. **Cut, don't slide, when an actor relocates between shots.** A key 0.04 s before the jump holding the old
     position, then the new position on the cut, plus a held yaw before each turn; otherwise actors moonwalk
     or spin across the frame.
@@ -469,6 +468,25 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     and anchors stop breaking.
 96. **The end card teases the next episode in production** (EP04 → "What if everything could pass through
     walls?"). Flint is a `SpeakerId` (`"flint"`) for Ripple & Rift crossovers from EP05.
+
+### EP04 second review (2026-12-11)
+
+97. **A pointer must point at a real object in the shot.** Tags floating at a head, a black screen or empty air read
+    as clutter. If nothing in the shot is the memory, use `pops` instead (screen-space cards, `stage3d.pops`):
+    `layout: "list"` fills a readout column on the spoken words; `"burst"` pops cards faster and faster
+    (gap shrinks as the pile grows), each card in a free spot that never overlaps another, clear of the HUD, the
+    chapter label, the captions and the face, until the edges fill and the overload piles onto the middle.
+    Every card in a burst is unique text (no repeats).
+98. **Text must fit its card or sheet.** Card width comes from the text length (0.64 em per glyph + padding); the
+    paper insert splits a long line at " · " and shrinks each line to fit the sheet.
+99. **Props must read as what they are.** A mug is a 16-facet cylinder with coffee and a handle (its own item so
+    the sort puts it in front or behind; at right angles to a sticky note so both show). A receipt lies well inside
+    the counter edge, with the coffee beside it; actors who would show through a top-down prop shot leave first
+    (`until`).
+100. **No shots from outside a rainy window.** Rain between the lens and the glass reads as rain indoors; shoot
+    the window from inside, with the rain beyond the glass.
+101. **Standing passengers hold something.** `hold: { at: [x, y, z], from?, until? }` on an actor puts the
+    nearer hand on a world point by IK (poles at shoulder height); stand them beside the pole, not mid-aisle.
 
 ## Voice, timing, mix
 

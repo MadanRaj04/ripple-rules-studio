@@ -68,7 +68,9 @@ const analyse = (si, t) => {
   const items = [
     ...built.items,
     ...actors.map((a) => {
-      const it = E.actorItem({ ...a, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: E.resolveAt(at, sc) })) }, t);
+      const h = a.hold;
+      const hold = h && t >= (h.from !== undefined ? E.resolveAt(h.from, sc) : -Infinity) && t < (h.until !== undefined ? E.resolveAt(h.until, sc) : Infinity) ? { p: h.at, k: 1 } : undefined;
+      const it = E.actorItem({ ...a, hold, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: E.resolveAt(at, sc) })) }, t);
       it.name = a.id;
       return it;
     }),

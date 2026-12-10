@@ -90,8 +90,10 @@ export const diner: Room = (o, t, u) => {
   for (const x of [-200, 40, 280, 520]) items.push(item([x, 70, 1000], [...box([x - 6, 0, 994], [x + 6, 120, 1006], "#3A3A3E"), ...box([x - 32, 120, 968], [x + 32, 136, 1032], ink("#2F6E62"), { top: ink("#3E8A7C") })]));
   if (num(o, "receipt", 0) > 0) {
     // a till receipt, printed lines and a total
-    const lines: Drawable[] = [0, 1, 2, 3, 4].map((r) => ({ kind: "line", a: [416, 211.2, 1059 + r * 3.6], b: [r === 4 ? 452 : 436 + (r % 2) * 10, 211.2, 1059 + r * 3.6], stroke: "#4A4F58", width: r === 4 ? 2.2 : 1.4, opacity: 0.85 }));
-    items.push(item([440, 211, 1067], [quad([410, 210.8, 1054], [470, 210.8, 1054], [470, 210.8, 1080], [410, 210.8, 1080], "#FFFDF7"), ...lines], { bounds: [[408, 210, 1052], [472, 212, 1082]] }));
+    const lines: Drawable[] = [0, 1, 2, 3, 4].map((r) => ({ kind: "line", a: [426, 211.2, 1080 + r * 4], b: [r === 4 ? 462 : 446 + (r % 2) * 10, 211.2, 1080 + r * 4], stroke: "#4A4F58", width: r === 4 ? 2.2 : 1.4, opacity: 0.85 }));
+    items.push(item([450, 211, 1090], [quad([420, 210.8, 1074], [480, 210.8, 1074], [480, 210.8, 1104], [420, 210.8, 1104], "#FFFDF7", { normal: [0, 1, 0] }), ...lines], { bounds: [[418, 210, 1072], [482, 212, 1106]] }));
+    // your black coffee, to go
+    items.push(item([520, 235, 1090], [...box([508, 210, 1078], [532, 254, 1102], "#F4EFE6", { top: "#2B2F36" }), ...box([506, 226, 1076], [534, 240, 1104], "#8A6142")], { bounds: [[506, 210, 1076], [534, 256, 1104]] }));
   }
   // the window tables
   const TOP = 150;
@@ -102,8 +104,8 @@ export const diner: Room = (o, t, u) => {
   items.push(table(260, 440, 380, 540, TOP, ink("#C9B48E"), "#2B2F36", ink("#E6D6B4"), 70));
   items.push(...chair(190, 460, "+x", ink("#2F6E62"), 250));
   items.push(...chair(510, 460, "-x", ink("#2F6E62"), 250));
-  if (num(o, "mugs", 0) > 0) items.push(mug(-600, TOP, 800, "#F4EFE6"));
-  if (num(o, "theoMug", num(o, "mugs", 0)) > 0) items.push(mug(-500, TOP, 840, "#F4EFE6"));
+  if (num(o, "mugs", 0) > 0) items.push(...mug(-600, TOP, 800, "#F4EFE6"));
+  if (num(o, "theoMug", num(o, "mugs", 0)) > 0) items.push(...mug(-500, TOP, 840, "#F4EFE6"));
   items.push(pendant(-550, 820, H, 140, ink("#2F6E62", 0.1)));
   items.push(pendant(350, 460, H, 140, ink("#2F6E62", 0.1)));
   items.push(...plant(W - 90, 160, ink("#8A6142"), 280));

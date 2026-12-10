@@ -122,6 +122,8 @@ Sets are EP04's own, none reused from EP03. The staging sits in `remotion/src/ep
 | `apartment` | flat_curtains, raw_replay (rainy-Saturday flashback + playback frame), realisation, morning_after |
 | `lobby` | bus_run (Route 14 bus, Theo rides away) |
 
-Effects: 3D recall tags on every filed detail (14.6% margin, receipt, email Apr 12, Route 14, wristband,
-radio), swarms for the train (22) and the Q3 jam (47), the PLAYBACK frame during replays. End card teases EP05,
+Effects: 3D recall tags only on real objects (receipt, sticky note on the mug, radio, wristband, chair, binder,
+photo); everything else is screen `pops`: readout lists (page 38, the email, Route 14, the evidence) and
+accelerating bursts (the receipts, the train's 22 details, the 47 Q3 figures, the dissolve on Day 15); the
+PLAYBACK frame during replays. End card teases EP05,
 "What if everything could pass through walls?". Preflight passes 5/5. It is not voiced yet (`provider: "none"`).

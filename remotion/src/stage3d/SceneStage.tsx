@@ -7,7 +7,7 @@ import { actorItem, type Actor3 } from "./actor3d";
 import { ROOMS } from "./rooms";
 import type { RoomOpts } from "./rooms/kit";
 import { Stage, basis, project, track, type Cam3 } from "./stage";
-import { recallOver, ReplayFrame } from "./recall";
+import { recallOver, ReplayFrame, RecallPopsLayer } from "./recall";
 
 /**
  * A 3D episode scene (`scene.stage3d`): the room, the keyed camera and the 3D-rigged actors, all timed by the
@@ -90,6 +90,14 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
         bedY: a.bedY,
         ground: a.ground,
         headOnly: a.headOnly,
+        hold: a.hold
+          ? (() => {
+              const h0 = a.hold.from !== undefined ? resolveAt(a.hold.from, timing) : -Infinity;
+              const h1 = a.hold.until !== undefined ? resolveAt(a.hold.until, timing) : Infinity;
+              const k = Math.max(0, Math.min(1, Math.min((t - h0) / 0.25, (h1 - t) / 0.25)));
+              return k > 0 ? { p: a.hold.at, k } : undefined;
+            })()
+          : undefined,
         speaking: sp.mouth,
         headNod: sp.headNod,
         keys: resolvedKeys,
@@ -119,6 +127,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
     <>
       {built.glow?.(B)}
       <ReplayFrame s3={s3} timing={timing} t={t} />
+      <RecallPopsLayer s3={s3} timing={timing} t={t} />
     </>
   );
   return <Stage cam={cam} backdrop={backdrop} under={built.under} items={items} over={over} dof={dof} overlay={overlay} fog={built.fog} />;

@@ -73,8 +73,8 @@ const riders = (seed: number): Actor3Spec[] => {
   const seats: [number, number][] = [[-1, 900], [-1, 1180], [-1, 1700], [-1, 2400], [-1, 2900], [1, 1000], [1, 1500], [1, 1820], [1, 2550], [1, 3100]];
   seats.forEach(([s, z], i) => out.push({ ...seated(`r${seed}_${i}`, TRAIN_LOOKS[(i + seed) % TRAIN_LOOKS.length], s * 200, z, s > 0 ? -90 : 90, seed + i, i % 3 ? "tired" : "neutral"), seatY: 92 }));
   // standing riders in the aisle further down the car
-  ([[40, 1900], [-50, 2300], [30, 2750]] as [number, number][]).forEach(([x, z], i) =>
-    out.push({ id: `st${seed}_${i}`, look: TRAIN_LOOKS[(i + seed + 3) % TRAIN_LOOKS.length], seed: seed + 20 + i, keys: [{ at: 0, x, z, yaw: i % 2 ? 160 : -170, pose: i % 2 ? "holdOn" : "stand", expr: "tired", motion: "idle" }] }),
+  ([[1, 2100], [-1, 2100], [1, 2800]] as [number, number][]).forEach(([x, z], i) =>
+    out.push({ id: `st${seed}_${i}`, look: TRAIN_LOOKS[(i + seed + 3) % TRAIN_LOOKS.length], seed: seed + 20 + i, hold: { at: [x > 0 ? 130 : -130, 250, z] }, keys: [{ at: 0, x: x > 0 ? 75 : -75, z: z - 40, yaw: x > 0 ? -150 : 150, pose: "stand", expr: "tired", motion: "idle" }] }),
   );
   return out;
 };
@@ -141,10 +141,19 @@ export const STAGE: Record<string, Stage> = {
         aim("L3", [780, 470, 250], [-100, 150, 880], { fov: 50, cut: true }),
         aim("end", [740, 540, 300], [-100, 150, 880], { fov: 52, ease: "out" }),
       ],
-      tags: [
-        { at: "L2:Fourteen", until: "L3", x: 880, y: 430, z: 930, text: "14.6% MARGIN", sub: "PAGE 38 · TABLE 2", tone: "mint" },
-        { at: "L2:October", until: "L3", x: 880, y: 330, z: 760, text: "CAP · OCTOBER", tone: "mint" },
-        { at: "L2:typo", until: "L3", x: 880, y: 250, z: 1000, text: "FOOTNOTE 4 · TYPO", sub: "SHIPPING CODE 7Z1", tone: "amber" },
+      pops: [
+        {
+          at: "L2:Fourteen-0.3",
+          until: "L3",
+          layout: "list",
+          header: "PAGE 38 · RECALLED",
+          side: "left",
+          items: [
+            { at: "L2:Fourteen", text: "14.6% MARGIN", sub: "TABLE 2" },
+            { at: "L2:October", text: "CAP · OCTOBER" },
+            { at: "L2:typo", text: "FOOTNOTE 4 · TYPO", sub: "SHIPPING CODE 7Z1", tone: "amber" },
+          ],
+        },
       ],
       actors: [
         {
@@ -207,13 +216,13 @@ export const STAGE: Record<string, Stage> = {
         aim(0, [-160, 360, 1270], [420, 300, 990], { fov: 46, focus: 1, blur: 4 }),
         aim("L0.end", [-120, 355, 1265], [420, 300, 990], { fov: 42, ease: "out", focus: 1, blur: 4 }),
         // the receipt on the counter: fourteen digits filed
-        aim("L1", [370, 300, 950], [440, 212, 1066], { fov: 32, cut: true, focus: 1, blur: 7 }),
-        aim("end", [380, 290, 960], [440, 212, 1066], { fov: 26, ease: "in", focus: 1, blur: 8 }),
+        aim("L1", [600, 330, 960], [460, 212, 1090], { fov: 34, cut: true, focus: 1, blur: 7 }),
+        aim("end", [590, 320, 975], [460, 212, 1090], { fov: 28, ease: "in", focus: 1, blur: 8 }),
       ],
-      tags: [{ at: "L1:Fourteen", x: 440, y: 212, z: 1066, text: "RECEIPT #4902-8814-7731", sub: "FILED 12:41:06", tone: "mint" }],
+      tags: [{ at: "L1:Fourteen", x: 450, y: 212, z: 1090, text: "RECEIPT #4902-8814-7731", sub: "FILED 12:41:06", tone: "mint" }],
       actors: [
         { id: "pip", look: "pip", keys: [{ at: 0, x: 400, z: 960, yaw: 0, pose: "stand", expr: "happy", motion: "idle" }, { at: "L1", expr: "awe" }] },
-        { id: "barista", look: "neighbor", seed: 7, keys: [{ at: 0, x: 470, z: 1215, yaw: 180, pose: "reachForward", expr: "happy", motion: "idle" }] },
+        { id: "barista", look: "neighbor", seed: 7, until: "L1", keys: [{ at: 0, x: 470, z: 1215, yaw: 180, pose: "reachForward", expr: "happy", motion: "idle" }] },
         seated("c1", "jogger", 190, 460, 90, 12, "happy"),
         seated("c2", "office", 510, 460, -90, 13),
       ],
@@ -242,19 +251,8 @@ export const STAGE: Record<string, Stage> = {
         aim("L5", [-1110, 330, 260], [-1120, 318, 740], { fov: 40, cut: true, focus: 340, blur: 6 }),
         aim("end", [-1110, 328, 300], [-1120, 318, 740], { fov: 34, ease: "in", focus: 240, blur: 7 }),
       ],
-      tags: [{ at: "L2:April", until: "L3", x: -1100, y: 400, z: 740, text: "EMAIL · APR 12 · 2:14 PM", sub: "PARAGRAPH 3 · \"WE WON'T ABSORB IT\"", tone: "amber" }],
-      swarm: [
-        {
-          at: "L5:receipts-0.4",
-          x: -1120,
-          y: 330,
-          z: 740,
-          count: 12,
-          radius: 230,
-          dur: 1.6,
-          tone: "amber",
-          texts: ["MEMO · MAR 3", "CALL · 9:12 AM", "\"I NEVER SAID THAT\"", "EMAIL · APR 12", "LUNCH ORDER · TUE", "SLACK · 4:51 PM", "\"BY FRIDAY\"", "RECEIPT · $4.20"],
-        },
+      pops: [{ at: "L2:April", until: "L3", layout: "list", side: "right", header: "RECALLED", tone: "amber", items: [{ text: "EMAIL · APR 12 · 2:14 PM", sub: "PARAGRAPH 3 · \"WE WON'T ABSORB IT\"" }] },
+        { at: "L5:receipts-0.4", dur: 1.6, tone: "amber", items: [{ text: "MEMO · MAR 3" }, { text: "CALL · 9:12 AM" }, { text: "\"I NEVER SAID THAT\"" }, { text: "EMAIL · APR 12" }, { text: "LUNCH ORDER · TUE" }, { text: "SLACK · 4:51 PM" }, { text: "\"BY FRIDAY\"" }, { text: "RECEIPT · $4.20" }, { text: "MINUTES · FEB 9" }, { text: "\"WE AGREED ON 12%\"" }, { text: "TEXT · 11:58 PM" }, { text: "VOICEMAIL · 0:41" }] },
       ],
       actors: [
         {
@@ -300,13 +298,13 @@ export const STAGE: Record<string, Stage> = {
       room: "diner",
       cam: [
         // from the street, through the rain on the glass, pushing in
-        aim(0, [-1500, 340, 300], [-550, 250, 820], { fov: 40, focus: 1, blur: 3 }),
-        aim("L0.end", [-1250, 330, 420], [-550, 250, 820], { fov: 38, ease: "inOut", focus: 1, blur: 3 }),
+        aim(0, [320, 390, 180], [-560, 230, 830], { fov: 46 }),
+        aim("L0.end", [160, 370, 300], [-560, 230, 830], { fov: 42, ease: "inOut", focus: 1, blur: 3 }),
         // Theo, from your side of the table
         aim("L1", ON_THEO, THEO_HEAD_SEATED, { fov: 38, cut: true, focus: 1, blur: 6 }),
         aim("end", ON_THEO, THEO_HEAD_SEATED, { fov: 34, ease: "out", focus: 1, blur: 6 }),
       ],
-      tags: [{ at: "L1:eight-fifty-five", x: -700, y: 330, z: 840, text: "ROUTE 14 · 8:55 AM", sub: "PASSES YOUR LOBBY", tone: "mint" }],
+      pops: [{ at: "L1:eight-fifty-five", layout: "list", side: "right", header: "FILED", items: [{ text: "ROUTE 14 · 8:55 AM", sub: "PASSES YOUR LOBBY" }] }],
       actors: [
         pipSeated(),
         { id: "theo", look: "theo", seatY: 86, keys: [{ at: 0, ...THEO_SEAT, pose: "sit", expr: "happy", motion: "idle", speak: false }, { at: "L1", speak: true }, { at: "L1.end", speak: false }] },
@@ -329,10 +327,10 @@ export const STAGE: Record<string, Stage> = {
         aim("L1", ON_PIP, PIP_HEAD_SEATED, { fov: 36, cut: true, focus: 1, blur: 7 }),
         aim("L1.end", ON_PIP, PIP_HEAD_SEATED, { fov: 30, ease: "in", focus: 1, blur: 8, roll: -3 }),
         // the science: a slow drift outside the glass while the board explains
-        aim("L2", [-1400, 340, 300], [-550, 240, 820], { fov: 40, cut: true, focus: 1, blur: 3 }),
-        aim("end", [-1350, 340, 1300], [-550, 240, 820], { fov: 38, ease: "inOut", focus: 1, blur: 3 }),
+        aim("L2", [120, 380, 1040], [-560, 230, 820], { fov: 44, cut: true, focus: 1, blur: 3 }),
+        aim("end", [20, 370, 1080], [-560, 230, 820], { fov: 40, ease: "inOut", focus: 1, blur: 3 }),
       ],
-      tags: [{ at: "L1:Saturday", until: "L2", x: -400, y: 330, z: 820, text: "RAINY SATURDAY", sub: "2 YEARS AGO · MOVING DAY", tone: "amber" }],
+      pops: [{ at: "L1:Saturday", until: "L2", layout: "list", side: "left", header: "PULLED UP", tone: "amber", items: [{ text: "RAINY SATURDAY", sub: "2 YEARS AGO · MOVING DAY" }] }],
       actors: [
         pipSeated([{ at: "L1:Route", expr: "sideEye" }]),
         { id: "theo", look: "theo", seatY: 86, keys: [{ at: 0, ...THEO_SEAT, pose: "sit", expr: "happy", motion: "idle", speak: false }] },
@@ -366,12 +364,23 @@ export const STAGE: Record<string, Stage> = {
         aim("L5", [-150, 320, 1000], [-400, 250, 820], { fov: 50, cut: true, focus: 1, blur: 4 }),
         aim("L5.end", [-170, 315, 990], [-400, 250, 820], { fov: 46, ease: "inOut", focus: 1, blur: 4 }),
         // alone at the window, from the street, in the rain
-        aim("L6", [-1200, 380, 720], PIP_HEAD_SEATED, { fov: 30, cut: true, focus: 1, blur: 3 }),
-        aim("end", [-1550, 400, 680], PIP_HEAD_SEATED, { fov: 34, ease: "out", focus: 1, blur: 3 }),
+        aim("L6", [-560, 340, 250], PIP_HEAD_SEATED, { fov: 40, cut: true, focus: 1, blur: 3 }),
+        aim("end", [-560, 345, 340], PIP_HEAD_SEATED, { fov: 36, ease: "out", focus: 1, blur: 3 }),
+      ],
+      pops: [
+        {
+          at: "L0:six-thirty",
+          until: "L2",
+          layout: "list",
+          side: "right",
+          header: "EVIDENCE",
+          items: [
+            { at: "L0:six-thirty", text: "\"STUCK ON ROUTE 14\"", sub: "THEO · 6:30 PM · 2 YEARS AGO", tone: "amber" },
+            { at: "L1:notice", text: "TRANSIT NOTICE", sub: "RT 14 SUSPENDED 6–7 PM", tone: "alarm" },
+          ],
+        },
       ],
       tags: [
-        { at: "L0:six-thirty", until: "L1", x: -400, y: 330, z: 820, text: "\"STUCK ON ROUTE 14\"", sub: "THEO · 6:30 PM · 2 YEARS AGO", tone: "amber" },
-        { at: "L1:notice", until: "L2", x: -400, y: 330, z: 820, text: "TRANSIT NOTICE · WALL", sub: "RT 14 SUSPENDED 6–7 PM", tone: "alarm" },
         { at: "L5:scrape-0.2", until: "L6", x: -710, y: 110, z: 820, text: "CHAIR SCRAPE · 7:45:12 PM", sub: "REPLAYING  ×1 ×2 ×3 ×4", tone: "alarm" },
       ],
       actors: [
@@ -416,21 +425,11 @@ export const STAGE: Record<string, Stage> = {
         aim("L1:urgent", [0, 400, 560], [-30, 250, 1800], { fov: 52, ease: "inOut", roll: -4 }),
         aim("end", [20, 340, 860], [-60, 318, 1350], { fov: 42, ease: "in", roll: -6, focus: 1, blur: 6 }),
       ],
-      swarm: [
-        {
-          at: "L1:jingle-0.2",
-          until: "end",
-          x: 0,
-          y: 280,
-          z: 1900,
-          count: 22,
-          radius: 700,
-          dur: 4.2,
-          texts: ["♪ \"FRESH DEALS DAILY\"", "PLATE KX-4471", "COUGH · 7:42:13", "AD · \"SMILE MORE\"", "STOP 6 OF 14", "SEAT 14B · SCRATCH", "LACE · UNTIED", "PHONE · 31%", "♪ HUMMING · 3 BARS", "PLATE LM-0902", "SNEEZE · 7:42:40", "COAT · 4 BUTTONS"],
-        },
+      pops: [
+        { at: "L1:jingle-0.2", until: "end", dur: 4.2, items: [{ text: "♪ \"FRESH DEALS DAILY\"" }, { text: "PLATE KX-4471" }, { text: "COUGH · 7:42:13" }, { text: "AD · \"SMILE MORE\"" }, { text: "STOP 6 OF 14" }, { text: "SEAT 14B · SCRATCH" }, { text: "LACE · UNTIED" }, { text: "PHONE · 31%" }, { text: "♪ HUMMING · 3 BARS" }, { text: "PLATE LM-0902" }, { text: "SNEEZE · 7:42:40" }, { text: "COAT · 4 BUTTONS" }, { text: "GUM · SEAT 9" }, { text: "AD · DENTIST 555-0147" }, { text: "WATCH · 7:42:51" }, { text: "BAG · RED ZIP" }, { text: "\"MIND THE GAP\"" }, { text: "EARBUD · LEFT ONLY" }, { text: "TICKET · #20391" }, { text: "SCUFF · DOOR 2" }, { text: "YAWN · 7:43:02" }, { text: "PEN · CHEWED CAP" }] },
       ],
       actors: [
-        { id: "pip", look: "pip", keys: [{ at: 0, x: -60, z: 1350, yaw: 175, pose: "holdOn", expr: "tired", motion: "idle", visualState: { exhaustion: 0.5 } }, { at: "L1:urgent", pose: "holdHead", expr: "panicked" }] },
+        { id: "pip", look: "pip", hold: { at: [-130, 255, 1400], until: "L1:urgent" }, keys: [{ at: 0, x: -70, z: 1350, yaw: 175, pose: "stand", expr: "tired", motion: "idle", visualState: { exhaustion: 0.5 } }, { at: "L1:urgent", pose: "holdHead", expr: "panicked" }] },
         ...riders(50),
       ],
     },
@@ -450,7 +449,9 @@ export const STAGE: Record<string, Stage> = {
         aim("L2", [280, 335, 815], [640, 325, 840], { fov: 38, cut: true, focus: 360, blur: 6 }),
         aim("end", [370, 333, 825], [640, 325, 840], { fov: 30, ease: "in", roll: -4, focus: 270, blur: 7 }),
       ],
-      swarm: [{ at: "L2:more", until: "end", x: 640, y: 360, z: 840, count: 8, radius: 220, dur: 2.2, texts: ["Q3 · 14.2%", "Q3 · 11.8%", "Q3 MEMO · v4", "Q3 · 9.6%?", "PODCAST · TUE"] }],
+      pops: [
+        { at: "L2:more", until: "end", dur: 2.2, items: [{ text: "Q3 · 10.1% · EMAIL · RAJ" }, { text: "Q3 · 13.8% · MEMO" }, { text: "Q3 · 11.4% · BUDGET" }, { text: "Q3 · 9.0% · OLD DECK" }, { text: "Q3 · 12.7% · DRAFT 3" }, { text: "Q3 · 10.3% · EMAIL · KIM" }, { text: "Q3 · 14.0% · SLACK" }, { text: "Q3 · 11.6% · EMAIL · ANA" }] },
+      ],
       actors: [
         { id: "pip", look: "pip", keys: [{ at: 0, ...PIP_AT, yaw: -90, pose: "stand", expr: "worried", motion: "idle", visualState: { exhaustion: 0.6 } }, { at: "L2:more", pose: "think", expr: "panicked" }] },
         VANCE([{ at: "L1", speak: true, pose: "sitPoint" }, { at: "L1.end", speak: false, pose: "sit" }]),
@@ -470,19 +471,9 @@ export const STAGE: Record<string, Stage> = {
         aim("L2", [300, 345, 740], [640, 330, 840], { fov: 44, ease: "inOut", roll: -5, focus: 350, blur: 6 }),
         aim("end", [420, 338, 800], [640, 330, 840], { fov: 34, ease: "in", roll: -7, focus: 230, blur: 8 }),
       ],
-      swarm: [
-        { at: "L1:four", until: "L3:forty-seven", x: 640, y: 360, z: 840, count: 4, radius: 200, dur: 1.0, texts: ["CHUNK 1", "CHUNK 2", "CHUNK 3", "CHUNK 4"], tone: "mint" },
-        {
-          at: "L3:forty-seven",
-          until: "end",
-          x: 640,
-          y: 360,
-          z: 840,
-          count: 47,
-          radius: 330,
-          dur: 2.4,
-          texts: ["Q3 · 14.2%", "Q3 · 11.8%", "Q3 · 9.6%", "Q3 DECK v2", "Q3 EMAIL · ANA", "Q3 · 12.5%", "Q3 PODCAST", "Q3 · 13.1%", "Q3 MEMO", "Q3 · 10.4%", "OLD DECK · Q3"],
-        },
+      pops: [
+        { at: "L1:four", until: "L3:forty-seven", layout: "list", header: "WORKING MEMORY · 4 SLOTS", side: "left", tone: "mint", items: [{ text: "CHUNK 1" }, { text: "CHUNK 2" }, { text: "CHUNK 3" }, { text: "CHUNK 4" }] },
+        { at: "L3:forty-seven", until: "end", dur: 2.4, items: [{ text: "Q3 · 11.2% · EMAIL · KIM" }, { text: "Q3 · 14.9% · SLACK" }, { text: "Q3 · 12.5% · EMAIL · ANA" }, { text: "Q3 · 10.1% · PODCAST" }, { text: "Q3 · 13.8% · FORECAST" }, { text: "Q3 · 11.4% · DECK v2" }, { text: "Q3 · 9.0% · CALL NOTES" }, { text: "Q3 · 12.7% · EMAIL · RAJ" }, { text: "Q3 · 10.3% · MEMO" }, { text: "Q3 · 14.0% · BUDGET" }, { text: "Q3 · 11.6% · OLD DECK" }, { text: "Q3 · 9.2% · DRAFT 3" }, { text: "Q3 · 12.9% · EMAIL · KIM" }, { text: "Q3 · 10.5% · SLACK" }, { text: "Q3 · 14.2% · EMAIL · ANA" }, { text: "Q3 · 11.8% · PODCAST" }, { text: "Q3 · 9.4% · FORECAST" }, { text: "Q3 · 13.1% · DECK v2" }, { text: "Q3 · 10.7% · CALL NOTES" }, { text: "Q3 · 14.4% · EMAIL · RAJ" }, { text: "Q3 · 12.0% · MEMO" }, { text: "Q3 · 9.6% · BUDGET" }, { text: "Q3 · 13.3% · OLD DECK" }, { text: "Q3 · 10.9% · DRAFT 3" }, { text: "Q3 · 14.6% · EMAIL · KIM" }, { text: "Q3 · 12.2% · SLACK" }, { text: "Q3 · 9.8% · EMAIL · ANA" }, { text: "Q3 · 13.5% · PODCAST" }, { text: "Q3 · 11.1% · FORECAST" }, { text: "Q3 · 14.8% · DECK v2" }, { text: "Q3 · 12.4% · CALL NOTES" }, { text: "Q3 · 10.0% · EMAIL · RAJ" }, { text: "Q3 · 13.7% · MEMO" }, { text: "Q3 · 11.3% · BUDGET" }, { text: "Q3 · 15.0% · OLD DECK" }, { text: "Q3 · 12.6% · DRAFT 3" }, { text: "Q3 · 10.2% · EMAIL · KIM" }, { text: "Q3 · 13.9% · SLACK" }, { text: "Q3 · 11.5% · EMAIL · ANA" }, { text: "Q3 · 9.1% · PODCAST" }, { text: "Q3 · 12.8% · FORECAST" }, { text: "Q3 · 10.4% · DECK v2" }, { text: "Q3 · 14.1% · CALL NOTES" }, { text: "Q3 · 11.7% · EMAIL · RAJ" }, { text: "Q3 · 9.3% · MEMO" }, { text: "Q3 · 13.0% · BUDGET" }, { text: "Q3 · 10.6% · OLD DECK" }] },
       ],
       actors: [
         { id: "pip", look: "pip", keys: [{ at: 0, ...PIP_AT, yaw: -90, pose: "think", expr: "panicked", motion: "idle", visualState: { exhaustion: 0.65 } }, { at: "L3:forty-seven", pose: "holdHead", motion: "tremble" }] },
@@ -511,7 +502,9 @@ export const STAGE: Record<string, Stage> = {
         aim("L3", [-1250, 360, 180], [500, 220, 860], { fov: 46, cut: true }),
         aim("end", [-1200, 360, 320], [500, 220, 860], { fov: 42, ease: "inOut" }),
       ],
-      swarm: [{ at: 0, until: "L1:Stop", x: 640, y: 360, z: 840, count: 30, radius: 320, dur: 0.6, texts: ["Q3 · 14.2%", "Q3 · 11.8%", "Q3 · 9.6%", "Q3 DECK v2", "Q3 EMAIL", "Q3 PODCAST"] }],
+      pops: [
+        { at: 0, until: "L1:Stop", dur: 1.2, items: [{ text: "Q3 · 12.3% · DECK v2" }, { text: "Q3 · 9.9% · CALL NOTES" }, { text: "Q3 · 13.6% · EMAIL · RAJ" }, { text: "Q3 · 11.2% · MEMO" }, { text: "Q3 · 14.9% · BUDGET" }, { text: "Q3 · 12.5% · OLD DECK" }, { text: "Q3 · 10.1% · DRAFT 3" }, { text: "Q3 · 13.8% · EMAIL · KIM" }, { text: "Q3 · 11.4% · SLACK" }, { text: "Q3 · 9.0% · EMAIL · ANA" }, { text: "Q3 · 12.7% · PODCAST" }, { text: "Q3 · 10.3% · FORECAST" }, { text: "Q3 · 14.0% · DECK v2" }, { text: "Q3 · 11.6% · CALL NOTES" }, { text: "Q3 · 9.2% · EMAIL · RAJ" }, { text: "Q3 · 12.9% · MEMO" }, { text: "Q3 · 10.5% · BUDGET" }, { text: "Q3 · 14.2% · OLD DECK" }, { text: "Q3 · 11.8% · DRAFT 3" }, { text: "Q3 · 9.4% · EMAIL · KIM" }, { text: "Q3 · 13.1% · SLACK" }, { text: "Q3 · 10.7% · EMAIL · ANA" }, { text: "Q3 · 14.4% · PODCAST" }, { text: "Q3 · 12.0% · FORECAST" }, { text: "Q3 · 9.6% · DECK v2" }, { text: "Q3 · 13.3% · CALL NOTES" }, { text: "Q3 · 10.9% · EMAIL · RAJ" }, { text: "Q3 · 14.6% · MEMO" }, { text: "Q3 · 12.2% · BUDGET" }, { text: "Q3 · 9.8% · OLD DECK" }] },
+      ],
       actors: [
         { id: "pip", look: "pip", keys: [{ at: 0, ...PIP_AT, yaw: -90, pose: "holdHead", expr: "panicked", motion: "tremble", visualState: { exhaustion: 0.7 } }, { at: "L1:Stop", pose: "shock", motion: "idle", expr: "scared" }, { at: "L3", pose: "sad", expr: "sad" }] },
         {
@@ -744,7 +737,9 @@ export const STAGE: Record<string, Stage> = {
         aim("L5", [-60, 300, 720], [-540, 260, 850], { fov: 38, cut: true, focus: 500, blur: 5 }),
         aim("end", [-100, 300, 735], [-540, 260, 850], { fov: 34, ease: "out", focus: 460, blur: 5 }),
       ],
-      swarm: [{ at: "L1", until: "L2:stop", x: 640, y: 360, z: 840, count: 14, radius: 300, dur: 1.2, texts: ["PAGE 12", "TABLE 7", "Q3 · 14.2%", "APPENDIX B", "PAGE 38", "Q3 · 11.8%"] }],
+      pops: [
+        { at: "L1", until: "L2:stop", dur: 1.2, items: [{ text: "PAGE 12" }, { text: "TABLE 7" }, { text: "APPENDIX B" }, { text: "PAGE 38" }, { text: "FOOTNOTE 4" }, { text: "Q3 · 14.2%" }, { text: "SLIDE 9" }, { text: "CHART 3" }, { text: "RISK MATRIX" }, { text: "PAGE 21" }, { text: "TABLE 2" }, { text: "EXHIBIT C" }, { text: "Q3 · 11.8%" }, { text: "PAGE 40" }] },
+      ],
       tags: [
         { at: "L3:sticky", until: "L4", x: -354, y: 165, z: 800, text: "STICKY NOTE · DAY 1", sub: "\"ROLLOUT RISK. KEEP IT SIMPLE.\"", tone: "amber" },
       ],
@@ -795,7 +790,9 @@ export const STAGE: Record<string, Stage> = {
         aim("L4", [520, 380, 260], [-100, 300, 1060], { fov: 46, cut: true }),
         aim("end", [430, 370, 420], [-100, 310, 1060], { fov: 42, ease: "inOut" }),
       ],
-      swarm: [{ at: 0, until: "L0:flips", x: 320, y: 330, z: 800, count: 16, radius: 500, dur: 0.3, tone: "mint", texts: ["RECEIPT #4902", "PAGE 38", "Q3 · 14.2%", "ROUTE 14", "CHAIR · 7:45 PM", "RADIO · 18:31"] }],
+      pops: [
+        { at: 0, until: "L0:flips", dur: 1.2, tone: "mint", items: [{ text: "RECEIPT #4902" }, { text: "PAGE 38" }, { text: "Q3 · 14.2%" }, { text: "ROUTE 14" }, { text: "CHAIR · 7:45 PM" }, { text: "RADIO · 18:31" }, { text: "EMAIL · APR 12" }, { text: "PLATE KX-4471" }, { text: "COUGH · 7:42:13" }, { text: "STICKY NOTE" }, { text: "FOOTNOTE 4" }, { text: "STOP 6 OF 14" }, { text: "WRISTBAND" }, { text: "PAGE 4 / 42" }, { text: "\"STUCK ON ROUTE 14\"" }, { text: "TRANSIT NOTICE" }] },
+      ],
       actors: [
         {
           id: "pip",

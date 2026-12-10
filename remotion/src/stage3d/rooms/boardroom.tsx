@@ -125,7 +125,7 @@ export const boardroom: Room = (o, t, u) => {
   items.push(...chair(-240, 610, "+z", dk("#3F4A57"), 250));
   items.push(...chair(200, 610, "+z", dk("#3F4A57"), 250));
   items.push(laptop(370, TOP, 840, "+x", num(o, "laptopOff", 0) > 0.5));
-  if (num(o, "mugNote", 0) > 0) items.push(mug(-370, TOP, 800, dk("#E9E4DA"), "+x"));
+  if (num(o, "mugNote", 0) > 0) items.push(...mug(-370, TOP, 800, dk("#E9E4DA"), "+x"));
   if (num(o, "binder", 0) > 0) items.push(item([250, TOP + 8, 905], box([180, TOP, 870], [320, TOP + 16, 940], dk("#243B5E"), { top: dk("#2F4E7A") })));
   if (num(o, "card", 0) > 0) {
     const c = Math.min(1, num(o, "card", 0));
