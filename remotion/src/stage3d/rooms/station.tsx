@@ -1,9 +1,10 @@
 import { mix } from "../../brand/color";
 import { fonts } from "../../brand/fonts";
-import type { Drawable, Item } from "../stage";
+import type { Drawable, Item, Poly, V3 } from "../stage";
 import { box, quad } from "../stage";
 import { glowAt } from "./furniture";
 import { cityBand, item, num, type Room } from "./kit";
+import { cylinder, face, plane, solid } from "./props";
 
 /**
  * STATION (EP05): an open-air platform on a bright Saturday morning, the ten o'clock train standing at it. The
@@ -21,6 +22,19 @@ import { cityBand, item, num, type Room } from "./kit";
 const PX0 = -700;
 const PX1 = 300;
 const ROOF = 600;
+
+const prismX = (sec: [number, number][], z0: number, z1: number, color: string, edge: (k: number) => string): Poly[] => {
+  const out: Poly[] = [];
+  out.push(face(sec.map(([x, y]) => [x, y, z1] as V3), color, [0, 0, 1]));
+  out.push(face(sec.map(([x, y]) => [x, y, z0] as V3).reverse(), color, [0, 0, -1]));
+  for (let k = 0; k < sec.length; k++) {
+    const [ax, ay] = sec[k];
+    const [bx, by] = sec[(k + 1) % sec.length];
+    const l = Math.hypot(bx - ax, by - ay) || 1;
+    out.push(face([[ax, ay, z0], [bx, by, z0], [bx, by, z1], [ax, ay, z1]], edge(k), [(by - ay) / l, -(bx - ax) / l, 0]));
+  }
+  return out;
+};
 
 export const station: Room = (o, t, u) => {
   const sky: [string, string, string] = ["#5B8ED6", "#A9C8EA", "#F4E7CE"];
@@ -69,9 +83,9 @@ export const station: Room = (o, t, u) => {
   const items: Item[] = [];
   // the canopy: a deck on iron columns
   items.push(item([-200, ROOF + 10, 4500], [
-    quad([PX0 - 40, ROOF + 20, -3000], [PX1 + 60, ROOF, -3000], [PX1 + 60, ROOF, 12000], [PX0 - 40, ROOF + 20, 12000], "#E9E4DA", { normal: [0, -1, 0] }),
-    quad([PX1 + 60, ROOF - 30, -3000], [PX1 + 60, ROOF - 30, 12000], [PX1 + 60, ROOF, 12000], [PX1 + 60, ROOF, -3000], "#2F5D50", { normal: [1, 0, 0] }),
-  ], { bounds: [[PX0 - 40, ROOF - 30, -3000], [PX1 + 60, ROOF + 20, 12000]] }));
+    quad([PX0 - 40, ROOF + 20, -3000], [PX1 + 20, ROOF, -3000], [PX1 + 20, ROOF, 12000], [PX0 - 40, ROOF + 20, 12000], "#E9E4DA", { normal: [0, -1, 0] }),
+    quad([PX1 + 20, ROOF - 30, -3000], [PX1 + 20, ROOF - 30, 12000], [PX1 + 20, ROOF, 12000], [PX1 + 20, ROOF, -3000], "#2F5D50", { normal: [1, 0, 0] }),
+  ], { bounds: [[PX0 - 40, ROOF - 30, -3000], [PX1 + 20, ROOF + 20, 12000]] }));
   for (let z = 0; z < 11000; z += 1200) items.push(item([-260, ROOF / 2, z], box([-270, 0, z - 10], [-250, ROOF, z + 10], "#2F5D50")));
   // the departure board (and the station clock)
   {
@@ -101,32 +115,60 @@ export const station: Room = (o, t, u) => {
     items.push(item([-600, 45, z], box([-660, 0, z - 240], [-560, 90, z + 240], "#6B4A33", { top: "#7C5A3E" }), { seat: "base" }));
     items.push(item([-670, 140, z], box([-690, 90, z - 240], [-660, 200, z + 240], "#6B4A33"), { seat: [1, 0, 0] }));
   }
-  // the train: two cars of 20 m, doors on the platform side
+  // the train: two cars of 20 m, 2.8 m wide, 3.9 m tall from the rails (y -132) to the curved roof (y 640): a
+  // cross-section pushed along z, with a window band, sliding doors with their own windows, a livery stripe, a
+  // skirt, bogies, and the cab's nose (windscreen, lights, a destination display) on the leading car
   const CAR = 4000;
+  const XS = 340;
+  const XE = 900;
+  const section: [number, number][] = [[XS, -60], [XE, -60], [XE, 520], [XE - 30, 600], [XE - 110, 640], [XS + 110, 640], [XS + 30, 600], [XS, 520]];
   for (let c = 0; c < 2; c++) {
     const z1 = trainZ - c * (CAR + 60);
     const z0 = z1 - CAR;
-    const xs = 340;
-    const xe = 860;
-    const body: Drawable[] = [
-      ...box([xs, -100, z0], [xe, 360, z1], "#E9E4DA", { top: "#C9CED4" }),
-      quad([xs - 1, 150, z0 + 40], [xs - 1, 150, z1 - 40], [xs - 1, 280, z1 - 40], [xs - 1, 280, z0 + 40], "#3A4A5E", { normal: [-1, 0, 0] }),
-      quad([xs - 1.5, -60, z0], [xs - 1.5, -60, z1], [xs - 1.5, -20, z1], [xs - 1.5, -20, z0], "#2E7D6B", { normal: [-1, 0, 0] }),
-      quad([xs - 1.5, 300, z0], [xs - 1.5, 300, z1], [xs - 1.5, 320, z1], [xs - 1.5, 320, z0], "#2E7D6B", { normal: [-1, 0, 0] }),
-    ];
-    for (let dz = z1 - 400; dz > z0 + 200; dz -= 600) {
-      const open = doorK * 70;
-      body.push(quad([xs - 2, -80, dz - 80], [xs - 2, -80, dz + 80], [xs - 2, 300, dz + 80], [xs - 2, 300, dz - 80], "#1C222C", { normal: [-1, 0, 0] }));
-      body.push(quad([xs - 3, -80, dz - 80 - open], [xs - 3, -80, dz - open], [xs - 3, 300, dz - open], [xs - 3, 300, dz - 80 - open], "#B4BAC2", { normal: [-1, 0, 0] }));
-      body.push(quad([xs - 3, -80, dz + open], [xs - 3, -80, dz + 80 + open], [xs - 3, 300, dz + 80 + open], [xs - 3, 300, dz + open], "#B4BAC2", { normal: [-1, 0, 0] }));
-      if (doorK > 0.5) body.push(quad([xs - 1, -78, dz - 70], [xs - 1, -78, dz + 70], [xs - 1, 290, dz + 70], [xs - 1, 290, dz - 70], "#F4E7C0", { normal: [-1, 0, 0], opacity: 0.55 }));
+    const zc = (z0 + z1) / 2;
+    const parts: Drawable[] = [];
+    parts.push(...prismX(section, z0, z1, "#E9E4DA", (k) => (k === 0 ? "#2A2C31" : k >= 3 && k <= 5 ? "#C9CED4" : "#E9E4DA")));
+    const S = (y: number, z: number): V3 => [XS - 1, y, z];
+    const nS: V3 = [-1, 0, 0];
+    // skirt and livery
+    parts.push({ ...face([S(-60, z0), S(-60, z1), S(30, z1), S(30, z0)], "#2E7D6B", nS), lift: 5001 } as Poly);
+    parts.push({ ...face([S(480, z0), S(480, z1), S(506, z1), S(506, z0)], "#2E7D6B", nS), lift: 5001 } as Poly);
+    const doors: number[] = [];
+    for (let dz = z1 - 400; dz > z0 + 200; dz -= 600) doors.push(dz);
+    // windows between the doors
+    for (let k = 0; k < doors.length; k++) {
+      const a = (k + 1 < doors.length ? doors[k + 1] : z0 + 60) + 100;
+      const b = doors[k] - 100;
+      for (let wz = a + 20; wz + 160 < b; wz += 200) parts.push({ ...face([S(230, wz), S(230, wz + 170), S(456, wz + 170), S(456, wz)], "#2E3D50", nS), lift: 5002 } as Poly);
     }
+    for (const dz of doors) {
+      const open = doorK * 76;
+      parts.push({ ...face([S(0, dz - 80), S(0, dz + 80), S(430, dz + 80), S(430, dz - 80)], doorK > 0.3 ? "#F2E6C8" : "#1C222C", nS), lift: 5002 } as Poly);
+      for (const [d0, d1] of [[dz - 80 - open, dz - open], [dz + open, dz + 80 + open]]) {
+        parts.push({ ...face([[XS - 3, 0, d0], [XS - 3, 0, d1], [XS - 3, 430, d1], [XS - 3, 430, d0]], "#C8CDD4", nS), lift: 5003 } as Poly);
+        parts.push({ ...face([[XS - 3.5, 240, d0 + 14], [XS - 3.5, 240, d1 - 14], [XS - 3.5, 400, d1 - 14], [XS - 3.5, 400, d0 + 14]], "#2E3D50", nS), lift: 5004 } as Poly);
+      }
+      // the door button
+      parts.push({ ...face([S(180, dz + 96), S(180, dz + 112), S(196, dz + 112), S(196, dz + 96)], "#3BB273", nS), lift: 5003 } as Poly);
+    }
+    // bogies under each end
+    for (const bz of [z0 + 500, z1 - 500])
+      for (const wz of [bz - 120, bz + 120]) parts.push(...cylinder([XS + 20, -92, wz], [XS + 60, -92, wz], 40, 40, "#2B2B2B", { n: 12 }));
     if (c === 0) {
-      // the cab's nose
-      body.push(quad([xs, -100, z1], [xe, -100, z1], [xe, 360, z1], [xs, 360, z1], "#2E7D6B", { normal: [0, 0, 1] }));
-      body.push(quad([xs + 60, 160, z1 + 1], [xe - 60, 160, z1 + 1], [xe - 60, 300, z1 + 1], [xs + 60, 300, z1 + 1], "#1C222C", { normal: [0, 0, 1] }));
+      // the leading cab
+      const nF: V3 = [0, 0, 1];
+      const F = (x: number, y: number): V3 => [x, y, z1 + 1];
+      parts.push({ ...face([F(XS + 50, 300), F(XE - 50, 300), F(XE - 50, 520), F(XS + 50, 520)], "#1C222C", nF), lift: 5002 } as Poly);
+      parts.push({ ...face([F(XS, -60), F(XE, -60), F(XE, 120), F(XS, 120)], "#F2C230", nF), lift: 5002 } as Poly);
+      for (const x of [XS + 70, XE - 130]) parts.push({ ...face([F(x, 150), F(x + 60, 150), F(x + 60, 190), F(x, 190)], "#FFF4D0", nF), lift: 5003 } as Poly);
+      parts.push(plane(`tdest${u}`, [XS + 120, 590, z1 + 1.5], [1, 0, 0], [0, -1, 0], XE - XS - 240, 50, (
+        <g>
+          <rect x={0} y={0} width={XE - XS - 240} height={50} rx={4} fill="#14161B" />
+          <text x={10} y={36} fontFamily={fonts.display} fontWeight={700} fontSize={30} fill="#FFB347" textLength={XE - XS - 260} lengthAdjust="spacingAndGlyphs">10:00 NORTH</text>
+        </g>
+      ), { n: nF }));
     }
-    items.push(item([(xs + xe) / 2, 130, (z0 + z1) / 2], body, { bounds: [[xs - 4, -100, z0], [xe, 360, z1]] }));
+    items.push(item([(XS + XE) / 2, 290, zc], [solid(parts)], { bounds: [[XS - 6, -132, z0], [XE, 640, z1 + 2]] }));
   }
   return {
     sky,

@@ -123,7 +123,22 @@ const HEAD_DROP = 8;
 export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const x = num(a.keys, "x", t, 0);
   const z = num(a.keys, "z", t, 0);
-  const yaw = num(a.keys, "yaw", t, 180);
+  // walking or running, the body faces where it is going: keyed yaw is only a guide (a yaw lerping from a start
+  // key to an end key turned people sideways mid-run, "running the wrong way"); stopped, the key's yaw takes over
+  const yawKey = num(a.keys, "yaw", t, 180);
+  const travelMotion = step<Motion>(a.keys, "motion", t, "idle").v;
+  const yaw = (() => {
+    if (travelMotion !== "walk" && travelMotion !== "run") return yawKey;
+    const dt = 0.08;
+    const dx = num(a.keys, "x", t + dt, 0) - num(a.keys, "x", t - dt, 0);
+    const dz = num(a.keys, "z", t + dt, 0) - num(a.keys, "z", t - dt, 0);
+    const speed = Math.hypot(dx, dz) / (2 * dt);
+    if (speed < 25) return yawKey;
+    const heading = (Math.atan2(dx, dz) * 180) / Math.PI;
+    const kk = Math.min(1, (speed - 25) / 50);
+    const d = ((heading - yawKey + 540) % 360) - 180;
+    return yawKey + d * kk;
+  })();
   const seed = a.seed ?? 1;
   const look = LOOKS[a.look] as Look;
   const L = BUILDS[look.build ?? "adult"];

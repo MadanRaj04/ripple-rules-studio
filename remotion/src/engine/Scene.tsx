@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Easing, Sequence, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Audio } from "@remotion/media";
+import { AbsoluteFill, Easing, Sequence, getStaticFiles, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Audio, Video } from "@remotion/media";
 import { palette } from "../brand/tokens";
 import { fonts } from "../brand/fonts";
 import { SETS } from "../world/sets";
@@ -320,11 +320,17 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
   }
   const light = sceneLight(spec);
   const grade = spec.grade ?? set.grade ?? "none";
+  const clipPath = ep ? `episodes/${ep.id}/clips/${spec.id}.mp4` : "";
+  const clip = clipPath && getStaticFiles().some((sf) => sf.name === clipPath) ? clipPath : null;
 
   return (
     <AbsoluteFill style={{ background: palette.midnight, overflow: "hidden" }}>
       <SceneProvider value={ctx}>
-        {spec.montage ? (
+        {clip ? (
+          // a hand-made clip for this scene (public/episodes/<episode>/clips/<scene>.mp4) replaces its picture; the
+          // scene's voice, music, sfx and captions still play over it (the clip's own sound is muted)
+          <Video src={staticFile(clip)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : spec.montage ? (
           <Montage spec={spec} />
         ) : spec.rift ? (
           <>
@@ -405,7 +411,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
 
         {insert ? (
           <>
-            <Insert shot={insert.shot} lt={tReal - insert.a} life={insert.b - insert.a} t={tReal} title={insert.title} text={insert.text} screen={insert.screen} prop={insert.prop} tone={insert.tone} zeroG={insert.zeroG} />
+            <Insert shot={insert.shot} lt={tReal - insert.a} life={insert.b - insert.a} t={tReal} title={insert.title} text={insert.text} screen={insert.screen} answer={insert.answer !== undefined ? resolveAt(insert.answer, timing) - insert.a : undefined} prop={insert.prop} tone={insert.tone} zeroG={insert.zeroG} />
             <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
               <Finish />
             </svg>
@@ -530,9 +536,13 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
             ))
           : null}
         {!preview
-          ? (spec.sfx ?? []).map((s, i) => (
+          ? (spec.sfx ?? []).map((s0, i) => ({ ...s0, dur: s0.until !== undefined ? Math.max(0.05, resolveAt(s0.until, timing) - resolveAt(s0.at, timing)) : s0.dur })).map((s, i) => (
               <Sequence key={`sfx${i}`} from={Math.round(resolveAt(s.at, timing) * fps)} name={`SFX ${s.src}`}>
-                <Audio src={staticFile(s.src)} volume={s.volume ?? 0.6} />
+                <Audio
+                  src={staticFile(s.src)}
+                  volume={s.dur === undefined ? s.volume ?? 0.6 : (f: number) => (s.volume ?? 0.6) * Math.max(0, Math.min(1, (s.dur! - f / fps) / 0.04))}
+                  trimAfter={s.dur === undefined ? undefined : Math.max(1, Math.round((s.dur + 0.05) * fps))}
+                />
               </Sequence>
             ))
           : null}

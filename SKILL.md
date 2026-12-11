@@ -46,6 +46,8 @@ ripple-rules-studio/
 1. `references/lessons-learned.md`: every correction the user has made. Never repeat one.
    `references/3d-qa-checklist.md`: every 3D stage fault found so far, its rule and its guard. Read it before building
    or changing any 3D room, prop, vehicle or shot.
+   `references/scene-verification.md`: the checklist every scene, actor and prop is verified against with stills
+   (story sense, facing, tilt, holds, occlusion, prop quality, text fit, portals, sound). Use it on every scene.
 2. `references/channel-brand-kit.md`: the channel's founding kit (identity, Pip, thumbnails, titles, upload).
 3. `references/project-history.md`: how the engine got here, and what is next.
 4. `references/style-guide.md` (look, staging checklist, 2.5D staging), `character-bible.md`,

@@ -208,7 +208,7 @@ const Suitcase: React.FC<{ x: number; y: number; rot: number }> = ({ x, y, rot }
 );
 
 /* ------------------------------------------------------------------ what the tear shows */
-const Glimpse: React.FC<{ cx: number; cy: number; rw: number; rh: number; city: number; citadel: number; t: number; u: string }> = ({ cx, cy, rw, rh, city, citadel, t, u }) => {
+export const Glimpse: React.FC<{ cx: number; cy: number; rw: number; rh: number; city: number; citadel: number; t: number; u: string; clip?: string }> = ({ cx, cy, rw, rh, city, citadel, t, u, clip }) => {
   if (city <= 0.01 && citadel <= 0.01) return null;
   const towers = Array.from({ length: 9 }, (_, i) => {
     const bx = cx - rw * 0.8 + (i / 8) * rw * 1.6 + (hash(i, 3) - 0.5) * 40;
@@ -222,7 +222,7 @@ const Glimpse: React.FC<{ cx: number; cy: number; rw: number; rh: number; city: 
     <g>
       <defs>
         <clipPath id={`gl${u}`}>
-          <ellipse cx={cx} cy={cy} rx={rw * 0.86} ry={rh * 0.88} />
+          {clip ? <polygon points={clip} /> : <ellipse cx={cx} cy={cy} rx={rw * 0.86} ry={rh * 0.88} />}
         </clipPath>
         <linearGradient id={`gc${u}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#FFD27A" />
@@ -252,11 +252,14 @@ const Glimpse: React.FC<{ cx: number; cy: number; rw: number; rh: number; city: 
         {/* EP03: the citadel where nobody sleeps, under a moon stuck at three */}
         <g opacity={citadel}>
           <rect x={cx - rw} y={cy - rh} width={rw * 2} height={rh * 2} fill={`url(#gn${u})`} />
-          <g transform={`translate(${cx - rw * 0.25} ${cy - rh * 0.45})`}>
-            <circle r={rh * 0.17} fill="#C8332E" />
-            <circle r={rh * 0.17} fill="none" stroke="#FF8A70" strokeWidth={4} opacity={0.6} />
-            <line x1={0} y1={0} x2={0} y2={-rh * 0.12} stroke="#2A0B0B" strokeWidth={6} strokeLinecap="round" />
-            <line x1={0} y1={0} x2={rh * 0.09} y2={0} stroke="#2A0B0B" strokeWidth={7} strokeLinecap="round" />
+          {/* a full moon hanging low (it never sets: the night that never ends). A plain moon: clock hands on it
+              read as a clock (the user, EP05) */}
+          <g transform={`translate(${cx - rw * 0.25} ${cy - rh * 0.42})`}>
+            <circle r={rh * 0.3} fill="#E9D9B8" opacity={0.12} />
+            <circle r={rh * 0.17} fill="#EFE3C6" />
+            <circle cx={-rh * 0.05} cy={-rh * 0.04} r={rh * 0.035} fill="#D2C3A2" />
+            <circle cx={rh * 0.06} cy={rh * 0.05} r={rh * 0.025} fill="#D2C3A2" />
+            <circle cx={rh * 0.02} cy={-rh * 0.09} r={rh * 0.018} fill="#D2C3A2" />
           </g>
           <path
             d={`M ${cx - rw} ${cy + rh} L ${cx - rw * 0.7} ${cy + rh * 0.2} L ${cx - rw * 0.55} ${cy + rh * 0.3} L ${cx - rw * 0.4} ${cy - rh * 0.25} L ${cx - rw * 0.25} ${cy + rh * 0.1}
@@ -273,7 +276,7 @@ const Glimpse: React.FC<{ cx: number; cy: number; rw: number; rh: number; city: 
   );
 };
 
-const Eyes: React.FC<{ cx: number; cy: number; rw: number; rh: number; k: number; n: number; big: boolean; t: number; seed: number }> = ({ cx, cy, rw, rh, k, n, big, t, seed }) => (
+export const Eyes: React.FC<{ cx: number; cy: number; rw: number; rh: number; k: number; n: number; big: boolean; t: number; seed: number }> = ({ cx, cy, rw, rh, k, n, big, t, seed }) => (
   <g>
     {Array.from({ length: n }, (_, i) => {
       const open = clamp((k * n - i * 0.6) / 1);

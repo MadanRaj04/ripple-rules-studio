@@ -757,7 +757,8 @@ export const StickFigure: React.FC<StickFigureProps> = ({
         {exhaustion > 0.25 ? <circle r={R} fill="#1E2540" fillOpacity={exhaustion * 0.14} /> : null}
         </g>
         {(away ?? 0) > 0.2 ? <g opacity={Math.min(1, ((away ?? 0) - 0.2) / 0.25)}>{hairFromBehind}</g> : null}
-        {accessory}
+        {/* glasses sit on the face: they fade with it (from behind they floated on the back of the head) */}
+        {look.accessory === "glasses" ? <g opacity={faceOp}>{accessory}</g> : accessory}
       </g>
   );
   if (part === "head") return head;

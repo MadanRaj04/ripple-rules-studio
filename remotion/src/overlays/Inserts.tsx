@@ -26,6 +26,8 @@ export type InsertProps = {
   text?: string;
   /** phone screen: map | news | message | call */
   screen?: "map" | "news" | "message" | "call";
+  /** call screen: seconds into the insert when the call is answered (ringing stops, a timer runs) */
+  answer?: number;
   /** object shot: which prop */
   prop?: PropKind;
   tone?: InsertTone;
@@ -95,7 +97,7 @@ const Hand: React.FC<{ skin: string; shade: string; sleeve?: string; grip?: numb
 
 /* ------------------------------------------------------------------ PHONE */
 
-const Phone: React.FC<InsertProps> = ({ lt, t, title, text, screen = "news", tone = "warm" }) => {
+const Phone: React.FC<InsertProps> = ({ lt, t, title, text, screen = "news", tone = "warm", answer }) => {
   const u = useUid();
   const inP = ease(clamp(lt / 0.5));
   const y = 560 + (1 - inP) * 500 + Math.sin(t * 1.4) * 6;
@@ -123,7 +125,7 @@ const Phone: React.FC<InsertProps> = ({ lt, t, title, text, screen = "news", ton
           {screen === "map" ? <MapScreen x={sx} y={sy} w={sw} h={sh} lt={lt} title={title} /> : null}
           {screen === "news" ? <NewsScreen x={sx} y={sy} w={sw} h={sh} lt={lt} title={title} text={text} /> : null}
           {screen === "message" ? <MessageScreen x={sx} y={sy} w={sw} h={sh} lt={lt} title={title} text={text} /> : null}
-          {screen === "call" ? <CallScreen x={sx} y={sy} w={sw} h={sh} lt={lt} t={t} title={title} text={text} /> : null}
+          {screen === "call" ? <CallScreen x={sx} y={sy} w={sw} h={sh} lt={lt} t={t} title={title} text={text} answer={answer} /> : null}
           {/* glass reflection */}
           <path d={`M ${sx} ${sy} L ${sx + sw * 0.5} ${sy} L ${sx} ${sy + sh * 0.45} Z`} fill="#FFFFFF" opacity={0.06} />
         </g>
@@ -238,7 +240,21 @@ const MessageScreen: React.FC<ScreenP> = ({ x, y, w, lt, title = "Theo", text = 
   );
 };
 
-const CallScreen: React.FC<ScreenP & { t: number }> = ({ x, y, w, h, t, title = "Mom", text = "incoming call" }) => (
+const CallScreen: React.FC<ScreenP & { t: number; answer?: number }> = ({ x, y, w, h, t, lt, title = "Mom", text = "incoming call", answer }) => {
+  const live = answer !== undefined && lt >= answer;
+  if (live) {
+    const secs = Math.floor(lt - (answer ?? 0));
+    return (
+      <g>
+        <rect x={x} y={y} width={w} height={h} fill="#22303F" />
+        <circle cx={x + w / 2} cy={y + 300} r={90} fill="#3B4C60" />
+        <text x={x + w / 2} y={y + 500} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={56} fill="#FFFFFF">{title}</text>
+        <text x={x + w / 2} y={y + 550} textAnchor="middle" fontFamily={fonts.body} fontWeight={700} fontSize={30} fill="#7FE0A8">{`00:${String(secs).padStart(2, "0")}`}</text>
+        <circle cx={x + w / 2} cy={y + h - 120} r={52} fill="#D2463A" />
+      </g>
+    );
+  }
+  return (
   <g>
     <rect x={x} y={y} width={w} height={h} fill="#22303F" />
     {[0, 1, 2].map((i) => {
@@ -255,7 +271,8 @@ const CallScreen: React.FC<ScreenP & { t: number }> = ({ x, y, w, h, t, title = 
     <circle cx={x + w / 2 - 110} cy={y + h - 120} r={52} fill="#D2463A" />
     <circle cx={x + w / 2 + 110} cy={y + h - 120} r={52} fill="#3BB273" transform={`rotate(${Math.sin(t * 14) * 6} ${x + w / 2 + 110} ${y + h - 120})`} />
   </g>
-);
+  );
+};
 
 /* ------------------------------------------------------------------ CLOCK */
 

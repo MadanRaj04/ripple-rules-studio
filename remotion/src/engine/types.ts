@@ -333,6 +333,8 @@ export type HookSpec =
       title?: string;
       text?: string;
       screen?: "map" | "news" | "message" | "call";
+      /** a "call" screen: the call is answered here (the ringing stops, a call timer runs) */
+      answer?: At;
       prop?: PropKind;
       tone?: "warm" | "cool" | "day" | "night" | "dusk";
       zeroG?: boolean;
@@ -357,7 +359,8 @@ export type DialogueEntry = string | DialogueLine;
 export type FoleyKind = "whoosh" | "pop" | "knock" | "alarm" | "thud" | "reveal";
 export type FoleyCue = { at: At; kind: FoleyKind; volume?: number };
 
-export type SfxSpec = { at: At; src: string; volume?: number };
+/** `dur`: cut the sound after this many seconds (a 40 ms fade), e.g. a phone that stops ringing when answered */
+export type SfxSpec = { at: At; src: string; volume?: number; dur?: number; /** cut it at this moment (a word), like `dur` */ until?: At };
 
 export type SceneSpec = {
   id: string;
@@ -540,7 +543,12 @@ export type Actor3Spec = {
   from?: At;
   until?: At;
   /** one hand holds a point in the room (a pole, a rail, a door handle) by IK, between from and until */
-  hold?: { at: [number, number, number]; from?: At; until?: At };
+  /** one hand on a world point; with `to` the point travels there between from and until (smoothstep, or at a
+   *  steady speed with `linear`: use linear to stay on a prop keyed with ease "linear", e.g. a case being pulled) */
+  hold?: { at: [number, number, number]; from?: At; until?: At; to?: [number, number, number]; linear?: boolean };
+  /** both hands hold a bar or an object in front of the body (a newspaper, a pram): `f` ahead of the hip, hands `w`
+   *  apart, at height `y` (a number, or keys on spoken words so the hands lower with what they hold) */
+  grip?: { f: number; w: number; y: number | { at: At; v: number }[]; from?: At; until?: At };
 };
 export type Stage3dSpec = {
   /** a room builder in src/stage3d/rooms */

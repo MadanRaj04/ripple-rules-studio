@@ -4,6 +4,7 @@ import { box, quad } from "../stage";
 import { glowAt, plant, rainOnGlass, table } from "./furniture";
 import { fonts } from "../../brand/fonts";
 import { cityBand, item, num, rnd, str, type Room } from "./kit";
+import { keysSvg, plane } from "./props";
 
 /**
  * APARTMENT (EP04): your one-room flat on the 7th floor. A big window in the back wall (the city), the sofa in
@@ -162,14 +163,21 @@ export const apartment: Room = (o, t, u) => {
   //   gone through the floor), keysX their x (they slide off the worktop's edge at x -620 toward the room)
   if (num(o, "kitchen", 0) > 0) {
     const fx = -619;
+    // a printed ticket (30 x 20 cm) under a magnet, its text laid ON the paper and fitted to it (textLength)
     items.push(item([fx, 280, 1080], [
       quad([fx, 250, 1040], [fx, 250, 1120], [fx, 300, 1120], [fx, 300, 1040], dk("#FFF6DE"), { normal: [1, 0, 0] }),
-      quad([fx + 0.5, 288, 1046], [fx + 0.5, 288, 1114], [fx + 0.5, 296, 1114], [fx + 0.5, 296, 1046], dk("#2E7D6B"), { normal: [1, 0, 0] }),
-      { kind: "bill", at: [fx + 1, 268, 1080], render: (sx, sy, k) => (
-        <text x={sx} y={sy} fontSize={13 * k} fontFamily={fonts.display} fontWeight={700} fill="#2B2B2B" textAnchor="middle">THEO · 10:00</text>
-      ) },
-      ...box([fx, 300, 1074], [fx + 4, 308, 1086], dk("#E0533D")),
-    ], { bounds: [[fx, 248, 1038], [fx + 5, 310, 1122]] }));
+      plane(`tk${u}`, [fx + 0.6, 300, 1040], [0, 0, 1], [0, -1, 0], 80, 50, (
+        <g>
+          <rect x={0} y={0} width={80} height={11} fill={dk("#2E7D6B")} />
+          <text x={4} y={8.4} fontSize={7} fontFamily={fonts.display} fontWeight={700} fill="#FFF6DE" textLength={50} lengthAdjust="spacingAndGlyphs">RAIL TICKET</text>
+          <text x={5} y={27} fontSize={12} fontFamily={fonts.display} fontWeight={700} fill="#2B2B2B" textLength={70} lengthAdjust="spacingAndGlyphs">THEO · 10:00</text>
+          <text x={5} y={38} fontSize={6.5} fontFamily={fonts.body} fontWeight={700} fill="#5A5A5A" textLength={60} lengthAdjust="spacingAndGlyphs">PLATFORM 2 · NORTH</text>
+          <line x1={5} y1={43} x2={75} y2={43} stroke="#8A857A" strokeWidth={0.8} strokeDasharray="2 1.5" />
+        </g>
+      )),
+      // the magnet on the top-right corner, clear of the printed text
+      ...box([fx, 292, 1104], [fx + 5, 304, 1116], dk("#E0533D")),
+    ], { bounds: [[fx, 248, 1038], [fx + 6, 310, 1122]] }));
     // the mug: a lit cylinder that sinks into the worktop (its height shrinks into the top)
     const sink = Math.max(0, Math.min(1, num(o, "mugSink", 0)));
     if (sink < 0.98) {
@@ -177,6 +185,7 @@ export const apartment: Room = (o, t, u) => {
       const mz = 600;
       const R = 14;
       const top = 180 + 32 * (1 - sink);
+      const ghost = Math.max(0, Math.min(1, num(o, "mugGhost", 0)));
       const ring: Drawable[] = [];
       const n = 14;
       for (let i = 0; i < n; i++) {
@@ -192,38 +201,41 @@ export const apartment: Room = (o, t, u) => {
         ring.push({ kind: "line", a: [mx + R, top - 6, mz - 2], b: [mx + R + 10, top - 16, mz - 2], stroke: dk("#B8432F"), width: 5 });
         ring.push({ kind: "line", a: [mx + R + 10, top - 16, mz - 2], b: [mx + R, top - 26, mz - 2], stroke: dk("#B8432F"), width: 5 });
       }
+      if (ghost > 0) {
+        for (const d of ring) if (d.kind === "poly" || d.kind === "line") d.opacity = 1 - ghost * 0.6;
+        ring.push({ kind: "bill", at: [mx, (180 + top) / 2, mz], render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={(R + 10 + ghost * 14) * k} ry={(top - 180) * 0.7 * k} fill="none" stroke="#7FF0C8" strokeWidth={3 * k} opacity={ghost * 0.8} /> });
+      }
       items.push(item([mx, 190, mz], ring, { bounds: [[mx - R - 12, 179, mz - R], [mx + R + 12, top + 1, mz + R]] }));
     }
     const ky = num(o, "keysY", 180);
     if (ky > -2) {
       const kx = num(o, "keysX", -660);
       const kz = 540;
-      items.push(item([kx, ky + 4, kz], [
-        { kind: "bill", at: [kx, ky + 6, kz], render: (sx, sy, k) => (
-          <g transform={`translate(${sx} ${sy}) scale(${k})`}>
-            <circle r={7} fill="none" stroke="#C9B26B" strokeWidth={3} />
-            <path d="M 5 2 L 22 6 L 22 10 L 18 10 L 18 14 L 14 14 L 14 9 L 4 7 Z" fill="#D9C27A" stroke="#8C7A3E" strokeWidth={1} />
-            <path d="M -4 6 L -12 22 L -8 24 L -6 20 L -3 22 L -2 18 L 0 8 Z" fill="#B9C2CC" stroke="#6C7682" strokeWidth={1} />
-            <rect x={-20} y={-6} width={12} height={8} rx={2} fill="#2E7D6B" transform="rotate(-20)" />
-          </g>
-        ) },
-      ], { bounds: [[kx - 14, ky, kz - 10], [kx + 14, ky + 10, kz + 10]] }));
+      // the keys lie flat (a drawing laid on the worktop's plane, seen in true perspective); falling, they tumble
+      const tumble = ky < 179 ? ((180 - ky) * 4 * Math.PI) / 180 : 0;
+      const kv: [number, number, number] = [0, Math.sin(tumble), -Math.cos(tumble)];
+      items.push(item([kx, ky + 1, kz], [
+        plane(`ky${u}`, [kx - 20, ky + 0.8 + 15 * Math.sin(tumble), kz + 15 * Math.cos(tumble)], [1, 0, 0], kv, 40, 30, keysSvg, { twoSided: true }),
+      ], { bounds: [[kx - 20, ky, kz - 16], [kx + 20, ky + 16, kz + 16]] }));
     }
   }
   // EP05 the stranger's newspaper (`paper` 1 up in front of his face, 0 lowered to his lap)
   if (S) {
     const up = Math.max(0, Math.min(1, num(o, "paper", 1)));
     const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-    const y0 = lerp(150, 250, up);
-    const y1 = lerp(250, 372, up);
-    const z = 900;
+    // held open in both hands (the actor's grip: hands at x 320 ± 80, the paper's side edges, at mid height):
+    // up it covers his face (seated, eyes about 250), lowered it rests just above his lap, tipped toward him
+    const y0 = lerp(105, 190, up);
+    const y1 = lerp(195, 330, up);
+    const z = lerp(900, 895, up);
+    const zt = lerp(925, 895, up);
     const rows = [0.2, 0.35, 0.5, 0.65, 0.8];
     items.push(item([320, (y0 + y1) / 2, z], [
-      quad([236, y0, z], [404, y0, z], [404, y1, z - 6], [236, y1, z - 6], dk("#EDE8DC"), { normal: [0, 0, -1] }),
-      ...rows.map((f): Drawable => ({ kind: "line", a: [250, lerp(y1, y0, f), z - 7], b: [310, lerp(y1, y0, f), z - 7], stroke: "#8A857A", width: 2 })),
-      ...rows.map((f): Drawable => ({ kind: "line", a: [330, lerp(y1, y0, f), z - 7], b: [392, lerp(y1, y0, f), z - 7], stroke: "#8A857A", width: 2 })),
-      { kind: "line", a: [320, y0, z - 7], b: [320, y1, z - 8], stroke: "#B8B2A4", width: 2 },
-    ], { bounds: [[236, y0, z - 8], [404, y1, z + 1]] }));
+      quad([236, y0, z], [404, y0, z], [404, y1, zt], [236, y1, zt], dk("#EDE8DC"), { normal: [0, 0, -1] }),
+      ...rows.map((f): Drawable => ({ kind: "line", a: [250, lerp(y1, y0, f), lerp(zt, z, f) - 1], b: [310, lerp(y1, y0, f), lerp(zt, z, f) - 1], stroke: "#8A857A", width: 2 })),
+      ...rows.map((f): Drawable => ({ kind: "line", a: [330, lerp(y1, y0, f), lerp(zt, z, f) - 1], b: [392, lerp(y1, y0, f), lerp(zt, z, f) - 1], stroke: "#8A857A", width: 2 })),
+      { kind: "line", a: [320, y0, z - 1], b: [320, y1, zt - 1], stroke: "#B8B2A4", width: 2 },
+    ], { bounds: [[236, y0, Math.min(z, zt) - 2], [404, y1, Math.max(z, zt) + 1]] }));
   }
   // moving boxes (the flashback)
   if (num(o, "boxes", 0) > 0 || flash) {

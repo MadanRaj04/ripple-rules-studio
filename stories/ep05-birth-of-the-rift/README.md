@@ -44,8 +44,9 @@ tunnelling; flash memory stores charge by tunnelling); a 3-option vote.
 
 ## Staging (2026-12-12)
 
-- Looks: 3D until the narrator's "Wait." (scene `tear`), the painted Rift look through `goodbye`, 3D again at the
-  station. Pip's flat is EP04's apartment, shot on the kitchen side; the stranger's flat is the same set recoloured.
+- Looks: 3D through the tear and the split, in the same avenue. The user's review overruled the switch at "Wait."
+  The painted Rift look stays only as a placeholder for the Flint scenes (`flint_born` to `goodbye`), which the user
+  makes elsewhere and drops into `public/episodes/birth-of-the-rift/clips/<scene>.mp4`. 3D again at the station. Pip's flat is EP04's apartment, shot on the kitchen side; the stranger's flat is the same set recoloured.
 - Lines added for the voice pass: Mrs. Okafor's "Oh! Goodness me!" (scene `ear_floor`) so the keys landing below is
   heard, and the vote says "Option A: …" so the letters are read out.
 - Voices: Mrs. Okafor `voices/warm-elder`, Flint `voices/flint` (both designed with VoxCPM2; swap by ear).

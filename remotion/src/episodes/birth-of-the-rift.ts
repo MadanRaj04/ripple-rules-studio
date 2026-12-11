@@ -127,10 +127,11 @@ export const birthOfTheRift: EpisodeSpec = {
       set: "void",
       enter: "cut",
       hold: 2.2,
+      // each slice shows one impossible thing clearly: a cyclist through a lamppost, Pip into a wall, the crack
       montage: [
-        { scene: "tiptoe_street", at: "L1", seconds: 3.4 },
-        { scene: "lean_wall", at: "L0", seconds: 3.2 },
-        { scene: "the_crack", at: "L0", seconds: 4.0 },
+        { scene: "tiptoe_street", at: "L2:lamppost-1.2", seconds: 3.2 },
+        { scene: "lean_wall", at: "L0:hard-1.6", seconds: 2.4 },
+        { scene: "the_crack", at: "L0:nothing-1.0", seconds: 4.0 },
       ],
       overlays: [
         { type: "teaser", at: "L0:nothing", until: "L0.end+0.3", text: "1 in 100", sub: "nothing stays where you put it" },
@@ -285,13 +286,14 @@ export const birthOfTheRift: EpisodeSpec = {
       ambience: "city",
       ambienceOut: "L3:cracking",
       hooks: [
-        { type: "insert", at: "L0:rings", until: "L1.end+0.1", shot: "phone", screen: "call", title: "THEO", tone: "day" },
+        // it rings until Pip answers, then the call runs while Theo talks
+        { type: "insert", at: "L0:rings", until: "L1.end+0.1", shot: "phone", screen: "call", title: "THEO", answer: "L1-0.35", tone: "day" },
         { type: "punch", at: "L3:glass", zoom: 1.14, dur: 0.7 },
         { type: "glitch", at: "L3:glass", dur: 0.18 },
       ],
       musicDips: [{ at: "L3:glass", until: "end", level: 0, fall: 0.05 }],
       sfx: [
-        { at: "L0:rings", src: "sfx/alarm.wav", volume: 0.25 },
+        { at: "L0:rings", src: "sfx/phone-ring.wav", volume: 0.3, until: "L1-0.35" },
         { at: "L3:glass", src: "sfx/sting.wav", volume: 0.6 },
       ],
       hold: 0.8,

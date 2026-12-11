@@ -503,7 +503,7 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 106. **Before voicing, check the VoxCPM2 weights exist** (`D:/voicestudio/models/models--openbmb--VoxCPM2`). They were
     missing on 2026-12-11 and were downloaded again (4.96 GB, `snapshot_download('openbmb/VoxCPM2',
     cache_dir=r'D:\voicestudio\models')` with the voxcpm-accel python). Don't delete that folder in clean-ups.
-107. **Two looks in one episode switch on a story break, not mid-scene.** EP05 stays 3D (Pip's world) until the
+107. **(Superseded by 113.) Two looks in one episode switch on a story break, not mid-scene.** EP05 stays 3D (Pip's world) until the
     narrator's "Wait.", then the painted Rift look (`spec.rift`, `src/rift/stage/RiftStage.tsx`) takes over for the
     tear, the fight and the choice, and 3D comes back at the station. A scene is one look or the other.
 108. **Rift keys carry forward.** A Flint, Warden, figure or portal key that leaves a field out keeps the previous
@@ -520,6 +520,36 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     1024 tokens (a 101-token prompt failed). The first Flint designs measured 253–301 Hz (too high for a young
     man); "a low, slightly raspy voice" gave 157 Hz (seed 11), just above Pip (146 Hz). Normalise quiet samples
     (the Okafor design peaked at 0.19) with loudnorm before using them as a ref.
+
+### EP05 review (2026-12-12): the user's notes. Checklist: `scene-verification.md`
+
+113. **Keep the tear in the street.** The cut to the painted Rift look "doesn't make any sense": the tear and
+    the split now happen in the 3D avenue, with the portal standing on the road (`rift/stage/WorldRift.tsx`).
+    Its glimpse is clipped to the tear's own shape, and the moon is a plain moon (it had clock hands). The
+    Shadow Warden comes OUT of the tear. Never darker than `dusk` 0.5.
+114. **Props are modelled, never boxes** (`stage3d/rooms/props.tsx`): cars, lampposts, a football, keys, a
+    suitcase, a cap, a bus and the train. Text is laid on its paper and fitted with `textLength`.
+115. **Runners face where they run** (automatic in `actor3d`). **Positive `tilt` leans back, negative falls
+    forward**: lean INTO a wall with a negative tilt and a hand on it. **Lying down is `relaxed` + tilt 90 +
+    `bedY`, never the `lie` pose.** Pip fell the wrong way, and the lie pose deformed and shrank him.
+116. **A single tilt key lasts the whole scene.** Pip lay flat through his whole run in the split, because his
+    only tilt key was the final 90. Key `tilt: 0` where the lean begins.
+117. **Hands on what they hold.** The newspaper floated above the man's head with no hands on it. Use `grip`
+    (keyed `y`), with the hands just in front of the paper. A moving hand on a moving prop uses the same
+    ease (`hold.linear`). Theo's suitcase is placed with `suitAt()` so his grip is on its handle.
+118. **Glasses on the back of the head.** Accessories now fade with the face (`StickFigure`).
+119. **The phone rang over Theo's line.** Ring sfx stop at the answer (`sfx.until`), and the call screen goes
+    live at `answer`. Check every sfx's end against the next line.
+120. **Key moments must be unblocked.** A parked car hid the kid's kick and Theo's run, and a lamppost filled the
+    frame. Check each action still for anything between the lens and the action.
+121. **Pip must not crouch through an eight-line explainer.** Key acting on the words (`rule_explain`).
+122. **Teaser slices start about a second before the action word.** A slice taken at a line's first frame
+    showed a car and a kid's back.
+123. **Show a lying body side-on.** End-on, it reads as legs in the air.
+124. **A long face's decals need a big `lift`.** The train's side panel covered all its windows and doors.
+125. **Hand-made clips.** The user makes EP05's Flint scenes elsewhere. Drop one in
+    `public/episodes/<ep>/clips/<scene>.mp4` and it replaces that scene's picture; the scene's own sound and
+    captions still play.
 
 ## Voice, timing, mix
 

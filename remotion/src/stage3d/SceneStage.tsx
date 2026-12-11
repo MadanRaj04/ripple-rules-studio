@@ -95,7 +95,34 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
               const h0 = a.hold.from !== undefined ? resolveAt(a.hold.from, timing) : -Infinity;
               const h1 = a.hold.until !== undefined ? resolveAt(a.hold.until, timing) : Infinity;
               const k = Math.max(0, Math.min(1, Math.min((t - h0) / 0.25, (h1 - t) / 0.25)));
-              return k > 0 ? { p: a.hold.at, k } : undefined;
+              if (k <= 0) return undefined;
+              // a moving hold: the hand travels from `at` to `to` between from and until (a hand pushing through)
+              const to = a.hold.to;
+              if (!to || !isFinite(h0) || !isFinite(h1)) return { p: a.hold.at, k };
+              const u = Math.max(0, Math.min(1, (t - h0) / Math.max(0.01, h1 - h0)));
+              const e = a.hold.linear ? u : u * u * (3 - 2 * u);
+              const p: [number, number, number] = [a.hold.at[0] + (to[0] - a.hold.at[0]) * e, a.hold.at[1] + (to[1] - a.hold.at[1]) * e, a.hold.at[2] + (to[2] - a.hold.at[2]) * e];
+              return { p, k };
+            })()
+          : undefined,
+        grip: a.grip
+          ? (() => {
+              const g0 = a.grip.from !== undefined ? resolveAt(a.grip.from, timing) : -Infinity;
+              const g1 = a.grip.until !== undefined ? resolveAt(a.grip.until, timing) : Infinity;
+              if (t < g0 || t >= g1) return undefined;
+              const yk = a.grip.y;
+              let y = typeof yk === "number" ? yk : yk[0]?.v ?? 200;
+              if (typeof yk !== "number") {
+                const ks = yk.map((q) => ({ s: resolveAt(q.at, timing), v: q.v })).sort((p, q) => p.s - q.s);
+                for (let i = 0; i < ks.length; i++) {
+                  if (t >= ks[i].s) y = ks[i].v;
+                  if (i + 1 < ks.length && t >= ks[i].s && t < ks[i + 1].s) {
+                    const u = (t - ks[i].s) / Math.max(0.01, ks[i + 1].s - ks[i].s);
+                    y = ks[i].v + (ks[i + 1].v - ks[i].v) * u * u * (3 - 2 * u);
+                  }
+                }
+              }
+              return { f: a.grip.f, w: a.grip.w, y };
             })()
           : undefined,
         speaking: sp.mouth,

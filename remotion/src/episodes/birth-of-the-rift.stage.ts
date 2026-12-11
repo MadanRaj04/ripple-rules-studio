@@ -50,6 +50,16 @@ const PIP = "pip";
 /* ================================================================== 3D: the kitchen (apartment, kitchen side) */
 // Pip at the worktop (x -760..-620, top 180), facing it; the mug at (-670, 180, 600), the keys at (-660, 180, 540)
 const PIP_K = { x: -530, z: 610, yaw: -120 };
+/** Theo's suitcase stands 85 in front of him (its telescopic handle, 0.6 out, toward him at 204 high), so his
+ *  grip (both hands 63 ahead at 204) is ON the handle wherever he is: key the case with suitAt(his x, z, yaw) */
+const SUIT_F = 85;
+const suitAt = (x: number, z: number, yaw: number) => ({
+  suitX: x + Math.sin((yaw * Math.PI) / 180) * SUIT_F,
+  suitZ: z + Math.cos((yaw * Math.PI) / 180) * SUIT_F,
+  suitYaw: yaw,
+  suitTilt: 0,
+});
+const THEO_GRIP = { f: SUIT_F - 22, w: 40, y: 204 };
 const PIP_K_HEAD: V = [-530, 305, 600];
 const MUG: V = [-670, 198, 600];
 const pipKitchen = (keys: Actor3Spec["keys"] = [], extra: Partial<Actor3Spec> = {}): Actor3Spec => ({ id: PIP, look: "pip", seed: 3, keys: [{ at: 0, ...PIP_K, pose: "stand", expr: "neutral", motion: "idle" }, ...keys], ...extra });
@@ -66,6 +76,7 @@ export const STAGE: Record<string, Stage> = {
   /* ------------------------------------------------------------ COLD OPEN */
   cold_open: {
     setProps: { morning: 1, kitchen: 1, lamp: 0, curtain: 1 },
+    setKeys: [{ at: 0, mugGhost: 0 }, { at: "L3:straight", mugGhost: 0 }, { at: "L3:through", mugGhost: 1 }, { at: "L4.end", mugGhost: 0.6 }],
     stage3d: {
       room: "apartment",
       cam: [
@@ -77,7 +88,7 @@ export const STAGE: Record<string, Stage> = {
         aim("L3", [-300, 340, 260], MUG, { fov: 26, cut: true }),
         aim("L4.end", [-310, 330, 280], MUG, { fov: 24 }),
       ],
-      actors: [pipKitchen([{ at: "L3:grab-0.2", expr: "neutral" }, { at: "L3:through", expr: "shocked" }, { at: "L4", pose: "shock", expr: "shocked" }], { hold: { at: [MUG[0], MUG[1], MUG[2]], from: "L3:grab-0.15", until: "L4.end" } })],
+      actors: [pipKitchen([{ at: "L3:grab-0.2", expr: "neutral" }, { at: "L3:through", expr: "shocked" }, { at: "L4", expr: "shocked" }], { hold: { at: [MUG[0] + 26, MUG[1], MUG[2]], to: [MUG[0] - 26, MUG[1] - 4, MUG[2]], from: "L3:grab", until: "L4.end" } })],
     },
   },
   keys: {
@@ -111,10 +122,32 @@ export const STAGE: Record<string, Stage> = {
       room: "apartment",
       cam: [
         aim(0, [-200, 320, 320], [-560, 200, 560], { fov: 46 }),
-        aim("L2-0.05", [-80, 360, 260], [-560, 190, 560], { fov: 52, sx: 640, cut: true }),
-        aim("L8.end", [-110, 345, 290], [-560, 190, 560], { fov: 50, sx: 640 }),
+        aim("L2-0.05", [300, 380, 120], [-560, 200, 560], { fov: 50, sx: 640, cut: true }),
+        aim("L8.end", [260, 370, 160], [-560, 200, 560], { fov: 48, sx: 640 }),
       ],
-      actors: [{ id: PIP, look: "pip", seed: 3, keys: [{ at: 0, x: -560, z: 560, yaw: -140, pose: "landCrouch", expr: "think", motion: "idle" }, { at: "L7:hundred", expr: "shocked" }] }],
+      actors: [
+        {
+          id: PIP,
+          look: "pip",
+          seed: 3,
+          keys: [
+            { at: 0, x: -560, z: 560, yaw: -140, pose: "landCrouch", expr: "think", motion: "idle" },
+            { at: "L0:rule", pose: "stand", expr: "determined" },
+            { at: "L0:mostly", pose: "shrug", expr: "smirk" },
+            { at: "L1:wall", pose: "point", yaw: -100, expr: "think" },
+            { at: "L2:ball", pose: "shrug", yaw: -150, expr: "think" },
+            { at: "L2:wave", pose: "wave", expr: "happy" },
+            { at: "L3:thin", pose: "knock", yaw: -95, expr: "determined" },
+            { at: "L3:through", pose: "reachForward", expr: "awe" },
+            { at: "L4:pocket", pose: "think", yaw: -150, expr: "think" },
+            { at: "L5:hand", pose: "reachForward", yaw: -170, expr: "think" },
+            { at: "L6:zeroes", pose: "holdHead", expr: "shocked" },
+            { at: "L7:hundred", pose: "shock", expr: "shocked" },
+            { at: "L8:hard", pose: "brace", yaw: -110, expr: "worried" },
+            { at: "L8:through", pose: "think", expr: "worried" },
+          ],
+        },
+      ],
     },
   },
   ear_floor: {
@@ -166,7 +199,7 @@ export const STAGE: Record<string, Stage> = {
       room: "avenue",
       cam: [
         aim(0, [250, 520, -1300], [-100, 260, 2600], { fov: 50 }),
-        aim("L1-0.05", [-250, 360, 560], [-950, 90, 1340], { fov: 46, cut: true }),
+        aim("L1-0.05", [-560, 260, 2250], [-960, 150, 1340], { fov: 48, cut: true }),
         aim("L2-0.05", [80, 430, 500], [650, 180, 1800], { fov: 44, cut: true }),
         aim("L3-0.05", [300, 440, 1200], [930, 220, 2500], { fov: 46, cut: true }),
         aim("L3.end", [310, 430, 1320], [930, 220, 2500], { fov: 44 }),
@@ -185,20 +218,22 @@ export const STAGE: Record<string, Stage> = {
     setProps: { ...AV_DAY },
     stage3d: {
       room: "avenue",
-      cam: [aim(0, [-420, 330, 1050], [-1000, 270, 1500], { fov: 46 }), aim("L0:hard", [-470, 320, 1110], [-1060, 250, 1500], { fov: 44 })],
+      cam: [aim(0, [-820, 320, 2150], [-1020, 260, 1450], { fov: 46 }), aim("L0:hard", [-830, 315, 2100], [-1060, 250, 1480], { fov: 44 })],
       actors: [
         {
           id: PIP,
           look: "pip",
           seed: 3,
-          until: "L0:hard+0.22",
-          hold: { at: [-1100, 290, 1490], from: "L0:lean-0.2" },
+          until: "L0:hard+0.3",
+          // the hand on the wall at shoulder height, then it sinks in as he falls through
+          hold: { at: [-1098, 300, 1500], to: [-1190, 290, 1500], from: "L0:lean-0.15", until: "L0:hard+0.3" },
           keys: [
-            { at: 0, x: -880, z: 900, yaw: 180, pose: "stand", expr: "tired", motion: "run" },
-            { at: "L0:breath-0.2", x: -980, z: 1500, yaw: -90, motion: "idle", ease: "out" },
+            { at: 0, x: -900, z: 700, yaw: 0, pose: "stand", expr: "tired", motion: "run" },
+            { at: "L0:breath-0.2", x: -985, z: 1500, yaw: -90, motion: "idle", ease: "out" },
             { at: "L0:lean", expr: "tired", tilt: 0 },
-            { at: "L0:hard-0.1", x: -1030, expr: "shocked" },
-            { at: "L0:hard+0.2", x: -1120, tilt: 40, ease: "in" },
+            { at: "L0:lean+0.4", tilt: -14 },
+            { at: "L0:hard-0.1", x: -990, tilt: -14, expr: "shocked" },
+            { at: "L0:hard+0.28", x: -1120, tilt: -55, ease: "in" },
           ],
         },
       ],
@@ -210,23 +245,32 @@ export const STAGE: Record<string, Stage> = {
     stage3d: {
       room: "apartment",
       cam: [
-        aim(0, [480, 330, 180], [-200, 110, 640], { fov: 50 }),
-        aim("L1-0.05", [160, 300, 560], [320, 262, 950], { fov: 40, cut: true }),
-        aim("L1:agree", [520, 360, 260], [-60, 200, 700], { fov: 50, cut: true }),
+        // side-on to him (he lies along x): a body seen end-on reads as legs in the air
+        aim(0, [500, 400, 60], [520, 90, 640], { fov: 60 }),
+        aim("L1-0.05", [200, 290, 520], [320, 240, 950], { fov: 40, cut: true }),
+        aim("L1:agree", [-320, 360, 160], [430, 130, 660], { fov: 52, cut: true }),
       ],
       actors: [
-        { id: "man", look: "dad", seed: 14, seatY: 92, keys: [{ at: 0, x: 320, z: 950, yaw: 180, pose: "sit", expr: "deadpan", motion: "idle" }, { at: "L1:agree", expr: "calm" }] },
+        {
+          id: "man",
+          look: "dad",
+          seed: 14,
+          seatY: 92,
+          // both hands hold the paper's side edges; they lower with it
+          grip: { f: 62, w: 164, y: [{ at: 0, v: 262 }, { at: "L1:lowers-0.2", v: 262 }, { at: "L1:newspaper", v: 152 }] },
+          keys: [{ at: 0, x: 320, z: 950, yaw: 180, pose: "sit", expr: "deadpan", motion: "idle" }, { at: "L1:agree", expr: "calm" }],
+        },
         {
           id: PIP,
           look: "pip",
           seed: 3,
-          bedY: 26,
+          bedY: 24,
+          // back first out of the wall (yaw 90: facing it), falling back, flat on the floor; then he sits up
           keys: [
-            { at: 0, x: -720, z: 640, yaw: 90, tilt: 50, pose: "shock", expr: "shocked" },
-            { at: 0.35, x: -380, z: 640, yaw: 90, tilt: 90, pose: "lie", ease: "out" },
-            { at: "L1:agree-0.3", tilt: 90 },
-            { at: "L1:agree+0.2", x: -300, tilt: 0, pose: "wave", expr: "smug", yaw: 120 },
-            { at: "end-0.4", pose: "stand", expr: "smug" },
+            { at: 0, x: 745, z: 520, yaw: 90, tilt: 25, pose: "shock", expr: "shocked" },
+            { at: 0.32, x: 560, z: 520, yaw: 90, tilt: 90, pose: "relaxed", ease: "in" },
+            { at: "L1:agree-0.3", tilt: 90, pose: "relaxed" },
+            { at: "L1:agree+0.3", x: 600, tilt: 0, pose: "floorSit", expr: "smirk", yaw: 120 },
           ],
         },
       ],
@@ -234,6 +278,7 @@ export const STAGE: Record<string, Stage> = {
   },
   theo_call: {
     setProps: { ...AV_DAY },
+    setKeys: [{ at: 0, suitX: -800, suitZ: 6480, suitYaw: 0, suitTilt: 0 }, { at: "L2-0.2", suitZ: 6480 }, { at: "end", suitZ: 4480, ease: "linear" }],
     stage3d: {
       room: "avenue",
       cam: [
@@ -245,18 +290,25 @@ export const STAGE: Record<string, Stage> = {
       ],
       actors: [
         { id: PIP, look: "pip", seed: 3, keys: [{ at: 0, x: 900, z: 1000, yaw: 200, pose: "stand", expr: "worried", motion: "idle" }, { at: "L0:rings", pose: "think", expr: "think" }, { at: "L3", pose: "stand", expr: "shocked" }] },
-        { id: "npc_a", look: "theo", seed: 8, keys: [{ at: 0, x: -850, z: 6400, yaw: 180, pose: "stand", expr: "worried", motion: "idle" }, { at: "L2", motion: "run" }, { at: "end", z: 4400, ease: "linear" }] },
+        {
+          // "dragging his whole life in one suitcase": the case rolls behind him, his hand on its handle all the way
+          id: "npc_a",
+          look: "theo",
+          seed: 8,
+          hold: { at: [-800, 204, 6458], to: [-800, 204, 4458], from: "L2-0.2", until: "end", linear: true },
+          keys: [{ at: 0, x: -850, z: 6400, yaw: 180, pose: "stand", expr: "worried", motion: "idle" }, { at: "L2-0.2", z: 6400, motion: "run" }, { at: "end", z: 4400, ease: "linear" }],
+        },
       ],
     },
   },
 
   /* ------------------------------------------------------------ THE CRACK (avenue, 3D) */
   the_crack: {
-    setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600 },
+    setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600, ...suitAt(-650, 1750, 30) },
     setKeys: [
       { at: 0, dusk: 0.25, crack: 0.15, crackOpen: 0 },
       { at: "L0:nothing", dusk: 0.6, crack: 1 },
-      { at: "L5:stops", dusk: 0.85 },
+      { at: "L5:stops", dusk: 0.5 },
       { at: "L7:shatters", crackOpen: 0 },
       { at: "L7:shatters+0.4", crackOpen: 0.35 },
     ],
@@ -273,124 +325,144 @@ export const STAGE: Record<string, Stage> = {
       ],
       actors: [
         { id: PIP, look: "pip", seed: 3, keys: [{ at: 0, x: 300, z: 1500, yaw: -15, pose: "stand", expr: "awe", motion: "idle" }, { at: "L5", expr: "deadpan" }, { at: "L7", pose: "brace", expr: "determined" }, { at: "L7:shatters", pose: "shock", expr: "shocked" }] },
-        { id: "npc_a", look: "theo", seed: 8, keys: [{ at: 0, x: -400, z: 5200, yaw: 180, pose: "stand", expr: "shocked", motion: "idle" }] },
+        { id: "npc_a", look: "theo", seed: 8, grip: THEO_GRIP, keys: [{ at: 0, x: -650, z: 1750, yaw: 30, pose: "stand", expr: "shocked", motion: "idle" }] },
       ],
     },
   },
 
-  /* ------------------------------------------------------------ THE TEAR (the Rift look takes over) */
+  /* ------------------------------------------------------------ THE TEAR: it opens IN the street (3D) */
+  // (EP05 review: the cut to the painted Rift look "doesn't make sense, keep it in the original street"; the tear's
+  //  view is clipped to its own jagged shape; the Warden comes OUT of it; never darker than a storm dusk)
   tear: {
-    rift: {
-      dim: [{ at: 0, v: 0.9 }, { at: "L2:rips", v: 0.72 }],
-      hud: { ...HUD_FROZEN, fracture: [{ at: 0, v: 0 }, { at: "L1:supposed", v: 0 }, { at: "L1:happen", v: 1, ease: "expo" }] },
+    setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600, crack: 1, reachX: -250 },
+    setKeys: [
+      { at: 0, dusk: 0.5, crackOpen: 0.35, riftSurge: 0, riftCity: 0, riftCitadel: 0, riftEyes: 0, pull: 0, ...suitAt(-650, 1750, 30) },
+      { at: "L2:rips", crackOpen: 0.38, riftSurge: 0 },
+      { at: "L2:house", crackOpen: 1, riftSurge: 0.8, ease: "out" },
+      { at: "L3", riftSurge: 0 },
+      { at: "L4:Skyscrapers-0.2", riftCity: 0 },
+      { at: "L4:Skyscrapers+0.3", riftCity: 1 },
+      { at: "L4:city-0.2", riftCitadel: 0 },
+      { at: "L4:city+0.3", riftCitadel: 1 },
+      { at: "L5-0.2", riftCity: 1, riftCitadel: 1 },
+      { at: "L5+0.3", riftCity: 0, riftCitadel: 0 },
+      { at: "L5:turns", pull: 0 },
+      { at: "L5:sliding", pull: 0.8, ...suitAt(-650, 1750, 38) },
+      { at: "L6.end", ...suitAt(-250, 2250, 38), ease: "in" },
+      { at: "L7:enormous-0.1", riftEyes: 0, riftSurge: 0 },
+      { at: "L7:open", riftEyes: 1, riftSurge: 0.6 },
+    ],
+    stage3d: {
+      room: "avenue",
       cam: [
-        { at: 0, x: 820, y: 600, zoom: 1.35 },
-        { at: "L1.end", x: 860, y: 590, zoom: 1.42 },
-        { at: "L2:rips", x: 960, y: 540, zoom: 1.0, ease: "expo" },
-        { at: "L3", x: 1080, y: 500, zoom: 1.12 },
-        { at: "L4:Skyscrapers", x: 1170, y: 470, zoom: 1.5, ease: "out" },
-        { at: "L5-0.1", x: 960, y: 540, zoom: 1.0, cut: true },
-        { at: "L6-0.05", x: 560, y: 680, zoom: 1.35, cut: true },
-        { at: "L6.end", x: 650, y: 670, zoom: 1.4 },
-        { at: "L7-0.05", x: 1180, y: 460, zoom: 1.15, cut: true },
-        { at: "L7:open", x: 1180, y: 440, zoom: 1.7, ease: "out" },
+        aim(0, [720, 320, 700], [0, 420, 2600], { fov: 42 }),
+        aim("L2:rips-0.1", [200, 380, -300], [0, 620, 2600], { fov: 52, cut: true }),
+        aim("L3-0.05", [150, 500, -200], [0, 650, 2600], { fov: 46, cut: true }),
+        aim("L4.end", [120, 520, 150], [0, 680, 2600], { fov: 44 }),
+        aim("L5-0.05", [1050, 420, 1150], [-220, 300, 2250], { fov: 52, cut: true }),
+        // from his right side: his face, the case and the tear in one frame (never from behind him)
+        aim("L6-0.05", [450, 320, 1650], [-420, 220, 2000], { fov: 50, cut: true }),
+        aim("L6.end", [520, 320, 1800], [-260, 230, 2250], { fov: 50 }),
+        aim("L7-0.05", [100, 470, 200], [0, 700, 2600], { fov: 44, cut: true }),
+        aim("L7:open", [80, 520, 600], [0, 760, 2600], { fov: 36, ease: "out" }),
       ],
-      portal: [
-        { at: 0, open: 0.03, x: 1180, y: 470 },
-        { at: "L2:rips", open: 0.06 },
-        { at: "L2:house", open: 1, ease: "expo", surge: 0.8 },
-        { at: "L3", open: 1, surge: 0 },
-        { at: "L7:open", open: 1, surge: 0.6 },
-      ],
-      glimpse: { city: "L4:Skyscrapers", citadel: "L4:city", until: "L5" },
-      eyes: [{ at: "L7:enormous", big: true }],
-      pull: [{ at: 0, v: 0 }, { at: "L5:turns", v: 0 }, { at: "L5:sliding", v: 0.8 }],
-      bus: BUS,
-      posts: POSTS,
-      figures: [
-        { id: "pip", look: "pip", scale: 0.88, keys: [{ at: 0, x: 640, pose: "shock", expr: "shocked", facing: 1 }, { at: "L1", pose: "stand", expr: "awe" }, { at: "L5:sliding", pose: "brace", expr: "scared" }] },
+      actors: [
         {
-          id: "theo",
-          look: "theo",
-          scale: 0.88,
-          suitcase: true,
-          capOff: "L6:kite",
+          id: PIP,
+          look: "pip",
+          seed: 3,
           keys: [
-            { at: 0, x: 120, pose: "stand", expr: "shocked", facing: 1 },
-            { at: "L5:sliding", x: 120, pose: "pull", expr: "scared" },
-            { at: "L6.end", x: 470, pose: "pull", expr: "panicked", ease: "in" },
+            { at: 0, x: 300, z: 1500, yaw: -15, pose: "shock", expr: "shocked", motion: "idle" },
+            { at: "L1", pose: "stand", expr: "awe" },
+            { at: "L5:sliding", pose: "brace", expr: "scared" },
+            { at: "L7", z: 1650, ease: "out" },
+          ],
+        },
+        {
+          // dragged toward the tear by his suitcase: facing it, leaning back against the pull, both hands on the handle
+          id: "npc_a",
+          look: "theo",
+          seed: 8,
+          grip: THEO_GRIP,
+          keys: [
+            { at: 0, x: -650, z: 1750, yaw: 30, pose: "stand", expr: "shocked", motion: "idle", tilt: 0 },
+            { at: "L5:turns", tilt: 0 },
+            { at: "L5:sliding", x: -650, z: 1750, yaw: 38, pose: "pull", expr: "scared", tilt: 12 },
+            { at: "L6.end", x: -250, z: 2250, expr: "panicked", ease: "in" },
           ],
         },
       ],
-      shake: [{ at: "L2:rips", amp: 30, dur: 0.8 }, { at: "L7:open", amp: 14, dur: 0.6 }],
-      impacts: [{ at: "L2:rips", x: 1180, y: 470 }],
-      sparks: [{ at: "L2:rips", x: 1180, y: 470, tone: "violet", count: 40, radius: 520 }],
     },
   },
 
-  /* ------------------------------------------------------------ THE SPLIT */
+  /* ------------------------------------------------------------ THE SPLIT (still the street) */
   the_split: {
-    rift: {
-      dim: [{ at: 0, v: 0.7 }],
-      hud: { ...HUD_FROZEN, fracture: [{ at: 0, v: 1 }] },
+    setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600, crack: 1, crackOpen: 1, reachX: -250, ghostFrom: -0.7 },
+    setKeys: [
+      { at: 0, dusk: 0.5, riftEyes: 1, riftSurge: 0, pull: 0.6, wardenIn: 0, wardenOut: 0, wardenReach: 0, wardenReel: 0, ghost: -1, ...suitAt(-250, 2250, 38) },
+      { at: "L0:drags-0.3", riftEyes: 1, wardenIn: 0, wardenOut: 0 },
+      { at: "L0:halfway", riftEyes: 0, wardenIn: 1, ease: "out" },
+      { at: "L0:halfway+0.5", wardenOut: 0.45, ease: "out" },
+      { at: "L1:reaches-0.1", wardenReach: 0 },
+      { at: "L1:Theo", wardenReach: 1, ease: "in" },
+      { at: "L2", wardenReach: 0.55 },
+      { at: "L3:shove", wardenReach: 0.7, ...suitAt(-250, 2250, 38) },
+      // he lets go: the suitcase rolls into the tear and is gone
+      { at: "L3:shove+0.5", suitX: -80, suitZ: 2580, suitTilt: 50, ease: "in" },
+      { at: "L3:shove+0.52", suitX: 99999 },
+      { at: "L3:tear", wardenReel: 0, riftSurge: 0, ghost: -1 },
+      { at: "L3:tear+0.02", riftSurge: 1, ghost: 0 },
+      { at: "L3:tear+0.3", wardenReel: 1, wardenReach: 0 },
+      { at: "L3:tear+0.6", riftSurge: 0.2 },
+      { at: "L3:tear+1.3", ghost: 1 },
+      { at: "L4", wardenReel: 0.3 },
+      { at: "L5:through-0.3", riftSurge: 0.2 },
+      { at: "L5:through", riftSurge: 0.9 },
+    ],
+    stage3d: {
+      room: "avenue",
       cam: [
-        { at: 0, x: 1100, y: 520, zoom: 1.0 },
-        { at: "L0.end", x: 1080, y: 530, zoom: 1.08 },
-        { at: "L1-0.05", x: 820, y: 640, zoom: 1.3, cut: true },
-        { at: "L2-0.05", x: 240, y: 660, zoom: 1.75, cut: true },
-        { at: "L3-0.05", x: 420, y: 640, zoom: 1.15, cut: true },
-        { at: "L3:tear", x: 870, y: 620, zoom: 1.3, ease: "inOut", roll: -3 },
-        { at: "L4-0.05", x: 980, y: 560, zoom: 1.05, roll: 0, cut: true },
-        { at: "L5:through", x: 1170, y: 500, zoom: 1.4, ease: "out" },
+        aim(0, [300, 380, 300], [0, 620, 2600], { fov: 52 }),
+        aim("L0.end", [280, 380, 500], [0, 620, 2600], { fov: 50 }),
+        aim("L1-0.05", [550, 320, 1400], [-250, 330, 2350], { fov: 52, cut: true }),
+        aim("L2-0.05", [380, 290, 2000], [300, 230, 1500], { fov: 40, cut: true }),
+        aim("L3-0.05", [900, 390, 850], [-100, 280, 2200], { fov: 54, cut: true }),
+        aim("L3:tear", [880, 380, 950], [-220, 170, 2250], { fov: 52 }),
+        aim("L4-0.05", [500, 450, 900], [-50, 500, 2500], { fov: 48, cut: true }),
+        aim("L5:through", [300, 480, 700], [-60, 560, 2600], { fov: 42, ease: "out" }),
       ],
-      portal: [{ at: 0, open: 1, x: 1180, y: 470 }, { at: "L3:tear", open: 1, surge: 1 }, { at: "L3:tear+0.6", surge: 0.2 }],
-      warden: [
-        { at: 0, pose: "hidden", x: 1320 },
-        { at: "L0:drags-0.2", pose: "hidden", x: 1320 },
-        { at: "L0:halfway", pose: "emerge", x: 1320, ease: "out" },
-        { at: "L1:reaches", pose: "windup", x: 1330 },
-        { at: "L1:Theo", pose: "slam", x: 1290, ease: "expo" },
-        { at: "L2", pose: "idle", x: 1320 },
-        { at: "L3:tear", pose: "reel", x: 1340, ease: "expo" },
-        { at: "L4", pose: "idle", x: 1320 },
-      ],
-      pull: [{ at: 0, v: 0.6 }],
-      bus: BUS,
-      posts: POSTS,
-      railing: { x: 600, y: 884, w: 260 },
-      figures: [
+      actors: [
         {
-          id: "theo",
+          id: "npc_a",
           look: "theo",
-          scale: 0.88,
-          capOff: -1,
+          seed: 8,
+          grip: { ...THEO_GRIP, until: "L3:shove" },
           keys: [
-            { at: 0, x: 720, pose: "holdOn", expr: "panicked", facing: -1 },
-            { at: "L3:shove-0.05", x: 720, pose: "holdOn", expr: "panicked", facing: -1 },
-            { at: "L3:shove+0.35", x: 440, pose: "shock", expr: "shocked", rot: -12, ease: "out" },
-            { at: "L3:shove+0.9", x: 400, pose: "floorSit", expr: "shocked", rot: 0 },
+            { at: 0, x: -250, z: 2250, yaw: 38, pose: "pull", expr: "panicked", tilt: 12, motion: "idle" },
+            { at: "L1:Theo", pose: "shock", expr: "panicked" },
+            { at: "L3:shove-0.05", x: -250, z: 2250, tilt: 12 },
+            { at: "L3:shove+0.35", x: -600, z: 2050, pose: "shock", expr: "shocked", tilt: 25, ease: "out" },
+            { at: "L3:shove+0.9", x: -680, z: 2000, yaw: 60, pose: "floorSit", tilt: 0 },
           ],
         },
         {
-          id: "pip",
+          id: PIP,
           look: "pip",
-          scale: 0.88,
+          seed: 3,
+          bedY: 24,
           keys: [
-            { at: 0, x: 200, pose: "brace", expr: "scared", facing: 1 },
+            { at: 0, x: 300, z: 1650, yaw: -15, pose: "brace", expr: "scared", motion: "idle" },
             { at: "L2", pose: "stand", expr: "worried" },
             { at: "L2:why", expr: "determined" },
-            { at: "L3:run-0.1", x: 200, pose: "stand", motion: "run", expr: "determined" },
-            { at: "L3:shove", x: 650, motion: "run", pose: "reachForward" },
-            { at: "L3:tear-0.02", x: 900, pose: "reachForward", motion: "none", expr: "determined" },
-            { at: "L3:tear+0.4", x: 620, rot: -88, pose: "stand", expr: "hurt", ease: "out" },
+            { at: "L3:run-0.1", x: 300, z: 1650, yaw: -33, motion: "run" },
+            { at: "L3:shove", x: -150, z: 2180, pose: "reachForward", motion: "run" },
+            // straight on into the tear's edge, a hand out
+            { at: "L3:tear-0.02", x: -310, z: 2480, yaw: -10, pose: "reachForward", motion: "idle", tilt: 0 },
+            // bounced back: flat on his back on the road (relaxed + tilt 90, never the 2D "lie" pose)
+            { at: "L3:tear+0.45", x: -200, z: 2120, tilt: 90, pose: "relaxed", expr: "hurt", ease: "out" },
           ],
         },
       ],
-      ghost: { at: "L3:tear", dur: 1.1, look: "pip", from: [900, 880], to: [1180, 640], scale: 0.88 },
-      impacts: [{ at: "L3:tear", x: 920, y: 600 }],
-      sparks: [{ at: "L3:tear", x: 920, y: 620, tone: "gold", count: 50, radius: 560 }, { at: "L1:Theo", x: 760, y: 800, tone: "violet" }],
-      shake: [{ at: "L1:Theo", amp: 22, dur: 0.6 }, { at: "L3:tear", amp: 36, dur: 0.9 }, { at: "L0:halfway", amp: 12, dur: 0.6 }],
-      speed: [{ at: "L3:run", until: "L3:tear", x: 900, y: 620 }],
     },
   },
   flint_born: {
@@ -632,18 +704,18 @@ export const STAGE: Record<string, Stage> = {
       room: "station",
       cam: [
         aim(0, [-520, 340, 900], [120, 240, 2400], { fov: 46 }),
-        aim("L1-0.05", [-160, 330, 2180], [200, 290, 2600], { cut: true }),
-        aim("L2-0.05", [-120, 320, 2760], [270, 300, 2600], { cut: true }),
+        aim("L1-0.05", [-260, 330, 2200], [110, 270, 2600], { cut: true }),
+        aim("L2-0.05", [-200, 320, 2900], [190, 300, 2600], { cut: true }),
       ],
       actors: [
         {
           id: PIP,
           look: "pip",
           seed: 3,
-          hold: { at: [200, 200, 2600], from: "L0:hand-0.3", until: "L1:safe" },
+          hold: { at: [110, 205, 2600], from: "L0:hand-0.3", until: "L1:safe" },
           keys: [
-            { at: 0, x: -150, z: 900, yaw: 10, pose: "stand", expr: "determined", motion: "run" },
-            { at: "L0:spare", x: 120, z: 2600, yaw: 90, motion: "idle", ease: "out" },
+            { at: 0, x: -250, z: 900, yaw: 10, pose: "stand", expr: "determined", motion: "run" },
+            { at: "L0:spare", x: 30, z: 2600, yaw: 90, motion: "idle", ease: "out" },
             { at: "L1", expr: "relief" },
             { at: "L2", expr: "calm" },
           ],
@@ -652,9 +724,10 @@ export const STAGE: Record<string, Stage> = {
           id: "npc_a",
           look: "theo",
           seed: 8,
+          hold: { at: [110, 205, 2600], from: "L0:hand", until: "L2" },
           keys: [
-            { at: 0, x: -100, z: 1100, yaw: 10, pose: "stand", expr: "worried", motion: "run" },
-            { at: "L0:spare", x: 270, z: 2600, yaw: -90, motion: "idle", ease: "out" },
+            { at: 0, x: -80, z: 1100, yaw: 10, pose: "stand", expr: "worried", motion: "run" },
+            { at: "L0:spare", x: 190, z: 2600, yaw: -90, motion: "idle", ease: "out" },
             { at: "L1", expr: "relief" },
             { at: "L2", pose: "stand", expr: "happy" },
           ],

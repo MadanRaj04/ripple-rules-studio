@@ -114,6 +114,10 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
     (kitchen, landing, avenue, stranger's room, station) switching to the painted Rift look at the narrator's
     "Wait." (user's choice), Flint and Mrs. Okafor voices designed, voiced. Lessons 107–112. Next: music cues,
     the user's Studio review, then render.
+    **Review fixes done (2026-12-12):** the tear and split are in 3D, props are modelled, and the actors were
+    restaged (lessons 113–125). New checklist: `references/scene-verification.md`. The Flint scenes are the
+    user's (made elsewhere; drop them into `public/episodes/birth-of-the-rift/clips/<scene>.mp4`). Music
+    cues are done.
 
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:

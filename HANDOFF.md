@@ -69,6 +69,22 @@ Status:
   - Voices: narrator explainer, Pip warm-guy, Theo british-alt, Mrs. Okafor `voices/warm-elder` (designed),
     Flint `voices/flint` (designed, 157 Hz). 12 ACE-Step cues in `music.beds` (not generated yet).
   - `aim()` in the stage file takes `sx` to put the subject at a screen x (left of an inset board).
+  - **Review fixes (2026-12-12, lessons 113–125, `references/scene-verification.md`):**
+    - The tear and the split are now 3D, in the avenue. `WorldRift` draws the portal at its projected point,
+      with avenue options `riftCity`, `riftCitadel`, `riftEyes`, `riftSurge`, `wardenIn`, `wardenOut`,
+      `wardenReach`, `reachX`, `wardenReel`, `ghost`, `ghostFrom`, `pull`, and Theo's suitcase `suitX`,
+      `suitZ`, `suitYaw`, `suitTilt`.
+    - New prop kit `stage3d/rooms/props.tsx`.
+    - Engine changes:
+      - Actors auto-face their travel direction.
+      - `Actor3Spec.grip` (both hands, with keyed height).
+      - `hold.to` / `hold.linear` (a moving hand).
+      - `SfxSpec.until` / `dur` (cut a sound).
+      - Phone insert `answer` (the live call screen).
+      - A clip slot: `public/episodes/<ep>/clips/<scene>.mp4` replaces a scene's picture.
+    - New sfx `sfx/phone-ring.wav` (ffmpeg two-tone).
+    - The Flint scenes (`flint_born`, `the_fight`, `swing73`, `the_choice`, `goodbye`) are the user's, made
+      elsewhere and dropped into the clip slot. The painted `spec.rift` stage stays as their placeholder.
 
 ## Done
 - **EP03 Ripple Report, end card, teaser (2026-12-05).** `reportSleep` in `World.tsx`: a column beside the report

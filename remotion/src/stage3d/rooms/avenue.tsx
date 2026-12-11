@@ -7,6 +7,9 @@ import { box, quad } from "../stage";
 import { decal } from "./decal";
 import { glowAt } from "./furniture";
 import { item, num, rnd, type Room } from "./kit";
+import { bus as busProp, car, footballSvg, lamppost, suitcase } from "./props";
+import { WorldRift } from "../../rift/stage/WorldRift";
+import { project } from "../stage";
 
 /**
  * AVENUE (EP05): your own neighbourhood on a bright Saturday morning: a two-lane road between brick terraces
@@ -24,6 +27,14 @@ import { item, num, rnd, type Room } from "./kit";
  *   cars      1: cars parked along both kerbs
  *   ballX / ballY  the kid's football (ballZ, default 1300) against the gable wall (x -1100);  ballRing 0..1
  *             a ripple on the wall where it went through
+ *   THE TEAR (crackOpen > 0): the crack rips into the Rift portal standing on the road (6.5 m tall, its foot on
+ *             the tarmac, centre y 650 at crackX/crackZ), drawn by rift/stage/WorldRift in the street itself.
+ *             riftCity / riftCitadel 0..1 what is seen through it;  riftEyes 0..1 the two eyes;  riftSurge 0..1 glow;
+ *             wardenIn / wardenOut 0..1 the Shadow Warden appears in it, then pushes out of it;  wardenReach 0..1 its
+ *             claw reaches toward world x reachX (default -300);  wardenReel 0..1 it recoils;  ghost 0..1 the half of
+ *             Pip that went through travels into it (ghostFrom: start, in tear half-widths);  pull 0..1 litter and
+ *             leaves stream into it
+ *             suitX / suitZ / suitYaw / suitTilt: Theo's suitcase on the road (suitX 99999: none)
  *   bikeZ     the cyclist's z riding toward the camera along x 650 (through the lamppost at z 1600); bikeRing
  *             0..1 a ripple on the post
  *
@@ -163,12 +174,7 @@ export const avenue: Room = (o, t, u) => {
   for (const s of [-1, 1])
     for (let z = -3200; z < 14000; z += 1600) {
       const x = s * LAMP_X;
-      items.push(item([x, 500, z], [
-        ...box([x - 10, 0, z - 10], [x + 10, 16, z + 10], sh("#2B2E35")),
-        { kind: "line", a: [x, 0, z], b: [x, 1000, z], stroke: sh("#2B2E35"), width: 7 },
-        { kind: "line", a: [x, 1000, z], b: [x - s * 120, 1030, z], stroke: sh("#2B2E35"), width: 6 },
-        ...box([x - s * 150 - 24, 1000, z - 16], [x - s * 150 + 24, 1022, z + 16], "#FFF1D6", { top: sh("#2B2E35"), bottom: true }),
-      ], { bounds: [[x - 12, 0, z - 12], [x + 12, 1030, z + 12]] }));
+      items.push(lamppost(x, z, s as 1 | -1));
       // a plane tree between each pair of lamps
       const tz = z + 800;
       if (tz < 9000) {
@@ -184,17 +190,10 @@ export const avenue: Room = (o, t, u) => {
       }
     }
   if (num(o, "cars", 1) > 0) {
-    const spots: [number, number, string][] = [[-1, -1800, "#C0392B"], [-1, 1100, "#2F6E8C"], [-1, 6200, "#E9E4DA"], [1, -2600, "#3F6B5C"], [1, -1000, "#D9B26A"], [1, 8000, "#4E6E8E"], [-1, 9800, "#7E2F2A"]];
-    for (const [s, z, col] of spots) {
-      // parked in the lane by the kerb (centre ±430), clear of the lampposts at ±650
-      const x0 = s * 430 - 180;
-      const x1 = s * 430 + 180;
-      items.push(item([s * 430, 80, z], [
-        ...box([x0, 30, z - 420], [x1, 140, z + 420], sh(col), { top: sh(mix(col, "#FFFFFF", 0.15)) }),
-        ...box([x0 + 20, 140, z - 220], [x1 - 20, 240, z + 200], sh("#5A6A7A"), { top: sh(col) }),
-        ...[-300, 300].flatMap((dz) => [...box([x0 - 4, 0, z + dz - 60], [x0 + 20, 70, z + dz + 60], "#16141F"), ...box([x1 - 20, 0, z + dz - 60], [x1 + 4, 70, z + dz + 60], "#16141F")]),
-      ], { bounds: [[x0 - 4, 0, z - 420], [x1 + 4, 240, z + 420]] }));
-    }
+    // parked in the lane by the kerb (centre ±430: clear of the lampposts at ±650 and of the pavement), nose the
+    // way that lane drives. None on the left between z 0 and 3000: the kid's wall and the crack must read clear.
+    const spots: [number, number, string, "hatch" | "saloon"][] = [[-1, -1800, "#C0392B", "hatch"], [-1, 11500, "#2F6E8C", "saloon"], [-1, 6200, "#E9E4DA", "hatch"], [1, -2600, "#3F6B5C", "saloon"], [1, -1000, "#D9B26A", "hatch"], [1, 8000, "#4E6E8E", "hatch"], [-1, 9800, "#7E2F2A", "saloon"]];
+    for (const [side, z, col, kind] of spots) items.push(...car(side * 430, z, { color: sh(col), dir: side > 0 ? -1 : 1, kind }));
   }
   // the bus stop and the number 14
   items.push(item([780, 250, 4200], [
@@ -203,31 +202,14 @@ export const avenue: Room = (o, t, u) => {
     quad([910, 0, 4060], [910, 0, 4560], [910, 420, 4560], [910, 420, 4060], sh("#9FC3D6"), { opacity: 0.35 }),
     ...box([880, 420, 4040], [1060, 440, 4580], sh("#2B2E35")),
   ], { bounds: [[740, 0, 3960], [1060, 480, 4580]] }));
-  if (num(o, "bus", 0) > 0) {
-    const zf = num(o, "busZ", 5200);
-    const zr = zf - 2400;
-    items.push(item([320, 340, (zf + zr) / 2], [
-      ...box([120, 40, zr], [520, 640, zf], sh("#E8B530"), { top: sh("#F3CB55") }),
-      quad([119, 300, zr + 100], [119, 300, zf - 300], [119, 520, zf - 300], [119, 520, zr + 100], sh("#33405A"), { normal: [-1, 0, 0] }),
-      quad([521, 300, zr + 100], [521, 300, zf - 300], [521, 520, zf - 300], [521, 520, zr + 100], sh("#33405A"), { normal: [1, 0, 0] }),
-      quad([140, 300, zf + 1], [500, 300, zf + 1], [500, 560, zf + 1], [140, 560, zf + 1], sh("#33405A"), { normal: [0, 0, 1] }),
-      quad([200, 580, zf + 1.5], [440, 580, zf + 1.5], [440, 630, zf + 1.5], [200, 630, zf + 1.5], "#1E2535", { normal: [0, 0, 1] }),
-      { kind: "bill", at: [320, 600, zf + 2], render: (sx, sy, k) => <text x={sx} y={sy + 10 * k} fontSize={34 * k} fontFamily={fonts.display} fontWeight={700} fill="#FFB347" textAnchor="middle">14</text> },
-      ...[zr + 400, zf - 500].flatMap((wz) => [...box([110, 0, wz - 100], [134, 110, wz + 100], "#16141F"), ...box([506, 0, wz - 100], [530, 110, wz + 100], "#16141F")]),
-    ], { bounds: [[110, 0, zr], [530, 640, zf + 2]] }));
-  }
+  if (num(o, "bus", 0) > 0) items.push(...busProp(`bus${u}`, 320, num(o, "busZ", 5200), sh("#E8B530"), "14", 1, num(o, "busTilt", 0)));
 
   /* ---------------- the football against the gable wall */
   const bx = num(o, "ballX", 99999);
   if (bx > -FRONT + 5 && bx < 2000) {
     const by = num(o, "ballY", 20);
     const bz = num(o, "ballZ", 1300);
-    items.push(item([bx, by + 22, bz], [{ kind: "bill", at: [bx, by + 22, bz], render: (sx, sy, k) => (
-      <g transform={`translate(${sx} ${sy}) rotate(${t * 600}) scale(${k})`}>
-        <circle r={22} fill="#FBF8F0" stroke="#2B2B2B" strokeWidth={2} />
-        <polygon points="0,-8 7.6,-2.5 4.7,6.5 -4.7,6.5 -7.6,-2.5" fill="#2B2B2B" />
-      </g>
-    ) }], { bounds: [[bx - 22, by, bz - 22], [bx + 22, by + 44, bz + 22]] }));
+    items.push(item([bx, by + 22, bz], [{ kind: "bill", at: [bx, by + 22, bz], render: (sx, sy, k) => footballSvg(sx, sy, 22 * k, t * 600, `fb${u}`) }], { bounds: [[bx - 22, by, bz - 22], [bx + 22, by + 44, bz + 22]] }));
   }
   const ring = num(o, "ballRing", 0);
   if (ring > 0 && ring < 1) {
@@ -264,7 +246,42 @@ export const avenue: Room = (o, t, u) => {
   const cy = num(o, "crackY", 260);
   const cz = num(o, "crackZ", 2600);
   const open = Math.max(0, Math.min(1, num(o, "crackOpen", 0)));
-  if (crack > 0) {
+  const portalY = cy + (650 - cy) * Math.min(1, open * 3);
+  if (open > 0.02) {
+    const reachX = num(o, "reachX", -300);
+    items.push(item([cx, portalY, cz], [{ kind: "custom", render: (B) => {
+      const P = project(B, [cx, portalY, cz]);
+      if (!P) return null;
+      const T = project(B, [reachX, 200, cz - 300]);
+      const dirS = T ? Math.sign(T.s[0] - P.s[0]) || -1 : -1;
+      return (
+        <WorldRift
+          sx={P.s[0]}
+          sy={P.s[1]}
+          k={B.f / P.z}
+          t={t}
+          open={open}
+          surge={num(o, "riftSurge", 0)}
+          city={num(o, "riftCity", 0)}
+          citadel={num(o, "riftCitadel", 0)}
+          eyes={num(o, "riftEyes", 0)}
+          wardenIn={num(o, "wardenIn", 0)}
+          wardenOut={num(o, "wardenOut", 0)}
+          wardenReach={num(o, "wardenReach", 0)}
+          reachDir={dirS}
+          wardenReel={num(o, "wardenReel", 0)}
+          ghost={num(o, "ghost", -1)}
+          ghostFrom={num(o, "ghostFrom", -0.8)}
+        />
+      );
+    } }], { bounds: [[cx - 480, 0, cz - 10], [cx + 480, 1320, cz + 10]] }));
+  }
+  const sX = num(o, "suitX", 99999);
+  if (sX < 5000) {
+    const sZ = num(o, "suitZ", 2000);
+    items.push(item([sX, 80, sZ], [suitcase(sX, 0, sZ, num(o, "suitYaw", 0), "#2F6E8C", 0.6, num(o, "suitTilt", 0))], { bounds: [[sX - 50, 0, sZ - 50], [sX + 50, 260, sZ + 50]] }));
+  }
+  if (crack > 0 && open <= 0.02) {
     items.push(item([cx, cy, cz], [{ kind: "bill", at: [cx, cy, cz], render: (sx, sy, k) => {
       const h = (40 + crack * 260 + open * 500) * k;
       const wv = (1.5 + open * 90) * k;
@@ -287,13 +304,17 @@ export const avenue: Room = (o, t, u) => {
         </g>
       );
     } }], { bounds: [[cx - 60, cy - 200, cz - 20], [cx + 60, cy + 200, cz + 20]] }));
-    // leaves drifting toward it
-    for (let i = 0; i < 10; i++) {
-      const ph = ((t * 0.22 + rnd(i, 3)) % 1 + 1) % 1;
+  }
+  if (crack > 0) {
+    // leaves drifting toward it; when it pulls, leaves and paper stream in fast
+    const pull = Math.max(0, Math.min(1, num(o, "pull", 0)));
+    const nLeaves = 10 + Math.round(pull * 30);
+    for (let i = 0; i < nLeaves; i++) {
+      const ph = ((t * (0.22 + pull * 0.6) + rnd(i, 3)) % 1 + 1) % 1;
       const a0 = rnd(i, 5) * Math.PI * 2;
       const r = (1 - ph) * 900;
-      const p: V3 = [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r * 0.4 + (1 - ph) * 60, cz + Math.sin(a0 * 1.7) * r * 0.6];
-      items.push(item(p, [{ kind: "bill", at: p, render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={10 * k} ry={5 * k} transform={`rotate(${t * 200 + i * 40} ${sx} ${sy})`} fill={["#C98A3A", "#8FA84A", "#B4553F"][i % 3]} opacity={Math.min(1, ph * 4) * crack} /> }]));
+      const p: V3 = [cx + Math.cos(a0) * r * (1 + pull), portalY + Math.sin(a0) * r * 0.4 + (1 - ph) * 60 - pull * (1 - ph) * 300, cz - Math.abs(Math.sin(a0 * 1.7)) * r * (0.6 + pull)];
+      items.push(item(p, [{ kind: "bill", at: p, render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={10 * k} ry={5 * k} transform={`rotate(${t * 200 + i * 40} ${sx} ${sy})`} fill={i % 5 === 4 ? "#F2EEE6" : ["#C98A3A", "#8FA84A", "#B4553F"][i % 3]} opacity={Math.min(1, ph * 4) * crack} /> }]));
     }
   }
 

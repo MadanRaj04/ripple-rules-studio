@@ -12,6 +12,19 @@ import { clamp, hash, mix, useUid } from "../engine/math";
  *  - Crackling jagged dimensional lightning bolts along the tear rim
  *  - Optional shattering mint-ripple transition ring (for the initial fracture beat)
  */
+/** the tear's opening as drawn (12 jagged points): clip what is seen THROUGH it to this, so the view inside
+ *  takes the portal's own shape (an ellipse inside a crystal read as a window, not a tear) */
+export const riftPolyPts = (t: number, x: number, y: number, open: number, scale = 1): [number, number][] => {
+  const op = clamp(open);
+  const rw = mix(10, 265, Math.pow(op, 0.85)) * scale;
+  const rh = mix(130, 390, Math.pow(op, 0.65)) * scale;
+  return Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    const jag = (i % 2 === 0 ? 1.06 : 0.86) + Math.sin(t * 5.2 + i * 1.9) * 0.045;
+    return [x + Math.cos(a) * rw * jag, y + Math.sin(a) * rh * jag];
+  });
+};
+
 export const RiftPortal: React.FC<{
   t: number;
   x?: number;
@@ -133,10 +146,10 @@ export const RiftPortal: React.FC<{
         <rect x={x - rw * 1.3} y={y - rh * 1.3} width={rw * 2.6} height={rh * 2.6} fill={rift.riftVoidDeep} />
         <image
           href={staticFile("realms/rift-realm-vista.jpg")}
-          x={x - 620 + Math.sin(t * 0.45) * 38}
-          y={y - 420 + Math.cos(t * 0.35) * 18}
-          width={1240}
-          height={760}
+          x={x + (-620 + Math.sin(t * 0.45) * 38) * scale}
+          y={y + (-420 + Math.cos(t * 0.35) * 18) * scale}
+          width={1240 * scale}
+          height={760 * scale}
           preserveAspectRatio="xMidYMid slice"
           opacity={0.95}
         />
