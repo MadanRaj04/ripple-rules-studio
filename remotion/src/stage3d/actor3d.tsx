@@ -6,6 +6,7 @@ import { ExpressionName } from "../character/expressions";
 import { LOOKS, Look, LookName } from "../character/looks";
 import { blinkAmount, breathing, saccade } from "../character/motion";
 import { Basis, Ease, Item, V3, floorEllipse, project, track } from "./stage";
+import { PhasePlane, PhaseSeam, phaseClip, phaseId, phaseSide } from "./phase";
 
 /**
  * A character on the 3D stage, rigged in 3D.
@@ -30,6 +31,8 @@ export type Actor3Key = {
   /** lean back from upright about the hip, degrees: 90 = lying flat on the back (in a bed) */
   tilt?: number;
   pose?: PoseName;
+  /** seconds the pose takes to blend in (default 0.5) */
+  blend?: number;
   expr?: ExpressionName;
   motion?: Motion;
   ease?: Ease;
@@ -60,6 +63,8 @@ export type Actor3 = {
   grip?: { f: number; y: number; w: number };
   /** one hand on a world point (a pole, a rail), blended in by k */
   hold?: { p: V3; k: number };
+  /** passing through a surface: whatever is past this plane is hidden (head first into a wall), with a seam */
+  phase?: PhasePlane;
 };
 
 /** the seated pose on the 3D stage: a slight forward lean, thighs sloping gently down to the knee (a person
@@ -74,17 +79,19 @@ const num = (keys: Actor3Key[], k: "x" | "z" | "yaw" | "tilt", t: number, dflt: 
   const ks = keys.filter((q) => q[k] !== undefined).map((q) => [q.t, q[k] as number, q.ease] as [number, number, Ease?]);
   return ks.length ? track(t, ks) : dflt;
 };
-const step = <T,>(keys: Actor3Key[], k: "pose" | "expr" | "motion", t: number, dflt: T): { v: T; prev: T; since: number } => {
+const step = <T,>(keys: Actor3Key[], k: "pose" | "expr" | "motion", t: number, dflt: T): { v: T; prev: T; since: number; dur: number } => {
   let v = dflt;
   let prev = dflt;
   let since = -1e9;
+  let dur = 0.5;
   for (const q of keys) {
     if (q[k] === undefined || q.t > t) continue;
     prev = v;
     v = q[k] as T;
     since = q.t;
+    dur = q.blend ?? 0.5;
   }
-  return { v, prev, since };
+  return { v, prev, since, dur };
 };
 
 export type Light3 = { x: number; color: string; strength?: number };
@@ -148,7 +155,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const motion = step<Motion>(a.keys, "motion", t, "idle").v;
   const expr = step<ExpressionName>(a.keys, "expr", t, "neutral").v;
   // pose changes blend over 0.5 s (stand -> sit is a sit-down, not a jump cut)
-  const u = Math.max(0, Math.min(1, (t - pose.since) / 0.5));
+  const u = Math.max(0, Math.min(1, (t - pose.since) / Math.max(0.04, pose.dur)));
   const k = u * u * (3 - 2 * u);
   let p = lerpPose(poseOf(pose.prev), poseOf(pose.v), k);
   p = addPose(p, motionLayer(motion, t, seed).d);
@@ -278,6 +285,21 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     hi[0] = Math.max(hi[0], q[0] + m);
     hi[1] = Math.max(hi[1], q[1] + (key === "headC" ? L.headR * s : 10));
     hi[2] = Math.max(hi[2], q[2] + mz);
+  }
+  // passing through a wall: only the part on this side is drawn, so only that part counts for the depth sort
+  // (the whole body's box straddled the wall and the wall was painted over him)
+  if (a.phase) {
+    const pl = a.phase;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(pl.n[i]) < 0.99) continue;
+      if (pl.n[i] > 0) {
+        lo[i] = Math.max(lo[i], pl.p[i] + 0.5);
+        hi[i] = Math.max(hi[i], lo[i] + 1);
+      } else {
+        hi[i] = Math.min(hi[i], pl.p[i] - 0.5);
+        lo[i] = Math.min(lo[i], hi[i] - 1);
+      }
+    }
   }
 
   return {
@@ -529,11 +551,42 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
           } else {
             order = [arm("B"), leg("B"), leg("F"), scarfTail, torso, hood, scarfBand, head, arm("F")];
           }
-          return (
+          const figure = (
             <g>
               {order.map((n, i) => (
                 <React.Fragment key={i}>{n}</React.Fragment>
               ))}
+            </g>
+          );
+          if (!a.phase) return figure;
+          // through a wall: cut by its plane (lesson 126)
+          const pl = a.phase;
+          const wj = Object.values(pts) as V3[];
+          const sides = wj.map((q) => phaseSide(pl, q));
+          const headIn = phaseSide(pl, pts.headC) - L.headR * s;
+          if (Math.min(...sides) > 0 && headIn > 0) return figure;
+          if (Math.max(...sides) < -L.headR * s) return null;
+          const cut = phaseClip(B, pl, [x, hipY, z], f);
+          if (!cut) return figure;
+          let lo = Infinity;
+          let hi = -Infinity;
+          wj.forEach((q, i) => {
+            if (Math.abs(sides[i]) > 60 * s) return;
+            const u = (q[0] - cut.q[0]) * cut.d[0] + (q[1] - cut.q[1]) * cut.d[1] + (q[2] - cut.q[2]) * cut.d[2];
+            lo = Math.min(lo, u);
+            hi = Math.max(hi, u);
+          });
+          const cid = phaseId();
+          const at = (u: number): V3 => [cut.q[0] + cut.d[0] * u, cut.q[1] + cut.d[1] * u, cut.q[2] + cut.d[2] * u];
+          return (
+            <g>
+              <defs>
+                <clipPath id={cid}>
+                  <polygon points={cut.poly} />
+                </clipPath>
+              </defs>
+              <g clipPath={`url(#${cid})`}>{figure}</g>
+              {hi > lo ? <PhaseSeam B={B} a={at(lo - 22 * s)} b={at(hi + 22 * s)} k={kk / s} t={t} /> : null}
             </g>
           );
         },

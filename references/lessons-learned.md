@@ -550,6 +550,19 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 125. **Hand-made clips.** The user makes EP05's Flint scenes elsewhere. Drop one in
     `public/episodes/<ep>/clips/<scene>.mp4` and it replaces that scene's picture; the scene's own sound and
     captions still play.
+126. **THE MUST RULE: is it physically possible, and is it how the real world shows it?** It sits at the top of
+    `scene-verification.md`. Train wheels showed over the platform (the deck was underlay, so the train painted
+    over it). The wheels sat outside the rails. Pip stood up and then sat on a stranger's floor. Now the deck
+    is an item that hides the underframe, the wheels sit on the rails, and Pip gets up and heads for the door.
+127. **Phasing is a cut at the surface.** "A little too hard" showed Pip falling and fading. Now an actor's
+    `phase` plane hides everything past the wall: head first, with a glowing seam. The wall ripples
+    (`stage3d/phase.tsx`: `phaseClip`, `PhaseRipple`, `PhaseSeam`). The actor's depth box is clamped to
+    the visible side, or the wall gets painted over him.
+128. **Animate the action itself.** The kid's kicks weren't animated (the ball just moved). There are now
+    `kickBack` and `kick` poses, four kicks timed so the ball leaves the foot on each strike, and a per-key
+    `blend` for fast pose changes.
+129. **Pavement trees stood in the lens.** Trunks are now cylinders, and there is no tree in front of the
+    gable wall.
 
 ## Voice, timing, mix
 

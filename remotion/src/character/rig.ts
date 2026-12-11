@@ -91,6 +91,10 @@ export const POSES = {
   sitKnees: P({ lean: 10, head: -8, hF: 128, kF: -150, hB: 122, kB: -146, sF: 96, eF: 46, sB: 90, eB: 50 }),
   /** a hard landing: knees bent deep, hands toward the floor */
   landCrouch: P({ lean: 34, head: -22, hF: 72, kF: -122, hB: 52, kB: -112, sF: 40, eF: -10, sB: 22, eB: -6 }),
+  /** a kick: the wind-up (kicking leg drawn back, knee bent, arms out for balance) and the strike (leg swung
+   *  through and up, body leaning back). Key them about 0.2 s apart with blend 0.15 */
+  kickBack: P({ lean: 4, head: 6, sF: -34, eF: 24, sB: 44, eB: 22, hF: -42, kF: -84, hB: 4, kB: -6 }),
+  kick: P({ lean: -14, head: 10, sF: -46, eF: 12, sB: 56, eB: 14, hF: 78, kF: -6, hB: 8, kB: -8 }),
   /** leaning back hauling something in front (rope, a friend) */
   pull: P({ lean: -22, head: 6, sF: 82, eF: 10, sB: 74, eB: 14, hF: 24, kF: -10, hB: -18, kB: -4 }),
   /** stretched out straight, arms ahead: gliding after a push-off */

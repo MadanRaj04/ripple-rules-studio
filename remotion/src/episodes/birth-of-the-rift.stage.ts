@@ -76,7 +76,7 @@ export const STAGE: Record<string, Stage> = {
   /* ------------------------------------------------------------ COLD OPEN */
   cold_open: {
     setProps: { morning: 1, kitchen: 1, lamp: 0, curtain: 1 },
-    setKeys: [{ at: 0, mugGhost: 0 }, { at: "L3:straight", mugGhost: 0 }, { at: "L3:through", mugGhost: 1 }, { at: "L4.end", mugGhost: 0.6 }],
+    setKeys: [{ at: 0, mugGhost: 0, mugPhase: 0 }, { at: "L3:straight", mugGhost: 0 }, { at: "L3:grab+0.1", mugPhase: 0 }, { at: "L3:through", mugGhost: 1 }, { at: "L3:through+1.4", mugPhase: 1 }, { at: "L4.end", mugGhost: 0.6 }],
     stage3d: {
       room: "apartment",
       cam: [
@@ -183,29 +183,57 @@ export const STAGE: Record<string, Stage> = {
     setKeys: [
       { at: 0, ballX: -830, ballY: 0, bikeZ: 99999, bikeRing: 0, ballRing: 0 },
       { at: "L1:kicks", ballX: -830, ballY: 0 },
-      { at: "L1:Off-0.02", ballX: -1077, ballY: 30 },
-      { at: "L1:Off+0.3", ballX: -900, ballY: 0 },
-      { at: "L1:Off#2-0.02", ballX: -1077, ballY: 30 },
-      { at: "L1:Off#2+0.3", ballX: -920, ballY: 0 },
-      { at: "L1:gone-0.02", ballX: -1077, ballY: 20, ballRing: 0 },
-      { at: "L1:gone+0.08", ballX: -1150, ballY: 20, ballRing: 0.3 },
-      { at: "L1:gone+0.8", ballRing: 1 },
+      { at: "L1:kicks+0.22", ballX: -1077, ballY: 16, ease: "linear" },
+      { at: "L1:kicks+0.6", ballX: -835, ballY: 0, ease: "out" },
+      { at: "L1:Off-0.22", ballX: -830, ballY: 0 },
+      { at: "L1:Off", ballX: -1077, ballY: 26, ease: "linear" },
+      { at: "L1:Off+0.38", ballX: -835, ballY: 0, ease: "out" },
+      { at: "L1:Off#2-0.22", ballX: -830, ballY: 0 },
+      { at: "L1:Off#2", ballX: -1077, ballY: 26, ease: "linear" },
+      { at: "L1:Off#2+0.38", ballX: -835, ballY: 0, ease: "out" },
+      { at: "L1:gone-0.22", ballX: -830, ballY: 0, ballRing: 0 },
+      { at: "L1:gone", ballX: -1100, ballY: 20, ease: "linear" },
+      // ... and the third time it sinks INTO the brick (cut by the wall), the wall rippling
+      { at: "L1:gone+0.1", ballX: -1170, ballY: 20, ballRing: 0.08, ease: "linear" },
+      { at: "L1:gone+1.1", ballRing: 1 },
       { at: "L2", bikeZ: 4400 },
       { at: "L2:lamppost", bikeZ: 1600, bikeRing: 0 },
-      { at: "L2:lamppost+0.7", bikeRing: 1 },
+      { at: "L2:lamppost+1.2", bikeRing: 1 },
       { at: "L2.end", bikeZ: -500 },
     ],
     stage3d: {
       room: "avenue",
       cam: [
         aim(0, [250, 520, -1300], [-100, 260, 2600], { fov: 50 }),
-        aim("L1-0.05", [-560, 260, 2250], [-960, 150, 1340], { fov: 48, cut: true }),
+        // side-on to the kick, between the kid and the wall: his face, his leg, the ball and the wall in one frame,
+        // no lamppost between the lens and the kick (posts at x -650, z 0 and 1600 are behind him)
+        aim("L1-0.05", [-960, 240, 420], [-930, 130, 1340], { fov: 54, cut: true }),
         aim("L2-0.05", [80, 430, 500], [650, 180, 1800], { fov: 44, cut: true }),
         aim("L3-0.05", [300, 440, 1200], [930, 220, 2500], { fov: 46, cut: true }),
         aim("L3.end", [310, 430, 1320], [930, 220, 2500], { fov: 44 }),
       ],
       actors: [
-        { id: "kid", look: "kid", seed: 21, keys: [{ at: 0, x: -760, z: 1340, yaw: -90, pose: "stand", expr: "happy", motion: "idle" }, { at: "L1:kicks-0.2", pose: "reachForward" }, { at: "L1:kicks+0.2", pose: "stand" }, { at: "L1:gone+0.1", pose: "shock", expr: "shocked" }] },
+        {
+          id: "kid",
+          look: "kid",
+          seed: 21,
+          keys: [
+            { at: 0, x: -760, z: 1340, yaw: -90, pose: "stand", expr: "happy", motion: "idle" },
+            { at: "L1:kicks-0.2", pose: "kickBack", blend: 0.15 },
+            { at: "L1:kicks-0.02", pose: "kick", blend: 0.12 },
+            { at: "L1:kicks+0.25", pose: "stand", blend: 0.3 },
+            { at: "L1:Off-0.22-0.2", pose: "kickBack", blend: 0.15 },
+            { at: "L1:Off-0.22-0.02", pose: "kick", blend: 0.12 },
+            { at: "L1:Off-0.22+0.25", pose: "stand", blend: 0.3 },
+            { at: "L1:Off#2-0.22-0.2", pose: "kickBack", blend: 0.15 },
+            { at: "L1:Off#2-0.22-0.02", pose: "kick", blend: 0.12 },
+            { at: "L1:Off#2-0.22+0.25", pose: "stand", blend: 0.3 },
+            { at: "L1:gone-0.22-0.2", pose: "kickBack", blend: 0.15 },
+            { at: "L1:gone-0.22-0.02", pose: "kick", blend: 0.12 },
+            { at: "L1:gone-0.22+0.25", pose: "stand", blend: 0.3 },
+            { at: "L1:gone+0.1", pose: "shock", expr: "shocked", blend: 0.2 },
+          ],
+        },
         // the tiptoers: slow, careful steps along the right pavement
         { id: "t1", look: "office", seed: 31, keys: [{ at: 0, x: 980, z: 2900, yaw: 180, pose: "relaxed", expr: "worried", motion: "walk" }, { at: "end", z: 2350, ease: "linear" }] },
         { id: "t2", look: "jogger", seed: 32, keys: [{ at: 0, x: 860, z: 3400, yaw: 180, pose: "relaxed", expr: "think", motion: "walk" }, { at: "end", z: 2850, ease: "linear" }] },
@@ -215,40 +243,51 @@ export const STAGE: Record<string, Stage> = {
     },
   },
   lean_wall: {
-    setProps: { ...AV_DAY },
+    setProps: { ...AV_DAY, wallPhaseY: 270, wallPhaseZ: 1500 },
+    setKeys: [{ at: 0, wallPhase: 0 }, { at: "L0:hard-0.15", wallPhase: 0 }, { at: "L0:hard+0.85", wallPhase: 0.85 }],
     stage3d: {
       room: "avenue",
-      cam: [aim(0, [-820, 320, 2150], [-1020, 260, 1450], { fov: 46 }), aim("L0:hard", [-830, 315, 2100], [-1060, 250, 1480], { fov: 44 })],
+      cam: [aim(0, [-760, 280, 2150], [-1020, 250, 1450], { fov: 46 }), aim("L0:hard", [-760, 260, 2080], [-1060, 230, 1480], { fov: 46 })],
       actors: [
         {
           id: PIP,
           look: "pip",
           seed: 3,
-          until: "L0:hard+0.3",
-          // the hand on the wall at shoulder height, then it sinks in as he falls through
-          hold: { at: [-1098, 300, 1500], to: [-1190, 290, 1500], from: "L0:lean-0.15", until: "L0:hard+0.3" },
+          until: "L0:hard+0.75",
+          hold: { at: [-1098, 300, 1500], to: [-1160, 296, 1500], from: "L0:lean-0.15", until: "L0:hard+0.1" },
+          // everything past the wall's face is hidden: head first, then shoulders, chest, legs (lesson 126)
+          phase: { p: [-1100, 0, 0], n: [1, 0, 0], from: "L0:hard-0.2" },
           keys: [
-            { at: 0, x: -900, z: 700, yaw: 0, pose: "stand", expr: "tired", motion: "run" },
+            { at: 0, x: -900, z: 700, yaw: 0, pose: "stand", expr: "tired", motion: "run", tilt: 0 },
             { at: "L0:breath-0.2", x: -985, z: 1500, yaw: -90, motion: "idle", ease: "out" },
             { at: "L0:lean", expr: "tired", tilt: 0 },
             { at: "L0:lean+0.4", tilt: -14 },
-            { at: "L0:hard-0.1", x: -990, tilt: -14, expr: "shocked" },
-            { at: "L0:hard+0.28", x: -1120, tilt: -55, ease: "in" },
+            { at: "L0:hard-0.1", x: -990, tilt: -14, expr: "shocked", pose: "stand" },
+            { at: "L0:hard+0.3", x: -1060, tilt: -48, pose: "reachForward", blend: 0.25, ease: "in" },
+            { at: "L0:hard+0.72", x: -1260, tilt: -62, ease: "linear" },
           ],
         },
       ],
     },
   },
   stranger_room: {
-    setProps: { morning: 1, stranger: 1, lamp: 0 },
-    setKeys: [{ at: 0, paper: 1 }, { at: "L1:lowers-0.2", paper: 1 }, { at: "L1:newspaper", paper: 0 }],
+    setProps: { morning: 1, stranger: 1, lamp: 0, wallPhaseY: 230, wallPhaseZ: 520 },
+    setKeys: [
+      { at: 0, paper: 1, wallPhase: 0.02, door: 0 },
+      { at: 0.9, wallPhase: 0.85 },
+      { at: "L1:lowers-0.2", paper: 1 },
+      { at: "L1:newspaper", paper: 0 },
+      { at: "L1:agree+0.9", door: 0 },
+      { at: "L1:agree+1.4", door: 1 },
+    ],
     stage3d: {
       room: "apartment",
       cam: [
         // side-on to him (he lies along x): a body seen end-on reads as legs in the air
-        aim(0, [500, 400, 60], [520, 90, 640], { fov: 60 }),
+        // the wall he comes out of (x 760) and the floor he lands on, side-on to him
+        aim(0, [420, 420, 40], [590, 140, 600], { fov: 62 }),
         aim("L1-0.05", [200, 290, 520], [320, 240, 950], { fov: 40, cut: true }),
-        aim("L1:agree", [-320, 360, 160], [430, 130, 660], { fov: 52, cut: true }),
+        aim("L1:agree", [-260, 360, 160], [480, 150, 480], { fov: 54, cut: true }),
       ],
       actors: [
         {
@@ -265,12 +304,16 @@ export const STAGE: Record<string, Stage> = {
           look: "pip",
           seed: 3,
           bedY: 24,
-          // back first out of the wall (yaw 90: facing it), falling back, flat on the floor; then he sits up
+          // back first OUT of the wall (yaw 90: facing it), cut by its plane so he appears from it; he lands flat,
+          // they agree not to mention it, he gets up and heads for the front door (right wall, z 160..360)
+          phase: { p: [760, 0, 0], n: [-1, 0, 0], until: 0.5 },
           keys: [
-            { at: 0, x: 745, z: 520, yaw: 90, tilt: 25, pose: "shock", expr: "shocked" },
+            { at: 0, x: 900, z: 520, yaw: 90, tilt: 20, pose: "shock", expr: "shocked", motion: "idle" },
             { at: 0.32, x: 560, z: 520, yaw: 90, tilt: 90, pose: "relaxed", ease: "in" },
-            { at: "L1:agree-0.3", tilt: 90, pose: "relaxed" },
-            { at: "L1:agree+0.3", x: 600, tilt: 0, pose: "floorSit", expr: "smirk", yaw: 120 },
+            { at: "L1:agree", tilt: 90, pose: "relaxed", expr: "smirk" },
+            { at: "L1:agree+0.55", x: 560, z: 520, tilt: 0, pose: "stand", expr: "smirk", blend: 0.5 },
+            { at: "L1:agree+0.7", yaw: 150, motion: "walk" },
+            { at: "end", x: 660, z: 300, yaw: 150, motion: "walk", ease: "linear" },
           ],
         },
       ],

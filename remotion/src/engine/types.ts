@@ -519,6 +519,8 @@ export type Actor3SpecKey = {
   expr?: ExpressionName;
   motion?: Motion;
   ease?: "linear" | "inOut" | "in" | "out";
+  /** seconds this key's pose takes to blend in (default 0.5: a sit-down). A kick or a flinch is about 0.15 */
+  blend?: number;
   /** ride a moving set value ("tramZ"): z is relative to it (a passenger in a moving tram) */
   ride?: string;
   /** progressive visual state (exhaustion, frost, ageLevel: 0..1) applied to 3D actor head & posture */
@@ -546,6 +548,9 @@ export type Actor3Spec = {
   /** one hand on a world point; with `to` the point travels there between from and until (smoothstep, or at a
    *  steady speed with `linear`: use linear to stay on a prop keyed with ease "linear", e.g. a case being pulled) */
   hold?: { at: [number, number, number]; from?: At; until?: At; to?: [number, number, number]; linear?: boolean };
+  /** passing through a surface between from and until: whatever is past the plane (point p, normal n toward the
+   *  side he is on) is hidden, so he goes in head first, with a glowing seam at the cut */
+  phase?: { p: [number, number, number]; n: [number, number, number]; from?: At; until?: At };
   /** both hands hold a bar or an object in front of the body (a newspaper, a pram): `f` ahead of the hip, hands `w`
    *  apart, at height `y` (a number, or keys on spoken words so the hands lower with what they hold) */
   grip?: { f: number; w: number; y: number | { at: At; v: number }[]; from?: At; until?: At };

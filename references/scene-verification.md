@@ -16,6 +16,22 @@ Read every still against the list below. A scene with any "no" goes back to the 
 
 ---
 
+## 0. THE MUST RULE: is it physically possible, and is it how the real world shows it?
+
+The user (2026-12-12): "whenever you are creating anything make sure whether it is realistically possible and
+it is how the real world portrays it, this is a must rule". For every object, body and moment, ask:
+
+- **Could a camera film this in a real street, room or station?** A train's wheels are hidden by the platform
+  from the platform side. A train stands ON its rails, between them, never beside them or on the path. A
+  person who lands in a stranger's flat gets up and leaves. They don't stand, then sit down on the floor.
+- **Does it move as the real thing moves?** A kick has a wind-up, a strike and a follow-through. A ball rolls
+  (it spins with its travel, not with the clock), hits, bounces back and is kicked again. A runner faces where
+  he runs.
+- **What is hidden in reality must be hidden here:** what is behind a platform, a wall, a car or a body. That
+  includes the part of a body that has already passed INTO a wall.
+- **The one impossible thing is the story's premise** (phasing through solids). Everything else around it
+  behaves normally, and the impossible thing has its own rule: a cut at the surface, with a ripple.
+
 ## A. Does the moment make sense? (story)
 
 1. **The picture shows what the line says, at that word.** "Your hand goes through the mug": the hand is IN
@@ -74,6 +90,17 @@ Read every still against the list below. A scene with any "no" goes back to the 
 17. **Never show a character's back on their own line.** On a character's key line, the camera sees the
     face: from the side or the front.
 
+7a. **Show the action, not just its result.** A kick shows the leg, not just a ball that moves. Use poses
+    `kickBack` then `kick`, about 0.2 s apart, with the key's `blend` at 0.12–0.15 (the default 0.5 s blend
+    is a sit-down: too slow for a strike). Show every repeat of a repeated action ("Off. Off.").
+7b. **Phasing is a CUT at the surface, never a fall-and-fade.** An actor's `phase: { p, n, from, until }`
+    hides whatever is past the plane: head first, then shoulders, then legs. A bright seam runs along the cut.
+    The surface ripples (`PhaseRipple`: avenue `wallPhase` / `ballRing` / `bikeRing`, apartment
+    `wallPhase` / `mugPhase`). Balls are cut the same way (`phaseClip`). Coming OUT of a wall is the same
+    plane with the normal pointing into the room. Remove any white flash or 2D ripple that hides the passage.
+7c. **The behaviour after the event has to be believable.** After landing in a stranger's living room: an
+    awkward look, get up, go for the door.
+
 ## C. Props: real, detailed, readable at the shot's size
 
 18. **Every prop is modelled, not a box.** In `stage3d/rooms/props.tsx`, build props with `solid` (back-face
@@ -98,6 +125,12 @@ Read every still against the list below. A scene with any "no" goes back to the 
 21. **Decals on a long face draw over it.** A centroid sort puts a far window behind its own 20 m side panel.
     Inside one `solid`, give side decals a `lift` larger than the part is long (the train's decals use
     5000+).
+21a. **Ground-level surfaces hide what's below them.** A platform deck or a kerb is an ITEM (it sorts), not
+    `under`. As underlay it can't hide a train's underframe and wheels, so the train seems to stand on the
+    platform.
+21b. **Nothing in the lens's path.** Trees and lampposts on a pavement stand in front of the camera more
+    often than not. Check the line from the lens to the action, and move the camera or the tree. Trunks are
+    tapered cylinders (r 20 → 12), never 12px lines.
 22. **A prop's surface faces the right way.** A `plane`'s front is `u × v`. For a wall facing +x use
     u = [0, 0, 1], v = [0, -1, 0]. Check it from the camera side.
 

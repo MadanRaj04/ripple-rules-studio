@@ -5,6 +5,7 @@ import { glowAt, plant, rainOnGlass, table } from "./furniture";
 import { fonts } from "../../brand/fonts";
 import { cityBand, item, num, rnd, str, type Room } from "./kit";
 import { keysSvg, plane } from "./props";
+import { PhaseRipple } from "../phase";
 
 /**
  * APARTMENT (EP04): your one-room flat on the 7th floor. A big window in the back wall (the city), the sofa in
@@ -203,7 +204,17 @@ export const apartment: Room = (o, t, u) => {
       }
       if (ghost > 0) {
         for (const d of ring) if (d.kind === "poly" || d.kind === "line") d.opacity = 1 - ghost * 0.6;
-        ring.push({ kind: "bill", at: [mx, (180 + top) / 2, mz], render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={(R + 10 + ghost * 14) * k} ry={(top - 180) * 0.7 * k} fill="none" stroke="#7FF0C8" strokeWidth={3 * k} opacity={ghost * 0.8} /> });
+        // the ceramic ripples where the hand passes through it (mugPhase runs the ripple once)
+        const mp = num(o, "mugPhase", 0);
+        if (mp > 0 && mp < 1)
+          ring.push({ kind: "bill", at: [mx, (180 + top) / 2, mz], render: (sx, sy, k) => {
+            const w = 130 * k;
+            return (
+              <g transform={`translate(${sx - w / 2} ${sy - w / 2})`}>
+                <PhaseRipple w={w} h={w} p={mp} t={t} seed={5} id={`mgr${u}`} />
+              </g>
+            );
+          } });
       }
       items.push(item([mx, 190, mz], ring, { bounds: [[mx - R - 12, 179, mz - R], [mx + R + 12, top + 1, mz + R]] }));
     }
@@ -236,6 +247,16 @@ export const apartment: Room = (o, t, u) => {
       ...rows.map((f): Drawable => ({ kind: "line", a: [330, lerp(y1, y0, f), lerp(zt, z, f) - 1], b: [392, lerp(y1, y0, f), lerp(zt, z, f) - 1], stroke: "#8A857A", width: 2 })),
       { kind: "line", a: [320, y0, z - 1], b: [320, y1, zt - 1], stroke: "#B8B2A4", width: 2 },
     ], { bounds: [[236, y0, Math.min(z, zt) - 2], [404, y1, Math.max(z, zt) + 1]] }));
+  }
+  // EP05: the right-hand wall ripples where Pip comes through it (wallPhase 0..1 at wallPhaseY / wallPhaseZ)
+  {
+    const wp = num(o, "wallPhase", 0);
+    if (wp > 0 && wp < 1) {
+      const y = num(o, "wallPhaseY", 200);
+      const z = num(o, "wallPhaseZ", 520);
+      const size = 700;
+      items.push(item([W - 2, y, z], [plane(`awr${u}`, [W - 1.5, y + size / 2, z + size / 2], [0, 0, -1], [0, -1, 0], size, size, <PhaseRipple w={size} h={size} p={wp} t={t} seed={9} id={`awp${u}`} />)], { bounds: [[W - 2, y - size / 2, z - size / 2], [W - 1, y + size / 2, z + size / 2]] }));
+    }
   }
   // moving boxes (the flashback)
   if (num(o, "boxes", 0) > 0 || flash) {

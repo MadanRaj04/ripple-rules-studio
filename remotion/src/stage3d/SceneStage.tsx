@@ -105,6 +105,13 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
               return { p, k };
             })()
           : undefined,
+        phase: a.phase
+          ? (() => {
+              const p0 = a.phase.from !== undefined ? resolveAt(a.phase.from, timing) : -Infinity;
+              const p1 = a.phase.until !== undefined ? resolveAt(a.phase.until, timing) : Infinity;
+              return t >= p0 && t < p1 ? { p: a.phase.p, n: a.phase.n } : undefined;
+            })()
+          : undefined,
         grip: a.grip
           ? (() => {
               const g0 = a.grip.from !== undefined ? resolveAt(a.grip.from, timing) : -Infinity;

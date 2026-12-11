@@ -260,8 +260,6 @@ export const birthOfTheRift: EpisodeSpec = {
       set: "void",
       hud: hud("08:52 AM"),
       ambience: "city",
-      ripples: [{ at: "L0:hard+0.1", x: 760, y: 520, scale: 0.7, flat: false }],
-      hooks: [{ type: "flash", at: "L0:hard+0.12", dur: 0.25 }],
       sfx: [{ at: "L0:hard+0.1", src: "sfx/ripple.wav", volume: 0.6 }],
       lines: [N("You stop to catch your breath and lean on a wall. A little too *hard*.")],
     },

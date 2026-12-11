@@ -7,9 +7,10 @@ import { box, quad } from "../stage";
 import { decal } from "./decal";
 import { glowAt } from "./furniture";
 import { item, num, rnd, type Room } from "./kit";
-import { bus as busProp, car, footballSvg, lamppost, suitcase } from "./props";
+import { bus as busProp, car, cylinder, footballSvg, lamppost, plane, solid, suitcase } from "./props";
 import { WorldRift } from "../../rift/stage/WorldRift";
 import { project } from "../stage";
+import { PhaseRipple, phaseClip, phaseId } from "../phase";
 
 /**
  * AVENUE (EP05): your own neighbourhood on a bright Saturday morning: a two-lane road between brick terraces
@@ -177,10 +178,12 @@ export const avenue: Room = (o, t, u) => {
       items.push(lamppost(x, z, s as 1 | -1));
       // a plane tree between each pair of lamps
       const tz = z + 800;
-      if (tz < 9000) {
+      // no tree on the pavement in front of the gable wall (z 900..2100): the kid plays football there, and a
+      // trunk stood in the lens of every shot of it
+      if (tz < 9000 && !(s === -1 && tz === 800)) {
         const tx = s * 900;
         items.push(item([tx, 500, tz], [
-          { kind: "line", a: [tx, 0, tz], b: [tx, 560, tz], stroke: sh("#6B5A48"), width: 12 },
+          solid(cylinder([tx, 0, tz], [tx, 600, tz], 20, 12, sh("#6B5A48"), { n: 10 })),
           ...[0, 1, 2, 3].map((k): Drawable => ({
             kind: "bill",
             at: [tx + (rnd(k + tz, 1) - 0.5) * 140, 700 + k * 70 + Math.sin(t * 1.3 + k) * 3, tz + (rnd(k + tz, 2) - 0.5) * 140],
@@ -206,16 +209,40 @@ export const avenue: Room = (o, t, u) => {
 
   /* ---------------- the football against the gable wall */
   const bx = num(o, "ballX", 99999);
-  if (bx > -FRONT + 5 && bx < 2000) {
+  // the ball spins with its travel (not with the clock): it rolls when it rolls
+  const spin = num(o, "ballX", 0) * 1.6;
+  if (bx > -FRONT - 50 && bx < 2000) {
     const by = num(o, "ballY", 20);
     const bz = num(o, "ballZ", 1300);
-    items.push(item([bx, by + 22, bz], [{ kind: "bill", at: [bx, by + 22, bz], render: (sx, sy, k) => footballSvg(sx, sy, 22 * k, t * 600, `fb${u}`) }], { bounds: [[bx - 22, by, bz - 22], [bx + 22, by + 44, bz + 22]] }));
+    items.push(item([bx, by + 22, bz], [{ kind: "custom", render: (B) => {
+      const P = project(B, [bx, by + 22, bz]);
+      if (!P) return null;
+      const k = B.f / P.z;
+      const ball = footballSvg(P.s[0], P.s[1], 22 * k, spin, `fb${u}`);
+      if (bx > -FRONT + 24) return ball;
+      // passing INTO the wall: cut by its plane, so it sinks in rather than vanishing
+      const cut = phaseClip(B, { p: [-FRONT, 0, 0], n: [1, 0, 0] }, [bx, by + 22, bz], [-1, 0, 0]);
+      if (!cut) return null;
+      const id = phaseId();
+      return (
+        <g>
+          <defs>
+            <clipPath id={id}>
+              <polygon points={cut.poly} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${id})`}>{ball}</g>
+        </g>
+      );
+    } }], { bounds: [[Math.max(bx - 22, -FRONT + 1), by, bz - 22], [Math.max(bx + 22, -FRONT + 2), by + 44, bz + 22]] }));
   }
-  const ring = num(o, "ballRing", 0);
-  if (ring > 0 && ring < 1) {
-    const bz = num(o, "ballZ", 1300);
-    under.push({ kind: "bill", at: [-FRONT + 3, 40, bz], render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={(10 + ring * 90) * k * 0.35} ry={(10 + ring * 90) * k} fill="none" stroke="#7FF0C8" strokeWidth={5 * k} opacity={1 - ring} /> });
-  }
+  // the wall ripples where something phases through it (the ball: ballRing; Pip: wallPhase at wallPhaseY/Z)
+  const wallRipple = (p: number, y: number, z: number, size: number, seed: number, key: string) => {
+    if (p <= 0 || p >= 1) return;
+    items.push(item([-FRONT + 2, y, z], [plane(`${key}${u}`, [-FRONT + 1.5, y + size / 2, z - size / 2], [0, 0, 1], [0, -1, 0], size, size, <PhaseRipple w={size} h={size} p={p} t={t} seed={seed} id={`${key}r${u}`} />)], { bounds: [[-FRONT + 1, y - size / 2, z - size / 2], [-FRONT + 2, y + size / 2, z + size / 2]] }));
+  };
+  wallRipple(num(o, "ballRing", 0), 50, num(o, "ballZ", 1300), 260, 3, "bwr");
+  wallRipple(num(o, "wallPhase", 0), num(o, "wallPhaseY", 260), num(o, "wallPhaseZ", 1500), 760, 7, "pwr");
   /* ---------------- the cyclist (rides toward the camera along the lamp line, through the post at z 1600) */
   const bikeZ = num(o, "bikeZ", 99999);
   if (bikeZ < 30000) {
@@ -238,7 +265,15 @@ export const avenue: Room = (o, t, u) => {
   }
   const bRing = num(o, "bikeRing", 0);
   if (bRing > 0 && bRing < 1)
-    under.push({ kind: "bill", at: [LAMP_X, 260, 1600], render: (sx, sy, k) => <ellipse cx={sx} cy={sy} rx={(20 + bRing * 160) * k} ry={(20 + bRing * 160) * k * 0.4} fill="none" stroke="#7FF0C8" strokeWidth={5 * k} opacity={1 - bRing} /> });
+    items.push(item([LAMP_X, 200, 1600], [{ kind: "bill", at: [LAMP_X, 200, 1600], render: (sx, sy, k) => {
+      // the post ripples like a struck surface as the bike passes through it (rings round the post)
+      const w = 420 * k;
+      return (
+        <g transform={`translate(${sx - w / 2} ${sy - w * 0.2}) scale(1 0.4)`}>
+          <PhaseRipple w={w} h={w} p={bRing} t={t} seed={11} id={`bkr${u}`} />
+        </g>
+      );
+    } }], { bounds: [[LAMP_X - 30, 100, 1570], [LAMP_X + 30, 300, 1630]] }));
 
   /* ---------------- the crack */
   const crack = Math.max(0, Math.min(1, num(o, "crack", 0)));

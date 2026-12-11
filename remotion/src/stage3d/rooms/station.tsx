@@ -67,12 +67,8 @@ export const station: Room = (o, t, u) => {
   under.push(quad([PX1, -140, -3000], [1100, -140, -3000], [1100, -140, 12000], [PX1, -140, 12000], "#6E6660", { normal: [0, 1, 0] }));
   for (let z = -3000; z < 12000; z += 120) under.push(quad([420, -139, z], [820, -139, z], [820, -139, z + 40], [420, -139, z + 40], "#4A403A", { normal: [0, 1, 0] }));
   for (const x of [480, 760]) under.push({ kind: "line", a: [x, -132, -3000], b: [x, -132, 12000], stroke: "#B9BEC4", width: 4 });
-  // the platform: deck, its edge face, tactile strip and the yellow line
-  under.push(quad([PX0, 0, -3000], [PX1, 0, -3000], [PX1, 0, 12000], [PX0, 0, 12000], "#B8B2A6", { normal: [0, 1, 0] }));
-  for (let z = -3000; z < 12000; z += 200) under.push({ kind: "line", a: [PX0, 0.3, z], b: [PX1, 0.3, z], stroke: "#A49E92", width: 1.5, opacity: 0.6 });
+  // the platform's edge face (seen from the track side)
   under.push(quad([PX1, -140, -3000], [PX1, -140, 12000], [PX1, 0, 12000], [PX1, 0, -3000], "#7C766C", { normal: [1, 0, 0] }));
-  under.push(quad([PX1 - 50, 0.6, -3000], [PX1, 0.6, -3000], [PX1, 0.6, 12000], [PX1 - 50, 0.6, 12000], "#E9E2D2", { normal: [0, 1, 0] }));
-  under.push(quad([230, 0.8, -3000], [250, 0.8, -3000], [250, 0.8, 12000], [230, 0.8, 12000], "#F2C230", { normal: [0, 1, 0] }));
   // the back wall of the platform (left) with posters
   under.push(quad([PX0, 0, -3000], [PX0, 0, 12000], [PX0, 330, 12000], [PX0, 330, -3000], "#C9B79A", { normal: [1, 0, 0] }));
   for (let z = -2400; z < 11000; z += 1500) {
@@ -81,6 +77,15 @@ export const station: Room = (o, t, u) => {
   }
 
   const items: Item[] = [];
+  // the platform deck is an ITEM, not underlay: from the platform it must hide everything below its level (the
+  // train's underframe, bogies and wheels, the track under the train), as a real platform does. As underlay
+  // the train painted over it and seemed to stand on the platform with its wheels showing (lesson 127)
+  items.push(item([-200, 0, 4500], [
+    quad([PX0, 0, -3000], [PX1, 0, -3000], [PX1, 0, 12000], [PX0, 0, 12000], "#B8B2A6", { normal: [0, 1, 0] }),
+    ...Array.from({ length: 75 }, (_, i): Drawable => ({ kind: "line", a: [PX0, 0.3, -3000 + i * 200], b: [PX1, 0.3, -3000 + i * 200], stroke: "#A49E92", width: 1.5, opacity: 0.6 })),
+    quad([PX1 - 50, 0.6, -3000], [PX1, 0.6, -3000], [PX1, 0.6, 12000], [PX1 - 50, 0.6, 12000], "#E9E2D2", { normal: [0, 1, 0] }),
+    quad([230, 0.8, -3000], [250, 0.8, -3000], [250, 0.8, 12000], [230, 0.8, 12000], "#F2C230", { normal: [0, 1, 0] }),
+  ], { bounds: [[PX0, -1, -3000], [PX1, 0, 12000]] }));
   // the canopy: a deck on iron columns
   items.push(item([-200, ROOF + 10, 4500], [
     quad([PX0 - 40, ROOF + 20, -3000], [PX1 + 20, ROOF, -3000], [PX1 + 20, ROOF, 12000], [PX0 - 40, ROOF + 20, 12000], "#E9E4DA", { normal: [0, -1, 0] }),
@@ -153,7 +158,8 @@ export const station: Room = (o, t, u) => {
     }
     // bogies under each end
     for (const bz of [z0 + 500, z1 - 500])
-      for (const wz of [bz - 120, bz + 120]) parts.push(...cylinder([XS + 20, -92, wz], [XS + 60, -92, wz], 40, 40, "#2B2B2B", { n: 12 }));
+      // wheels ON the rails (x 480 and 760), under the body (the platform hides them from the platform side)
+      for (const wz of [bz - 120, bz + 120]) for (const rx of [480, 760]) parts.push(...cylinder([rx - 12, -92, wz], [rx + 12, -92, wz], 40, 40, "#2B2B2B", { n: 12 }));
     if (c === 0) {
       // the leading cab
       const nF: V3 = [0, 0, 1];
