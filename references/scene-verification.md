@@ -98,6 +98,15 @@ it is how the real world portrays it, this is a must rule". For every object, bo
     The surface ripples (`PhaseRipple`: avenue `wallPhase` / `ballRing` / `bikeRing`, apartment
     `wallPhase` / `mugPhase`). Balls are cut the same way (`phaseClip`). Coming OUT of a wall is the same
     plane with the normal pointing into the room. Remove any white flash or 2D ripple that hides the passage.
+7b2. **Fit the phase effect to the object's shape.** A flat `PhaseRipple` disc only suits a broad surface
+    such as a wall, a floor or a mug's side. Lay it on that surface. On a thin object (a post, a pole, a
+    railing, a leg), a disc floats in the air and seems to face the wrong way. There, the OBJECT reacts instead:
+    the struck section glows, 3D rings run up and down it, and sparks spray along the line of travel. See the
+    avenue `bikeRing` for the lamppost. Give the effect a depth `bias` so it draws over the body passing
+    through.
+7b3. **Ridden things are real machines, worked by the rider.** A bicycle has round spoked wheels that turn
+    with distance, a diamond frame, a saddle, bars and turning cranks. The rider sits on the saddle, holds the
+    bars, and PEDALS (`pedalA` / `pedalB` alternating about every 0.35 s).
 7c. **The behaviour after the event has to be believable.** After landing in a stranger's living room: an
     awkward look, get up, go for the door.
 
@@ -128,6 +137,12 @@ it is how the real world portrays it, this is a must rule". For every object, bo
 21a. **Ground-level surfaces hide what's below them.** A platform deck or a kerb is an ITEM (it sorts), not
     `under`. As underlay it can't hide a train's underframe and wheels, so the train seems to stand on the
     platform.
+21c. **People never share a spot.** Two walkers on the same pavement need lanes about a metre apart
+    (200 units = 1 m), or they walk through each other where their paths meet. Check where every pair is at the
+    scene's END as well as at the start. A runner goes down a clear lane (between lampposts and trees, up the
+    middle of a platform, away from canopy columns), never through street furniture.
+21d. **Frame the subject inside the safe area.** Captions fill the bottom fifth. A figure on the floor must sit
+    above them: aim the camera low (target y near the floor) rather than tilting the whole shot down onto them.
 21b. **Nothing in the lens's path.** Trees and lampposts on a pavement stand in front of the camera more
     often than not. Check the line from the lens to the action, and move the camera or the tree. Trunks are
     tapered cylinders (r 20 → 12), never 12px lines.

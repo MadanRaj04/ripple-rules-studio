@@ -246,34 +246,120 @@ export const avenue: Room = (o, t, u) => {
   /* ---------------- the cyclist (rides toward the camera along the lamp line, through the post at z 1600) */
   const bikeZ = num(o, "bikeZ", 99999);
   if (bikeZ < 30000) {
+    // a real bicycle (side view in the plane x = LAMP_X, riding toward -z): round spoked wheels, a diamond frame,
+    // saddle, handlebars, cranks that turn; the rider sits on the saddle, hands on the bars, and PEDALS
     const x = LAMP_X;
-    const wheel = (z: number): Drawable[] =>
-      Array.from({ length: 12 }, (_, i) => {
-        const a0 = (i / 12) * Math.PI * 2;
-        const a1 = ((i + 1) / 12) * Math.PI * 2;
-        return { kind: "line", a: [x, 70 + Math.sin(a0) * 66, z + Math.cos(a0) * 66], b: [x, 70 + Math.sin(a1) * 66, z + Math.cos(a1) * 66], stroke: "#1C1C20", width: 5 };
-      });
+    const roll = (-bikeZ / 66) % (Math.PI * 2);
+    const P = (y: number, dz: number): V3 => [x, y, bikeZ + dz];
+    const L = (a: V3, b: V3, stroke: string, width: number): Drawable => ({ kind: "line", a, b, stroke, width });
+    const wheel = (dz: number): Drawable[] => {
+      const out: Drawable[] = [];
+      const N = 28;
+      for (let i = 0; i < N; i++) {
+        const a0 = (i / N) * Math.PI * 2;
+        const a1 = ((i + 1) / N) * Math.PI * 2;
+        out.push(L(P(70 + Math.sin(a0) * 66, dz + Math.cos(a0) * 66), P(70 + Math.sin(a1) * 66, dz + Math.cos(a1) * 66), "#1C1C20", 7));
+        out.push(L(P(70 + Math.sin(a0) * 58, dz + Math.cos(a0) * 58), P(70 + Math.sin(a1) * 58, dz + Math.cos(a1) * 58), "#9AA0A6", 2));
+      }
+      for (let i = 0; i < 8; i++) {
+        const th = roll + (i / 8) * Math.PI * 2;
+        out.push(L(P(70, dz), P(70 + Math.sin(th) * 58, dz + Math.cos(th) * 58), "#B8BDC2", 1.2));
+      }
+      out.push(...cylinder([x - 7, 70, bikeZ + dz], [x + 7, 70, bikeZ + dz], 7, 7, "#8A8F96", { n: 8 }));
+      return out;
+    };
+    const BB = P(74, 20);
+    const ST = P(158, 44);
+    const HT = P(160, -66);
+    const HB = P(128, -76);
+    const fr = "#C0392B";
+    const crank = (t * 9) % (Math.PI * 2);
+    const ped = (sgn: number): V3 => P(74 + Math.sin(crank) * 20 * sgn, 20 + Math.cos(crank) * 20 * sgn);
     items.push(item([x, 120, bikeZ], [
-      ...wheel(bikeZ - 110),
-      ...wheel(bikeZ + 110),
-      { kind: "line", a: [x, 70, bikeZ - 110], b: [x, 150, bikeZ - 10], stroke: "#C0392B", width: 6 },
-      { kind: "line", a: [x, 150, bikeZ - 10], b: [x, 70, bikeZ + 110], stroke: "#C0392B", width: 6 },
-      { kind: "line", a: [x, 150, bikeZ - 10], b: [x, 170, bikeZ - 90], stroke: "#C0392B", width: 6 },
-      { kind: "line", a: [x, 200, bikeZ - 110], b: [x, 70, bikeZ - 110], stroke: "#2B2B2B", width: 4 },
-    ], { bounds: [[x - 10, 0, bikeZ - 180], [x + 10, 210, bikeZ + 180]] }));
-    items.push(actorItem({ id: "cyclist", look: "jogger", seed: 61, keys: [{ t: 0, x, z: bikeZ + 10, yaw: 180, pose: "sitDrive", expr: "happy", motion: "none" }], seatY: 170, ground: 0 }, t));
+      ...wheel(-110),
+      ...wheel(110),
+      L(BB, ST, fr, 7),
+      L(ST, HT, fr, 6),
+      L(BB, HB, fr, 7),
+      L(HB, HT, fr, 8),
+      L(BB, P(70, 110), fr, 5),
+      L(ST, P(70, 110), fr, 5),
+      L(HB, P(70, -110), "#8A8F96", 5),
+      L(ST, P(176, 52), "#8A8F96", 4),
+      L(P(178, 36), P(176, 72), "#1C1C20", 8),
+      L(HT, P(184, -74), "#8A8F96", 5),
+      L([x - 26, 184, bikeZ - 76], [x + 26, 184, bikeZ - 76], "#1C1C20", 6),
+      L(ped(1), ped(-1), "#3A3D42", 4),
+      L([x - 10, ped(1)[1], ped(1)[2]], [x + 10, ped(1)[1], ped(1)[2]], "#1C1C20", 6),
+      L([x - 10, ped(-1)[1], ped(-1)[2]], [x + 10, ped(-1)[1], ped(-1)[2]], "#1C1C20", 6),
+    ], { bounds: [[x - 30, 0, bikeZ - 180], [x + 30, 200, bikeZ + 180]] }));
+    const pedal: { t: number; pose: "pedalA" | "pedalB"; blend: number; x: number; z: number; yaw: number; expr: "happy"; motion: "none" }[] = [];
+    for (let i = 0; i < 200; i++) pedal.push({ t: i * 0.35, pose: i % 2 ? "pedalB" : "pedalA", blend: 0.35, x, z: bikeZ + 52, yaw: 180, expr: "happy", motion: "none" });
+    items.push(actorItem({ id: "cyclist", look: "jogger", seed: 61, keys: pedal, seatY: 176, ground: 0, grip: { f: 128, y: 184, w: 52 } }, t));
   }
   const bRing = num(o, "bikeRing", 0);
-  if (bRing > 0 && bRing < 1)
-    items.push(item([LAMP_X, 200, 1600], [{ kind: "bill", at: [LAMP_X, 200, 1600], render: (sx, sy, k) => {
-      // the post ripples like a struck surface as the bike passes through it (rings round the post)
-      const w = 420 * k;
+  if (bRing > 0 && bRing < 1) {
+    // A 5 cm post is too thin for a surface ripple (a flat disc read as facing the wrong way). Instead, the POST
+    // shivers where the bike goes through it: real 3D rings round the column travel up and down from the hit
+    // height, the struck section glows, and sparks spray out along the bike's line (z) on both sides.
+    const hitY = 130;
+    const PZ = 1600;
+    items.push(item([LAMP_X, 200, PZ], [{ kind: "custom", render: (B) => {
+      const P = (q: V3) => project(B, q);
+      const c = P([LAMP_X, hitY, PZ]);
+      if (!c) return null;
+      const k = B.f / c.z;
+      const p = bRing;
+      const fade = 1 - p;
+      const ring = (y: number, r: number) => {
+        const pts = Array.from({ length: 16 }, (_, i) => {
+          const th = (i / 16) * Math.PI * 2;
+          const q = P([LAMP_X + Math.cos(th) * r, y, PZ + Math.sin(th) * r]);
+          return q ? `${q.s[0].toFixed(1)},${q.s[1].toFixed(1)}` : null;
+        });
+        return pts.every(Boolean) ? pts.join(" ") : null;
+      };
+      const g0 = P([LAMP_X, hitY - 90, PZ]);
+      const g1 = P([LAMP_X, hitY + 90, PZ]);
+      const glow = Math.sin(Math.PI * Math.min(1, p * 2.2));
+      const rings: { y: number; o: number }[] = [];
+      for (let i = 0; i < 3; i++) {
+        const q = Math.max(0, Math.min(1, (p - i * 0.12) / 0.6));
+        if (q <= 0 || q >= 1) continue;
+        rings.push({ y: hitY + q * 220, o: 1 - q }, { y: Math.max(8, hitY - q * 130), o: 1 - q });
+      }
       return (
-        <g transform={`translate(${sx - w / 2} ${sy - w * 0.2}) scale(1 0.4)`}>
-          <PhaseRipple w={w} h={w} p={bRing} t={t} seed={11} id={`bkr${u}`} />
+        <g>
+          {g0 && g1 ? (
+            <g opacity={glow}>
+              <line x1={g0.s[0]} y1={g0.s[1]} x2={g1.s[0]} y2={g1.s[1]} stroke="#7FF0C8" strokeWidth={70 * k} strokeLinecap="round" opacity={0.22} />
+              <line x1={g0.s[0]} y1={g0.s[1]} x2={g1.s[0]} y2={g1.s[1]} stroke="#7FF0C8" strokeWidth={34 * k} strokeLinecap="round" opacity={0.5} />
+              <line x1={g0.s[0]} y1={g0.s[1]} x2={g1.s[0]} y2={g1.s[1]} stroke="#FFFFFF" strokeWidth={8 * k} strokeLinecap="round" opacity={0.8} />
+            </g>
+          ) : null}
+          {rings.map((r, i) => {
+            const pts = ring(r.y, 30 + (1 - r.o) * 16);
+            return pts ? (
+              <g key={i} opacity={r.o}>
+                <polygon points={pts} fill="none" stroke="#7FF0C8" strokeWidth={7 * k} />
+                <polygon points={pts} fill="none" stroke="#FFFFFF" strokeWidth={2 * k} />
+              </g>
+            ) : null;
+          })}
+          {Array.from({ length: 14 }, (_, i) => {
+            const side = i % 2 ? 1 : -1;
+            const sp = 0.4 + rnd(i, 41) * 0.6;
+            const q = P([LAMP_X + (rnd(i, 43) - 0.5) * 60, hitY + (rnd(i, 47) - 0.5) * 120 + p * 40, PZ + side * p * 260 * sp]);
+            if (!q) return null;
+            const sz = (8 + rnd(i, 53) * 8) * k * fade;
+            const x = q.s[0];
+            const y = q.s[1];
+            return <path key={i} d={`M ${x} ${y - sz * 2} L ${x + sz * 0.6} ${y} L ${x} ${y + sz * 2} L ${x - sz * 0.6} ${y} Z M ${x - sz * 2} ${y} L ${x} ${y + sz * 0.6} L ${x + sz * 2} ${y} L ${x} ${y - sz * 0.6} Z`} fill="#FFFFFF" opacity={0.9 * fade} />;
+          })}
         </g>
       );
-    } }], { bounds: [[LAMP_X - 30, 100, 1570], [LAMP_X + 30, 300, 1630]] }));
+    } }], { bounds: [[LAMP_X - 40, 0, PZ - 40], [LAMP_X + 40, 360, PZ + 40]], bias: 400 }));
+  }
 
   /* ---------------- the crack */
   const crack = Math.max(0, Math.min(1, num(o, "crack", 0)));

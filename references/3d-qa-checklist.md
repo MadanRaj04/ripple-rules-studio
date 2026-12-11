@@ -18,6 +18,9 @@ Short history: lessons 62–81 in `lessons-learned.md`; engine notes in `HANDOFF
    - 3D layering scan (`sort-debug.mjs --scan`, every 0.25 s of every stage3d scene).
 2. The stills check (section 4) of every changed shot, and **every frame-by-frame strip of vehicles, doorways and
    anyone sitting or boarding**.
+   Then the **whole-episode sheet** (every scene at `@0.2`, `@L<n>+0.9` and `@end-0.1`, in batches of about 30
+   with `scripts/sheet.sh`), even after a small fix. Look for people sharing a spot, anything in the lens, and
+   subjects under the captions (lesson 132).
 3. Send the user a contact sheet. Render only when the user asks.
 
 A render from Studio skips npm, so run the preflight yourself before telling the user an episode is ready to render.

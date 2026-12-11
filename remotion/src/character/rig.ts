@@ -121,6 +121,9 @@ export const POSES = {
   knock: P({ lean: 6, head: -4, sF: 104, eF: 64, sB: 12, eB: 16 }),
   /* seated variants: in 3D every pose named sit* takes the seated legs and hip height (actor3d SEATED) */
   /** seated, both hands forward on a steering wheel */
+  /** pedalling a bike: alternate pedalA / pedalB (one knee up, the other leg pushed down) about every 0.3 s */
+  pedalA: P({ lean: 14, head: -6, sF: 62, eF: 20, sB: 58, eB: 24, hF: 104, kF: -118, hB: 58, kB: -40 }),
+  pedalB: P({ lean: 14, head: -6, sF: 62, eF: 20, sB: 58, eB: 24, hF: 58, kF: -40, hB: 104, kB: -118 }),
   sitDrive: P({ lean: 6, head: -2, sF: 62, eF: 34, sB: 52, eB: 40, hB: 88, kB: -92, hF: 84, kF: -86 }),
   /** seated, checking a watch */
   sitWatch: P({ lean: 12, head: 36, sF: 10, eF: 70, sB: 34, eB: 70, hB: 88, kB: -92, hF: 84, kF: -86 }),

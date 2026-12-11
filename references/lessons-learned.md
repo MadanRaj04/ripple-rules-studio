@@ -563,6 +563,17 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     `blend` for fast pose changes.
 129. **Pavement trees stood in the lens.** Trunks are now cylinders, and there is no tree in front of the
     gable wall.
+130. **A ripple disc on a lamppost faced the wrong way** (user). A flat surface ripple can't wrap a 5 cm
+    post. The post now reacts itself: the struck section glows, 3D rings run along it, and sparks follow the
+    bike's line. The disc effect stays on walls and mugs only (scene-verification 7b2).
+131. **The bike was a cartoon frame with a rider who didn't pedal.** It is now a real bicycle (spoked wheels
+    that turn, cranks that turn) and a rider who pedals (`pedalA` / `pedalB`).
+132. **Final-pass catches (whole-episode contact sheet, `sheet.sh` over every line).** Grandpa walked
+    through a pedestrian at the end of "everyone tiptoes": they were on the same line, so lanes are now a metre
+    apart. Theo ran down the tree line with the lens in line with the trunks, which hid him. Pip's platform run
+    started beside a canopy column and right next to the lens. Pip landed half out of frame under the
+    captions. Lesson: run the whole-episode sheet (`<scene>@0.2`, `@L<n>+0.9`, `@end-0.1`) after every
+    round of fixes. It finds what one-scene checks miss.
 
 ## Voice, timing, mix
 

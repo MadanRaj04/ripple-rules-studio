@@ -237,7 +237,7 @@ export const STAGE: Record<string, Stage> = {
         // the tiptoers: slow, careful steps along the right pavement
         { id: "t1", look: "office", seed: 31, keys: [{ at: 0, x: 980, z: 2900, yaw: 180, pose: "relaxed", expr: "worried", motion: "walk" }, { at: "end", z: 2350, ease: "linear" }] },
         { id: "t2", look: "jogger", seed: 32, keys: [{ at: 0, x: 860, z: 3400, yaw: 180, pose: "relaxed", expr: "think", motion: "walk" }, { at: "end", z: 2850, ease: "linear" }] },
-        { id: "t3", look: "grandpa", seed: 33, keys: [{ at: 0, x: 1000, z: 1800, yaw: 0, pose: "relaxed", expr: "deadpan", motion: "walk" }, { at: "end", z: 2250, ease: "linear" }] },
+        { id: "t3", look: "grandpa", seed: 33, keys: [{ at: 0, x: 800, z: 1800, yaw: 0, pose: "relaxed", expr: "deadpan", motion: "walk" }, { at: "end", z: 2250, ease: "linear" }] },
         { id: "t4", look: "crowd", seed: 34, keys: [{ at: 0, x: -900, z: 3100, yaw: 180, pose: "relaxed", expr: "worried", motion: "walk" }, { at: "end", z: 2600, ease: "linear" }] },
       ],
     },
@@ -285,7 +285,7 @@ export const STAGE: Record<string, Stage> = {
       cam: [
         // side-on to him (he lies along x): a body seen end-on reads as legs in the air
         // the wall he comes out of (x 760) and the floor he lands on, side-on to him
-        aim(0, [420, 420, 40], [590, 140, 600], { fov: 62 }),
+        aim(0, [360, 400, -200], [620, 30, 660], { fov: 56 }),
         aim("L1-0.05", [200, 290, 520], [320, 240, 950], { fov: 40, cut: true }),
         aim("L1:agree", [-260, 360, 160], [480, 150, 480], { fov: 54, cut: true }),
       ],
@@ -326,7 +326,7 @@ export const STAGE: Record<string, Stage> = {
       room: "avenue",
       cam: [
         aim(0, [560, 420, 480], [900, 300, 1000], { fov: 44 }),
-        aim("L2-0.05", [-900, 330, 3000], [-850, 280, 5600], { fov: 34, cut: true }),
+        aim("L2-0.05", [-775, 300, 3000], [-775, 260, 5600], { fov: 34, cut: true }),
         aim("L3-0.05", [580, 420, 520], [900, 300, 1000], { cut: true }),
         aim("L3:cracking", [700, 430, 900], [0, 270, 2600], { fov: 36, cut: true }),
         aim("end", [690, 420, 1000], [0, 270, 2600], { fov: 30 }),
@@ -339,7 +339,7 @@ export const STAGE: Record<string, Stage> = {
           look: "theo",
           seed: 8,
           hold: { at: [-800, 204, 6458], to: [-800, 204, 4458], from: "L2-0.2", until: "end", linear: true },
-          keys: [{ at: 0, x: -850, z: 6400, yaw: 180, pose: "stand", expr: "worried", motion: "idle" }, { at: "L2-0.2", z: 6400, motion: "run" }, { at: "end", z: 4400, ease: "linear" }],
+          keys: [{ at: 0, x: -775, z: 6400, yaw: 180, pose: "stand", expr: "worried", motion: "idle" }, { at: "L2-0.2", z: 6400, motion: "run" }, { at: "end", z: 4400, ease: "linear" }],
         },
       ],
     },
@@ -746,7 +746,7 @@ export const STAGE: Record<string, Stage> = {
     stage3d: {
       room: "station",
       cam: [
-        aim(0, [-520, 340, 900], [120, 240, 2400], { fov: 46 }),
+        aim(0, [-120, 330, 200], [60, 240, 2400], { fov: 46 }),
         aim("L1-0.05", [-260, 330, 2200], [110, 270, 2600], { cut: true }),
         aim("L2-0.05", [-200, 320, 2900], [190, 300, 2600], { cut: true }),
       ],
@@ -757,7 +757,7 @@ export const STAGE: Record<string, Stage> = {
           seed: 3,
           hold: { at: [110, 205, 2600], from: "L0:hand-0.3", until: "L1:safe" },
           keys: [
-            { at: 0, x: -250, z: 900, yaw: 10, pose: "stand", expr: "determined", motion: "run" },
+            { at: 0, x: -60, z: 800, yaw: 4, pose: "stand", expr: "determined", motion: "run" },
             { at: "L0:spare", x: 30, z: 2600, yaw: 90, motion: "idle", ease: "out" },
             { at: "L1", expr: "relief" },
             { at: "L2", expr: "calm" },
@@ -769,7 +769,7 @@ export const STAGE: Record<string, Stage> = {
           seed: 8,
           hold: { at: [110, 205, 2600], from: "L0:hand", until: "L2" },
           keys: [
-            { at: 0, x: -80, z: 1100, yaw: 10, pose: "stand", expr: "worried", motion: "run" },
+            { at: 0, x: 110, z: 1000, yaw: 4, pose: "stand", expr: "worried", motion: "run" },
             { at: "L0:spare", x: 190, z: 2600, yaw: -90, motion: "idle", ease: "out" },
             { at: "L1", expr: "relief" },
             { at: "L2", pose: "stand", expr: "happy" },
