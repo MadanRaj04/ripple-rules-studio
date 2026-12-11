@@ -91,10 +91,13 @@ export const lintEpisode = (ep, timing, { strict = false } = {}) => {
 
   // Check for isolated science lecture blocks (void scene with diagram/factCard and zero actors)
   for (const sc of ep.scenes) {
-    const isEndReport = (sc.overlays ?? []).some((o) => o.type === "report" || o.type === "endCard");
+    // the outro boards drawn as diagrams (EP05: the Rift report, channel reveal, realm vote, end card) count as the
+    // end report/end card, not as a lecture
+    const OUTRO = ["reportTunnel", "channelReveal", "realmVote", "duoEnd"];
+    const isEndReport = (sc.overlays ?? []).some((o) => o.type === "report" || o.type === "endCard" || (o.type === "diagram" && OUTRO.includes(o.name)));
     if (isEndReport) continue;
     const hasScience = (sc.overlays ?? []).some((o) => o.type === "diagram" || o.type === "factCard");
-    const hasCharacters = (sc.actors?.length ?? 0) > 0 || (sc.stage3d?.actors?.length ?? 0) > 0;
+    const hasCharacters = (sc.actors?.length ?? 0) > 0 || (sc.stage3d?.actors?.length ?? 0) > 0 || (sc.rift?.figures?.length ?? 0) > 0 || (sc.rift?.flint?.length ?? 0) > 0;
     if (hasScience && sc.set === "void" && !hasCharacters) {
       push(
         enforceStrict ? "error" : "warn",

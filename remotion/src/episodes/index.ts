@@ -1,4 +1,5 @@
 import type { EpisodeSpec } from "../engine/types";
+import { birthOfTheRift } from "./birth-of-the-rift";
 import { gravityOff } from "./gravity-off";
 import { gravityOff24h } from "./gravity-off-24h";
 import { noSleep } from "./no-sleep";
@@ -10,4 +11,5 @@ export const EPISODES: Record<string, EpisodeSpec> = {
   [gravityOff24h.id]: gravityOff24h,
   [noSleep.id]: noSleep,
   [rememberEverything.id]: rememberEverything,
+  [birthOfTheRift.id]: birthOfTheRift,
 };

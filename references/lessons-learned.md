@@ -503,6 +503,23 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 106. **Before voicing, check the VoxCPM2 weights exist** (`D:/voicestudio/models/models--openbmb--VoxCPM2`). They were
     missing on 2026-12-11 and were downloaded again (4.96 GB, `snapshot_download('openbmb/VoxCPM2',
     cache_dir=r'D:\voicestudio\models')` with the voxcpm-accel python). Don't delete that folder in clean-ups.
+107. **Two looks in one episode switch on a story break, not mid-scene.** EP05 stays 3D (Pip's world) until the
+    narrator's "Wait.", then the painted Rift look (`spec.rift`, `src/rift/stage/RiftStage.tsx`) takes over for the
+    tear, the fight and the choice, and 3D comes back at the station. A scene is one look or the other.
+108. **Rift keys carry forward.** A Flint, Warden, figure or portal key that leaves a field out keeps the previous
+    key's value. So a landing after an airborne key must name `y: 880` (the road), or Flint lands in mid-air.
+    Strike poses already carry their airborne height (`dy`); key them at `y: 880` and let the pose lift him.
+109. **Wrap sampled body angles to ±180.** Flint's timeline body angle accumulates whole turns (-360 after the
+    flip). Mixing "idle" (0) with "shoulder" (-360) spun him through a lying pose. `presets.ts` wraps them.
+110. **Parked cars sit inside the kerb lane, clear of lampposts.** The avenue's cars were centred at ±520 and
+    reached x ±700, through the lampposts at ±650 (the cyclist rode through a car). Now ±430. Also check every
+    street camera for parked cars or the bus filling the foreground; lift the camera (y 420+) or move the car.
+111. **A sky shot under a canopy needs a ray check.** The station canopy (y 600, x up to 360) hid the star; the
+    shot now sits at the platform edge (x 460, y 160) after the train has gone.
+112. **Designed voices: keep the prompt short and check the pitch.** VoxCPM2's design prompt plus text must fit
+    1024 tokens (a 101-token prompt failed). The first Flint designs measured 253–301 Hz (too high for a young
+    man); "a low, slightly raspy voice" gave 157 Hz (seed 11), just above Pip (146 Hz). Normalise quiet samples
+    (the Okafor design peaked at 0.19) with loudnorm before using them as a ref.
 
 ## Voice, timing, mix
 

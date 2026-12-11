@@ -53,6 +53,22 @@ Status:
   compositions under the "Rift" folder in Studio; its backgrounds are in `public/realms/`. Its fonts still load from Google
   Fonts at render time (Cinzel is not bundled yet). Next: EP05 "Birth of the Rift" (`stories/ep05-birth-of-the-rift/`).
 - Every correction is listed in `references/lessons-learned.md`.
+- **EP05 `birth-of-the-rift` staged (2026-12-12):** "What If Everything Could Pass Through Walls?", the channel's turn to
+  Ripple & Rift. `src/episodes/birth-of-the-rift.ts` (story, audio) + `.stage.ts` (cameras, actors, Rift keys),
+  composition `EP05-BirthOfTheRift`. 28 scenes:
+  - 3D sets: `apartment` kitchen side (`kitchen`: fridge ticket, sinking mug `mugSink`, falling keys `keysX/keysY`;
+    `stranger`: recoloured flat + newspaper `paper`), new `landing` (Mrs. Okafor's door 3B, soup bowl), new
+    `avenue` (daytime terraces, shops, football `ballX/Y/Z`, cyclist `bikeZ`, bus `busZ`, crack `crack`/`crackOpen`,
+    `dusk`), new `station` (platform, canopy, train `trainZ`, board and clock `hour`, `star`).
+  - Rift look: `SceneSpec.rift` drives `src/rift/stage/RiftStage.tsx` (painted avenue background, portal, glimpse,
+    eyes, Shadow Warden, Flint by named poses from `src/rift/stage/presets.ts`, 2D figures with suitcase and cap,
+    bus, lampposts, railing, cars, pebble, sparks, impacts, shakes, speed lines, swing counter, star, HUD, title slam).
+    Keys are word-anchored and carry forward (lesson 108).
+  - Overlays in `src/overlays/Rift.tsx`: `waveSplit`, `falseVacuum`, `reportTunnel`, `channelReveal`, `realmVote`,
+    `duoEnd`.
+  - Voices: narrator explainer, Pip warm-guy, Theo british-alt, Mrs. Okafor `voices/warm-elder` (designed),
+    Flint `voices/flint` (designed, 157 Hz). 12 ACE-Step cues in `music.beds` (not generated yet).
+  - `aim()` in the stage file takes `sx` to put the subject at a screen x (left of an inset board).
 
 ## Done
 - **EP03 Ripple Report, end card, teaser (2026-12-05).** `reportSleep` in `World.tsx`: a column beside the report

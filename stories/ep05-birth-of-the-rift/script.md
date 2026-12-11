@@ -44,6 +44,7 @@ One chance in a number with as many zeroes as there are atoms in your hand.
 [PLANT 2: the odds] Today, it's one in a *hundred*.
 Every time something hits something hard, one time in a hundred, it goes through.
 [V] Pip presses his ear to the floor. From below, a woman's startled shout.
+[SPEAKER: npc_b] Oh! Goodness me!
 [RE-HOOK] And somewhere below your floor, Mrs. Okafor has just found your keys.
 
 ## Chapter 3: The street (Loop 3)
@@ -195,9 +196,9 @@ On this side, Pip bends the rules of our world.
 On the other, Flint fights through the realms those broken rules built.
 [V] Realm vote card, three options.
 So where do we go next? You choose.
-A: Flint enters the floating city where gravity died.
-B: Flint storms the citadel where nobody ever sleeps.
-C: Pip stays here and finds out what happens if your age runs backwards.
+Option A: Flint enters the floating city where gravity died.
+Option B: Flint storms the citadel where nobody ever sleeps.
+Option C: Pip stays here and finds out what happens if your age runs backwards.
 Vote in the comments, and we'll build the winning world next.
 [V] End card: Pip waving on the left, Flint with the Rift Blade on the right, subscribe button on the seam.
 Change the rules. Survive the realms.

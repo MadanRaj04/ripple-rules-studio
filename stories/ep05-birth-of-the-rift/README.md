@@ -42,6 +42,14 @@ tunnelling; flash memory stores charge by tunnelling); a 3-option vote.
 **Smaller notes:** Theo's cap is green, not mint (mint is Pip's scarf). Give Flint one spoken line on landing
 (multi-speaker voices are now supported) so he has a voice. Packaging: title option C spoils the twist; use A.
 
+## Staging (2026-12-12)
+
+- Looks: 3D until the narrator's "Wait." (scene `tear`), the painted Rift look through `goodbye`, 3D again at the
+  station. Pip's flat is EP04's apartment, shot on the kitchen side; the stranger's flat is the same set recoloured.
+- Lines added for the voice pass: Mrs. Okafor's "Oh! Goodness me!" (scene `ear_floor`) so the keys landing below is
+  heard, and the vote says "Option A: …" so the letters are read out.
+- Voices: Mrs. Okafor `voices/warm-elder`, Flint `voices/flint` (both designed with VoxCPM2; swap by ear).
+
 ## v2 (2026-12-10)
 
 - **Title:** "What If Everything Could Pass Through Walls?" (44 characters). It stays a stealth transition: the title

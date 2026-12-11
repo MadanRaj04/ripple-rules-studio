@@ -1,0 +1,10 @@
+{
+  "name": "warm-elder",
+  "description": "A kind older woman in her sixties, warm and gently amused, Nigerian British accent, speaking at a relaxed pace",
+  "seed": 17,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 14.4,
+  "pitch_hz": 188,
+  "picked_as": "okafor-17 of 3 designs (seeds 7/17/37), loudness-normalised (the raw sample was quiet)",
+  "note": "EP05 Mrs. Okafor. Re-pick by ear if it doesn't suit."
+}

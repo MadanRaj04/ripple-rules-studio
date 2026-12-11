@@ -1,0 +1,10 @@
+{
+  "name": "flint",
+  "description": "A confident young man in his twenties with a low, slightly raspy voice, cocky and playful, American accent",
+  "seed": 11,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 8.32,
+  "pitch_hz": 157,
+  "picked_as": "flintlow-11 of 7 designs (seeds 5/13/29 high-pitched 253-301 Hz; low-voice seeds 3/11/23/41): nearest a young man's range, just above Pip's 146 Hz",
+  "note": "EP05 Flint. Re-pick by ear if it doesn't suit."
+}

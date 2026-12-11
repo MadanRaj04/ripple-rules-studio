@@ -110,6 +110,11 @@ On this laptop Remotion can use its own Chrome; `REMOTION_BROWSER` is only neede
     cameras and no effects. EP04 now has its own five sets, all-angle hair, aimed cinematic cameras and 3D recall
     tags, swarms and playback frames. Lessons 90–96. Next: EP05 (`flint` speaker is ready).
 
+17. **EP05 Birth of the Rift (2026-12-12):** EP04 finished (4K, limited, upload copy). EP05 staged: 3D Pip's world
+    (kitchen, landing, avenue, stranger's room, station) switching to the painted Rift look at the narrator's
+    "Wait." (user's choice), Flint and Mrs. Okafor voices designed, voiced. Lessons 107–112. Next: music cues,
+    the user's Studio review, then render.
+
 ## 4. Engine map (`remotion/src`)
 - `engine/Scene.tsx`: renders a scene:
   - sets, weather passes, actors and props, effects, colour grade, `Finish` (grain and vignette), overlays;

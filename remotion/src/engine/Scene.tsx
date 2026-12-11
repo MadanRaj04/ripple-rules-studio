@@ -15,12 +15,14 @@ import { autoStrikes, sceneAmbience } from "./ambience";
 import { FOLEY_MAP, FOLEY_VOLUME, STRICT_DUCK_DB, buildSpeechDuckCurve, dbToGain } from "./audioMix";
 import { useEpisode } from "./EpisodeContext";
 import { SceneStage } from "../stage3d/SceneStage";
+import { RiftStage } from "../rift/stage/RiftStage";
 import { Layer, SceneProvider, layerWindow, worldToScreen, Cam } from "./SceneContext";
 import { ForegroundFrame, checkBlockingGuardrails, resolveCameraShot, sortDeterministic } from "./cinematography";
 import { resolveAt, sampleNumber } from "./timing";
 import type { ActorSpec, HookSpec, OverlaySpec, PropSpec, SceneSpec, TimedScene } from "./types";
 import { SleepBrainDiagram, AdenosineDiagram } from "../overlays/Science";
 import { DaySixDiagram, DilemmaDiagram, DreamDiagram, DropDiagram, NewsDamDiagram, ReportSleepDiagram, TrySleepDiagram } from "../overlays/World";
+import { ChannelRevealDiagram, DuoEndDiagram, FalseVacuumDiagram, RealmVoteDiagram, ReportTunnelDiagram, WaveSplitDiagram } from "../overlays/Rift";
 import { FanEffectDiagram, MemoryDilemmaDiagram, MemoryFilterDiagram, RawReplayDiagram, ReportMemoryDiagram } from "../overlays/Memory";
 import { DocumentOverlay, FactCard, SpeechBubble, StakesTracker } from "../overlays/DiegeticUI";
 import type { ScreenRect } from "./safeZone";
@@ -324,6 +326,16 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
       <SceneProvider value={ctx}>
         {spec.montage ? (
           <Montage spec={spec} />
+        ) : spec.rift ? (
+          <>
+            {/* the painted Rift stage (src/rift/stage): the tear, Flint, the Warden, 2D figures */}
+            <RiftStage spec={spec} timing={timing} t={t} />
+            <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+              {frozen ? <rect width={1920} height={1080} fill="#55606E" opacity={0.35} style={{ mixBlendMode: "color" }} /> : null}
+              <Finish />
+              {glitch > 0 ? <GlitchBars t={tReal} k={glitch} /> : null}
+            </svg>
+          </>
         ) : spec.stage3d ? (
           <>
             {/* a true 3D scene: room, keyed camera, 3D-rigged actors (src/stage3d) */}
@@ -668,6 +680,12 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
         rawReplay: RawReplayDiagram,
         memoryDilemma: MemoryDilemmaDiagram,
         reportMemory: ReportMemoryDiagram,
+        waveSplit: WaveSplitDiagram,
+        falseVacuum: FalseVacuumDiagram,
+        reportTunnel: ReportTunnelDiagram,
+        channelReveal: ChannelRevealDiagram,
+        realmVote: RealmVoteDiagram,
+        duoEnd: DuoEndDiagram,
       }[o.name];
       return <D lt={lt} life={life} t={t} beats={beats} />;
     }

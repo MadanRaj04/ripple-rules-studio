@@ -260,7 +260,13 @@ export type OverlaySpec = (
         | "fanEffect"
         | "rawReplay"
         | "memoryDilemma"
-        | "reportMemory";
+        | "reportMemory"
+        | "waveSplit"
+        | "falseVacuum"
+        | "reportTunnel"
+        | "channelReveal"
+        | "realmVote"
+        | "duoEnd";
       beats: Record<string, At>;
     }
   | { type: "report"; at: At; until?: At; fact: string; source?: string; question: string; options: string[] }
@@ -421,7 +427,63 @@ export type SceneSpec = {
    *  Replaces the 2D set/actors/props/camera; HUD, overlays, inserts, hooks, captions and audio work as usual.
    *  The room reads setProps/setKeys (lights, curtains, screens), so room changes can land on a word. */
   stage3d?: Stage3dSpec;
+  /** a painted Rift scene (src/rift/stage): the Rift Realms 2.5D look (painted backdrop, the tear, Flint, the Shadow
+   *  Warden) with Pip and friends as 2D figures. EP05 switches to it when the tear rips open. */
+  rift?: RiftSpec;
 };
+
+/* ------------------------------------------------------------------ the painted Rift stage (EP05 on) */
+type RKey = { at: At; ease?: "linear" | "out" | "in" | "inOut" | "back" | "expo"; /** jump to this key (a hard cut) */ cut?: boolean };
+/** keys carry forward: a field left out keeps the previous key's value */
+export type RiftFigKey = RKey & { x?: number; y?: number; pose?: PoseName; motion?: Motion; expr?: ExpressionName; facing?: 1 | -1; /** body rotation (deg) about the feet */ rot?: number; opacity?: number };
+export type RiftSpec = {
+  /** painted backdrop: "avenue" (the street under a torn twilight sky) | "vista" (the realm beyond) */
+  bg?: "avenue" | "vista";
+  /** backdrop brightness keys (1 = as painted) */
+  dim?: (RKey & { v: number })[];
+  /** the camera: focal point in the 1920×1080 stage, zoom, dutch roll */
+  cam: (RKey & { x: number; y: number; zoom: number; roll?: number })[];
+  handheld?: number;
+  /** the tear: open 0 (a hairline) … 1 (taller than a house), surge 0..1 glow */
+  portal?: (RKey & { open?: number; x?: number; y?: number; scale?: number; surge?: number })[];
+  /** what the tear shows: the floating city from `city`, the 3 a.m. citadel from `citadel`, until `until` */
+  glimpse?: { city: At; citadel?: At; until: At };
+  /** eyes opening in the dark of the tear (n pairs) */
+  eyes?: { at: At; until?: At; n?: number; big?: boolean }[];
+  /** wind toward the tear 0..1 (bends the lampposts, tilts the bus, pulls the particles) */
+  pull?: (RKey & { v: number })[];
+  warden?: (RKey & { pose?: WardenPoseName; x?: number; y?: number; emerge?: number; shatter?: number; heartCrack?: number; hitFlash?: number })[];
+  flint?: (RKey & { pose?: FlintPoseName; x?: number; y?: number; facing?: 1 | -1; expr?: FlintExprName; visible?: boolean; phase?: number; glow?: number; trail?: number; rot?: number })[];
+  /** 2D figures from the Ripple world (Pip, Theo…) on the painted street */
+  figures?: { id: string; look: LookName; scale?: number; from?: At; until?: At; keys: RiftFigKey[]; /** Theo's suitcase, held in the front hand */ suitcase?: boolean; /** the cap blows off at this time */ capOff?: At; light?: "violet" | "gold" }[];
+  /** set dressing: the bus (tilts with the pull unless keyed), lampposts, a bent railing, a tilted car */
+  bus?: { x: number; y: number; scale?: number; tilt?: (RKey & { v: number })[] };
+  posts?: { x: number; y: number; h?: number }[];
+  railing?: { x: number; y: number; w: number };
+  cars?: { x: number; y: number; tilt?: number; flip?: boolean }[];
+  /** a pebble against a lamppost at x,y: one bounce off per hit, the last one goes through */
+  pebble?: { x: number; y: number; hits: At[] };
+  sparks?: { at: At; x: number; y: number; tone?: "gold" | "violet" | "mint"; count?: number; radius?: number }[];
+  impacts?: { at: At; x: number; y: number; tone?: "gold" | "mint" }[];
+  shake?: { at: At; amp: number; dur?: number }[];
+  speed?: { at: At; until: At; x?: number; y?: number; tone?: "gold" | "mint" }[];
+  /** gold light gathering into a point (Flint forming) */
+  form?: { at: At; until: At; x: number; y: number };
+  /** a gold copy of a figure carrying on along a path and fading (the half that went through) */
+  ghost?: { at: At; dur: number; look: LookName; from: [number, number]; to: [number, number]; scale?: number; pose?: PoseName };
+  /** a streak of light flying between two points (a splinter of the crack becoming a blade) */
+  streaks?: { at: At; dur?: number; from: [number, number]; to: [number, number]; tone?: "gold" | "violet" | "mint" }[];
+  /** a hit counter in the corner */
+  counter?: { at: At; until: At; label: string; keys: { at: At; v: number }[] };
+  /** the sealed tear: a gold-and-mint star */
+  star?: { at: At; x: number; y: number };
+  /** the Rift HUD: fracture 0 (the mint Ripple HUD) … 1 (split gold and violet) */
+  hud?: { label: string; status?: string; fracture: (RKey & { v: number })[] };
+  title?: { at: At; until: At; name: string; sub: string };
+};
+export type FlintPoseName = import("../rift/stage/presets").FlintPose;
+export type WardenPoseName = import("../rift/stage/presets").WardenPose;
+export type FlintExprName = import("../rift/engine/keyframes").FlintExpr;
 
 /** one camera key on the 3D stage. Moves ease from the previous key; `cut: true` jumps to this key (a hard cut). */
 export type Cam3Key = {

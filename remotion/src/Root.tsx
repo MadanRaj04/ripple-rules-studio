@@ -64,6 +64,16 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ episodeId: "remember-everything", captions: true, timing: null }}
           calculateMetadata={calculateEpisodeMetadata}
         />
+        <Composition
+          id="EP05-BirthOfTheRift"
+          component={Episode}
+          durationInFrames={300}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={{ episodeId: "birth-of-the-rift", captions: true, timing: null }}
+          calculateMetadata={calculateEpisodeMetadata}
+        />
       </Folder>
       <Folder name="Thumbnails">
         <Still

@@ -1,0 +1,5741 @@
+{
+  "voice": "voxcpm|ref:54d029dc|11|2|10|sp0.48",
+  "lines": {
+    "cold_open:0": {
+      "file": "episodes/birth-of-the-rift/vo/cold_open-0-c8c0e410.wav",
+      "seconds": 3.908,
+      "text": "Eight o'clock. Your best friend Theo leaves the city on the ten o'clock train.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Eight",
+          "t": 0
+        },
+        {
+          "w": "o'clock.",
+          "t": 0.18
+        },
+        {
+          "w": "Your",
+          "t": 1.12
+        },
+        {
+          "w": "best",
+          "t": 1.3
+        },
+        {
+          "w": "friend",
+          "t": 1.563
+        },
+        {
+          "w": "Theo",
+          "t": 1.85
+        },
+        {
+          "w": "leaves",
+          "t": 2.165
+        },
+        {
+          "w": "the",
+          "t": 2.465
+        },
+        {
+          "w": "city",
+          "t": 2.586
+        },
+        {
+          "w": "on",
+          "t": 2.866
+        },
+        {
+          "w": "the",
+          "t": 2.946
+        },
+        {
+          "w": "ten",
+          "t": 3.087
+        },
+        {
+          "w": "o'clock",
+          "t": 3.287
+        },
+        {
+          "w": "train.",
+          "t": 3.668
+        }
+      ]
+    },
+    "cold_open:1": {
+      "file": "episodes/birth-of-the-rift/vo/cold_open-1-7e21c30e.wav",
+      "seconds": 3.603,
+      "text": "You have the keys to his old flat. They have to be handed in by ten.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "have",
+          "t": 0.181
+        },
+        {
+          "w": "the",
+          "t": 0.362
+        },
+        {
+          "w": "keys",
+          "t": 0.463
+        },
+        {
+          "w": "to",
+          "t": 0.785
+        },
+        {
+          "w": "his",
+          "t": 0.906
+        },
+        {
+          "w": "old",
+          "t": 1.067
+        },
+        {
+          "w": "flat.",
+          "t": 1.268
+        },
+        {
+          "w": "They",
+          "t": 2.01
+        },
+        {
+          "w": "have",
+          "t": 2.254
+        },
+        {
+          "w": "to",
+          "t": 2.456
+        },
+        {
+          "w": "be",
+          "t": 2.556
+        },
+        {
+          "w": "handed",
+          "t": 2.697
+        },
+        {
+          "w": "in",
+          "t": 3.019
+        },
+        {
+          "w": "by",
+          "t": 3.16
+        },
+        {
+          "w": "ten.",
+          "t": 3.341
+        }
+      ]
+    },
+    "cold_open:2": {
+      "file": "episodes/birth-of-the-rift/vo/cold_open-2-dad16d2e.wav",
+      "seconds": 3.174,
+      "text": "Miss that, and he loses his deposit. Two months' rent.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Miss",
+          "t": 0.04
+        },
+        {
+          "w": "that,",
+          "t": 0.301
+        },
+        {
+          "w": "and",
+          "t": 0.623
+        },
+        {
+          "w": "he",
+          "t": 0.723
+        },
+        {
+          "w": "loses",
+          "t": 0.884
+        },
+        {
+          "w": "his",
+          "t": 1.245
+        },
+        {
+          "w": "deposit.",
+          "t": 1.386
+        },
+        {
+          "w": "Two",
+          "t": 2.43
+        },
+        {
+          "w": "months'",
+          "t": 2.651
+        },
+        {
+          "w": "rent.",
+          "t": 2.953
+        }
+      ]
+    },
+    "cold_open:3": {
+      "file": "episodes/birth-of-the-rift/vo/cold_open-3-a01b6e6e.wav",
+      "seconds": 2.915,
+      "text": "You grab your coffee, and your hand goes straight *through* the mug.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.02
+        },
+        {
+          "w": "grab",
+          "t": 0.161
+        },
+        {
+          "w": "your",
+          "t": 0.422
+        },
+        {
+          "w": "coffee,",
+          "t": 0.583
+        },
+        {
+          "w": "and",
+          "t": 1.2
+        },
+        {
+          "w": "your",
+          "t": 1.307
+        },
+        {
+          "w": "hand",
+          "t": 1.488
+        },
+        {
+          "w": "goes",
+          "t": 1.769
+        },
+        {
+          "w": "straight",
+          "t": 2.011
+        },
+        {
+          "w": "through",
+          "t": 2.37
+        },
+        {
+          "w": "the",
+          "t": 2.574
+        },
+        {
+          "w": "mug.",
+          "t": 2.674
+        }
+      ]
+    },
+    "cold_open:4": {
+      "file": "episodes/birth-of-the-rift/vo/cold_open-4-5de2144f.wav",
+      "seconds": 3.908,
+      "text": "Not around it. Not past it. Through solid ceramic.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Not",
+          "t": 0.06
+        },
+        {
+          "w": "around",
+          "t": 0.261
+        },
+        {
+          "w": "it.",
+          "t": 0.621
+        },
+        {
+          "w": "Not",
+          "t": 1.19
+        },
+        {
+          "w": "past",
+          "t": 1.57
+        },
+        {
+          "w": "it.",
+          "t": 2.004
+        },
+        {
+          "w": "Through",
+          "t": 2.55
+        },
+        {
+          "w": "solid",
+          "t": 2.846
+        },
+        {
+          "w": "ceramic.",
+          "t": 3.41
+        }
+      ]
+    },
+    "keys:0": {
+      "file": "episodes/birth-of-the-rift/vo/keys-0-0ffe5782.wav",
+      "seconds": 5.52,
+      "text": "You thump it down on the counter. Once. Twice. The third time, it sinks *in*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "thump",
+          "t": 0.21
+        },
+        {
+          "w": "it",
+          "t": 0.442
+        },
+        {
+          "w": "down",
+          "t": 0.562
+        },
+        {
+          "w": "on",
+          "t": 0.843
+        },
+        {
+          "w": "the",
+          "t": 0.923
+        },
+        {
+          "w": "counter.",
+          "t": 1.044
+        },
+        {
+          "w": "Once.",
+          "t": 1.89
+        },
+        {
+          "w": "Twice.",
+          "t": 2.91
+        },
+        {
+          "w": "The",
+          "t": 3.91
+        },
+        {
+          "w": "third",
+          "t": 4.06
+        },
+        {
+          "w": "time,",
+          "t": 4.315
+        },
+        {
+          "w": "it",
+          "t": 4.86
+        },
+        {
+          "w": "sinks",
+          "t": 5.058
+        },
+        {
+          "w": "in.",
+          "t": 5.44
+        }
+      ]
+    },
+    "keys:1": {
+      "file": "episodes/birth-of-the-rift/vo/keys-1-db08fd8a.wav",
+      "seconds": 4.342,
+      "text": "It clips Theo's keys on the way. They bounce once, twice, and drop through the *floor*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "It",
+          "t": 0
+        },
+        {
+          "w": "clips",
+          "t": 0.141
+        },
+        {
+          "w": "Theo's",
+          "t": 0.48
+        },
+        {
+          "w": "keys",
+          "t": 0.804
+        },
+        {
+          "w": "on",
+          "t": 1.166
+        },
+        {
+          "w": "the",
+          "t": 1.266
+        },
+        {
+          "w": "way.",
+          "t": 1.367
+        },
+        {
+          "w": "They",
+          "t": 2.09
+        },
+        {
+          "w": "bounce",
+          "t": 2.291
+        },
+        {
+          "w": "once,",
+          "t": 2.854
+        },
+        {
+          "w": "twice,",
+          "t": 3.136
+        },
+        {
+          "w": "and",
+          "t": 3.498
+        },
+        {
+          "w": "drop",
+          "t": 3.598
+        },
+        {
+          "w": "through",
+          "t": 3.839
+        },
+        {
+          "w": "the",
+          "t": 4.02
+        },
+        {
+          "w": "floor.",
+          "t": 4.121
+        }
+      ]
+    },
+    "teaser:0": {
+      "file": "episodes/birth-of-the-rift/vo/teaser-0-fc0be38c.wav",
+      "seconds": 2.177,
+      "text": "Today, nothing in the world stays where you put it.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Today,",
+          "t": 0.04
+        },
+        {
+          "w": "nothing",
+          "t": 0.524
+        },
+        {
+          "w": "in",
+          "t": 0.827
+        },
+        {
+          "w": "the",
+          "t": 0.927
+        },
+        {
+          "w": "world",
+          "t": 1.028
+        },
+        {
+          "w": "stays",
+          "t": 1.41
+        },
+        {
+          "w": "where",
+          "t": 1.673
+        },
+        {
+          "w": "you",
+          "t": 1.815
+        },
+        {
+          "w": "put",
+          "t": 1.976
+        },
+        {
+          "w": "it.",
+          "t": 2.137
+        }
+      ]
+    },
+    "teaser:1": {
+      "file": "episodes/birth-of-the-rift/vo/teaser-1-39b1e7da.wav",
+      "seconds": 2.707,
+      "text": "And before Theo's train leaves, that includes *you*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "before",
+          "t": 0.12
+        },
+        {
+          "w": "Theo's",
+          "t": 0.56
+        },
+        {
+          "w": "train",
+          "t": 0.922
+        },
+        {
+          "w": "leaves,",
+          "t": 1.203
+        },
+        {
+          "w": "that",
+          "t": 1.78
+        },
+        {
+          "w": "includes",
+          "t": 2.005
+        },
+        {
+          "w": "you.",
+          "t": 2.466
+        }
+      ]
+    },
+    "rule_explain:0": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-0-f55a00e9.wav",
+      "seconds": 3.133,
+      "text": "Here is the rule. Today, walls only *mostly* work.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Here",
+          "t": 0
+        },
+        {
+          "w": "is",
+          "t": 0.221
+        },
+        {
+          "w": "the",
+          "t": 0.341
+        },
+        {
+          "w": "rule.",
+          "t": 0.462
+        },
+        {
+          "w": "Today,",
+          "t": 1.28
+        },
+        {
+          "w": "walls",
+          "t": 1.828
+        },
+        {
+          "w": "only",
+          "t": 2.229
+        },
+        {
+          "w": "mostly",
+          "t": 2.47
+        },
+        {
+          "w": "work.",
+          "t": 2.872
+        }
+      ]
+    },
+    "rule_explain:1": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-1-e430c609.wav",
+      "seconds": 3.722,
+      "text": "In real physics, tiny particles don't always stop when they hit a wall.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "In",
+          "t": 0.02
+        },
+        {
+          "w": "real",
+          "t": 0.181
+        },
+        {
+          "w": "physics,",
+          "t": 0.49
+        },
+        {
+          "w": "tiny",
+          "t": 1.06
+        },
+        {
+          "w": "particles",
+          "t": 1.428
+        },
+        {
+          "w": "don't",
+          "t": 1.951
+        },
+        {
+          "w": "always",
+          "t": 2.273
+        },
+        {
+          "w": "stop",
+          "t": 2.595
+        },
+        {
+          "w": "when",
+          "t": 2.96
+        },
+        {
+          "w": "they",
+          "t": 3.098
+        },
+        {
+          "w": "hit",
+          "t": 3.239
+        },
+        {
+          "w": "a",
+          "t": 3.44
+        },
+        {
+          "w": "wall.",
+          "t": 3.5
+        }
+      ]
+    },
+    "rule_explain:2": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-2-8490f9bc.wav",
+      "seconds": 3.625,
+      "text": "An electron isn't really a little ball. It behaves more like a wave.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "An",
+          "t": 0
+        },
+        {
+          "w": "electron",
+          "t": 0.121
+        },
+        {
+          "w": "isn't",
+          "t": 0.644
+        },
+        {
+          "w": "really",
+          "t": 0.866
+        },
+        {
+          "w": "a",
+          "t": 1.148
+        },
+        {
+          "w": "little",
+          "t": 1.228
+        },
+        {
+          "w": "ball.",
+          "t": 1.48
+        },
+        {
+          "w": "It",
+          "t": 2.27
+        },
+        {
+          "w": "behaves",
+          "t": 2.417
+        },
+        {
+          "w": "more",
+          "t": 2.88
+        },
+        {
+          "w": "like",
+          "t": 3.101
+        },
+        {
+          "w": "a",
+          "t": 3.303
+        },
+        {
+          "w": "wave.",
+          "t": 3.383
+        }
+      ]
+    },
+    "rule_explain:3": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-3-7f914a78.wav",
+      "seconds": 4.131,
+      "text": "When that wave hits a thin wall, part of it bounces back, and part leaks *through*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "When",
+          "t": 0
+        },
+        {
+          "w": "that",
+          "t": 0.12
+        },
+        {
+          "w": "wave",
+          "t": 0.321
+        },
+        {
+          "w": "hits",
+          "t": 0.622
+        },
+        {
+          "w": "a",
+          "t": 0.822
+        },
+        {
+          "w": "thin",
+          "t": 0.96
+        },
+        {
+          "w": "wall,",
+          "t": 1.163
+        },
+        {
+          "w": "part",
+          "t": 1.72
+        },
+        {
+          "w": "of",
+          "t": 1.945
+        },
+        {
+          "w": "it",
+          "t": 2.046
+        },
+        {
+          "w": "bounces",
+          "t": 2.186
+        },
+        {
+          "w": "back,",
+          "t": 2.66
+        },
+        {
+          "w": "and",
+          "t": 3.15
+        },
+        {
+          "w": "part",
+          "t": 3.329
+        },
+        {
+          "w": "leaks",
+          "t": 3.61
+        },
+        {
+          "w": "through.",
+          "t": 3.93
+        }
+      ]
+    },
+    "rule_explain:4": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-4-341fc2ad.wav",
+      "seconds": 4.285,
+      "text": "It's called quantum tunnelling. It's real, and the phone in your pocket depends on it.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "It's",
+          "t": 0.02
+        },
+        {
+          "w": "called",
+          "t": 0.18
+        },
+        {
+          "w": "quantum",
+          "t": 0.521
+        },
+        {
+          "w": "tunnelling.",
+          "t": 1.121
+        },
+        {
+          "w": "It's",
+          "t": 2.05
+        },
+        {
+          "w": "real,",
+          "t": 2.263
+        },
+        {
+          "w": "and",
+          "t": 2.72
+        },
+        {
+          "w": "the",
+          "t": 2.844
+        },
+        {
+          "w": "phone",
+          "t": 2.99
+        },
+        {
+          "w": "in",
+          "t": 3.184
+        },
+        {
+          "w": "your",
+          "t": 3.264
+        },
+        {
+          "w": "pocket",
+          "t": 3.404
+        },
+        {
+          "w": "depends",
+          "t": 3.765
+        },
+        {
+          "w": "on",
+          "t": 4.185
+        },
+        {
+          "w": "it.",
+          "t": 4.245
+        }
+      ]
+    },
+    "rule_explain:5": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-5-048ab447.wav",
+      "seconds": 2.965,
+      "text": "For something as big as your hand, the odds are almost nothing.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "For",
+          "t": 0
+        },
+        {
+          "w": "something",
+          "t": 0.16
+        },
+        {
+          "w": "as",
+          "t": 0.561
+        },
+        {
+          "w": "big",
+          "t": 0.75
+        },
+        {
+          "w": "as",
+          "t": 0.962
+        },
+        {
+          "w": "your",
+          "t": 1.042
+        },
+        {
+          "w": "hand,",
+          "t": 1.222
+        },
+        {
+          "w": "the",
+          "t": 1.73
+        },
+        {
+          "w": "odds",
+          "t": 1.984
+        },
+        {
+          "w": "are",
+          "t": 2.204
+        },
+        {
+          "w": "almost",
+          "t": 2.364
+        },
+        {
+          "w": "nothing.",
+          "t": 2.685
+        }
+      ]
+    },
+    "rule_explain:6": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-6-d95b7e8b.wav",
+      "seconds": 3.444,
+      "text": "One chance in a number with as many zeroes as there are atoms in your hand.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "One",
+          "t": 0.141
+        },
+        {
+          "w": "chance",
+          "t": 0.302
+        },
+        {
+          "w": "in",
+          "t": 0.645
+        },
+        {
+          "w": "a",
+          "t": 0.745
+        },
+        {
+          "w": "number",
+          "t": 0.846
+        },
+        {
+          "w": "with",
+          "t": 1.148
+        },
+        {
+          "w": "as",
+          "t": 1.329
+        },
+        {
+          "w": "many",
+          "t": 1.47
+        },
+        {
+          "w": "zeroes",
+          "t": 1.752
+        },
+        {
+          "w": "as",
+          "t": 2.135
+        },
+        {
+          "w": "there",
+          "t": 2.27
+        },
+        {
+          "w": "are",
+          "t": 2.437
+        },
+        {
+          "w": "atoms",
+          "t": 2.639
+        },
+        {
+          "w": "in",
+          "t": 2.941
+        },
+        {
+          "w": "your",
+          "t": 3.021
+        },
+        {
+          "w": "hand.",
+          "t": 3.223
+        }
+      ]
+    },
+    "rule_explain:7": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-7-c9d3974e.wav",
+      "seconds": 1.552,
+      "text": "Today, it's one in a *hundred*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Today,",
+          "t": 0.02
+        },
+        {
+          "w": "it's",
+          "t": 0.73
+        },
+        {
+          "w": "one",
+          "t": 0.988
+        },
+        {
+          "w": "in",
+          "t": 1.129
+        },
+        {
+          "w": "a",
+          "t": 1.209
+        },
+        {
+          "w": "hundred.",
+          "t": 1.31
+        }
+      ]
+    },
+    "rule_explain:8": {
+      "file": "episodes/birth-of-the-rift/vo/rule_explain-8-7df5cf58.wav",
+      "seconds": 3.998,
+      "text": "Every time something hits something hard, one time in a hundred, it goes through.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.08
+        },
+        {
+          "w": "time",
+          "t": 0.342
+        },
+        {
+          "w": "something",
+          "t": 0.663
+        },
+        {
+          "w": "hits",
+          "t": 1.005
+        },
+        {
+          "w": "something",
+          "t": 1.246
+        },
+        {
+          "w": "hard,",
+          "t": 1.627
+        },
+        {
+          "w": "one",
+          "t": 2.19
+        },
+        {
+          "w": "time",
+          "t": 2.451
+        },
+        {
+          "w": "in",
+          "t": 2.692
+        },
+        {
+          "w": "a",
+          "t": 2.773
+        },
+        {
+          "w": "hundred,",
+          "t": 2.873
+        },
+        {
+          "w": "it",
+          "t": 3.39
+        },
+        {
+          "w": "goes",
+          "t": 3.536
+        },
+        {
+          "w": "through.",
+          "t": 3.8
+        }
+      ]
+    },
+    "ear_floor:0": {
+      "file": "episodes/birth-of-the-rift/vo/ear_floor-0-8e4cd4fc.wav",
+      "seconds": 1.489,
+      "text": "Oh! Goodness me!",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "Oh!",
+          "t": 0.121
+        },
+        {
+          "w": "Goodness",
+          "t": 0.96
+        },
+        {
+          "w": "me!",
+          "t": 1.349
+        }
+      ]
+    },
+    "ear_floor:1": {
+      "file": "episodes/birth-of-the-rift/vo/ear_floor-1-4391ab13.wav",
+      "seconds": 4.548,
+      "text": "And somewhere below your floor, Mrs. Okafor has just found your keys.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0.02
+        },
+        {
+          "w": "somewhere",
+          "t": 0.26
+        },
+        {
+          "w": "below",
+          "t": 0.681
+        },
+        {
+          "w": "your",
+          "t": 1.002
+        },
+        {
+          "w": "floor,",
+          "t": 1.222
+        },
+        {
+          "w": "Mrs.",
+          "t": 1.98
+        },
+        {
+          "w": "Okafor",
+          "t": 2.84
+        },
+        {
+          "w": "has",
+          "t": 3.366
+        },
+        {
+          "w": "just",
+          "t": 3.546
+        },
+        {
+          "w": "found",
+          "t": 3.81
+        },
+        {
+          "w": "your",
+          "t": 4.007
+        },
+        {
+          "w": "keys.",
+          "t": 4.167
+        }
+      ]
+    },
+    "okafor_door:0": {
+      "file": "episodes/birth-of-the-rift/vo/okafor_door-0-401892a6.wav",
+      "seconds": 3.332,
+      "text": "Mrs. Okafor opens her door holding a bowl of soup.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Mrs.",
+          "t": 0.04
+        },
+        {
+          "w": "Okafor",
+          "t": 0.95
+        },
+        {
+          "w": "opens",
+          "t": 1.506
+        },
+        {
+          "w": "her",
+          "t": 1.807
+        },
+        {
+          "w": "door",
+          "t": 1.967
+        },
+        {
+          "w": "holding",
+          "t": 2.288
+        },
+        {
+          "w": "a",
+          "t": 2.61
+        },
+        {
+          "w": "bowl",
+          "t": 2.67
+        },
+        {
+          "w": "of",
+          "t": 2.911
+        },
+        {
+          "w": "soup.",
+          "t": 3.051
+        }
+      ]
+    },
+    "okafor_door:1": {
+      "file": "episodes/birth-of-the-rift/vo/okafor_door-1-a5d2140f.wav",
+      "seconds": 2.122,
+      "text": "Theo's keys are at the bottom, under the carrots.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Theo's",
+          "t": 0
+        },
+        {
+          "w": "keys",
+          "t": 0.323
+        },
+        {
+          "w": "are",
+          "t": 0.606
+        },
+        {
+          "w": "at",
+          "t": 0.707
+        },
+        {
+          "w": "the",
+          "t": 0.808
+        },
+        {
+          "w": "bottom,",
+          "t": 0.93
+        },
+        {
+          "w": "under",
+          "t": 1.374
+        },
+        {
+          "w": "the",
+          "t": 1.576
+        },
+        {
+          "w": "carrots.",
+          "t": 1.697
+        }
+      ]
+    },
+    "okafor_door:2": {
+      "file": "episodes/birth-of-the-rift/vo/okafor_door-2-fc13ccf7.wav",
+      "seconds": 4.25,
+      "text": "They came through my ceiling, dear. It has been a very strange morning.",
+      "speaker": "npc_b",
+      "words": [
+        {
+          "w": "They",
+          "t": 0.02
+        },
+        {
+          "w": "came",
+          "t": 0.2
+        },
+        {
+          "w": "through",
+          "t": 0.501
+        },
+        {
+          "w": "my",
+          "t": 0.742
+        },
+        {
+          "w": "ceiling,",
+          "t": 0.962
+        },
+        {
+          "w": "dear.",
+          "t": 1.403
+        },
+        {
+          "w": "It",
+          "t": 2.3
+        },
+        {
+          "w": "has",
+          "t": 2.506
+        },
+        {
+          "w": "been",
+          "t": 2.686
+        },
+        {
+          "w": "a",
+          "t": 2.887
+        },
+        {
+          "w": "very",
+          "t": 2.987
+        },
+        {
+          "w": "strange",
+          "t": 3.328
+        },
+        {
+          "w": "morning.",
+          "t": 3.849
+        }
+      ]
+    },
+    "tiptoe_street:0": {
+      "file": "episodes/birth-of-the-rift/vo/tiptoe_street-0-04ff2725.wav",
+      "seconds": 2.469,
+      "text": "Outside, the whole street is learning the rule the hard way.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Outside,",
+          "t": 0.06
+        },
+        {
+          "w": "the",
+          "t": 0.59
+        },
+        {
+          "w": "whole",
+          "t": 0.702
+        },
+        {
+          "w": "street",
+          "t": 0.903
+        },
+        {
+          "w": "is",
+          "t": 1.184
+        },
+        {
+          "w": "learning",
+          "t": 1.305
+        },
+        {
+          "w": "the",
+          "t": 1.566
+        },
+        {
+          "w": "rule",
+          "t": 1.706
+        },
+        {
+          "w": "the",
+          "t": 1.947
+        },
+        {
+          "w": "hard",
+          "t": 2.087
+        },
+        {
+          "w": "way.",
+          "t": 2.328
+        }
+      ]
+    },
+    "tiptoe_street:1": {
+      "file": "episodes/birth-of-the-rift/vo/tiptoe_street-1-207398c4.wav",
+      "seconds": 4.309,
+      "text": "A kid kicks a football at a wall. Off. Off. Then *gone*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "A",
+          "t": 0.02
+        },
+        {
+          "w": "kid",
+          "t": 0.14
+        },
+        {
+          "w": "kicks",
+          "t": 0.401
+        },
+        {
+          "w": "a",
+          "t": 0.681
+        },
+        {
+          "w": "football",
+          "t": 0.8
+        },
+        {
+          "w": "at",
+          "t": 1.02
+        },
+        {
+          "w": "a",
+          "t": 1.323
+        },
+        {
+          "w": "wall.",
+          "t": 1.423
+        },
+        {
+          "w": "Off.",
+          "t": 2.23
+        },
+        {
+          "w": "Off.",
+          "t": 2.96
+        },
+        {
+          "w": "Then",
+          "t": 3.69
+        },
+        {
+          "w": "gone.",
+          "t": 4.049
+        }
+      ]
+    },
+    "tiptoe_street:2": {
+      "file": "episodes/birth-of-the-rift/vo/tiptoe_street-2-b8706564.wav",
+      "seconds": 3.674,
+      "text": "A cyclist hits a lamppost and comes out the other side, still pedalling.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "A",
+          "t": 0.02
+        },
+        {
+          "w": "cyclist",
+          "t": 0.12
+        },
+        {
+          "w": "hits",
+          "t": 0.622
+        },
+        {
+          "w": "a",
+          "t": 0.843
+        },
+        {
+          "w": "lamppost",
+          "t": 0.924
+        },
+        {
+          "w": "and",
+          "t": 1.486
+        },
+        {
+          "w": "comes",
+          "t": 1.626
+        },
+        {
+          "w": "out",
+          "t": 1.927
+        },
+        {
+          "w": "the",
+          "t": 2.068
+        },
+        {
+          "w": "other",
+          "t": 2.209
+        },
+        {
+          "w": "side,",
+          "t": 2.429
+        },
+        {
+          "w": "still",
+          "t": 2.95
+        },
+        {
+          "w": "pedalling.",
+          "t": 3.333
+        }
+      ]
+    },
+    "tiptoe_street:3": {
+      "file": "episodes/birth-of-the-rift/vo/tiptoe_street-3-3e412dff.wav",
+      "seconds": 6.478,
+      "text": "So the city learns fast. Nobody slams a door. Nobody stamps. Everyone *tiptoes*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "So",
+          "t": 0.04
+        },
+        {
+          "w": "the",
+          "t": 0.201
+        },
+        {
+          "w": "city",
+          "t": 0.361
+        },
+        {
+          "w": "learns",
+          "t": 0.642
+        },
+        {
+          "w": "fast.",
+          "t": 0.95
+        },
+        {
+          "w": "Nobody",
+          "t": 1.91
+        },
+        {
+          "w": "slams",
+          "t": 2.447
+        },
+        {
+          "w": "a",
+          "t": 2.848
+        },
+        {
+          "w": "door.",
+          "t": 2.928
+        },
+        {
+          "w": "Nobody",
+          "t": 3.72
+        },
+        {
+          "w": "stamps.",
+          "t": 4.272
+        },
+        {
+          "w": "Everyone",
+          "t": 5.37
+        },
+        {
+          "w": "tiptoes.",
+          "t": 5.916
+        }
+      ]
+    },
+    "lean_wall:0": {
+      "file": "episodes/birth-of-the-rift/vo/lean_wall-0-4518b315.wav",
+      "seconds": 3.812,
+      "text": "You stop to catch your breath and lean on a wall. A little too *hard*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "stop",
+          "t": 0.161
+        },
+        {
+          "w": "to",
+          "t": 0.482
+        },
+        {
+          "w": "catch",
+          "t": 0.562
+        },
+        {
+          "w": "your",
+          "t": 0.803
+        },
+        {
+          "w": "breath",
+          "t": 0.943
+        },
+        {
+          "w": "and",
+          "t": 1.49
+        },
+        {
+          "w": "lean",
+          "t": 1.645
+        },
+        {
+          "w": "on",
+          "t": 1.906
+        },
+        {
+          "w": "a",
+          "t": 2.006
+        },
+        {
+          "w": "wall.",
+          "t": 2.087
+        },
+        {
+          "w": "A",
+          "t": 2.9
+        },
+        {
+          "w": "little",
+          "t": 3.03
+        },
+        {
+          "w": "too",
+          "t": 3.311
+        },
+        {
+          "w": "hard.",
+          "t": 3.531
+        }
+      ]
+    },
+    "stranger_room:0": {
+      "file": "episodes/birth-of-the-rift/vo/stranger_room-0-2bd97796.wav",
+      "seconds": 2.05,
+      "text": "You land on your back in a stranger's living room.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "land",
+          "t": 0.181
+        },
+        {
+          "w": "on",
+          "t": 0.462
+        },
+        {
+          "w": "your",
+          "t": 0.543
+        },
+        {
+          "w": "back",
+          "t": 0.703
+        },
+        {
+          "w": "in",
+          "t": 0.965
+        },
+        {
+          "w": "a",
+          "t": 1.085
+        },
+        {
+          "w": "stranger's",
+          "t": 1.166
+        },
+        {
+          "w": "living",
+          "t": 1.628
+        },
+        {
+          "w": "room.",
+          "t": 1.909
+        }
+      ]
+    },
+    "stranger_room:1": {
+      "file": "episodes/birth-of-the-rift/vo/stranger_room-1-b45c1383.wav",
+      "seconds": 3.959,
+      "text": "A man on the sofa lowers his newspaper. You both agree not to mention it.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "A",
+          "t": 0.02
+        },
+        {
+          "w": "man",
+          "t": 0.1
+        },
+        {
+          "w": "on",
+          "t": 0.362
+        },
+        {
+          "w": "the",
+          "t": 0.462
+        },
+        {
+          "w": "sofa",
+          "t": 0.583
+        },
+        {
+          "w": "lowers",
+          "t": 0.965
+        },
+        {
+          "w": "his",
+          "t": 1.286
+        },
+        {
+          "w": "newspaper.",
+          "t": 1.467
+        },
+        {
+          "w": "You",
+          "t": 2.48
+        },
+        {
+          "w": "both",
+          "t": 2.693
+        },
+        {
+          "w": "agree",
+          "t": 2.975
+        },
+        {
+          "w": "not",
+          "t": 3.296
+        },
+        {
+          "w": "to",
+          "t": 3.497
+        },
+        {
+          "w": "mention",
+          "t": 3.618
+        },
+        {
+          "w": "it.",
+          "t": 3.919
+        }
+      ]
+    },
+    "theo_call:0": {
+      "file": "episodes/birth-of-the-rift/vo/theo_call-0-5a9d8b71.wav",
+      "seconds": 4.89,
+      "text": "Nine fifteen. The station is ten minutes away. Your phone rings.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Nine",
+          "t": 0.06
+        },
+        {
+          "w": "fifteen.",
+          "t": 0.441
+        },
+        {
+          "w": "The",
+          "t": 1.5
+        },
+        {
+          "w": "station",
+          "t": 1.704
+        },
+        {
+          "w": "is",
+          "t": 2.365
+        },
+        {
+          "w": "ten",
+          "t": 2.565
+        },
+        {
+          "w": "minutes",
+          "t": 2.886
+        },
+        {
+          "w": "away.",
+          "t": 3.227
+        },
+        {
+          "w": "Your",
+          "t": 4
+        },
+        {
+          "w": "phone",
+          "t": 4.23
+        },
+        {
+          "w": "rings.",
+          "t": 4.55
+        }
+      ]
+    },
+    "theo_call:1": {
+      "file": "episodes/birth-of-the-rift/vo/theo_call-1-836a5e67.wav",
+      "seconds": 3.992,
+      "text": "You're late, and I can't miss this train. I'm coming to you.",
+      "speaker": "npc_a",
+      "words": [
+        {
+          "w": "You're",
+          "t": 0
+        },
+        {
+          "w": "late,",
+          "t": 0.241
+        },
+        {
+          "w": "and",
+          "t": 1.28
+        },
+        {
+          "w": "I",
+          "t": 1.444
+        },
+        {
+          "w": "can't",
+          "t": 1.565
+        },
+        {
+          "w": "miss",
+          "t": 1.866
+        },
+        {
+          "w": "this",
+          "t": 2.1
+        },
+        {
+          "w": "train.",
+          "t": 2.327
+        },
+        {
+          "w": "I'm",
+          "t": 3.19
+        },
+        {
+          "w": "coming",
+          "t": 3.41
+        },
+        {
+          "w": "to",
+          "t": 3.731
+        },
+        {
+          "w": "you.",
+          "t": 3.852
+        }
+      ]
+    },
+    "theo_call:2": {
+      "file": "episodes/birth-of-the-rift/vo/theo_call-2-8b34b769.wav",
+      "seconds": 3.187,
+      "text": "So Theo runs toward you, dragging his whole life in one suitcase.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "So",
+          "t": 0
+        },
+        {
+          "w": "Theo",
+          "t": 0.21
+        },
+        {
+          "w": "runs",
+          "t": 0.461
+        },
+        {
+          "w": "toward",
+          "t": 0.742
+        },
+        {
+          "w": "you,",
+          "t": 1.062
+        },
+        {
+          "w": "dragging",
+          "t": 1.263
+        },
+        {
+          "w": "his",
+          "t": 1.644
+        },
+        {
+          "w": "whole",
+          "t": 1.804
+        },
+        {
+          "w": "life",
+          "t": 2.045
+        },
+        {
+          "w": "in",
+          "t": 2.285
+        },
+        {
+          "w": "one",
+          "t": 2.486
+        },
+        {
+          "w": "suitcase.",
+          "t": 2.666
+        }
+      ]
+    },
+    "theo_call:3": {
+      "file": "episodes/birth-of-the-rift/vo/theo_call-3-e209b50f.wav",
+      "seconds": 3.134,
+      "text": "That's when the air in front of you makes a sound like cracking *glass*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "That's",
+          "t": 0.04
+        },
+        {
+          "w": "when",
+          "t": 0.342
+        },
+        {
+          "w": "the",
+          "t": 0.502
+        },
+        {
+          "w": "air",
+          "t": 0.683
+        },
+        {
+          "w": "in",
+          "t": 0.864
+        },
+        {
+          "w": "front",
+          "t": 1.02
+        },
+        {
+          "w": "of",
+          "t": 1.185
+        },
+        {
+          "w": "you",
+          "t": 1.286
+        },
+        {
+          "w": "makes",
+          "t": 1.446
+        },
+        {
+          "w": "a",
+          "t": 1.667
+        },
+        {
+          "w": "sound",
+          "t": 1.768
+        },
+        {
+          "w": "like",
+          "t": 2.049
+        },
+        {
+          "w": "cracking",
+          "t": 2.27
+        },
+        {
+          "w": "glass.",
+          "t": 2.672
+        }
+      ]
+    },
+    "the_crack:0": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-0-cc6a522c.wav",
+      "seconds": 4.256,
+      "text": "Hanging above the road is a crack. Not in a wall. In *nothing*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Hanging",
+          "t": 0
+        },
+        {
+          "w": "above",
+          "t": 0.381
+        },
+        {
+          "w": "the",
+          "t": 0.642
+        },
+        {
+          "w": "road",
+          "t": 0.763
+        },
+        {
+          "w": "is",
+          "t": 1.164
+        },
+        {
+          "w": "a",
+          "t": 1.305
+        },
+        {
+          "w": "crack.",
+          "t": 1.425
+        },
+        {
+          "w": "Not",
+          "t": 2.32
+        },
+        {
+          "w": "in",
+          "t": 2.69
+        },
+        {
+          "w": "a",
+          "t": 2.871
+        },
+        {
+          "w": "wall.",
+          "t": 2.951
+        },
+        {
+          "w": "In",
+          "t": 3.79
+        },
+        {
+          "w": "nothing.",
+          "t": 3.975
+        }
+      ]
+    },
+    "the_crack:1": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-1-cc78c613.wav",
+      "seconds": 3.272,
+      "text": "Some physicists think our whole universe might be sitting behind a wall too.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Some",
+          "t": 0.04
+        },
+        {
+          "w": "physicists",
+          "t": 0.26
+        },
+        {
+          "w": "think",
+          "t": 0.81
+        },
+        {
+          "w": "our",
+          "t": 1.004
+        },
+        {
+          "w": "whole",
+          "t": 1.144
+        },
+        {
+          "w": "universe",
+          "t": 1.445
+        },
+        {
+          "w": "might",
+          "t": 1.807
+        },
+        {
+          "w": "be",
+          "t": 1.967
+        },
+        {
+          "w": "sitting",
+          "t": 2.128
+        },
+        {
+          "w": "behind",
+          "t": 2.429
+        },
+        {
+          "w": "a",
+          "t": 2.73
+        },
+        {
+          "w": "wall",
+          "t": 2.81
+        },
+        {
+          "w": "too.",
+          "t": 3.071
+        }
+      ]
+    },
+    "the_crack:2": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-2-d0bed79e.wav",
+      "seconds": 2.968,
+      "text": "Like a marble resting in a little dent, right next to a cliff.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Like",
+          "t": 0.02
+        },
+        {
+          "w": "a",
+          "t": 0.241
+        },
+        {
+          "w": "marble",
+          "t": 0.321
+        },
+        {
+          "w": "resting",
+          "t": 0.762
+        },
+        {
+          "w": "in",
+          "t": 1.183
+        },
+        {
+          "w": "a",
+          "t": 1.304
+        },
+        {
+          "w": "little",
+          "t": 1.364
+        },
+        {
+          "w": "dent,",
+          "t": 1.66
+        },
+        {
+          "w": "right",
+          "t": 2.06
+        },
+        {
+          "w": "next",
+          "t": 2.306
+        },
+        {
+          "w": "to",
+          "t": 2.54
+        },
+        {
+          "w": "a",
+          "t": 2.687
+        },
+        {
+          "w": "cliff.",
+          "t": 2.788
+        }
+      ]
+    },
+    "the_crack:3": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-3-ec400a4a.wav",
+      "seconds": 2.87,
+      "text": "The odds of it tunnelling out are so small it may never happen.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "odds",
+          "t": 0.201
+        },
+        {
+          "w": "of",
+          "t": 0.401
+        },
+        {
+          "w": "it",
+          "t": 0.522
+        },
+        {
+          "w": "tunnelling",
+          "t": 0.65
+        },
+        {
+          "w": "out",
+          "t": 1.104
+        },
+        {
+          "w": "are",
+          "t": 1.244
+        },
+        {
+          "w": "so",
+          "t": 1.405
+        },
+        {
+          "w": "small",
+          "t": 1.646
+        },
+        {
+          "w": "it",
+          "t": 2.007
+        },
+        {
+          "w": "may",
+          "t": 2.087
+        },
+        {
+          "w": "never",
+          "t": 2.288
+        },
+        {
+          "w": "happen.",
+          "t": 2.589
+        }
+      ]
+    },
+    "the_crack:4": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-4-f76efa29.wav",
+      "seconds": 2.502,
+      "text": "Not in a trillion lifetimes of the universe.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Not",
+          "t": 0.061
+        },
+        {
+          "w": "in",
+          "t": 0.37
+        },
+        {
+          "w": "a",
+          "t": 0.59
+        },
+        {
+          "w": "trillion",
+          "t": 0.666
+        },
+        {
+          "w": "lifetimes",
+          "t": 1.19
+        },
+        {
+          "w": "of",
+          "t": 1.776
+        },
+        {
+          "w": "the",
+          "t": 1.876
+        },
+        {
+          "w": "universe.",
+          "t": 2.058
+        }
+      ]
+    },
+    "the_crack:5": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-5-7b1419a9.wav",
+      "seconds": 3.085,
+      "text": "This is where real physics stops, and our what-if *begins*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "This",
+          "t": 0.04
+        },
+        {
+          "w": "is",
+          "t": 0.3
+        },
+        {
+          "w": "where",
+          "t": 0.401
+        },
+        {
+          "w": "real",
+          "t": 0.641
+        },
+        {
+          "w": "physics",
+          "t": 0.97
+        },
+        {
+          "w": "stops,",
+          "t": 1.322
+        },
+        {
+          "w": "and",
+          "t": 1.87
+        },
+        {
+          "w": "our",
+          "t": 2.023
+        },
+        {
+          "w": "what-if",
+          "t": 2.204
+        },
+        {
+          "w": "begins.",
+          "t": 2.59
+        }
+      ]
+    },
+    "the_crack:6": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-6-2ab57d1a.wav",
+      "seconds": 2.844,
+      "text": "Today, even the universe gets one chance in a hundred.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Today,",
+          "t": 0.02
+        },
+        {
+          "w": "even",
+          "t": 0.67
+        },
+        {
+          "w": "the",
+          "t": 0.948
+        },
+        {
+          "w": "universe",
+          "t": 1.15
+        },
+        {
+          "w": "gets",
+          "t": 1.533
+        },
+        {
+          "w": "one",
+          "t": 1.856
+        },
+        {
+          "w": "chance",
+          "t": 2.037
+        },
+        {
+          "w": "in",
+          "t": 2.38
+        },
+        {
+          "w": "a",
+          "t": 2.481
+        },
+        {
+          "w": "hundred.",
+          "t": 2.582
+        }
+      ]
+    },
+    "the_crack:7": {
+      "file": "episodes/birth-of-the-rift/vo/the_crack-7-c6315285.wav",
+      "seconds": 3.754,
+      "text": "Your ripple pulses out, the way it always does. And it *shatters*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0.02
+        },
+        {
+          "w": "ripple",
+          "t": 0.301
+        },
+        {
+          "w": "pulses",
+          "t": 0.622
+        },
+        {
+          "w": "out,",
+          "t": 1.124
+        },
+        {
+          "w": "the",
+          "t": 1.31
+        },
+        {
+          "w": "way",
+          "t": 1.425
+        },
+        {
+          "w": "it",
+          "t": 1.606
+        },
+        {
+          "w": "always",
+          "t": 1.707
+        },
+        {
+          "w": "does.",
+          "t": 2.04
+        },
+        {
+          "w": "And",
+          "t": 2.95
+        },
+        {
+          "w": "it",
+          "t": 3.092
+        },
+        {
+          "w": "shatters.",
+          "t": 3.252
+        }
+      ]
+    },
+    "tear:0": {
+      "file": "episodes/birth-of-the-rift/vo/tear-0-e19186e1.wav",
+      "seconds": 0.283,
+      "text": "Wait.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Wait.",
+          "t": 0.022
+        }
+      ]
+    },
+    "tear:1": {
+      "file": "episodes/birth-of-the-rift/vo/tear-1-418067b3.wav",
+      "seconds": 1.359,
+      "text": "That wasn't supposed to happen.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "That",
+          "t": 0.061
+        },
+        {
+          "w": "wasn't",
+          "t": 0.345
+        },
+        {
+          "w": "supposed",
+          "t": 0.629
+        },
+        {
+          "w": "to",
+          "t": 0.953
+        },
+        {
+          "w": "happen.",
+          "t": 1.075
+        }
+      ]
+    },
+    "tear:2": {
+      "file": "episodes/birth-of-the-rift/vo/tear-2-2db3a716.wav",
+      "seconds": 2.359,
+      "text": "The crack rips open, taller than a house.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "crack",
+          "t": 0.141
+        },
+        {
+          "w": "rips",
+          "t": 0.504
+        },
+        {
+          "w": "open,",
+          "t": 0.827
+        },
+        {
+          "w": "taller",
+          "t": 1.39
+        },
+        {
+          "w": "than",
+          "t": 1.774
+        },
+        {
+          "w": "a",
+          "t": 1.936
+        },
+        {
+          "w": "house.",
+          "t": 2.016
+        }
+      ]
+    },
+    "tear:3": {
+      "file": "episodes/birth-of-the-rift/vo/tear-3-b40cd75f.wav",
+      "seconds": 2.455,
+      "text": "And through it, you see places that shouldn't exist.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "through",
+          "t": 0.18
+        },
+        {
+          "w": "it,",
+          "t": 0.443
+        },
+        {
+          "w": "you",
+          "t": 0.64
+        },
+        {
+          "w": "see",
+          "t": 0.805
+        },
+        {
+          "w": "places",
+          "t": 1.026
+        },
+        {
+          "w": "that",
+          "t": 1.449
+        },
+        {
+          "w": "shouldn't",
+          "t": 1.67
+        },
+        {
+          "w": "exist.",
+          "t": 2.012
+        }
+      ]
+    },
+    "tear:4": {
+      "file": "episodes/birth-of-the-rift/vo/tear-4-88aa05a6.wav",
+      "seconds": 5.146,
+      "text": "Skyscrapers floating loose in a golden sky. A city under a moon stuck at three in the morning.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Skyscrapers",
+          "t": 0.08
+        },
+        {
+          "w": "floating",
+          "t": 0.9
+        },
+        {
+          "w": "loose",
+          "t": 1.241
+        },
+        {
+          "w": "in",
+          "t": 1.522
+        },
+        {
+          "w": "a",
+          "t": 1.622
+        },
+        {
+          "w": "golden",
+          "t": 1.722
+        },
+        {
+          "w": "sky.",
+          "t": 2.082
+        },
+        {
+          "w": "A",
+          "t": 2.95
+        },
+        {
+          "w": "city",
+          "t": 3.104
+        },
+        {
+          "w": "under",
+          "t": 3.484
+        },
+        {
+          "w": "a",
+          "t": 3.724
+        },
+        {
+          "w": "moon",
+          "t": 3.804
+        },
+        {
+          "w": "stuck",
+          "t": 4.145
+        },
+        {
+          "w": "at",
+          "t": 4.385
+        },
+        {
+          "w": "three",
+          "t": 4.52
+        },
+        {
+          "w": "in",
+          "t": 4.705
+        },
+        {
+          "w": "the",
+          "t": 4.805
+        },
+        {
+          "w": "morning.",
+          "t": 4.906
+        }
+      ]
+    },
+    "tear:5": {
+      "file": "episodes/birth-of-the-rift/vo/tear-5-38c5413c.wav",
+      "seconds": 3.862,
+      "text": "The wind turns. Everything on the street starts sliding toward the tear.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "wind",
+          "t": 0.121
+        },
+        {
+          "w": "turns.",
+          "t": 0.422
+        },
+        {
+          "w": "Everything",
+          "t": 1.4
+        },
+        {
+          "w": "on",
+          "t": 1.931
+        },
+        {
+          "w": "the",
+          "t": 2.031
+        },
+        {
+          "w": "street",
+          "t": 2.152
+        },
+        {
+          "w": "starts",
+          "t": 2.474
+        },
+        {
+          "w": "sliding",
+          "t": 2.796
+        },
+        {
+          "w": "toward",
+          "t": 3.238
+        },
+        {
+          "w": "the",
+          "t": 3.5
+        },
+        {
+          "w": "tear.",
+          "t": 3.6
+        }
+      ]
+    },
+    "tear:6": {
+      "file": "episodes/birth-of-the-rift/vo/tear-6-6496bedf.wav",
+      "seconds": 3.69,
+      "text": "Including Theo. His suitcase drags him across the road like a kite.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Including",
+          "t": 0.02
+        },
+        {
+          "w": "Theo.",
+          "t": 0.49
+        },
+        {
+          "w": "His",
+          "t": 1.27
+        },
+        {
+          "w": "suitcase",
+          "t": 1.444
+        },
+        {
+          "w": "drags",
+          "t": 1.965
+        },
+        {
+          "w": "him",
+          "t": 2.306
+        },
+        {
+          "w": "across",
+          "t": 2.47
+        },
+        {
+          "w": "the",
+          "t": 2.767
+        },
+        {
+          "w": "road",
+          "t": 2.888
+        },
+        {
+          "w": "like",
+          "t": 3.108
+        },
+        {
+          "w": "a",
+          "t": 3.289
+        },
+        {
+          "w": "kite.",
+          "t": 3.409
+        }
+      ]
+    },
+    "tear:7": {
+      "file": "episodes/birth-of-the-rift/vo/tear-7-e5d6f35b.wav",
+      "seconds": 2.894,
+      "text": "And inside the tear, two enormous eyes *open*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "inside",
+          "t": 0.241
+        },
+        {
+          "w": "the",
+          "t": 0.683
+        },
+        {
+          "w": "tear,",
+          "t": 0.824
+        },
+        {
+          "w": "two",
+          "t": 1.4
+        },
+        {
+          "w": "enormous",
+          "t": 1.769
+        },
+        {
+          "w": "eyes",
+          "t": 2.452
+        },
+        {
+          "w": "open.",
+          "t": 2.713
+        }
+      ]
+    },
+    "the_split:0": {
+      "file": "episodes/birth-of-the-rift/vo/the_split-0-97e007e7.wav",
+      "seconds": 3.381,
+      "text": "Something made of broken shadows drags itself halfway into your street.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Something",
+          "t": 0.04
+        },
+        {
+          "w": "made",
+          "t": 0.362
+        },
+        {
+          "w": "of",
+          "t": 0.563
+        },
+        {
+          "w": "broken",
+          "t": 0.68
+        },
+        {
+          "w": "shadows",
+          "t": 1.067
+        },
+        {
+          "w": "drags",
+          "t": 1.529
+        },
+        {
+          "w": "itself",
+          "t": 1.912
+        },
+        {
+          "w": "halfway",
+          "t": 2.274
+        },
+        {
+          "w": "into",
+          "t": 2.697
+        },
+        {
+          "w": "your",
+          "t": 2.878
+        },
+        {
+          "w": "street.",
+          "t": 3.039
+        }
+      ]
+    },
+    "the_split:1": {
+      "file": "episodes/birth-of-the-rift/vo/the_split-1-adffeebc.wav",
+      "seconds": 2.743,
+      "text": "It reaches for the nearest thing that's moving. Theo.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "It",
+          "t": 0.04
+        },
+        {
+          "w": "reaches",
+          "t": 0.182
+        },
+        {
+          "w": "for",
+          "t": 0.565
+        },
+        {
+          "w": "the",
+          "t": 0.706
+        },
+        {
+          "w": "nearest",
+          "t": 0.847
+        },
+        {
+          "w": "thing",
+          "t": 1.23
+        },
+        {
+          "w": "that's",
+          "t": 1.412
+        },
+        {
+          "w": "moving.",
+          "t": 1.654
+        },
+        {
+          "w": "Theo.",
+          "t": 2.49
+        }
+      ]
+    },
+    "the_split:2": {
+      "file": "episodes/birth-of-the-rift/vo/the_split-2-f5bd1096.wav",
+      "seconds": 2.845,
+      "text": "You are not a fighter. You're the one who asks *why*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0.04
+        },
+        {
+          "w": "are",
+          "t": 0.16
+        },
+        {
+          "w": "not",
+          "t": 0.321
+        },
+        {
+          "w": "a",
+          "t": 0.541
+        },
+        {
+          "w": "fighter.",
+          "t": 0.68
+        },
+        {
+          "w": "You're",
+          "t": 1.48
+        },
+        {
+          "w": "the",
+          "t": 1.763
+        },
+        {
+          "w": "one",
+          "t": 1.904
+        },
+        {
+          "w": "who",
+          "t": 2.044
+        },
+        {
+          "w": "asks",
+          "t": 2.264
+        },
+        {
+          "w": "why.",
+          "t": 2.605
+        }
+      ]
+    },
+    "the_split:3": {
+      "file": "episodes/birth-of-the-rift/vo/the_split-3-db0f5b1b.wav",
+      "seconds": 4.186,
+      "text": "You run anyway. You shove Theo clear, and hit the edge of the *tear*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "run",
+          "t": 0.2
+        },
+        {
+          "w": "anyway.",
+          "t": 0.501
+        },
+        {
+          "w": "You",
+          "t": 1.41
+        },
+        {
+          "w": "shove",
+          "t": 1.642
+        },
+        {
+          "w": "Theo",
+          "t": 2.06
+        },
+        {
+          "w": "clear,",
+          "t": 2.363
+        },
+        {
+          "w": "and",
+          "t": 2.92
+        },
+        {
+          "w": "hit",
+          "t": 3.104
+        },
+        {
+          "w": "the",
+          "t": 3.31
+        },
+        {
+          "w": "edge",
+          "t": 3.505
+        },
+        {
+          "w": "of",
+          "t": 3.685
+        },
+        {
+          "w": "the",
+          "t": 3.785
+        },
+        {
+          "w": "tear.",
+          "t": 3.906
+        }
+      ]
+    },
+    "the_split:4": {
+      "file": "episodes/birth-of-the-rift/vo/the_split-4-ae9580fb.wav",
+      "seconds": 1.984,
+      "text": "Remember what a wave does when it hits a wall?",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Remember",
+          "t": 0.02
+        },
+        {
+          "w": "what",
+          "t": 0.344
+        },
+        {
+          "w": "a",
+          "t": 0.526
+        },
+        {
+          "w": "wave",
+          "t": 0.587
+        },
+        {
+          "w": "does",
+          "t": 0.891
+        },
+        {
+          "w": "when",
+          "t": 1.154
+        },
+        {
+          "w": "it",
+          "t": 1.296
+        },
+        {
+          "w": "hits",
+          "t": 1.397
+        },
+        {
+          "w": "a",
+          "t": 1.64
+        },
+        {
+          "w": "wall?",
+          "t": 1.701
+        }
+      ]
+    },
+    "the_split:5": {
+      "file": "episodes/birth-of-the-rift/vo/the_split-5-d5715230.wav",
+      "seconds": 2.876,
+      "text": "Part of it bounces back. And part of it goes *through*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Part",
+          "t": 0
+        },
+        {
+          "w": "of",
+          "t": 0.221
+        },
+        {
+          "w": "it",
+          "t": 0.322
+        },
+        {
+          "w": "bounces",
+          "t": 0.48
+        },
+        {
+          "w": "back.",
+          "t": 0.94
+        },
+        {
+          "w": "And",
+          "t": 1.77
+        },
+        {
+          "w": "part",
+          "t": 1.911
+        },
+        {
+          "w": "of",
+          "t": 2.132
+        },
+        {
+          "w": "it",
+          "t": 2.233
+        },
+        {
+          "w": "goes",
+          "t": 2.333
+        },
+        {
+          "w": "through.",
+          "t": 2.63
+        }
+      ]
+    },
+    "flint_born:0": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-0-7e896e26.wav",
+      "seconds": 3.515,
+      "text": "The part of you that bounced back is lying on the road. Still you.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "part",
+          "t": 0.1
+        },
+        {
+          "w": "of",
+          "t": 0.342
+        },
+        {
+          "w": "you",
+          "t": 0.402
+        },
+        {
+          "w": "that",
+          "t": 0.542
+        },
+        {
+          "w": "bounced",
+          "t": 0.703
+        },
+        {
+          "w": "back",
+          "t": 1.01
+        },
+        {
+          "w": "is",
+          "t": 1.286
+        },
+        {
+          "w": "lying",
+          "t": 1.426
+        },
+        {
+          "w": "on",
+          "t": 1.768
+        },
+        {
+          "w": "the",
+          "t": 1.848
+        },
+        {
+          "w": "road.",
+          "t": 1.989
+        },
+        {
+          "w": "Still",
+          "t": 2.79
+        },
+        {
+          "w": "you.",
+          "t": 3.295
+        }
+      ]
+    },
+    "flint_born:1": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-1-1831e789.wav",
+      "seconds": 1.952,
+      "text": "The part that went through comes back *changed*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "part",
+          "t": 0.121
+        },
+        {
+          "w": "that",
+          "t": 0.36
+        },
+        {
+          "w": "went",
+          "t": 0.523
+        },
+        {
+          "w": "through",
+          "t": 0.73
+        },
+        {
+          "w": "comes",
+          "t": 0.986
+        },
+        {
+          "w": "back",
+          "t": 1.268
+        },
+        {
+          "w": "changed.",
+          "t": 1.529
+        }
+      ]
+    },
+    "flint_born:2": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-2-e23b8bd6.wav",
+      "seconds": 2.815,
+      "text": "Gold where you're coral. Sharp where you're round.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Gold",
+          "t": 0.08
+        },
+        {
+          "w": "where",
+          "t": 0.442
+        },
+        {
+          "w": "you're",
+          "t": 0.643
+        },
+        {
+          "w": "coral.",
+          "t": 0.844
+        },
+        {
+          "w": "Sharp",
+          "t": 1.69
+        },
+        {
+          "w": "where",
+          "t": 2.11
+        },
+        {
+          "w": "you're",
+          "t": 2.292
+        },
+        {
+          "w": "round.",
+          "t": 2.493
+        }
+      ]
+    },
+    "flint_born:3": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-3-34c204a1.wav",
+      "seconds": 2.188,
+      "text": "A strip of that violet sky becomes a cape.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "A",
+          "t": 0
+        },
+        {
+          "w": "strip",
+          "t": 0.141
+        },
+        {
+          "w": "of",
+          "t": 0.401
+        },
+        {
+          "w": "that",
+          "t": 0.502
+        },
+        {
+          "w": "violet",
+          "t": 0.682
+        },
+        {
+          "w": "sky",
+          "t": 1.064
+        },
+        {
+          "w": "becomes",
+          "t": 1.425
+        },
+        {
+          "w": "a",
+          "t": 1.84
+        },
+        {
+          "w": "cape.",
+          "t": 1.867
+        }
+      ]
+    },
+    "flint_born:4": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-4-ab5fe245.wav",
+      "seconds": 2.11,
+      "text": "And a splinter of the crack becomes a *blade*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "a",
+          "t": 0.1
+        },
+        {
+          "w": "splinter",
+          "t": 0.241
+        },
+        {
+          "w": "of",
+          "t": 0.703
+        },
+        {
+          "w": "the",
+          "t": 0.81
+        },
+        {
+          "w": "crack",
+          "t": 0.964
+        },
+        {
+          "w": "becomes",
+          "t": 1.346
+        },
+        {
+          "w": "a",
+          "t": 1.708
+        },
+        {
+          "w": "blade.",
+          "t": 1.788
+        }
+      ]
+    },
+    "flint_born:5": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-5-31368b2b.wav",
+      "seconds": 3.115,
+      "text": "Relax. I'm the half of you that doesn't stop to think.",
+      "speaker": "flint",
+      "words": [
+        {
+          "w": "Relax.",
+          "t": 0.02
+        },
+        {
+          "w": "I'm",
+          "t": 1.15
+        },
+        {
+          "w": "the",
+          "t": 1.347
+        },
+        {
+          "w": "half",
+          "t": 1.487
+        },
+        {
+          "w": "of",
+          "t": 1.749
+        },
+        {
+          "w": "you",
+          "t": 1.829
+        },
+        {
+          "w": "that",
+          "t": 1.97
+        },
+        {
+          "w": "doesn't",
+          "t": 2.151
+        },
+        {
+          "w": "stop",
+          "t": 2.432
+        },
+        {
+          "w": "to",
+          "t": 2.734
+        },
+        {
+          "w": "think.",
+          "t": 2.874
+        }
+      ]
+    },
+    "flint_born:6": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-6-ba16e93f.wav",
+      "seconds": 0.928,
+      "text": "His name is Flint.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "His",
+          "t": 0
+        },
+        {
+          "w": "name",
+          "t": 0.222
+        },
+        {
+          "w": "is",
+          "t": 0.444
+        },
+        {
+          "w": "Flint.",
+          "t": 0.625
+        }
+      ]
+    },
+    "flint_born:7": {
+      "file": "episodes/birth-of-the-rift/vo/flint_born-7-673056eb.wav",
+      "seconds": 0.876,
+      "text": "And he's already grinning.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "he's",
+          "t": 0.102
+        },
+        {
+          "w": "already",
+          "t": 0.285
+        },
+        {
+          "w": "grinning.",
+          "t": 0.611
+        }
+      ]
+    },
+    "the_fight:0": {
+      "file": "episodes/birth-of-the-rift/vo/the_fight-0-4907a852.wav",
+      "seconds": 3.784,
+      "text": "The creature slams the road. Flint flips off a car roof and strikes.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "creature",
+          "t": 0.121
+        },
+        {
+          "w": "slams",
+          "t": 0.523
+        },
+        {
+          "w": "the",
+          "t": 0.906
+        },
+        {
+          "w": "road.",
+          "t": 1.026
+        },
+        {
+          "w": "Flint",
+          "t": 1.82
+        },
+        {
+          "w": "flips",
+          "t": 2.11
+        },
+        {
+          "w": "off",
+          "t": 2.455
+        },
+        {
+          "w": "a",
+          "t": 2.67
+        },
+        {
+          "w": "car",
+          "t": 2.717
+        },
+        {
+          "w": "roof",
+          "t": 2.979
+        },
+        {
+          "w": "and",
+          "t": 3.22
+        },
+        {
+          "w": "strikes.",
+          "t": 3.341
+        }
+      ]
+    },
+    "the_fight:1": {
+      "file": "episodes/birth-of-the-rift/vo/the_fight-1-62b1d922.wav",
+      "seconds": 3.367,
+      "text": "Once. Twice. Sparks skid off its armour.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Once.",
+          "t": 0.16
+        },
+        {
+          "w": "Twice.",
+          "t": 1
+        },
+        {
+          "w": "Sparks",
+          "t": 2.01
+        },
+        {
+          "w": "skid",
+          "t": 2.525
+        },
+        {
+          "w": "off",
+          "t": 2.826
+        },
+        {
+          "w": "its",
+          "t": 2.986
+        },
+        {
+          "w": "armour.",
+          "t": 3.187
+        }
+      ]
+    },
+    "the_fight:2": {
+      "file": "episodes/birth-of-the-rift/vo/the_fight-2-4d9348fa.wav",
+      "seconds": 3.628,
+      "text": "Nothing. That shell is far too thick to cut from the outside.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Nothing.",
+          "t": 0.08
+        },
+        {
+          "w": "That",
+          "t": 0.92
+        },
+        {
+          "w": "shell",
+          "t": 1.263
+        },
+        {
+          "w": "is",
+          "t": 1.644
+        },
+        {
+          "w": "far",
+          "t": 1.85
+        },
+        {
+          "w": "too",
+          "t": 2.105
+        },
+        {
+          "w": "thick",
+          "t": 2.38
+        },
+        {
+          "w": "to",
+          "t": 2.586
+        },
+        {
+          "w": "cut",
+          "t": 2.706
+        },
+        {
+          "w": "from",
+          "t": 2.907
+        },
+        {
+          "w": "the",
+          "t": 3.047
+        },
+        {
+          "w": "outside.",
+          "t": 3.187
+        }
+      ]
+    },
+    "the_fight:3": {
+      "file": "episodes/birth-of-the-rift/vo/the_fight-3-887accca.wav",
+      "seconds": 5.39,
+      "text": "Then you watch a pebble bounce off a lamppost. Off. Off. Off. *Through*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Then",
+          "t": 0.02
+        },
+        {
+          "w": "you",
+          "t": 0.18
+        },
+        {
+          "w": "watch",
+          "t": 0.341
+        },
+        {
+          "w": "a",
+          "t": 0.581
+        },
+        {
+          "w": "pebble",
+          "t": 0.661
+        },
+        {
+          "w": "bounce",
+          "t": 1.05
+        },
+        {
+          "w": "off",
+          "t": 1.362
+        },
+        {
+          "w": "a",
+          "t": 1.523
+        },
+        {
+          "w": "lamppost.",
+          "t": 1.603
+        },
+        {
+          "w": "Off.",
+          "t": 2.7
+        },
+        {
+          "w": "Off.",
+          "t": 3.43
+        },
+        {
+          "w": "Off.",
+          "t": 4.16
+        },
+        {
+          "w": "Through.",
+          "t": 4.87
+        }
+      ]
+    },
+    "the_fight:4": {
+      "file": "episodes/birth-of-the-rift/vo/the_fight-4-359f12c7.wav",
+      "seconds": 3.509,
+      "text": "One in a hundred. You do the maths before you can stop yourself.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "One",
+          "t": 0.16
+        },
+        {
+          "w": "in",
+          "t": 0.421
+        },
+        {
+          "w": "a",
+          "t": 0.521
+        },
+        {
+          "w": "hundred.",
+          "t": 0.642
+        },
+        {
+          "w": "You",
+          "t": 1.48
+        },
+        {
+          "w": "do",
+          "t": 1.705
+        },
+        {
+          "w": "the",
+          "t": 1.845
+        },
+        {
+          "w": "maths",
+          "t": 1.965
+        },
+        {
+          "w": "before",
+          "t": 2.36
+        },
+        {
+          "w": "you",
+          "t": 2.647
+        },
+        {
+          "w": "can",
+          "t": 2.767
+        },
+        {
+          "w": "stop",
+          "t": 2.928
+        },
+        {
+          "w": "yourself.",
+          "t": 3.209
+        }
+      ]
+    },
+    "the_fight:5": {
+      "file": "episodes/birth-of-the-rift/vo/the_fight-5-971eddbb.wav",
+      "seconds": 3.732,
+      "text": "Don't cut it! Hit it a hundred times! One of them goes through!",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "Don't",
+          "t": 0
+        },
+        {
+          "w": "cut",
+          "t": 0.27
+        },
+        {
+          "w": "it!",
+          "t": 0.502
+        },
+        {
+          "w": "Hit",
+          "t": 1.17
+        },
+        {
+          "w": "it",
+          "t": 1.344
+        },
+        {
+          "w": "a",
+          "t": 1.445
+        },
+        {
+          "w": "hundred",
+          "t": 1.565
+        },
+        {
+          "w": "times!",
+          "t": 1.866
+        },
+        {
+          "w": "One",
+          "t": 2.82
+        },
+        {
+          "w": "of",
+          "t": 2.97
+        },
+        {
+          "w": "them",
+          "t": 3.05
+        },
+        {
+          "w": "goes",
+          "t": 3.23
+        },
+        {
+          "w": "through!",
+          "t": 3.471
+        }
+      ]
+    },
+    "the_fight:6": {
+      "file": "episodes/birth-of-the-rift/vo/the_fight-6-d6bdaf1f.wav",
+      "seconds": 1.383,
+      "text": "Now *that's* my kind of science.",
+      "speaker": "flint",
+      "words": [
+        {
+          "w": "Now",
+          "t": 0.041
+        },
+        {
+          "w": "that's",
+          "t": 0.183
+        },
+        {
+          "w": "my",
+          "t": 0.427
+        },
+        {
+          "w": "kind",
+          "t": 0.59
+        },
+        {
+          "w": "of",
+          "t": 0.814
+        },
+        {
+          "w": "science.",
+          "t": 0.895
+        }
+      ]
+    },
+    "swing73:0": {
+      "file": "episodes/birth-of-the-rift/vo/swing73-0-e5fe2510.wav",
+      "seconds": 4.299,
+      "text": "He swings faster than you can count. Ten. Thirty. Sixty.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "He",
+          "t": 0
+        },
+        {
+          "w": "swings",
+          "t": 0.121
+        },
+        {
+          "w": "faster",
+          "t": 0.5
+        },
+        {
+          "w": "than",
+          "t": 0.864
+        },
+        {
+          "w": "you",
+          "t": 1.025
+        },
+        {
+          "w": "can",
+          "t": 1.145
+        },
+        {
+          "w": "count.",
+          "t": 1.326
+        },
+        {
+          "w": "Ten.",
+          "t": 2.18
+        },
+        {
+          "w": "Thirty.",
+          "t": 2.95
+        },
+        {
+          "w": "Sixty.",
+          "t": 3.75
+        }
+      ]
+    },
+    "swing73:1": {
+      "file": "episodes/birth-of-the-rift/vo/swing73-1-6bdddd3f.wav",
+      "seconds": 4.321,
+      "text": "On swing seventy-three, the blade doesn't hit the shell. It slides *through* it.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "On",
+          "t": 0.06
+        },
+        {
+          "w": "swing",
+          "t": 0.221
+        },
+        {
+          "w": "seventy-three,",
+          "t": 0.583
+        },
+        {
+          "w": "the",
+          "t": 1.52
+        },
+        {
+          "w": "blade",
+          "t": 1.66
+        },
+        {
+          "w": "doesn't",
+          "t": 2.03
+        },
+        {
+          "w": "hit",
+          "t": 2.331
+        },
+        {
+          "w": "the",
+          "t": 2.512
+        },
+        {
+          "w": "shell.",
+          "t": 2.653
+        },
+        {
+          "w": "It",
+          "t": 3.44
+        },
+        {
+          "w": "slides",
+          "t": 3.618
+        },
+        {
+          "w": "through",
+          "t": 4.07
+        },
+        {
+          "w": "it.",
+          "t": 4.281
+        }
+      ]
+    },
+    "swing73:2": {
+      "file": "episodes/birth-of-the-rift/vo/swing73-2-4b9b870c.wav",
+      "seconds": 1.246,
+      "text": "Straight into the glowing heart.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Straight",
+          "t": 0.08
+        },
+        {
+          "w": "into",
+          "t": 0.422
+        },
+        {
+          "w": "the",
+          "t": 0.623
+        },
+        {
+          "w": "glowing",
+          "t": 0.724
+        },
+        {
+          "w": "heart.",
+          "t": 1.085
+        }
+      ]
+    },
+    "swing73:3": {
+      "file": "episodes/birth-of-the-rift/vo/swing73-3-c9c21436.wav",
+      "seconds": 3.703,
+      "text": "The creature cracks apart and drags itself, roaring, back into the tear.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "creature",
+          "t": 0.121
+        },
+        {
+          "w": "cracks",
+          "t": 0.564
+        },
+        {
+          "w": "apart",
+          "t": 1.01
+        },
+        {
+          "w": "and",
+          "t": 1.328
+        },
+        {
+          "w": "drags",
+          "t": 1.449
+        },
+        {
+          "w": "itself,",
+          "t": 1.852
+        },
+        {
+          "w": "roaring,",
+          "t": 2.34
+        },
+        {
+          "w": "back",
+          "t": 2.858
+        },
+        {
+          "w": "into",
+          "t": 3.12
+        },
+        {
+          "w": "the",
+          "t": 3.321
+        },
+        {
+          "w": "tear.",
+          "t": 3.442
+        }
+      ]
+    },
+    "swing73:4": {
+      "file": "episodes/birth-of-the-rift/vo/swing73-4-79310d8c.wav",
+      "seconds": 3.72,
+      "text": "The wind stops. The bus drops back onto its wheels with a *thud*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "wind",
+          "t": 0.101
+        },
+        {
+          "w": "stops.",
+          "t": 0.382
+        },
+        {
+          "w": "The",
+          "t": 1.4
+        },
+        {
+          "w": "bus",
+          "t": 1.54
+        },
+        {
+          "w": "drops",
+          "t": 1.81
+        },
+        {
+          "w": "back",
+          "t": 2.151
+        },
+        {
+          "w": "onto",
+          "t": 2.433
+        },
+        {
+          "w": "its",
+          "t": 2.674
+        },
+        {
+          "w": "wheels",
+          "t": 2.835
+        },
+        {
+          "w": "with",
+          "t": 3.157
+        },
+        {
+          "w": "a",
+          "t": 3.338
+        },
+        {
+          "w": "thud.",
+          "t": 3.48
+        }
+      ]
+    },
+    "swing73:5": {
+      "file": "episodes/birth-of-the-rift/vo/swing73-5-76e8a7ad.wav",
+      "seconds": 3.331,
+      "text": "But the tear doesn't close. It hangs over the street, humming.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "But",
+          "t": 0
+        },
+        {
+          "w": "the",
+          "t": 0.1
+        },
+        {
+          "w": "tear",
+          "t": 0.241
+        },
+        {
+          "w": "doesn't",
+          "t": 0.542
+        },
+        {
+          "w": "close.",
+          "t": 0.843
+        },
+        {
+          "w": "It",
+          "t": 1.8
+        },
+        {
+          "w": "hangs",
+          "t": 1.966
+        },
+        {
+          "w": "over",
+          "t": 2.308
+        },
+        {
+          "w": "the",
+          "t": 2.488
+        },
+        {
+          "w": "street,",
+          "t": 2.629
+        },
+        {
+          "w": "humming.",
+          "t": 3.09
+        }
+      ]
+    },
+    "the_choice:0": {
+      "file": "episodes/birth-of-the-rift/vo/the_choice-0-269c3ee5.wav",
+      "seconds": 5.211,
+      "text": "You stand next to Flint. Same height. Same grin. Nothing else alike.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "stand",
+          "t": 0.16
+        },
+        {
+          "w": "next",
+          "t": 0.521
+        },
+        {
+          "w": "to",
+          "t": 0.762
+        },
+        {
+          "w": "Flint.",
+          "t": 0.902
+        },
+        {
+          "w": "Same",
+          "t": 1.74
+        },
+        {
+          "w": "height.",
+          "t": 2.125
+        },
+        {
+          "w": "Same",
+          "t": 2.85
+        },
+        {
+          "w": "grin.",
+          "t": 3.287
+        },
+        {
+          "w": "Nothing",
+          "t": 4.16
+        },
+        {
+          "w": "else",
+          "t": 4.67
+        },
+        {
+          "w": "alike.",
+          "t": 4.911
+        }
+      ]
+    },
+    "the_choice:1": {
+      "file": "episodes/birth-of-the-rift/vo/the_choice-1-641a18e7.wav",
+      "seconds": 4.172,
+      "text": "Inside the tear, more eyes are opening. That thing wasn't the only one.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Inside",
+          "t": 0.04
+        },
+        {
+          "w": "the",
+          "t": 0.481
+        },
+        {
+          "w": "tear,",
+          "t": 0.602
+        },
+        {
+          "w": "more",
+          "t": 1.11
+        },
+        {
+          "w": "eyes",
+          "t": 1.484
+        },
+        {
+          "w": "are",
+          "t": 1.665
+        },
+        {
+          "w": "opening.",
+          "t": 1.825
+        },
+        {
+          "w": "That",
+          "t": 2.62
+        },
+        {
+          "w": "thing",
+          "t": 2.98
+        },
+        {
+          "w": "wasn't",
+          "t": 3.249
+        },
+        {
+          "w": "the",
+          "t": 3.55
+        },
+        {
+          "w": "only",
+          "t": 3.75
+        },
+        {
+          "w": "one.",
+          "t": 4.091
+        }
+      ]
+    },
+    "the_choice:2": {
+      "file": "episodes/birth-of-the-rift/vo/the_choice-2-184ed815.wav",
+      "seconds": 1.651,
+      "text": "While it's open, they'll keep coming.",
+      "speaker": "flint",
+      "words": [
+        {
+          "w": "While",
+          "t": 0
+        },
+        {
+          "w": "it's",
+          "t": 0.221
+        },
+        {
+          "w": "open,",
+          "t": 0.443
+        },
+        {
+          "w": "they'll",
+          "t": 0.93
+        },
+        {
+          "w": "keep",
+          "t": 1.127
+        },
+        {
+          "w": "coming.",
+          "t": 1.369
+        }
+      ]
+    },
+    "the_choice:3": {
+      "file": "episodes/birth-of-the-rift/vo/the_choice-3-fea06948.wav",
+      "seconds": 1.931,
+      "text": "Someone has to hold the door from the other side.",
+      "speaker": "flint",
+      "words": [
+        {
+          "w": "Someone",
+          "t": 0.04
+        },
+        {
+          "w": "has",
+          "t": 0.302
+        },
+        {
+          "w": "to",
+          "t": 0.463
+        },
+        {
+          "w": "hold",
+          "t": 0.563
+        },
+        {
+          "w": "the",
+          "t": 0.744
+        },
+        {
+          "w": "door",
+          "t": 0.845
+        },
+        {
+          "w": "from",
+          "t": 1.126
+        },
+        {
+          "w": "the",
+          "t": 1.267
+        },
+        {
+          "w": "other",
+          "t": 1.388
+        },
+        {
+          "w": "side.",
+          "t": 1.589
+        }
+      ]
+    },
+    "the_choice:4": {
+      "file": "episodes/birth-of-the-rift/vo/the_choice-4-4c5cb0d6.wav",
+      "seconds": 3.683,
+      "text": "If he goes through and it seals, half of you stays over there. For good.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "If",
+          "t": 0.02
+        },
+        {
+          "w": "he",
+          "t": 0.101
+        },
+        {
+          "w": "goes",
+          "t": 0.221
+        },
+        {
+          "w": "through",
+          "t": 0.443
+        },
+        {
+          "w": "and",
+          "t": 0.664
+        },
+        {
+          "w": "it",
+          "t": 0.765
+        },
+        {
+          "w": "seals,",
+          "t": 0.886
+        },
+        {
+          "w": "half",
+          "t": 1.5
+        },
+        {
+          "w": "of",
+          "t": 1.771
+        },
+        {
+          "w": "you",
+          "t": 1.852
+        },
+        {
+          "w": "stays",
+          "t": 2.013
+        },
+        {
+          "w": "over",
+          "t": 2.355
+        },
+        {
+          "w": "there.",
+          "t": 2.536
+        },
+        {
+          "w": "For",
+          "t": 3.27
+        },
+        {
+          "w": "good.",
+          "t": 3.442
+        }
+      ]
+    },
+    "the_choice:5": {
+      "file": "episodes/birth-of-the-rift/vo/the_choice-5-0cfc69e7.wav",
+      "seconds": 2.498,
+      "text": "Keep yourself whole, or close the door on half of you?",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Keep",
+          "t": 0.02
+        },
+        {
+          "w": "yourself",
+          "t": 0.222
+        },
+        {
+          "w": "whole,",
+          "t": 0.665
+        },
+        {
+          "w": "or",
+          "t": 1.15
+        },
+        {
+          "w": "close",
+          "t": 1.309
+        },
+        {
+          "w": "the",
+          "t": 1.611
+        },
+        {
+          "w": "door",
+          "t": 1.732
+        },
+        {
+          "w": "on",
+          "t": 1.974
+        },
+        {
+          "w": "half",
+          "t": 2.115
+        },
+        {
+          "w": "of",
+          "t": 2.337
+        },
+        {
+          "w": "you?",
+          "t": 2.417
+        }
+      ]
+    },
+    "the_choice:6": {
+      "file": "episodes/birth-of-the-rift/vo/the_choice-6-431d957f.wav",
+      "seconds": 2.098,
+      "text": "And Theo's train leaves in sixteen minutes.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "Theo's",
+          "t": 0.15
+        },
+        {
+          "w": "train",
+          "t": 0.504
+        },
+        {
+          "w": "leaves",
+          "t": 0.787
+        },
+        {
+          "w": "in",
+          "t": 1.09
+        },
+        {
+          "w": "sixteen",
+          "t": 1.251
+        },
+        {
+          "w": "minutes.",
+          "t": 1.715
+        }
+      ]
+    },
+    "goodbye:0": {
+      "file": "episodes/birth-of-the-rift/vo/goodbye-0-18e3f0be.wav",
+      "seconds": 3.181,
+      "text": "You already know what he'd do. Because it's what you would do.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "already",
+          "t": 0.262
+        },
+        {
+          "w": "know",
+          "t": 0.644
+        },
+        {
+          "w": "what",
+          "t": 0.866
+        },
+        {
+          "w": "he'd",
+          "t": 1.007
+        },
+        {
+          "w": "do.",
+          "t": 1.188
+        },
+        {
+          "w": "Because",
+          "t": 1.93
+        },
+        {
+          "w": "it's",
+          "t": 2.296
+        },
+        {
+          "w": "what",
+          "t": 2.497
+        },
+        {
+          "w": "you",
+          "t": 2.698
+        },
+        {
+          "w": "would",
+          "t": 2.859
+        },
+        {
+          "w": "do.",
+          "t": 3.041
+        }
+      ]
+    },
+    "goodbye:1": {
+      "file": "episodes/birth-of-the-rift/vo/goodbye-1-cf649fa9.wav",
+      "seconds": 1.869,
+      "text": "One in a hundred. Keep swinging.",
+      "speaker": "pip",
+      "words": [
+        {
+          "w": "One",
+          "t": 0.06
+        },
+        {
+          "w": "in",
+          "t": 0.201
+        },
+        {
+          "w": "a",
+          "t": 0.301
+        },
+        {
+          "w": "hundred.",
+          "t": 0.402
+        },
+        {
+          "w": "Keep",
+          "t": 1.25
+        },
+        {
+          "w": "swinging.",
+          "t": 1.547
+        }
+      ]
+    },
+    "goodbye:2": {
+      "file": "episodes/birth-of-the-rift/vo/goodbye-2-3c2d54a0.wav",
+      "seconds": 2.332,
+      "text": "Flint steps back into the light and raises his blade.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Flint",
+          "t": 0
+        },
+        {
+          "w": "steps",
+          "t": 0.241
+        },
+        {
+          "w": "back",
+          "t": 0.57
+        },
+        {
+          "w": "into",
+          "t": 0.824
+        },
+        {
+          "w": "the",
+          "t": 1.025
+        },
+        {
+          "w": "light",
+          "t": 1.146
+        },
+        {
+          "w": "and",
+          "t": 1.407
+        },
+        {
+          "w": "raises",
+          "t": 1.548
+        },
+        {
+          "w": "his",
+          "t": 1.91
+        },
+        {
+          "w": "blade.",
+          "t": 2.07
+        }
+      ]
+    },
+    "goodbye:3": {
+      "file": "episodes/birth-of-the-rift/vo/goodbye-3-35f4a01f.wav",
+      "seconds": 2.71,
+      "text": "The tear seals into one bright star over your street.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "tear",
+          "t": 0.161
+        },
+        {
+          "w": "seals",
+          "t": 0.482
+        },
+        {
+          "w": "into",
+          "t": 0.863
+        },
+        {
+          "w": "one",
+          "t": 1.184
+        },
+        {
+          "w": "bright",
+          "t": 1.345
+        },
+        {
+          "w": "star",
+          "t": 1.626
+        },
+        {
+          "w": "over",
+          "t": 2.048
+        },
+        {
+          "w": "your",
+          "t": 2.228
+        },
+        {
+          "w": "street.",
+          "t": 2.369
+        }
+      ]
+    },
+    "platform:0": {
+      "file": "episodes/birth-of-the-rift/vo/platform-0-edaa5296.wav",
+      "seconds": 3.534,
+      "text": "You reach the station with one minute to spare and hand Theo his keys.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "You",
+          "t": 0
+        },
+        {
+          "w": "reach",
+          "t": 0.141
+        },
+        {
+          "w": "the",
+          "t": 0.422
+        },
+        {
+          "w": "station",
+          "t": 0.542
+        },
+        {
+          "w": "with",
+          "t": 0.944
+        },
+        {
+          "w": "one",
+          "t": 1.225
+        },
+        {
+          "w": "minute",
+          "t": 1.365
+        },
+        {
+          "w": "to",
+          "t": 1.626
+        },
+        {
+          "w": "spare",
+          "t": 1.747
+        },
+        {
+          "w": "and",
+          "t": 2.169
+        },
+        {
+          "w": "hand",
+          "t": 2.329
+        },
+        {
+          "w": "Theo",
+          "t": 2.66
+        },
+        {
+          "w": "his",
+          "t": 2.932
+        },
+        {
+          "w": "keys.",
+          "t": 3.112
+        }
+      ]
+    },
+    "platform:1": {
+      "file": "episodes/birth-of-the-rift/vo/platform-1-bce16135.wav",
+      "seconds": 4.246,
+      "text": "They still smell of Mrs. Okafor's soup. His deposit is safe.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "They",
+          "t": 0
+        },
+        {
+          "w": "still",
+          "t": 0.14
+        },
+        {
+          "w": "smell",
+          "t": 0.441
+        },
+        {
+          "w": "of",
+          "t": 0.741
+        },
+        {
+          "w": "Mrs.",
+          "t": 0.861
+        },
+        {
+          "w": "Okafor's",
+          "t": 1.78
+        },
+        {
+          "w": "soup.",
+          "t": 2.363
+        },
+        {
+          "w": "His",
+          "t": 3.19
+        },
+        {
+          "w": "deposit",
+          "t": 3.364
+        },
+        {
+          "w": "is",
+          "t": 3.945
+        },
+        {
+          "w": "safe.",
+          "t": 4.085
+        }
+      ]
+    },
+    "platform:2": {
+      "file": "episodes/birth-of-the-rift/vo/platform-2-15c2e790.wav",
+      "seconds": 2.688,
+      "text": "Your friend with the sword. He had your laugh.",
+      "speaker": "npc_a",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0.02
+        },
+        {
+          "w": "friend",
+          "t": 0.261
+        },
+        {
+          "w": "with",
+          "t": 0.682
+        },
+        {
+          "w": "the",
+          "t": 0.862
+        },
+        {
+          "w": "sword.",
+          "t": 1.023
+        },
+        {
+          "w": "He",
+          "t": 1.95
+        },
+        {
+          "w": "had",
+          "t": 2.086
+        },
+        {
+          "w": "your",
+          "t": 2.266
+        },
+        {
+          "w": "laugh.",
+          "t": 2.447
+        }
+      ]
+    },
+    "alone:0": {
+      "file": "episodes/birth-of-the-rift/vo/alone-0-32239e73.wav",
+      "seconds": 2.147,
+      "text": "And now you know why those places looked familiar.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "now",
+          "t": 0.14
+        },
+        {
+          "w": "you",
+          "t": 0.381
+        },
+        {
+          "w": "know",
+          "t": 0.502
+        },
+        {
+          "w": "why",
+          "t": 0.702
+        },
+        {
+          "w": "those",
+          "t": 0.883
+        },
+        {
+          "w": "places",
+          "t": 1.123
+        },
+        {
+          "w": "looked",
+          "t": 1.505
+        },
+        {
+          "w": "familiar.",
+          "t": 1.74
+        }
+      ]
+    },
+    "alone:1": {
+      "file": "episodes/birth-of-the-rift/vo/alone-1-ec6812b7.wav",
+      "seconds": 3.563,
+      "text": "A city where gravity switched off. A city where nobody ever slept.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "A",
+          "t": 0.02
+        },
+        {
+          "w": "city",
+          "t": 0.121
+        },
+        {
+          "w": "where",
+          "t": 0.382
+        },
+        {
+          "w": "gravity",
+          "t": 0.564
+        },
+        {
+          "w": "switched",
+          "t": 1.027
+        },
+        {
+          "w": "off.",
+          "t": 1.47
+        },
+        {
+          "w": "A",
+          "t": 2.08
+        },
+        {
+          "w": "city",
+          "t": 2.235
+        },
+        {
+          "w": "where",
+          "t": 2.496
+        },
+        {
+          "w": "nobody",
+          "t": 2.677
+        },
+        {
+          "w": "ever",
+          "t": 3.02
+        },
+        {
+          "w": "slept.",
+          "t": 3.261
+        }
+      ]
+    },
+    "alone:2": {
+      "file": "episodes/birth-of-the-rift/vo/alone-2-fb0cd5bb.wav",
+      "seconds": 3.735,
+      "text": "Every rule you ever bent didn't snap back. It went *somewhere*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Every",
+          "t": 0.08
+        },
+        {
+          "w": "rule",
+          "t": 0.381
+        },
+        {
+          "w": "you",
+          "t": 0.683
+        },
+        {
+          "w": "ever",
+          "t": 0.904
+        },
+        {
+          "w": "bent",
+          "t": 1.15
+        },
+        {
+          "w": "didn't",
+          "t": 1.51
+        },
+        {
+          "w": "snap",
+          "t": 1.807
+        },
+        {
+          "w": "back.",
+          "t": 2.15
+        },
+        {
+          "w": "It",
+          "t": 2.98
+        },
+        {
+          "w": "went",
+          "t": 3.132
+        },
+        {
+          "w": "somewhere.",
+          "t": 3.373
+        }
+      ]
+    },
+    "alone:3": {
+      "file": "episodes/birth-of-the-rift/vo/alone-3-2497cc31.wav",
+      "seconds": 1.601,
+      "text": "And now, half of you lives there.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "now,",
+          "t": 0.142
+        },
+        {
+          "w": "half",
+          "t": 0.63
+        },
+        {
+          "w": "of",
+          "t": 0.932
+        },
+        {
+          "w": "you",
+          "t": 1.013
+        },
+        {
+          "w": "lives",
+          "t": 1.195
+        },
+        {
+          "w": "there.",
+          "t": 1.45
+        }
+      ]
+    },
+    "report:0": {
+      "file": "episodes/birth-of-the-rift/vo/report-0-023b5b9d.wav",
+      "seconds": 2.512,
+      "text": "Ripple Report. Here's the part that's real.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Ripple",
+          "t": 0.08
+        },
+        {
+          "w": "Report.",
+          "t": 0.422
+        },
+        {
+          "w": "Here's",
+          "t": 1.39
+        },
+        {
+          "w": "the",
+          "t": 1.668
+        },
+        {
+          "w": "part",
+          "t": 1.788
+        },
+        {
+          "w": "that's",
+          "t": 2.05
+        },
+        {
+          "w": "real.",
+          "t": 2.311
+        }
+      ]
+    },
+    "report:1": {
+      "file": "episodes/birth-of-the-rift/vo/report-1-292b5380.wav",
+      "seconds": 2.129,
+      "text": "Quantum tunnelling is the reason the Sun shines.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Quantum",
+          "t": 0
+        },
+        {
+          "w": "tunnelling",
+          "t": 0.422
+        },
+        {
+          "w": "is",
+          "t": 0.824
+        },
+        {
+          "w": "the",
+          "t": 0.96
+        },
+        {
+          "w": "reason",
+          "t": 1.085
+        },
+        {
+          "w": "the",
+          "t": 1.366
+        },
+        {
+          "w": "Sun",
+          "t": 1.487
+        },
+        {
+          "w": "shines.",
+          "t": 1.748
+        }
+      ]
+    },
+    "report:2": {
+      "file": "episodes/birth-of-the-rift/vo/report-2-96f08af9.wav",
+      "seconds": 3.577,
+      "text": "The Sun's core isn't hot enough to push protons together the normal way.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "Sun's",
+          "t": 0.121
+        },
+        {
+          "w": "core",
+          "t": 0.462
+        },
+        {
+          "w": "isn't",
+          "t": 0.824
+        },
+        {
+          "w": "hot",
+          "t": 1.085
+        },
+        {
+          "w": "enough",
+          "t": 1.326
+        },
+        {
+          "w": "to",
+          "t": 1.548
+        },
+        {
+          "w": "push",
+          "t": 1.688
+        },
+        {
+          "w": "protons",
+          "t": 1.95
+        },
+        {
+          "w": "together",
+          "t": 2.472
+        },
+        {
+          "w": "the",
+          "t": 2.894
+        },
+        {
+          "w": "normal",
+          "t": 3.035
+        },
+        {
+          "w": "way.",
+          "t": 3.377
+        }
+      ]
+    },
+    "report:3": {
+      "file": "episodes/birth-of-the-rift/vo/report-3-9e6b7773.wav",
+      "seconds": 3.875,
+      "text": "They fuse because, now and then, they tunnel through the barrier between them.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "They",
+          "t": 0.02
+        },
+        {
+          "w": "fuse",
+          "t": 0.34
+        },
+        {
+          "w": "because,",
+          "t": 0.81
+        },
+        {
+          "w": "now",
+          "t": 1.29
+        },
+        {
+          "w": "and",
+          "t": 1.546
+        },
+        {
+          "w": "then,",
+          "t": 1.667
+        },
+        {
+          "w": "they",
+          "t": 2.25
+        },
+        {
+          "w": "tunnel",
+          "t": 2.45
+        },
+        {
+          "w": "through",
+          "t": 2.82
+        },
+        {
+          "w": "the",
+          "t": 2.992
+        },
+        {
+          "w": "barrier",
+          "t": 3.112
+        },
+        {
+          "w": "between",
+          "t": 3.474
+        },
+        {
+          "w": "them.",
+          "t": 3.795
+        }
+      ]
+    },
+    "report:4": {
+      "file": "episodes/birth-of-the-rift/vo/report-4-b23f63c7.wav",
+      "seconds": 3.896,
+      "text": "Your phone's memory works the same way, pushing electrons through a thin wall.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Your",
+          "t": 0
+        },
+        {
+          "w": "phone's",
+          "t": 0.19
+        },
+        {
+          "w": "memory",
+          "t": 0.522
+        },
+        {
+          "w": "works",
+          "t": 0.864
+        },
+        {
+          "w": "the",
+          "t": 1.145
+        },
+        {
+          "w": "same",
+          "t": 1.285
+        },
+        {
+          "w": "way,",
+          "t": 1.567
+        },
+        {
+          "w": "pushing",
+          "t": 2.13
+        },
+        {
+          "w": "electrons",
+          "t": 2.491
+        },
+        {
+          "w": "through",
+          "t": 3.11
+        },
+        {
+          "w": "a",
+          "t": 3.274
+        },
+        {
+          "w": "thin",
+          "t": 3.41
+        },
+        {
+          "w": "wall.",
+          "t": 3.635
+        }
+      ]
+    },
+    "report:5": {
+      "file": "episodes/birth-of-the-rift/vo/report-5-faa53e08.wav",
+      "seconds": 4.69,
+      "text": "And waves really do split at a barrier. Part bounces back, part leaks through.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "And",
+          "t": 0
+        },
+        {
+          "w": "waves",
+          "t": 0.16
+        },
+        {
+          "w": "really",
+          "t": 0.521
+        },
+        {
+          "w": "do",
+          "t": 0.81
+        },
+        {
+          "w": "split",
+          "t": 1.022
+        },
+        {
+          "w": "at",
+          "t": 1.383
+        },
+        {
+          "w": "a",
+          "t": 1.483
+        },
+        {
+          "w": "barrier.",
+          "t": 1.55
+        },
+        {
+          "w": "Part",
+          "t": 2.46
+        },
+        {
+          "w": "bounces",
+          "t": 2.8
+        },
+        {
+          "w": "back,",
+          "t": 3.267
+        },
+        {
+          "w": "part",
+          "t": 3.8
+        },
+        {
+          "w": "leaks",
+          "t": 4.129
+        },
+        {
+          "w": "through.",
+          "t": 4.43
+        }
+      ]
+    },
+    "report:6": {
+      "file": "episodes/birth-of-the-rift/vo/report-6-fe12682a.wav",
+      "seconds": 4.527,
+      "text": "The portal, the monster and the twin with a sword? That part is *ours*.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "The",
+          "t": 0
+        },
+        {
+          "w": "portal,",
+          "t": 0.16
+        },
+        {
+          "w": "the",
+          "t": 0.79
+        },
+        {
+          "w": "monster",
+          "t": 0.962
+        },
+        {
+          "w": "and",
+          "t": 1.502
+        },
+        {
+          "w": "the",
+          "t": 1.623
+        },
+        {
+          "w": "twin",
+          "t": 1.763
+        },
+        {
+          "w": "with",
+          "t": 2.103
+        },
+        {
+          "w": "a",
+          "t": 2.304
+        },
+        {
+          "w": "sword?",
+          "t": 2.384
+        },
+        {
+          "w": "That",
+          "t": 3.2
+        },
+        {
+          "w": "part",
+          "t": 3.56
+        },
+        {
+          "w": "is",
+          "t": 3.966
+        },
+        {
+          "w": "ours.",
+          "t": 4.227
+        }
+      ]
+    },
+    "reveal:0": {
+      "file": "episodes/birth-of-the-rift/vo/reveal-0-0f1eccb7.wav",
+      "seconds": 2.605,
+      "text": "Because from today, this channel has two sides.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Because",
+          "t": 0
+        },
+        {
+          "w": "from",
+          "t": 0.301
+        },
+        {
+          "w": "today,",
+          "t": 0.501
+        },
+        {
+          "w": "this",
+          "t": 1.06
+        },
+        {
+          "w": "channel",
+          "t": 1.303
+        },
+        {
+          "w": "has",
+          "t": 1.623
+        },
+        {
+          "w": "two",
+          "t": 1.864
+        },
+        {
+          "w": "sides.",
+          "t": 2.144
+        }
+      ]
+    },
+    "reveal:1": {
+      "file": "episodes/birth-of-the-rift/vo/reveal-1-308f9137.wav",
+      "seconds": 1.318,
+      "text": "Welcome to Ripple and Rift.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Welcome",
+          "t": 0.02
+        },
+        {
+          "w": "to",
+          "t": 0.406
+        },
+        {
+          "w": "Ripple",
+          "t": 0.568
+        },
+        {
+          "w": "and",
+          "t": 0.872
+        },
+        {
+          "w": "Rift.",
+          "t": 1.014
+        }
+      ]
+    },
+    "reveal:2": {
+      "file": "episodes/birth-of-the-rift/vo/reveal-2-791bb31c.wav",
+      "seconds": 2.481,
+      "text": "On this side, Pip bends the rules of our world.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "On",
+          "t": 0.02
+        },
+        {
+          "w": "this",
+          "t": 0.141
+        },
+        {
+          "w": "side,",
+          "t": 0.343
+        },
+        {
+          "w": "Pip",
+          "t": 0.88
+        },
+        {
+          "w": "bends",
+          "t": 1.24
+        },
+        {
+          "w": "the",
+          "t": 1.594
+        },
+        {
+          "w": "rules",
+          "t": 1.715
+        },
+        {
+          "w": "of",
+          "t": 2.017
+        },
+        {
+          "w": "our",
+          "t": 2.138
+        },
+        {
+          "w": "world.",
+          "t": 2.26
+        }
+      ]
+    },
+    "reveal:3": {
+      "file": "episodes/birth-of-the-rift/vo/reveal-3-c8681c0e.wav",
+      "seconds": 3.43,
+      "text": "On the other, Flint fights through the realms those broken rules built.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "On",
+          "t": 0.06
+        },
+        {
+          "w": "the",
+          "t": 0.16
+        },
+        {
+          "w": "other,",
+          "t": 0.321
+        },
+        {
+          "w": "Flint",
+          "t": 0.87
+        },
+        {
+          "w": "fights",
+          "t": 1.25
+        },
+        {
+          "w": "through",
+          "t": 1.504
+        },
+        {
+          "w": "the",
+          "t": 1.705
+        },
+        {
+          "w": "realms",
+          "t": 1.805
+        },
+        {
+          "w": "those",
+          "t": 2.2
+        },
+        {
+          "w": "broken",
+          "t": 2.45
+        },
+        {
+          "w": "rules",
+          "t": 2.808
+        },
+        {
+          "w": "built.",
+          "t": 3.149
+        }
+      ]
+    },
+    "vote:0": {
+      "file": "episodes/birth-of-the-rift/vo/vote-0-d1de5b10.wav",
+      "seconds": 2.486,
+      "text": "So where do we go next? You choose.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "So",
+          "t": 0.04
+        },
+        {
+          "w": "where",
+          "t": 0.221
+        },
+        {
+          "w": "do",
+          "t": 0.401
+        },
+        {
+          "w": "we",
+          "t": 0.521
+        },
+        {
+          "w": "go",
+          "t": 0.662
+        },
+        {
+          "w": "next?",
+          "t": 0.882
+        },
+        {
+          "w": "You",
+          "t": 1.81
+        },
+        {
+          "w": "choose.",
+          "t": 2.065
+        }
+      ]
+    },
+    "vote:1": {
+      "file": "episodes/birth-of-the-rift/vo/vote-1-485428fa.wav",
+      "seconds": 3.825,
+      "text": "Option A: Flint enters the floating city where gravity died.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Option",
+          "t": 0.081
+        },
+        {
+          "w": "A:",
+          "t": 0.443
+        },
+        {
+          "w": "Flint",
+          "t": 1.29
+        },
+        {
+          "w": "enters",
+          "t": 1.771
+        },
+        {
+          "w": "the",
+          "t": 2.094
+        },
+        {
+          "w": "floating",
+          "t": 2.255
+        },
+        {
+          "w": "city",
+          "t": 2.677
+        },
+        {
+          "w": "where",
+          "t": 2.959
+        },
+        {
+          "w": "gravity",
+          "t": 3.14
+        },
+        {
+          "w": "died.",
+          "t": 3.583
+        }
+      ]
+    },
+    "vote:2": {
+      "file": "episodes/birth-of-the-rift/vo/vote-2-deedda29.wav",
+      "seconds": 3.925,
+      "text": "Option B: Flint storms the citadel where nobody ever sleeps.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Option",
+          "t": 0.08
+        },
+        {
+          "w": "B:",
+          "t": 0.45
+        },
+        {
+          "w": "Flint",
+          "t": 1.29
+        },
+        {
+          "w": "storms",
+          "t": 1.662
+        },
+        {
+          "w": "the",
+          "t": 2.043
+        },
+        {
+          "w": "citadel",
+          "t": 2.183
+        },
+        {
+          "w": "where",
+          "t": 2.74
+        },
+        {
+          "w": "nobody",
+          "t": 2.944
+        },
+        {
+          "w": "ever",
+          "t": 3.324
+        },
+        {
+          "w": "sleeps.",
+          "t": 3.545
+        }
+      ]
+    },
+    "vote:3": {
+      "file": "episodes/birth-of-the-rift/vo/vote-3-fbcc5f82.wav",
+      "seconds": 4.593,
+      "text": "Option C: Pip stays here and finds out what happens if your age runs backwards.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Option",
+          "t": 0.06
+        },
+        {
+          "w": "C:",
+          "t": 0.441
+        },
+        {
+          "w": "Pip",
+          "t": 1.25
+        },
+        {
+          "w": "stays",
+          "t": 1.504
+        },
+        {
+          "w": "here",
+          "t": 1.825
+        },
+        {
+          "w": "and",
+          "t": 2.126
+        },
+        {
+          "w": "finds",
+          "t": 2.28
+        },
+        {
+          "w": "out",
+          "t": 2.567
+        },
+        {
+          "w": "what",
+          "t": 2.708
+        },
+        {
+          "w": "happens",
+          "t": 2.868
+        },
+        {
+          "w": "if",
+          "t": 3.269
+        },
+        {
+          "w": "your",
+          "t": 3.35
+        },
+        {
+          "w": "age",
+          "t": 3.57
+        },
+        {
+          "w": "runs",
+          "t": 3.791
+        },
+        {
+          "w": "backwards.",
+          "t": 4.072
+        }
+      ]
+    },
+    "vote:4": {
+      "file": "episodes/birth-of-the-rift/vo/vote-4-05342cee.wav",
+      "seconds": 2.856,
+      "text": "Vote in the comments, and we'll build the winning world next.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Vote",
+          "t": 0.04
+        },
+        {
+          "w": "in",
+          "t": 0.282
+        },
+        {
+          "w": "the",
+          "t": 0.362
+        },
+        {
+          "w": "comments,",
+          "t": 0.463
+        },
+        {
+          "w": "and",
+          "t": 1.11
+        },
+        {
+          "w": "we'll",
+          "t": 1.227
+        },
+        {
+          "w": "build",
+          "t": 1.51
+        },
+        {
+          "w": "the",
+          "t": 1.79
+        },
+        {
+          "w": "winning",
+          "t": 1.91
+        },
+        {
+          "w": "world",
+          "t": 2.212
+        },
+        {
+          "w": "next.",
+          "t": 2.554
+        }
+      ]
+    },
+    "end:0": {
+      "file": "episodes/birth-of-the-rift/vo/end-0-075361ba.wav",
+      "seconds": 2.561,
+      "text": "Change the rules. Survive the realms.",
+      "speaker": "narrator",
+      "words": [
+        {
+          "w": "Change",
+          "t": 0.04
+        },
+        {
+          "w": "the",
+          "t": 0.444
+        },
+        {
+          "w": "rules.",
+          "t": 0.565
+        },
+        {
+          "w": "Survive",
+          "t": 1.54
+        },
+        {
+          "w": "the",
+          "t": 2.037
+        },
+        {
+          "w": "realms.",
+          "t": 2.158
+        }
+      ]
+    }
+  }
+}

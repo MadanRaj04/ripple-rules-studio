@@ -2,6 +2,7 @@ import { mix } from "../../brand/color";
 import type { Drawable, Item } from "../stage";
 import { box, quad } from "../stage";
 import { glowAt, plant, rainOnGlass, table } from "./furniture";
+import { fonts } from "../../brand/fonts";
 import { cityBand, item, num, rnd, str, type Room } from "./kit";
 
 /**
@@ -33,6 +34,9 @@ export const apartment: Room = (o, t, u) => {
   // the room's darkness: at night the lamp lifts it
   const dark = night ? 0.62 - lamp * 0.32 : flash ? 0.12 : 0;
   const dk = (c: string) => mix(c, "#0C1222", dark);
+  // EP05: `stranger` 1 dresses the same plan as a stranger's flat (other colours, his things)
+  const S = num(o, "stranger", 0) > 0.5;
+  const sc = (mine: string, his: string) => dk(S ? his : mine);
 
   const under: Drawable[] = [];
   const g = -1400;
@@ -44,12 +48,12 @@ export const apartment: Room = (o, t, u) => {
   const WY0 = 150;
   const WY1 = 470;
   // shell
-  under.push(quad([-W, 0, 0], [W, 0, 0], [W, 0, D], [-W, 0, D], dk("#9A7652"), { normal: [0, 1, 0] }));
+  under.push(quad([-W, 0, 0], [W, 0, 0], [W, 0, D], [-W, 0, D], sc("#9A7652", "#6E5A48"), { normal: [0, 1, 0] }));
   for (let x = -W + 90; x < W; x += 90) under.push({ kind: "line", a: [x, 0.4, 0], b: [x, 0.4, D], stroke: dk("#7E5E40"), width: 1.6, opacity: 0.7 });
   under.push(quad([-W, H, 0], [W, H, 0], [W, H, D], [-W, H, D], dk("#EDE6D6"), { normal: [0, -1, 0] }));
-  under.push({ kind: "poly", pts: [[-W, 0, D], [W, 0, D], [W, H, D], [-W, H, D]], holes: [[[WX0, WY0, D], [WX1, WY0, D], [WX1, WY1, D], [WX0, WY1, D]]], fill: dk("#D8CBB2"), normal: [0, 0, -1] });
-  under.push(quad([-W, 0, 0], [-W, 0, D], [-W, H, D], [-W, H, 0], dk("#E2D7BF"), { normal: [1, 0, 0] }));
-  under.push(quad([W, 0, 0], [W, 0, D], [W, H, D], [W, H, 0], dk("#CBD5C8"), { normal: [-1, 0, 0] }));
+  under.push({ kind: "poly", pts: [[-W, 0, D], [W, 0, D], [W, H, D], [-W, H, D]], holes: [[[WX0, WY0, D], [WX1, WY0, D], [WX1, WY1, D], [WX0, WY1, D]]], fill: sc("#D8CBB2", "#C9D3B8"), normal: [0, 0, -1] });
+  under.push(quad([-W, 0, 0], [-W, 0, D], [-W, H, D], [-W, H, 0], sc("#E2D7BF", "#B9C9AE"), { normal: [1, 0, 0] }));
+  under.push(quad([W, 0, 0], [W, 0, D], [W, H, D], [W, H, 0], sc("#CBD5C8", "#D9C0A8"), { normal: [-1, 0, 0] }));
   // the fourth wall (only seen looking back at it from inside: culled from outside, like a film set)
   under.push(quad([-W, 0, 0], [W, 0, 0], [W, H, 0], [-W, H, 0], dk("#D8CBB2"), { normal: [0, 0, 1] }));
   under.push(quad([-200, 200, 1], [120, 200, 1], [120, 400, 1], [-200, 400, 1], dk("#3F6B5C"), { normal: [0, 0, 1] }));
@@ -61,8 +65,8 @@ export const apartment: Room = (o, t, u) => {
   // morning sun on the floor
   if (tod === "morning") under.push({ kind: "poly", pts: [[WX0, 1, D], [WX1, 1, D], [WX1 + 140, 1, D - 620], [WX0 + 140, 1, D - 620]], fill: "#FFE2B0", opacity: 0.28 * curtain });
   // rug
-  under.push(quad([60, 0.8, 560], [580, 0.8, 560], [580, 0.8, 850], [60, 0.8, 850], dk("#3F6B5C"), { normal: [0, 1, 0] }));
-  under.push(quad([90, 1, 590], [550, 1, 590], [550, 1, 820], [90, 1, 820], dk("#4E7E6C"), { normal: [0, 1, 0] }));
+  under.push(quad([60, 0.8, 560], [580, 0.8, 560], [580, 0.8, 850], [60, 0.8, 850], sc("#3F6B5C", "#8E3B2E"), { normal: [0, 1, 0] }));
+  under.push(quad([90, 1, 590], [550, 1, 590], [550, 1, 820], [90, 1, 820], sc("#4E7E6C", "#B5583F"), { normal: [0, 1, 0] }));
   // upper kitchen cabinets and a framed photo (you and Theo) on the right wall
   under.push(...box([-W, 300, 250], [-W + 70, 470, 1000], dk("#F2EEE6")));
   under.push(quad([W - 2, 260, 560], [W - 2, 260, 760], [W - 2, 400, 760], [W - 2, 400, 560], dk("#2B2B2B"), { normal: [-1, 0, 0] }));
@@ -84,7 +88,7 @@ export const apartment: Room = (o, t, u) => {
     const half = (WX1 - WX0) / 2;
     const cover = half * (1 - curtain) + 40;
     const panel = (x0: number, x1: number): Drawable[] => {
-      const out: Drawable[] = [quad([x0, WY0 - 30, D - 30], [x1, WY0 - 30, D - 30], [x1, WY1 + 30, D - 30], [x0, WY1 + 30, D - 30], dk("#2F4E7A"), { normal: [0, 0, -1] })];
+      const out: Drawable[] = [quad([x0, WY0 - 30, D - 30], [x1, WY0 - 30, D - 30], [x1, WY1 + 30, D - 30], [x0, WY1 + 30, D - 30], sc("#2F4E7A", "#C79A3A"), { normal: [0, 0, -1] })];
       for (let x = Math.min(x0, x1) + 18; x < Math.max(x0, x1); x += 26) out.push({ kind: "line", a: [x, WY0 - 30, D - 31], b: [x, WY1 + 30, D - 31], stroke: dk("#243B5E"), width: 3, opacity: 0.7 });
       return out;
     };
@@ -92,7 +96,7 @@ export const apartment: Room = (o, t, u) => {
     items.push(item([WX1 - cover / 2, 310, D - 30], panel(WX1 + 40 - cover, WX1 + 40), { bounds: [[WX1 + 40 - cover, WY0 - 30, D - 32], [WX1 + 40, WY1 + 30, D - 28]] }));
   }
   // the sofa (facing the room): base cushion and the back as seat items, arms as solids
-  const sofa = dk("#B07A4F");
+  const sofa = sc("#B07A4F", "#3E6E73");
   items.push(item([320, 45, 955], box([120, 0, 890], [520, 90, 1020], sofa, { top: dk("#C38C5E") }), { seat: "base" }));
   items.push(item([320, 120, 1040], box([110, 0, 1020], [530, 200, 1062], sofa), { seat: [0, 0, 1] }));
   items.push(item([95, 70, 965], box([70, 0, 880], [120, 140, 1062], sofa)));
@@ -152,7 +156,75 @@ export const apartment: Room = (o, t, u) => {
       },
     }], { bounds: [[-W, 455, 105], [-W + 6, 525, 175]] }));
   }
-  items.push(...plant(-520, D - 90, dk("#B4553F"), 240, dk("#4F8F52")));
+  if (!(num(o, "kitchen", 0) > 0)) items.push(...plant(-520, D - 90, dk("#B4553F"), 240, dk("#4F8F52")));
+  // EP05 kitchen dressing (`kitchen` 1): Theo's train ticket on the fridge, the mug, Theo's keys.
+  //   mugSink 0..1 the mug sinks into the worktop;  keysY the keys' height (180 on the worktop; below -2 they are
+  //   gone through the floor), keysX their x (they slide off the worktop's edge at x -620 toward the room)
+  if (num(o, "kitchen", 0) > 0) {
+    const fx = -619;
+    items.push(item([fx, 280, 1080], [
+      quad([fx, 250, 1040], [fx, 250, 1120], [fx, 300, 1120], [fx, 300, 1040], dk("#FFF6DE"), { normal: [1, 0, 0] }),
+      quad([fx + 0.5, 288, 1046], [fx + 0.5, 288, 1114], [fx + 0.5, 296, 1114], [fx + 0.5, 296, 1046], dk("#2E7D6B"), { normal: [1, 0, 0] }),
+      { kind: "bill", at: [fx + 1, 268, 1080], render: (sx, sy, k) => (
+        <text x={sx} y={sy} fontSize={13 * k} fontFamily={fonts.display} fontWeight={700} fill="#2B2B2B" textAnchor="middle">THEO · 10:00</text>
+      ) },
+      ...box([fx, 300, 1074], [fx + 4, 308, 1086], dk("#E0533D")),
+    ], { bounds: [[fx, 248, 1038], [fx + 5, 310, 1122]] }));
+    // the mug: a lit cylinder that sinks into the worktop (its height shrinks into the top)
+    const sink = Math.max(0, Math.min(1, num(o, "mugSink", 0)));
+    if (sink < 0.98) {
+      const mx = -670;
+      const mz = 600;
+      const R = 14;
+      const top = 180 + 32 * (1 - sink);
+      const ring: Drawable[] = [];
+      const n = 14;
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * Math.PI * 2;
+        const a1 = ((i + 1) / n) * Math.PI * 2;
+        const nx = Math.cos((a0 + a1) / 2);
+        const nz = Math.sin((a0 + a1) / 2);
+        const lit = 0.5 + 0.5 * Math.max(0, nx * 0.8 - nz * 0.3);
+        ring.push(quad([mx + Math.cos(a0) * R, 180, mz + Math.sin(a0) * R], [mx + Math.cos(a1) * R, 180, mz + Math.sin(a1) * R], [mx + Math.cos(a1) * R, top, mz + Math.sin(a1) * R], [mx + Math.cos(a0) * R, top, mz + Math.sin(a0) * R], dk(mix("#B8432F", "#E86A50", lit)), { normal: [nx, 0, nz] }));
+      }
+      ring.push({ kind: "poly", pts: Array.from({ length: n }, (_, i): [number, number, number] => [mx + Math.cos((i / n) * Math.PI * 2) * R, top, mz + Math.sin((i / n) * Math.PI * 2) * R]), fill: dk("#3B2418"), normal: [0, 1, 0] });
+      if (sink < 0.5) {
+        ring.push({ kind: "line", a: [mx + R, top - 6, mz - 2], b: [mx + R + 10, top - 16, mz - 2], stroke: dk("#B8432F"), width: 5 });
+        ring.push({ kind: "line", a: [mx + R + 10, top - 16, mz - 2], b: [mx + R, top - 26, mz - 2], stroke: dk("#B8432F"), width: 5 });
+      }
+      items.push(item([mx, 190, mz], ring, { bounds: [[mx - R - 12, 179, mz - R], [mx + R + 12, top + 1, mz + R]] }));
+    }
+    const ky = num(o, "keysY", 180);
+    if (ky > -2) {
+      const kx = num(o, "keysX", -660);
+      const kz = 540;
+      items.push(item([kx, ky + 4, kz], [
+        { kind: "bill", at: [kx, ky + 6, kz], render: (sx, sy, k) => (
+          <g transform={`translate(${sx} ${sy}) scale(${k})`}>
+            <circle r={7} fill="none" stroke="#C9B26B" strokeWidth={3} />
+            <path d="M 5 2 L 22 6 L 22 10 L 18 10 L 18 14 L 14 14 L 14 9 L 4 7 Z" fill="#D9C27A" stroke="#8C7A3E" strokeWidth={1} />
+            <path d="M -4 6 L -12 22 L -8 24 L -6 20 L -3 22 L -2 18 L 0 8 Z" fill="#B9C2CC" stroke="#6C7682" strokeWidth={1} />
+            <rect x={-20} y={-6} width={12} height={8} rx={2} fill="#2E7D6B" transform="rotate(-20)" />
+          </g>
+        ) },
+      ], { bounds: [[kx - 14, ky, kz - 10], [kx + 14, ky + 10, kz + 10]] }));
+    }
+  }
+  // EP05 the stranger's newspaper (`paper` 1 up in front of his face, 0 lowered to his lap)
+  if (S) {
+    const up = Math.max(0, Math.min(1, num(o, "paper", 1)));
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+    const y0 = lerp(150, 250, up);
+    const y1 = lerp(250, 372, up);
+    const z = 900;
+    const rows = [0.2, 0.35, 0.5, 0.65, 0.8];
+    items.push(item([320, (y0 + y1) / 2, z], [
+      quad([236, y0, z], [404, y0, z], [404, y1, z - 6], [236, y1, z - 6], dk("#EDE8DC"), { normal: [0, 0, -1] }),
+      ...rows.map((f): Drawable => ({ kind: "line", a: [250, lerp(y1, y0, f), z - 7], b: [310, lerp(y1, y0, f), z - 7], stroke: "#8A857A", width: 2 })),
+      ...rows.map((f): Drawable => ({ kind: "line", a: [330, lerp(y1, y0, f), z - 7], b: [392, lerp(y1, y0, f), z - 7], stroke: "#8A857A", width: 2 })),
+      { kind: "line", a: [320, y0, z - 7], b: [320, y1, z - 8], stroke: "#B8B2A4", width: 2 },
+    ], { bounds: [[236, y0, z - 8], [404, y1, z + 1]] }));
+  }
   // moving boxes (the flashback)
   if (num(o, "boxes", 0) > 0 || flash) {
     const spots: [number, number, number][] = [[-480, 420, 0], [-360, 380, 0], [-420, 400, 1], [560, 600, 0], [600, 760, 0], [580, 680, 1], [-200, 900, 0]];
