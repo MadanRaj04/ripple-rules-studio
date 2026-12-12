@@ -2,10 +2,9 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { fonts } from "../brand/fonts";
 import { palette as c } from "../brand/tokens";
-import { FlintRig } from "../rift/character/FlintRig";
+import { FlintRig, type FlintPose } from "../rift/characters/FlintRig";
 import { rift } from "../rift/brand/tokens";
 import { fonts as riftFonts } from "../rift/brand/fonts";
-import { FLINT_POSES } from "../rift/stage/presets";
 import { useUid } from "../world/uid";
 import type { OverlayTime } from "./Overlays";
 import { Fig, GOLD, INK, Txt, clamp, ctx, inOut, mix, out, shake, type Beats } from "./Science";
@@ -277,7 +276,59 @@ export const ReportTunnelDiagram: React.FC<DiagProps> = ({ lt, life, t, beats })
  * each 12-gon has a vertex on the seam so its facets meet the circle of the same size exactly there.
  * Nothing but the captions goes below y 880 (two-line captions start about 905).
  */
-const flintPose = (x: number, y: number, facing: 1 | -1) => ({ ...FLINT_POSES.shoulder, visible: true, x, y, facing, expr: "smug" as const, trailBoost: 0 });
+/** Heroic cel-shaded Flint stances for the Channel Reveal & Duo End Card (using the upgraded modular FlintRig). */
+const FLINT_REVEAL_POSE: FlintPose = {
+  torsoLean: 5,
+  headTilt: -4,
+  frontShoulder: -36,
+  frontElbow: -32,
+  backShoulder: 44,
+  backElbow: -14,
+  frontHip: -16,
+  frontKnee: 14,
+  frontAnkle: 2,
+  backHip: 20,
+  backKnee: 10,
+  backAnkle: -30,
+  capeFlow: 0.9,
+  expression: "smirk",
+  swordGlow: 0.95,
+  swordAngle: 32,
+  showSword: true,
+  openHands: false,
+  backHandGesture: "relaxed",
+};
+
+const FLINT_END_POSE: FlintPose = {
+  torsoLean: 8,
+  headTilt: -5,
+  frontShoulder: -44,
+  frontElbow: -36,
+  backShoulder: 48,
+  backElbow: -16,
+  frontHip: -19,
+  frontKnee: 18,
+  frontAnkle: 1,
+  backHip: 23,
+  backKnee: 12,
+  backAnkle: -35,
+  capeFlow: 1.05,
+  expression: "smirk",
+  swordGlow: 1.0,
+  swordAngle: 36,
+  showSword: true,
+  openHands: false,
+  backHandGesture: "relaxed",
+};
+
+const RAD = Math.PI / 180;
+const flintGroundedY = (surfaceY: number, pose: FlintPose, scale: number): number => {
+  const soleY = (hipDeg: number, kneeDeg: number) =>
+    -114 + Math.cos(hipDeg * RAD) * 52 + Math.cos((hipDeg + kneeDeg) * RAD) * 50 + 12;
+  const lowest = Math.max(soleY(pose.frontHip, pose.frontKnee), soleY(pose.backHip, pose.backKnee));
+  return surfaceY - lowest * scale;
+};
+
 export const ChannelRevealDiagram: React.FC<DiagProps> = ({ lt, life, t, beats }) => {
   const k = ctx(lt, t, beats);
   const u = useUid();
@@ -429,7 +480,16 @@ export const ChannelRevealDiagram: React.FC<DiagProps> = ({ lt, life, t, beats }
           </text>
         </g>
         <g opacity={flP} transform={`translate(${(1 - flP) * 50} 0)`}>
-          <FlintRig state={flintPose(1590, 800, -1)} scale={1.0} t={t} />
+          <ellipse cx={1590} cy={804} rx={72} ry={13} fill="#090714" opacity={0.55} />
+          <FlintRig
+            x={1590}
+            y={flintGroundedY(800, FLINT_REVEAL_POSE, 1.32)}
+            facing={-1}
+            scale={1.32}
+            pose={FLINT_REVEAL_POSE}
+            windX={75}
+            uid={`reveal-flint-${u}`}
+          />
           <text x={1590} y={862} textAnchor="middle" fontFamily={riftFonts.mythic} fontWeight={900} fontSize={40} fill={rift.solarGoldLight} letterSpacing={4}>
             FLINT
           </text>
@@ -505,13 +565,21 @@ export const DuoEndDiagram: React.FC<DiagProps> = ({ lt, life, t, beats }) => {
   const u = useUid();
   const fade = clamp(Math.min(lt / 0.35, (life - lt) / 0.5));
   const tagP = out(k.p("tag", 0.5));
-  const st = { ...FLINT_POSES.guard, visible: true, x: 1480, y: 860, facing: -1 as const, expr: "smug" as const, trailBoost: 0 };
   return (
     <AbsoluteFill style={{ opacity: fade }}>
       <svg viewBox="0 0 1920 1080" width={1920} height={1080}>
         <SplitBg u={u} />
         <Fig x={430} y={860} s={1.15} pose="wave" expr="happy" look="pip" t={t} />
-        <FlintRig state={st} scale={1.15} t={t} />
+        <ellipse cx={1480} cy={864} rx={74} ry={14} fill="#090714" opacity={0.55} />
+        <FlintRig
+          x={1480}
+          y={flintGroundedY(860, FLINT_END_POSE, 1.36)}
+          facing={-1}
+          scale={1.36}
+          pose={FLINT_END_POSE}
+          windX={90}
+          uid={`duo-end-flint-${u}`}
+        />
         <g transform="translate(960 520)">
           <rect x={-200} y={-50} width={400} height={100} rx={50} fill={c.cream} stroke={INK} strokeWidth={6} />
           <Txt x={0} y={16} text="SUBSCRIBE" size={44} color={INK} ls={4} />

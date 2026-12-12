@@ -408,6 +408,11 @@ Status:
         the 4K in one pass:
      `ffmpeg -i out/X.mp4 -i out/X-scene.mp4 -i out/X-fixed.mp4 -filter_complex "[0:v]split=2[m1][m2];[m1]trim=end_frame=A,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[m2]trim=start_frame=B,setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=1:a=0,format=yuv420p,split=2[v1][v2];[v2]scale=3840:2160:flags=lanczos[v4]" -map "[v1]" -map 2:a -c:v libx264 -preset slow -crf 16 -c:a copy -movflags +faststart out/X-v2-fixed.mp4 -map "[v4]" -map 2:a -c:v h264_nvenc -preset p7 -tune hq -rc vbr -cq 18 -b:v 0 -maxrate 80M -bufsize 160M -profile:v high -pix_fmt yuv420p -c:a copy -movflags +faststart out/X-v2-4K.mp4`
      Check the frame count, and look at frames A-1, A, B-1 and B.
+     Several scenes at once (EP05's end card and reveal, after the user's new Flint poses): render each range, then
+     `concat=n=` one more segment per scene, taking the gaps between them from the raw render with
+     `trim=start_frame=..:end_frame=..`. Always splice into the RAW Remotion render `X.mp4`, never into the encoded
+     `X-fixed.mp4`: each re-encode of an already-encoded file loses a little detail. Only the audio comes from `-fixed`.
+     A scene that enters with a transition starts at its `frames.mjs` @0 frame, which already counts the overlap.
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
 5. Done: `voice.mjs` writes per-word timings into the manifest (`words`) via `scripts/align-words.py`,
    and both word anchors and the caption highlight use them. Needs VoiceStudio's venv python (or
