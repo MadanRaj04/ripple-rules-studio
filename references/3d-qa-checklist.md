@@ -21,7 +21,9 @@ Short history: lessons 62–81 in `lessons-learned.md`; engine notes in `HANDOFF
    Then the **whole-episode sheet** (every scene at `@0.2`, `@L<n>+0.9` and `@end-0.1`, in batches of about 30
    with `scripts/sheet.sh`), even after a small fix. Look for people sharing a spot, anything in the lens, and
    subjects under the captions (lesson 132).
-3. Send the user a contact sheet. Render only when the user asks.
+3. `git diff remotion/src/engine`: no stray Studio edits. A `style={{ translate: ... }}` on a scene wrapper
+   comes from a drag in Studio's preview and shifts every scene (lesson 148).
+4. Send the user a contact sheet. Render only when the user asks.
 
 A render from Studio skips npm, so run the preflight yourself before telling the user an episode is ready to render.
 

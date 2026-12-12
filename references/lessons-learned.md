@@ -642,6 +642,12 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     ~17 dB under the voice, not the ~14 I had calculated. The lines are 0.8 s apart and pauses under 1 s stay
     ducked, so the music never rose between them. Now `volume: 0.5, duckDb: -6`: in the gaps the floor rose from
     about -28 to -23 LUFS (momentary), ~8 dB under the speech. Measure the mix, don't compute it ("Guessing instead of measuring", below).
+148. **A 1 px dark strip down the left edge of every episode** (found before the EP05 render). `Episode.tsx` had an
+    uncommitted `style={{ translate: "1px 0px" }}` on every scene's `<TransitionSeries.Sequence>`. That is what
+    Remotion Studio writes when something is dragged (or arrow-nudged) in its preview, here by accident. It sat
+    in the working tree for days; I kept it out of commits as a "user edit" but never asked about it. The owner
+    had it removed. Rule: a `translate` style that Studio wrote into a scene wrapper is a stray nudge. Ask about
+    it the first time you see it, and check `git diff remotion/src/engine` before every render.
 
 ## Voice, timing, mix
 
