@@ -60,7 +60,7 @@ export type Actor3 = {
   headOnly?: boolean;
   /** both hands hold a bar in front of the body (a mower's or a pram's handle): `f` ahead of the hip, `y` above
    *  the ground, hands `w` apart. The arms reach for it by IK, whatever the pose or the walk swing. */
-  grip?: { f: number; y: number; w: number };
+  grip?: { f: number; y: number; w: number; c?: V3; r?: V3 };
   /** one hand on a world point (a pole, a rail), blended in by k */
   hold?: { p: V3; k: number };
   /** passing through a surface: whatever is past this plane is hidden (head first into a wall), with a seam */
@@ -108,10 +108,10 @@ const lerp3 = (a: V3, b: V3, k: number): V3 => add(a, mul(sub(b, a), k));
 
 /** hands that can't reach the prop they hold (the hand stops short, in the air beside it). Filled while actors are
  *  built; scripts/sort-debug.mjs --scan (preflight) reads and clears it (lesson 143) */
-export const REACH_MISSES: { id: string; kind: "hold" | "grip"; short: number }[] = [];
+export const REACH_MISSES: { id: string; kind: "hold" | "grip"; short: number; S: V3; T: V3 }[] = [];
 const noteReach = (id: string, kind: "hold" | "grip", S: V3, T: V3, reach: number) => {
   const d = len(sub(T, S)) - reach;
-  if (d > 6) REACH_MISSES.push({ id, kind, short: d });
+  if (d > 6) REACH_MISSES.push({ id, kind, short: d, S, T });
 };
 
 /** two-bone IK: elbow and hand for a shoulder reaching for a target, the elbow bending toward `pole` */
@@ -264,9 +264,11 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     // its grip (lesson 133: Theo leaning back against the pull had his hands rotated up off the suitcase handle)
     // holding a bar: each hand on it, elbows bent down and out
     if (a.grip) {
-      const c: V3 = [x + f[0] * a.grip.f * s, g0 + a.grip.y * s, z + f[2] * a.grip.f * s];
+      const c: V3 = a.grip.c ?? [x + f[0] * a.grip.f * s, g0 + a.grip.y * s, z + f[2] * a.grip.f * s];
+      // on a prop's bar (anchor): each hand takes the end of the bar on its own side
+      const bar: V3 = a.grip.r ? mul(a.grip.r, dot(a.grip.r, r) >= 0 ? 1 : -1) : r;
       for (const side of [1, -1]) {
-        const target = add(c, mul(r, (side * near * a.grip.w * s) / 2));
+        const target = add(c, mul(bar, (side * near * a.grip.w * s) / 2));
         noteReach(a.id, "grip", side > 0 ? pts.shF : pts.shB, target, (L.upperArm + L.foreArm) * s);
         const q = ik2(side > 0 ? pts.shF : pts.shB, target, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
         if (side > 0) { pts.elF = q.elbow; pts.haF = q.hand; } else { pts.elB = q.elbow; pts.haB = q.hand; }

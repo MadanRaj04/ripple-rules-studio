@@ -548,7 +548,10 @@ export type Actor3Spec = {
   /** one hand on a world point; with `to` the point travels there between from and until (smoothstep, or at a
    *  steady speed with `linear`: use linear to stay on a prop keyed with ease "linear", e.g. a case being pulled) */
   hold?: {
-    at: [number, number, number];
+    at?: [number, number, number];
+    /** the hand on a grab point the room exposes (RoomBuild.anchors, e.g. "suitHandle"): it stays on the prop
+     *  however the prop is keyed (lesson 145). Overrides at/to/keys. */
+    anchor?: string;
     from?: At;
     until?: At;
     to?: [number, number, number];
@@ -562,7 +565,16 @@ export type Actor3Spec = {
   phase?: { p: [number, number, number]; n: [number, number, number]; from?: At; until?: At };
   /** both hands hold a bar or an object in front of the body (a newspaper, a pram): `f` ahead of the hip, hands `w`
    *  apart, at height `y` (a number, or keys on spoken words so the hands lower with what they hold) */
-  grip?: { f: number; w: number; y: number | { at: At; v: number }[]; from?: At; until?: At };
+  grip?: {
+    f?: number;
+    w: number;
+    y?: number | { at: At; v: number }[];
+    /** both hands on a bar the room exposes (RoomBuild.anchors, e.g. "suitHandle": Theo's suitcase handle), `w`
+     *  apart: the hands follow the prop wherever it is keyed, so they can't drift off it (lesson 145). Overrides f/y. */
+    anchor?: string;
+    from?: At;
+    until?: At;
+  };
 };
 export type Stage3dSpec = {
   /** a room builder in src/stage3d/rooms */

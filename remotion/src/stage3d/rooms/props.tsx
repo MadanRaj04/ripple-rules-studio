@@ -342,18 +342,33 @@ export const keysSvg = (
 /* ======================================================================== SUITCASE */
 /** a hard-shell wheeled suitcase (0.42 x 0.26 x 0.68 m) standing at (x, y, z) turned by `yaw` (degrees, 0: its
  *  wide side faces +z), the telescopic handle out to `handle` (0..1) */
-export const suitcase = (x: number, y: number, z: number, yaw: number, color: string, handle = 1, tilt = 0): Drawable => {
+/** the suitcase's frame: P(across, front, up) from the middle of its base. `tilt` turns it about its width, the
+ *  top going back toward -D (the telescopic handle's side); at 90-110 it lies in the air, handle pointing back */
+const suitFrame = (x: number, y: number, z: number, yaw: number, tilt: number) => {
   const ry = (yaw * Math.PI) / 180;
   const tl = (tilt * Math.PI) / 180;
   const W: V3 = [Math.cos(ry), 0, -Math.sin(ry)];
   const D: V3 = [Math.sin(ry), 0, Math.cos(ry)];
-  // tilting about the wheels (the bottom back edge): the case leans back toward -D
   const UP: V3 = [-Math.sin(tl) * D[0], Math.cos(tl), -Math.sin(tl) * D[2]];
-  const Dt: V3 = [D[0] * Math.cos(tl) + Math.sin(tl) * 0, Math.sin(tl), D[2] * Math.cos(tl)];
+  const Dt: V3 = [D[0] * Math.cos(tl), Math.sin(tl), D[2] * Math.cos(tl)];
   const P = (a: number, b: number, c: number): V3 => [x + W[0] * a + Dt[0] * b + UP[0] * c, y + Dt[1] * b + UP[1] * c, z + W[2] * a + Dt[2] * b + UP[2] * c];
-  const hw = 42;
-  const hd = 26;
-  const H = 136;
+  return { W, D, UP, Dt, P };
+};
+const SUIT = { hw: 42, hd: 26, H: 136, reach: 90 };
+/** the telescopic handle's grip bar (`handle` 0..1 out) and the case's box, for a hand to hold and the sort */
+export const suitcaseHandle = (x: number, y: number, z: number, yaw: number, handle: number, tilt = 0) => {
+  const { W, P } = suitFrame(x, y, z, yaw, tilt);
+  const ht = 14 + SUIT.H + handle * SUIT.reach;
+  const pts = [P(0, -SUIT.hd + 4, ht)];
+  for (const a of [-SUIT.hw, SUIT.hw]) for (const b of [-SUIT.hd, SUIT.hd]) for (const c of [0, 14 + SUIT.H]) pts.push(P(a, b, c));
+  const lo: V3 = [0, 1, 2].map((i) => Math.min(...pts.map((q) => q[i]))) as V3;
+  const hi: V3 = [0, 1, 2].map((i) => Math.max(...pts.map((q) => q[i]))) as V3;
+  return { p: pts[0], r: W, center: P(0, 0, (14 + SUIT.H) / 2), box: [lo, hi] as [V3, V3] };
+};
+
+export const suitcase = (x: number, y: number, z: number, yaw: number, color: string, handle = 1, tilt = 0): Drawable => {
+  const { W, UP, Dt, P } = suitFrame(x, y, z, yaw, tilt);
+  const { hw, hd, H } = SUIT;
   const parts: Drawable[] = [];
   const corners = (c: number) => [P(-hw, -hd, c), P(hw, -hd, c), P(hw, hd, c), P(-hw, hd, c)];
   const lo = corners(14);
@@ -375,7 +390,7 @@ export const suitcase = (x: number, y: number, z: number, yaw: number, color: st
   // carry handle on top and the telescopic handle at the back
   parts.push({ kind: "line", a: P(-14, 0, 14 + H + 6), b: P(14, 0, 14 + H + 6), stroke: "#1B1C20", width: 4 });
   if (handle > 0) {
-    const ht = 14 + H + handle * 90;
+    const ht = 14 + H + handle * SUIT.reach;
     for (const s of [-1, 1]) parts.push({ kind: "line", a: P(s * 22, -hd + 4, 14 + H), b: P(s * 22, -hd + 4, ht), stroke: "#8A8F96", width: 3.4 });
     parts.push({ kind: "line", a: P(-24, -hd + 4, ht), b: P(24, -hd + 4, ht), stroke: "#1B1C20", width: 6 });
   }

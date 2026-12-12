@@ -5,8 +5,8 @@ import type { Cam3Key, SceneSpec, TimedScene } from "../engine/types";
 import { useUid } from "../world/uid";
 import { actorItem, type Actor3 } from "./actor3d";
 import { ROOMS } from "./rooms";
-import type { RoomOpts } from "./rooms/kit";
-import { Stage, basis, project, track, type Cam3 } from "./stage";
+import type { RoomBuild, RoomOpts } from "./rooms/kit";
+import { Stage, basis, project, track, type Cam3, type V3 } from "./stage";
 import { recallOver, ReplayFrame, RecallPopsLayer } from "./recall";
 
 /**
@@ -21,15 +21,19 @@ type Props = { spec: SceneSpec; timing: TimedScene; t: number; opts: RoomOpts; z
 
 const FIELDS = ["x", "y", "z", "yaw", "pitch", "fov", "roll"] as const;
 
-/** where a hold's hand is at time t (and how far it has reached, k 0..1), or undefined when it isn't holding:
- *  a fixed point, a moving one (`to`), or keyed waypoints (`keys`) */
-/** a two-hand grip at time t (with its keyed height), or undefined outside its from..until window */
-export const gripAt = (grip: NonNullable<NonNullable<NonNullable<SceneSpec["stage3d"]>["actors"]>[number]["grip"]>, timing: TimedScene, t: number): { f: number; w: number; y: number } | undefined => {
+type Anchors = NonNullable<RoomBuild["anchors"]>;
+/** a two-hand grip at time t (with its keyed height, or on a prop's bar), or undefined outside its from..until
+ *  window or when the prop it holds isn't there */
+export const gripAt = (grip: NonNullable<NonNullable<NonNullable<SceneSpec["stage3d"]>["actors"]>[number]["grip"]>, timing: TimedScene, t: number, anchors?: Anchors): { f: number; w: number; y: number; c?: V3; r?: V3 } | undefined => {
   const a = { grip };
   const g0 = a.grip.from !== undefined ? resolveAt(a.grip.from, timing) : -Infinity;
   const g1 = a.grip.until !== undefined ? resolveAt(a.grip.until, timing) : Infinity;
   if (t < g0 || t >= g1) return undefined;
-  const yk = a.grip.y;
+  if (a.grip.anchor) {
+    const an = anchors?.[a.grip.anchor];
+    return an ? { f: 0, w: a.grip.w, y: 0, c: an.p, r: an.r ?? [1, 0, 0] } : undefined;
+  }
+  const yk = a.grip.y ?? 200;
   let y = typeof yk === "number" ? yk : yk[0]?.v ?? 200;
   if (typeof yk !== "number") {
     const ks = yk.map((q) => ({ s: resolveAt(q.at, timing), v: q.v })).sort((p, q) => p.s - q.s);
@@ -41,15 +45,22 @@ export const gripAt = (grip: NonNullable<NonNullable<NonNullable<SceneSpec["stag
       }
     }
   }
-  return { f: a.grip.f, w: a.grip.w, y };
+  return { f: a.grip.f ?? 0, w: a.grip.w, y };
 };
 
-export const holdAt = (hold: NonNullable<NonNullable<SceneSpec["stage3d"]>["actors"]>[number]["hold"], timing: TimedScene, t: number): { p: [number, number, number]; k: number } | undefined => {
+/** where a hold's hand is at time t (and how far it has reached, k 0..1), or undefined when it isn't holding:
+ *  a fixed point, a moving one (`to`), keyed waypoints (`keys`) or a prop's grab point (`anchor`) */
+export const holdAt = (hold: NonNullable<NonNullable<SceneSpec["stage3d"]>["actors"]>[number]["hold"], timing: TimedScene, t: number, anchors?: Anchors): { p: [number, number, number]; k: number } | undefined => {
   const a = { hold: hold! };
   const h0 = a.hold.from !== undefined ? resolveAt(a.hold.from, timing) : -Infinity;
   const h1 = a.hold.until !== undefined ? resolveAt(a.hold.until, timing) : Infinity;
   const k = Math.max(0, Math.min(1, Math.min((t - h0) / 0.25, (h1 - t) / 0.25)));
   if (k <= 0) return undefined;
+  if (a.hold.anchor) {
+    const an = anchors?.[a.hold.anchor];
+    return an ? { p: an.p, k } : undefined;
+  }
+  const at = a.hold.at ?? [0, 0, 0];
   // keyed waypoints: rest, move on a word, rest (the hand pushing through a mug and back)
   if (a.hold.keys?.length) {
     const ks = a.hold.keys.map((q) => ({ t: resolveAt(q.at, timing), p: q.p, ease: q.ease }));
@@ -67,10 +78,10 @@ export const holdAt = (hold: NonNullable<NonNullable<SceneSpec["stage3d"]>["acto
   }
   // a moving hold: the hand travels from `at` to `to` between from and until (a hand pushing through)
   const to = a.hold.to;
-  if (!to || !isFinite(h0) || !isFinite(h1)) return { p: a.hold.at, k };
+  if (!to || !isFinite(h0) || !isFinite(h1)) return { p: at, k };
   const u = Math.max(0, Math.min(1, (t - h0) / Math.max(0.01, h1 - h0)));
   const e = a.hold.linear ? u : u * u * (3 - 2 * u);
-  const p: [number, number, number] = [a.hold.at[0] + (to[0] - a.hold.at[0]) * e, a.hold.at[1] + (to[1] - a.hold.at[1]) * e, a.hold.at[2] + (to[2] - a.hold.at[2]) * e];
+  const p: [number, number, number] = [at[0] + (to[0] - at[0]) * e, at[1] + (to[1] - at[1]) * e, at[2] + (to[2] - at[2]) * e];
   return { p, k };
 };
 
@@ -143,7 +154,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
         bedY: a.bedY,
         ground: a.ground,
         headOnly: a.headOnly,
-        hold: a.hold ? holdAt(a.hold, timing, t) : undefined,
+        hold: a.hold ? holdAt(a.hold, timing, t, built.anchors) : undefined,
         phase: a.phase
           ? (() => {
               const p0 = a.phase.from !== undefined ? resolveAt(a.phase.from, timing) : -Infinity;
@@ -151,7 +162,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
               return t >= p0 && t < p1 ? { p: a.phase.p, n: a.phase.n } : undefined;
             })()
           : undefined,
-        grip: a.grip ? gripAt(a.grip, timing, t) : undefined,
+        grip: a.grip ? gripAt(a.grip, timing, t, built.anchors) : undefined,
         speaking: sp.mouth,
         headNod: sp.headNod,
         keys: resolvedKeys,

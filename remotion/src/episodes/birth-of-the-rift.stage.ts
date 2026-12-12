@@ -1,4 +1,4 @@
-import type { Actor3Spec, SceneSpec } from "../engine/types";
+import type { Actor3Spec, At, SceneSpec } from "../engine/types";
 
 /**
  * EP05 STAGING: where and how every scene is shot. The story (lines, overlays, sound) lives in
@@ -53,7 +53,7 @@ const PIP_K = { x: -530, z: 610, yaw: -120 };
 /** Pip stepped up to the worktop (within reach of the mug), from the cold open's grab through the keys scene */
 const PIP_K_AT = { x: -565, z: 606 };
 /** Theo's suitcase stands 85 in front of him (its telescopic handle, 0.6 out, toward him at 204 high), so his
- *  grip (both hands 63 ahead at 204) is ON the handle wherever he is: key the case with suitAt(his x, z, yaw) */
+ *  handle is where his hands rest; THEO_GRIP puts them on it (the case's own grab point) */
 const SUIT_F = 85;
 const suitAt = (x: number, z: number, yaw: number) => ({
   suitX: x + Math.sin((yaw * Math.PI) / 180) * SUIT_F,
@@ -61,16 +61,47 @@ const suitAt = (x: number, z: number, yaw: number) => ({
   suitYaw: yaw,
   suitTilt: 0,
 });
-const THEO_GRIP = { f: SUIT_F - 22, w: 40, y: 204 };
-/** dragged toward the tear, Theo leans back (tilt 12): the case rides 9 closer so his straight arms still reach */
-const SUIT_F_PULL = 76;
-const suitPull = (x: number, z: number, yaw: number) => ({
-  suitX: x + Math.sin((yaw * Math.PI) / 180) * SUIT_F_PULL,
-  suitZ: z + Math.cos((yaw * Math.PI) / 180) * SUIT_F_PULL,
-  suitYaw: yaw,
-  suitTilt: 0,
-});
-const THEO_GRIP_PULL = { f: SUIT_F_PULL - 22, w: 40, y: 204 };
+/** both hands on the case's grip bar itself (the room's "suitHandle" anchor), not on a point in front of him: the
+ *  hands go wherever the case is keyed. A grip on a point ahead of his body drifted off the handle whenever his keys
+ *  and the case's keys eased differently (lesson 145) */
+const THEO_GRIP = { anchor: "suitHandle", w: 40 };
+/** Theo's case caught by the tear's pull, flying like a kite (k 0..1, user: "drags him across the road like a
+ *  kite"). k 0: standing on its wheels 76 in front of him, handle 0.6 out. k 1: handle fully out, the case in the
+ *  air ahead of him at chest height, lying back (tilt 110) so the handle points back down at his hands, which are
+ *  out straight. Braced in the "pull" pose and leaning back 15, his shoulders are 64 BEHIND his heels at 194, so the
+ *  bar sits only 34 ahead of his feet, at 214 (measured with the reach scan, lesson 145). Key the case with
+ *  kite(his x, z, yaw, k) at the same times as his own keys, all "linear" (actors and set keys ease differently). */
+const kite = (x: number, z: number, yaw: number, k: number) => {
+  const tl = (110 * k * Math.PI) / 180;
+  const handle = 0.6 + 0.4 * k;
+  const ht = 150 + 90 * handle;
+  const fb = 54 - 20 * k;
+  const yb = 204 + 10 * k;
+  const fo = fb + 22 * Math.cos(tl) + ht * Math.sin(tl);
+  const yo = yb + 22 * Math.sin(tl) - ht * Math.cos(tl);
+  const ry = (yaw * Math.PI) / 180;
+  return { suitX: x + Math.sin(ry) * fo, suitZ: z + Math.cos(ry) * fo, suitY: yo, suitYaw: yaw, suitTilt: 110 * k, suitHandle: handle };
+};
+/** the drag in the tear scene: p = how far along the road from (-650, 1750) toward (-250, 2250). The case goes
+ *  first (it tips and lifts from "sliding"); his feet only start skidding at the end of that line, then faster */
+const DRAG_A = { x: -650, z: 1750 };
+const DRAG_B = { x: -250, z: 2250 };
+const DRAG: { at: At; p: number; yaw: number; k: number; tilt: number }[] = [
+  { at: 0, p: 0, yaw: 30, k: 0, tilt: 0 },
+  { at: "L5:turns", p: 0, yaw: 30, k: 0, tilt: 0 },
+  { at: "L5:sliding", p: 0, yaw: 38, k: 0, tilt: 0 },
+  { at: "L5:sliding+0.6", p: 0, yaw: 38, k: 0.2, tilt: 10 },
+  { at: "L5.end", p: 6, yaw: 38, k: 0.3, tilt: 12 },
+  { at: "L6:Theo", p: 50, yaw: 38, k: 0.45, tilt: 13 },
+  { at: "L6:suitcase", p: 150, yaw: 38, k: 0.75, tilt: 14 },
+  { at: "L6:drags", p: 240, yaw: 38, k: 0.92, tilt: 15 },
+  { at: "L6:across", p: 340, yaw: 38, k: 1, tilt: 15 },
+  { at: "L6:road", p: 440, yaw: 38, k: 1, tilt: 15 },
+  { at: "L6:kite", p: 575, yaw: 38, k: 1, tilt: 15 },
+  { at: "L6.end", p: 625, yaw: 38, k: 1, tilt: 15 },
+  { at: "L6.end+0.5", p: 640, yaw: 38, k: 1, tilt: 15 },
+];
+const dragAt = (p: number) => ({ x: DRAG_A.x + ((DRAG_B.x - DRAG_A.x) * p) / 640, z: DRAG_A.z + ((DRAG_B.z - DRAG_A.z) * p) / 640 });
 const PIP_K_HEAD: V = [-530, 305, 600];
 const MUG: V = [-670, 198, 600];
 const pipKitchen = (keys: Actor3Spec["keys"] = [], extra: Partial<Actor3Spec> = {}): Actor3Spec => ({ id: PIP, look: "pip", seed: 3, keys: [{ at: 0, ...PIP_K, pose: "stand", expr: "neutral", motion: "idle" }, ...keys], ...extra });
@@ -389,7 +420,7 @@ export const STAGE: Record<string, Stage> = {
           id: "npc_a",
           look: "theo",
           seed: 8,
-          hold: { at: [-800, 204, 6458], to: [-800, 204, 4458], from: "L2-0.2", until: "end", linear: true },
+          hold: { anchor: "suitHandle", from: "L2-0.2", until: "end" },
           keys: [{ at: 0, x: -775, z: 6400, yaw: 180, pose: "stand", expr: "worried", motion: "idle" }, { at: "L2-0.2", z: 6400, motion: "run" }, { at: "end", z: 4400, ease: "linear" }],
         },
       ],
@@ -430,7 +461,9 @@ export const STAGE: Record<string, Stage> = {
   tear: {
     setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600, crack: 1, reachX: -250 },
     setKeys: [
-      { at: 0, dusk: 0.5, crackOpen: 0.35, riftSurge: 0, riftCity: 0, riftCitadel: 0, riftEyes: 0, pull: 0, ...suitPull(-650, 1750, 30) },
+      { at: 0, dusk: 0.5, crackOpen: 0.35, riftSurge: 0, riftCity: 0, riftCitadel: 0, riftEyes: 0, pull: 0 },
+      // the case: it goes first, tipping and lifting from "sliding", then flies ahead of him like a kite
+      ...DRAG.map((d) => ({ at: d.at, ...kite(dragAt(d.p).x, dragAt(d.p).z, d.yaw, d.k), ease: "linear" as const })),
       { at: "L2:rips", crackOpen: 0.38, riftSurge: 0 },
       { at: "L2:house", crackOpen: 1, riftSurge: 0.8, ease: "out" },
       { at: "L3", riftSurge: 0 },
@@ -441,8 +474,7 @@ export const STAGE: Record<string, Stage> = {
       { at: "L5-0.2", riftCity: 1, riftCitadel: 1 },
       { at: "L5+0.3", riftCity: 0, riftCitadel: 0 },
       { at: "L5:turns", pull: 0 },
-      { at: "L5:sliding", pull: 0.8, ...suitPull(-650, 1750, 38) },
-      { at: "L6.end", ...suitPull(-250, 2250, 38), ease: "in" },
+      { at: "L5:sliding", pull: 0.8 },
       { at: "L7:enormous-0.1", riftEyes: 0, riftSurge: 0 },
       { at: "L7:open", riftEyes: 1, riftSurge: 0.6 },
     ],
@@ -455,7 +487,8 @@ export const STAGE: Record<string, Stage> = {
         aim("L4.end", [120, 520, 150], [0, 680, 2600], { fov: 44 }),
         aim("L5-0.05", [1050, 420, 1150], [-220, 300, 2250], { fov: 52, cut: true }),
         // from his right side: his face, the case and the tear in one frame (never from behind him)
-        aim("L6-0.05", [450, 320, 1650], [-420, 220, 2000], { fov: 50, cut: true }),
+        // (from x 450, z 1650 Pip, bracing at 300, 1500, was a red blob at the left edge: start farther back)
+        aim("L6-0.05", [560, 330, 1850], [-440, 230, 1950], { fov: 50, cut: true }),
         aim("L6.end", [520, 320, 1800], [-260, 230, 2250], { fov: 50 }),
         aim("L7-0.05", [100, 470, 200], [0, 700, 2600], { fov: 44, cut: true }),
         aim("L7:open", [80, 520, 600], [0, 760, 2600], { fov: 36, ease: "out" }),
@@ -473,16 +506,17 @@ export const STAGE: Record<string, Stage> = {
           ],
         },
         {
-          // dragged toward the tear by his suitcase: facing it, leaning back against the pull, both hands on the handle
+          // dragged toward the tear by his suitcase: the case goes first and flies up ahead of him like a kite; he
+          // leans back against it, arms out straight, both hands on its handle, heels skidding along the road
           id: "npc_a",
           look: "theo",
           seed: 8,
-          grip: THEO_GRIP_PULL,
+          grip: THEO_GRIP,
           keys: [
-            { at: 0, x: -650, z: 1750, yaw: 30, pose: "stand", expr: "shocked", motion: "idle", tilt: 0 },
-            { at: "L5:turns", tilt: 0 },
-            { at: "L5:sliding", x: -650, z: 1750, yaw: 38, pose: "pull", expr: "scared", tilt: 12 },
-            { at: "L6.end", x: -250, z: 2250, expr: "panicked", ease: "in" },
+            { at: 0, pose: "stand", expr: "shocked", motion: "idle" },
+            ...DRAG.map((d) => ({ at: d.at, ...dragAt(d.p), yaw: d.yaw, tilt: d.tilt, ease: "linear" as const })),
+            { at: "L5:sliding", pose: "pull", expr: "scared" },
+            { at: "L6", expr: "panicked" },
           ],
         },
       ],
@@ -493,16 +527,20 @@ export const STAGE: Record<string, Stage> = {
   the_split: {
     setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600, crack: 1, crackOpen: 1, reachX: -250, ghostFrom: -0.7 },
     setKeys: [
-      { at: 0, dusk: 0.5, riftEyes: 1, riftSurge: 0, pull: 0.6, wardenIn: 0, wardenOut: 0, wardenReach: 0, wardenReel: 0, ghost: -1, ...suitPull(-250, 2250, 38) },
+      { at: 0, dusk: 0.5, riftEyes: 1, riftSurge: 0, pull: 0.6, wardenIn: 0, wardenOut: 0, wardenReach: 0, wardenReel: 0, ghost: -1, ...kite(-250, 2250, 38, 1) },
+      // the case flutters on the pull like a kite (his hands stay on its handle: the grip is on the case itself)
+      { at: "L0:halfway", ...kite(-250, 2250, 41, 0.94) },
+      { at: "L1:Theo", ...kite(-250, 2250, 36, 1) },
+      { at: "L2", ...kite(-250, 2250, 40, 0.95) },
       { at: "L0:drags-0.3", riftEyes: 1, wardenIn: 0, wardenOut: 0 },
       { at: "L0:halfway", riftEyes: 0, wardenIn: 1, ease: "out" },
       { at: "L0:halfway+0.5", wardenOut: 0.45, ease: "out" },
       { at: "L1:reaches-0.1", wardenReach: 0 },
       { at: "L1:Theo", wardenReach: 1, ease: "in" },
       { at: "L2", wardenReach: 0.55 },
-      { at: "L3:shove", wardenReach: 0.7, ...suitPull(-250, 2250, 38) },
-      // he lets go: the suitcase rolls into the tear and is gone
-      { at: "L3:shove+0.5", suitX: -80, suitZ: 2580, suitTilt: 50, ease: "in" },
+      { at: "L3:shove", wardenReach: 0.7, ...kite(-250, 2250, 38, 1) },
+      // he lets go: the tear swallows the case, tumbling, and it is gone
+      { at: "L3:shove+0.5", suitX: -20, suitY: 320, suitZ: 2590, suitTilt: 200, ease: "in" },
       { at: "L3:shove+0.52", suitX: 99999 },
       { at: "L3:tear", wardenReel: 0, riftSurge: 0, ghost: -1 },
       { at: "L3:tear+0.02", riftSurge: 1, ghost: 0 },
@@ -532,11 +570,11 @@ export const STAGE: Record<string, Stage> = {
           id: "npc_a",
           look: "theo",
           seed: 8,
-          grip: { ...THEO_GRIP_PULL, until: "L3:shove" },
+          grip: { ...THEO_GRIP, until: "L3:shove" },
           keys: [
-            { at: 0, x: -250, z: 2250, yaw: 38, pose: "pull", expr: "panicked", tilt: 12, motion: "idle" },
+            { at: 0, x: -250, z: 2250, yaw: 38, pose: "pull", expr: "panicked", tilt: 15, motion: "idle" },
             { at: "L1:Theo", pose: "shock", expr: "panicked" },
-            { at: "L3:shove-0.05", x: -250, z: 2250, tilt: 12 },
+            { at: "L3:shove-0.05", x: -250, z: 2250, tilt: 15 },
             { at: "L3:shove+0.35", x: -600, z: 2050, pose: "shock", expr: "shocked", tilt: 25, ease: "out" },
             { at: "L3:shove+0.9", x: -680, z: 2000, yaw: 60, pose: "floorSit", tilt: 0 },
           ],

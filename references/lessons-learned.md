@@ -621,6 +621,27 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     - Theo leaning back against the drag, 6–7 short of the handle. The case now rides 9 closer
       (`suitPull`, `THEO_GRIP_PULL`).
     All are fixed. The 2D motion audit never covered 3D actors.
+145. **Theo's hands drifted off the suitcase again, and he went first** (user, tear scene). His grip was a point
+    in front of his body, and the case was keyed on its own with the "same" keys. But actor keys and set keys ease
+    differently: "in" is a cubic for actors (`stage.tsx` `track`) and a bezier for set keys (`timing.ts`
+    `easeFn`), and their defaults differ too. Mid-drag the two came apart by up to ~50, so the hands floated
+    beside the handle. And the case stood at his knees, so it read as him pulling it, not it dragging him.
+    - Now rooms expose grab points (`RoomBuild.anchors`; avenue: `suitHandle`, the telescopic handle's bar).
+      `grip: { anchor, w }` and `hold: { anchor }` lock the hands to the prop however it is keyed. The reach
+      scan checks them too.
+    - "Drags him like a kite": the case goes first (it tips and lifts from "sliding"), then flies ahead at chest
+      height, lying back so its fully extended handle points down at his hands. He leans back with straight
+      arms, heels skidding, and only starts sliding a line later (`kite()`, `DRAG` in the stage file; all
+      keys "linear").
+    - The scan measured that his braced shoulders are 64 BEHIND his heels, so the handle can only be 34 ahead of
+      his feet. Guessing 80 left the hands 30 short.
+    Rule: a moving prop someone holds gets a grab point, never a matching set of keys. Whatever does the pulling
+    moves first and is ahead.
+146. **The music still couldn't be heard after lesson 140** (user). I measured a 30 s audio-only render (`npx
+    remotion render <comp> x.wav --frames=a-b --codec=wav`, under a minute). At 0.38 / -10 dB the music sat
+    ~17 dB under the voice, not the ~14 I had calculated. The lines are 0.8 s apart and pauses under 1 s stay
+    ducked, so the music never rose between them. Now `volume: 0.5, duckDb: -6`: in the gaps the floor rose from
+    about -28 to -23 LUFS (momentary), ~8 dB under the speech. Measure the mix, don't compute it ("Guessing instead of measuring", below).
 
 ## Voice, timing, mix
 

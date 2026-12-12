@@ -93,6 +93,9 @@ Status:
       - `retention.mjs` now sees 3D and Rift keys.
       - `hold.keys` (hand waypoints) and a reach check: the preflight 3D scan fails if a `hold` or `grip` is
         beyond the arm (lessons 143–144).
+      - Grab points on props (`RoomBuild.anchors`, `grip/hold.anchor`): Theo's hands lock to his suitcase handle.
+        In the tear scene his case flies ahead like a kite and drags him (lesson 145). Music raised to 0.5 / -6 dB
+        after a measured render (lesson 146).
 
 ## Done
 - **EP03 Ripple Report, end card, teaser (2026-12-05).** `reportSleep` in `World.tsx`: a column beside the report

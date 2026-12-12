@@ -146,6 +146,11 @@ it is how the real world portrays it, this is a must rule". For every object, bo
 21b2b. **The action happens on its word.** "Your hand goes straight THROUGH the mug": the hand crosses the mug
     during "through", not over the next seven seconds. Key the move to the word with `hold.keys` waypoints
     (rest, move, rest), and show a reverse pass if the next line repeats it (lesson 143).
+21b2c. **A moving prop someone holds is held by its grab point.** Give the prop an anchor in its room and use
+    `grip: { anchor, w }` / `hold: { anchor }`, never a grip in front of the body plus a matching set of
+    keys: actor and set keys ease differently, and the hands drift off mid-move (lesson 145).
+21b2d. **Whatever pulls goes first.** A case dragging someone is ahead of them and moves before their feet do. They
+    lean back against it with straight arms, and their feet skid rather than walk (lesson 145).
 21b3. **The subject the line names must be the clearest thing in frame.** A foreground head or shoulder that
     covers it fails, whatever the shot is called.
 21c. **People never share a spot.** Two walkers on the same pavement need lanes about a metre apart

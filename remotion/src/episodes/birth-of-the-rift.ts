@@ -64,11 +64,12 @@ export const birthOfTheRift: EpisodeSpec = {
   voiceVolume: 0.85,
   strictDucking: true,
   music: {
-    // EP05 review: the music was ~21 dB under the voice (0.28 and a -14 dB duck) and nobody heard it. Now ~14 dB
-    // under the voice while anyone speaks (EP02 was 17), about 5 dB under it in pauses and wordless moments
-    volume: 0.38,
+    // EP05 review: the music was ~21 dB under the voice (0.28, -14 dB duck) and nobody heard it; at 0.38 / -10 dB a
+    // render measured it ~17 dB under (lines are 0.8 s apart, so it never rises between them) and the user still
+    // couldn't hear it. Now 0.5 / -6 dB: ~8 dB under the voice while anyone speaks, still clear of the words
+    volume: 0.5,
     duck: 0.2,
-    duckDb: -10,
+    duckDb: -6,
     beds: [
       { from: "cold_open", src: `${MUSIC}/cold_open.wav`, bpm: 104, prompt: `Saturday morning rush with something quietly wrong: quirky pizzicato, ticking clock, light kit, 104 BPM, playful but urgent, ${TAIL}` },
       { from: "rule", src: `${MUSIC}/rule.wav`, bpm: 96, prompt: `Curious science wonder: glassy mallets, soft synth arpeggios, warm bass, 96 BPM, bright and inquisitive, ${TAIL}` },

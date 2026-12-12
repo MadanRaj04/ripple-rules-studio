@@ -29,6 +29,9 @@ export type RoomBuild = {
   defs?: React.ReactNode;
   /** ground fog at the horizon, hiding where the world ends (stage Fog; colour = the sky's horizon) */
   fog?: Fog;
+  /** grab points on props (a suitcase handle): `p` the middle of the bar, `r` its direction (unit). Actors'
+   *  grip/hold `anchor` lock onto them, so hands stay on a prop however it is keyed (lesson 145). */
+  anchors?: Record<string, { p: V3; r?: V3 }>;
 };
 export type Room = (o: RoomOpts, t: number, u: string) => RoomBuild;
 

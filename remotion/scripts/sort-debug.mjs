@@ -68,8 +68,8 @@ const analyse = (si, t) => {
   const items = [
     ...built.items,
     ...actors.map((a) => {
-      const hold = a.hold ? E.holdAt(a.hold, sc, t) : undefined;
-      const grip = a.grip ? E.gripAt(a.grip, sc, t) : undefined;
+      const hold = a.hold ? E.holdAt(a.hold, sc, t, built.anchors) : undefined;
+      const grip = a.grip ? E.gripAt(a.grip, sc, t, built.anchors) : undefined;
       const it = E.actorItem({ ...a, hold, grip, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: E.resolveAt(at, sc) })) }, t);
       it.name = a.id;
       return it;

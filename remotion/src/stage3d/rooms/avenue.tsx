@@ -7,7 +7,7 @@ import { box, quad } from "../stage";
 import { decal } from "./decal";
 import { glowAt } from "./furniture";
 import { item, num, rnd, type Room } from "./kit";
-import { bus as busProp, car, cylinder, footballSvg, lamppost, plane, solid, suitcase } from "./props";
+import { bus as busProp, car, cylinder, footballSvg, lamppost, plane, solid, suitcase, suitcaseHandle } from "./props";
 import { WorldRift } from "../../rift/stage/WorldRift";
 import { project } from "../stage";
 import { PhaseRipple, phaseClip, phaseId } from "../phase";
@@ -35,7 +35,9 @@ import { PhaseRipple, phaseClip, phaseId } from "../phase";
  *             claw reaches toward world x reachX (default -300);  wardenReel 0..1 it recoils;  ghost 0..1 the half of
  *             Pip that went through travels into it (ghostFrom: start, in tear half-widths);  pull 0..1 litter and
  *             leaves stream into it
- *             suitX / suitZ / suitYaw / suitTilt: Theo's suitcase on the road (suitX 99999: none)
+ *             suitX / suitZ / suitYaw / suitTilt: Theo's suitcase on the road (suitX 99999: none); suitY lifts it
+ *             (flying on the tear's pull), suitHandle = how far its telescopic handle is out (0.6). Its grip bar
+ *             is the anchor "suitHandle": hands on it stay on the case however it is keyed.
  *   bikeZ     the cyclist's z riding toward the camera along x 650 (through the lamppost at z 1600); bikeRing
  *             0..1 a ripple on the post
  *
@@ -398,9 +400,16 @@ export const avenue: Room = (o, t, u) => {
     } }], { bounds: [[cx - 480, 0, cz - 10], [cx + 480, 1320, cz + 10]] }));
   }
   const sX = num(o, "suitX", 99999);
+  const anchors: Record<string, { p: V3; r?: V3 }> = {};
   if (sX < 5000) {
     const sZ = num(o, "suitZ", 2000);
-    items.push(item([sX, 80, sZ], [suitcase(sX, 0, sZ, num(o, "suitYaw", 0), "#2F6E8C", 0.6, num(o, "suitTilt", 0))], { bounds: [[sX - 50, 0, sZ - 50], [sX + 50, 260, sZ + 50]] }));
+    const sY = num(o, "suitY", 0);
+    const sYaw = num(o, "suitYaw", 0);
+    const sTilt = num(o, "suitTilt", 0);
+    const sH = num(o, "suitHandle", 0.6);
+    const hd = suitcaseHandle(sX, sY, sZ, sYaw, sH, sTilt);
+    anchors.suitHandle = { p: hd.p, r: hd.r };
+    items.push(item(hd.center, [suitcase(sX, sY, sZ, sYaw, "#2F6E8C", sH, sTilt)], { bounds: [[hd.box[0][0] - 4, hd.box[0][1], hd.box[0][2] - 4], [hd.box[1][0] + 4, hd.box[1][1] + 4, hd.box[1][2] + 4]] }));
   }
   if (crack > 0 && open <= 0.02) {
     items.push(item([cx, cy, cz], [{ kind: "bill", at: [cx, cy, cz], render: (sx, sy, k) => {
@@ -443,6 +452,7 @@ export const avenue: Room = (o, t, u) => {
     sky,
     under,
     items,
+    anchors,
     lamp: { at: [-3000, 6000, -2000], color: dusk > 0.5 ? "#D9B98A" : "#FFF1D6", strength: 0.8 - dusk * 0.3 },
     glow: (B) => <>{crack > 0 ? glowAt(B, [cx, cy, cz], 300 + open * 900, "#C4A2FF", 0.3 * crack + open * 0.3, `cg${u}`) : null}</>,
   };

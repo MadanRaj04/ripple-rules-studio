@@ -136,6 +136,14 @@ slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.
 
 - An `actor3d` key can carry `grip: { f, y, w }`: both hands close on a bar `f` units in front of the body, at
   height `y`, `w` wide (a mower handle, a pram, a trolley). The arms bend by IK.
+- **A prop that moves while it is held:** use its room's grab point instead. Rooms return `anchors`
+  (`{ p, r }`: the bar's middle and direction); `grip: { anchor: "suitHandle", w: 40 }` (both hands) or
+  `hold: { anchor: "suitHandle" }` (one hand) stay on the prop however it is keyed. The avenue's suitcase takes
+  `suitX/Y/Z`, `suitYaw`, `suitTilt` (about its width, so 90–110 lays it flat in the air) and `suitHandle`
+  (0.6 by default, 1 fully out). A grip in front of the body drifts off a separately keyed prop, because actor
+  and set keys ease differently (lesson 145).
+- `hold.keys`: waypoints `{ at, p, ease? }` for a hand that rests, moves on a word, and rests again (lesson
+  143). The preflight 3D scan fails if any `hold` or `grip` is beyond the arm (lesson 144).
 - Room items can set `seat: "base"` (a cushion, always drawn under the sitter) or `seat: [nx, ny, nz]` (a
   backrest's outward normal). Actor items carry `actor: true`.
 - A room can return `fog: { color, start, end, ground?, after? }`. Items farther than `start` fade into a
@@ -287,10 +295,12 @@ All existing EP01–EP03 fields remain valid. New episodes may opt into:
 - **Multi-Speaker Audio, `-14 dB` Ducking & Beat Foley:**
   - `SceneSpec.lines` accepts `(string | { text: string; speaker?: "narrator" | "pip" | "npc_a" | "npc_b" })[]`, routed via `VoiceConfig.speakers`. `scripts/voice.mjs` pre-sanitizes text (`scripts/tts-sanitize.mjs`) and post-checks WAV takes for clipping or abnormal silence.
   - `EpisodeSpec.strictDucking: true` (or `MusicSpec.duckDb: -14`, `SceneSpec.duckAmbience: true`) ducks both music and ambience beds by **-14 dB** whenever any dialogue clip is active.
-  - **Keep the music audible (lesson 140).** Under narration, aim for the music about 14 dB under the voice.
-    The cues are at -16 LUFS and the VO at about -18. EP05 uses `volume: 0.38, duckDb: -10` (about -33 LUFS
-    under speech, -23 in pauses). `volume: 0.28` with `duckDb: -14` (EP04) puts it about 21 dB under:
-    inaudible on a phone.
+  - **Keep the music audible (lessons 140, 146).** Under narration, the music should sit about 8 dB under the
+    voice. The cues are at -15/-16 LUFS and the VO at about -18. EP05 uses `volume: 0.5, duckDb: -6`. Lines
+    are 0.8 s apart and pauses under 1 s stay ducked, so the ducked level is what the viewer hears nearly all the
+    time. At 0.38 / -10 dB a render measured it ~17 dB under, and the user still couldn't hear it. `volume:
+    0.28` with `duckDb: -14` (EP04) is ~21 dB under. Check it with a 30 s audio-only render (`--codec=wav
+    --frames=a-b`), not by arithmetic.
   - `SceneSpec.foley?: { at, kind: "whoosh" | "pop" | "knock" | "alarm" | "thud" | "reveal", volume? }[]` and optional `sfx?: FoleyKind | boolean` on overlays trigger beat-level foley.
 - **Diegetic UI & Safe Zones:**
   - `SceneSpec.stakesHud?: { mode: "hourTemp" | "survivalTimer" | "age" | "dayCount" | "letterTicker", label, value?, count?, secondaryLabel?, secondaryCount?, unit?, max?, letters?, corner?, tone? }`.
