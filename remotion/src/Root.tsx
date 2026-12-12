@@ -6,6 +6,7 @@ import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandSt
 import { ThumbPhone } from "./compositions/ThumbPhone";
 import { ThumbNoSleep } from "./compositions/ThumbNoSleep";
 import { ThumbRecall } from "./compositions/ThumbRecall";
+import { ThumbThrough } from "./compositions/ThumbThrough";
 import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
 import { PILOT_SECONDS, Pilot25D } from "./compositions/Pilot25D";
 import { DevCinematography } from "./compositions/DevCinematography";
@@ -111,6 +112,13 @@ export const RemotionRoot: React.FC = () => {
           width={1280}
           height={720}
           defaultProps={{ lines: ["Can't", "forget"], highlight: 1, chip: "14 DAYS", expression: "panicked", fig: { x: 900, y: 640, s: 1.9 } }}
+        />
+        <Still
+          id="Thumb-PassThroughWalls"
+          component={ThumbThrough}
+          width={1280}
+          height={720}
+          defaultProps={{ lines: ["Wrong", "house!"], highlight: 1, expression: "shocked", fig: { x: 930, y: 340, s: 2.8 } }}
         />
       </Folder>
       <Folder name="Brand">

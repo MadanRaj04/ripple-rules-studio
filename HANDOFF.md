@@ -48,6 +48,10 @@ Status:
   british-alt, Vance warm-woman), 11 ACE-Step cues (`music.beds`), thumbnail `Thumb-RememberEverything`
   (component `ThumbRecall`), upload copy in `stories/ep04-remember-everything/upload.md`. Render:
   `out/EP04-RememberEverything.mp4` → limiter → `-4K.mp4` (recipe below).
+- **EP05 finished (2026-12-12):** "What If Everything Could Pass Through Walls?", runtime 7:46, rendered in 15 min.
+  `out/EP05-BirthOfTheRift.mp4` → limiter (`-fixed`) → `-4K.mp4`. Thumbnail `Thumb-PassThroughWalls` (component
+  `ThumbThrough`), upload copy in `stories/ep05-birth-of-the-rift/upload.md` (incl. the channel switch to Ripple &
+  Rift on upload day).
 - **Rift Realms (Flint) ported in (2026-12-10):** `remotion/src/rift/` is `D:/AI/What If/rift-realms-studio/src` copied
   unchanged (brand, Flint rigs, Rift Blade, combat choreography, FX, 2.5D realm sets, scenes); `RiftRoot.tsx` mounts its
   compositions under the "Rift" folder in Studio; its backgrounds are in `public/realms/`. Its fonts still load from Google

@@ -177,6 +177,11 @@ not an episode.
   and 24-scene `src/episodes/remember-everything.ts` (`EP04-RememberEverything`). Passes 5/5 strict preflight and
   visual QA across 21 rendered stills. Next: user review in Remotion Studio, multi-speaker VoxCPM2 voicing, ACE-Step
   music scoring, and phone-first EP04 thumbnail.
+- **2026-12-12, EP05 final render:** "What If Everything Could Pass Through Walls?" (`birth-of-the-rift`, the Ripple &
+  Rift transition special, with Antigravity's Flint scenes). Preflight 5/5, rendered at 1080p in 15 min (7:46),
+  peak-limited (-16.3 LUFS, -1.5 dBFS) and upscaled to 4K (`out/EP05-BirthOfTheRift-4K.mp4`). Thumbnail
+  `Thumb-PassThroughWalls` ("WRONG / HOUSE!", component `ThumbThrough`); upload copy in
+  `stories/ep05-birth-of-the-rift/upload.md`. The user kept "tear" as voiced.
 
 ## 6. Next (agreed with the user)
 

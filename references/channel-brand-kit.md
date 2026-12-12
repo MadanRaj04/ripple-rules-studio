@@ -89,6 +89,11 @@ changed a rule, the change is marked **Now:** with a pointer to the doc that rep
   - Pip faces the camera square with mirrored arms in a thumbnail; never half-turned with the arms going
     opposite ways (EP03 v1 looked awful). Place the joints directly when the rig can't, and pass `evenLimbs` so
     neither arm is shaded darker.
+  - `ThumbThrough`, the EP05 thumbnail `Thumb-PassThroughWalls` ("WRONG / HOUSE!"): Pip's head and both hands
+    pushed out of a living-room wall, mint ripples spreading across the wallpaper (the episode's phase seam). Only
+    what is through the wall is drawn: a forearm coming straight at the camera is foreshortened to nothing, so the
+    seam sits at the wrist and only the hand shows (the first version showed whole forearms inside the rings, like
+    hands in portholes). Stealth: no Rift, no violet.
   - `ThumbWords` (exported from `ThumbPhone.tsx`) is the shared words block.
 
 ## 5. Channel description (copy-paste)

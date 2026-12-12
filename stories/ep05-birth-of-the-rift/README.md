@@ -1,5 +1,8 @@
 # EP05 "Birth of the Rift" (channel transition special)
 
+- **Finished 2026-12-12:** `remotion/out/EP05-BirthOfTheRift-4K.mp4`, thumbnail `remotion/out/Thumb-PassThroughWalls.png`,
+  title, description, tags and settings in `upload.md`.
+
 - **Script:** `script.md`, **v2** (2026-12-10), rewritten from the review below. Awaiting the user's approval. It was written as "EP04" in
   `rift-realms/brand/ep04_birth_of_the_rift_script.md`; it became **EP05** on 2026-12-10 because EP03's end card
   promises "what if you remembered everything" next, so `remember-everything` is EP04.
