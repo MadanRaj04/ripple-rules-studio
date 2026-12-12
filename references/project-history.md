@@ -182,6 +182,10 @@ not an episode.
   peak-limited (-16.3 LUFS, -1.5 dBFS) and upscaled to 4K (`out/EP05-BirthOfTheRift-4K.mp4`). Thumbnail
   `Thumb-PassThroughWalls` ("WRONG / HOUSE!", component `ThumbThrough`); upload copy in
   `stories/ep05-birth-of-the-rift/upload.md`. The user kept "tear" as voiced.
+- **2026-12-12, EP05 fixes and first Short:** the channel reveal redesigned on one axis (lesson 149), the user's new
+  modular Flint on the reveal and end card, and a readable SUBSCRIBE button (lesson 150), each scene re-rendered alone
+  and spliced in (`out/EP05-BirthOfTheRift-4K-final.mp4`). Then the first Short, `Short-EP05-Walls` (38 s, 1080x1920):
+  a new `ShortCut` composition that re-frames the episode's scenes and reuses its voice takes (`src/shorts`).
 
 ## 6. Next (agreed with the user)
 

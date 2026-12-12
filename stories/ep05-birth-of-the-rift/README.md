@@ -2,6 +2,8 @@
 
 - **Finished 2026-12-12:** `remotion/out/EP05-BirthOfTheRift-4K.mp4`, thumbnail `remotion/out/Thumb-PassThroughWalls.png`,
   title, description, tags and settings in `upload.md`.
+- **Short (2026-12-12):** `remotion/out/Short-EP05-Walls-final.mp4` (38 s, 1080x1920), cut from the episode by
+  `ShortCut` (`remotion/src/shorts/ep05-walls.ts`); its upload copy is at the end of `upload.md`.
 
 - **Script:** `script.md`, **v2** (2026-12-10), rewritten from the review below. Awaiting the user's approval. It was written as "EP04" in
   `rift-realms/brand/ep04_birth_of_the_rift_script.md`; it became **EP05** on 2026-12-10 because EP03's end card

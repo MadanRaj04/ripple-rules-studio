@@ -8,6 +8,7 @@ import { ThumbNoSleep } from "./compositions/ThumbNoSleep";
 import { ThumbRecall } from "./compositions/ThumbRecall";
 import { ThumbThrough } from "./compositions/ThumbThrough";
 import { Episode, calculateEpisodeMetadata } from "./engine/Episode";
+import { ShortCut, calculateShortMetadata } from "./compositions/ShortCut";
 import { PILOT_SECONDS, Pilot25D } from "./compositions/Pilot25D";
 import { DevCinematography } from "./compositions/DevCinematography";
 import { DevCharacterActing } from "./compositions/DevCharacterActing";
@@ -74,6 +75,19 @@ export const RemotionRoot: React.FC = () => {
           height={1080}
           defaultProps={{ episodeId: "birth-of-the-rift", captions: true, timing: null }}
           calculateMetadata={calculateEpisodeMetadata}
+        />
+      </Folder>
+      <Folder name="Shorts">
+        {/* vertical Shorts cut from an episode (src/shorts): its scenes re-framed, its own voice takes */}
+        <Composition
+          id="Short-EP05-Walls"
+          component={ShortCut}
+          durationInFrames={300}
+          fps={30}
+          width={1080}
+          height={1920}
+          defaultProps={{ shortId: "ep05-walls", timing: null }}
+          calculateMetadata={calculateShortMetadata}
         />
       </Folder>
       <Folder name="Thumbnails">

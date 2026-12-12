@@ -147,7 +147,9 @@ Target length: 6–8 minutes, with chapters in the description.
 - **Hashtags:** #whatif #animation #scifi
 - **Pinned comment:** "Which rule should we change next? Vote below."
 - **Upload file:** upload the limited 4K copy (see SKILL.md, "Finish and upload").
-- **Shorts:** post 20-second Shorts cut from each video.
+- **Shorts:** cut a 30–40 s Short from each episode with `ShortCut` (`episode-format.md`, "Shorts cut from an episode"):
+  the episode's own scenes re-framed to 9:16 and its own voice takes, hooking in the first 2 s and ending on the cliffhanger
+  the episode answers. On YouTube, set the Short's **Related video** to the full episode; the end card's arrow points at it.
 
 ## 9. Launch checklist (from the kit)
 

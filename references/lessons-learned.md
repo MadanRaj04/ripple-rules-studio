@@ -674,6 +674,18 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     one dark blob. Fix: the button is a mint-to-gold pill (Ripple to Rift) with plain `<text>` in ink, no stroke,
     plus a soft gloss and a gentle pulse. Contrast is about 10:1. Only the end card was re-rendered and spliced in.
     Rule: never use `Txt` for dark text. Dark letters on a light or coloured surface use a plain `<text>`, no stroke.
+151. **Re-framing an episode for a vertical Short moves everything the captions must avoid** (EP05 Short, caught
+    in its own stills before the render). A 9:16 crop of a 16:9 shot shows the full height at 1.78x, so a body that sat
+    well above the 16:9 captions lands right where the vertical captions go (Pip lying on the floor at y ~1300 under
+    "A STRANGER'S LIVING ROOM"). A head near the top of the frame hides behind the hook title. And two subjects more
+    than ~600 px apart in the source can't share one 9:16 window (Pip and the tear at "Wait.").
+    Fixes:
+    - `captionY` per shot, or keyed to switch at the source's own camera cut, so the caption jumps with the cut;
+    - the hook title leaves before anyone stands up under it;
+    - a pan from one subject to the other, timed to the line ("Wait." on Pip, "rips open" on the tear);
+    - a scene cut inside a shot needs its own snap key (find it with ffmpeg's `scene` filter on the master).
+    Rule: after re-framing, check one still per caption chunk for faces and bodies under the text, not just one
+    still per shot.
 
 ## Voice, timing, mix
 

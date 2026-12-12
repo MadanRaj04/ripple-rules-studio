@@ -413,6 +413,12 @@ Status:
      `trim=start_frame=..:end_frame=..`. Always splice into the RAW Remotion render `X.mp4`, never into the encoded
      `X-fixed.mp4`: each re-encode of an already-encoded file loses a little detail. Only the audio comes from `-fixed`.
      A scene that enters with a transition starts at its `frames.mjs` @0 frame, which already counts the overlap.
+   - **Short** (`src/shorts/<id>.ts`, composition `Short-<Name>`, see `episode-format.md`): check the timeline with
+     `node scripts/short-plan.mjs <id>`, then stills, then
+     `npx remotion render Short-<Name> out/Short-<Name>.mp4 --crf=16` (38 s took 1 min 20 s). Finish the audio for
+     phones, a little louder than the episode (-14 LUFS, peaks -1.5 dBFS):
+     `ffmpeg -i out/Short-X.mp4 -map 0 -c:v copy -af "volume=<gain>dB,aresample=192000,alimiter=limit=0.84:attack=5:release=60:level=disabled,aresample=48000" -c:a aac -b:a 320k -movflags +faststart out/Short-X-final.mp4`
+     with <gain> = -14 minus the measured loudness (EP05 Short: measured -15.8, +1.8 dB gave -14.4 LUFS after the limiter).
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
 5. Done: `voice.mjs` writes per-word timings into the manifest (`words`) via `scripts/align-words.py`,
    and both word anchors and the caption highlight use them. Needs VoiceStudio's venv python (or

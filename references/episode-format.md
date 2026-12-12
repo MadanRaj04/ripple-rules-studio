@@ -306,6 +306,37 @@ All existing EP01–EP03 fields remain valid. New episodes may opt into:
   - `SceneSpec.stakesHud?: { mode: "hourTemp" | "survivalTimer" | "age" | "dayCount" | "letterTicker", label, value?, count?, secondaryLabel?, secondaryCount?, unit?, max?, letters?, corner?, tone? }`.
   - New tactile `OverlaySpec` variants: `speechBubble`, `factCard`, `document` (all clamped inside `SAFE_ZONE` — 64 px sides, 56 px top, 210 px above captions — and auto-avoiding actor heads).
 
+## Shorts cut from an episode (`src/shorts`, composition `ShortCut`)
+
+A Short is a data file, not a new episode. `src/shorts/<id>.ts` exports a `ShortSpec`, registered in `src/shorts/index.ts`
+and in Root.tsx as `Short-<Name>` (1080x1920, `component={ShortCut}`, `calculateMetadata={calculateShortMetadata}`).
+The types are in `src/shorts/types.ts` and the timeline maths in `src/shorts/plan.ts` (pure: shot starts, footage
+offsets, voice placement, sound effects).
+- **Pictures:** each shot is a window into one of the source episode's scenes, played in `preview` mode (silent: no
+  audio, captions, HUD or text overlays, diagrams still play) and seen through a 9:16 crop. `frame` keys
+  `{ t, cx, cy, z }` pan and zoom it. At `z: 1` the full source height fills the Short, a 607 px wide window of the
+  1920 px frame; `z` can't go below 1. The scenes are SVG, so the crop is redrawn sharp, not upscaled. Footage past
+  the scene's end freezes on its last frame (the end card's push-in).
+- **Footage start:** `at` (a scene anchor), or `sync: { word, at }` (a word of the shot's first voice line lands on a
+  moment of the scene, e.g. "through" on the football's "gone"), or by default the first voice line's own start
+  minus `lead`. Then lines from the same scene keep their native timing (and the episode's dramatic pauses).
+- **Voice:** the episode's own takes, by manifest key (`"tear:1"`), optionally trimmed to start at a word (`from`).
+  No new voicing is needed, and the voice and the picture were already made for each other.
+- **Sound effects:** the source scene's own `sfx` that fall inside each window replay automatically; add more per shot.
+- **Music:** beds on the Short's timeline (`"<shot>:v<i>:<word>"` anchors), ducked under the voice (`duck`, default
+  -6 dB).
+- **Captions:** built from the takes' word timings, 1–3 words at a time, upper case, the spoken word highlighted
+  (mint, or gold with `tone: "rift"`). `captionY` per shot, or a list that switches at a camera cut, keeps them off
+  faces and bodies (lesson 151).
+- **Text:** `title` (the first-frame hook, two lines, gone before it covers anyone), `stamp` (a slammed card, e.g.
+  1 IN 100), `tag` (a small pill under the title), `glitch` bursts, and `endCard` (hold, then a dimmed push-in with
+  two lines and a CTA pill with an arrow down to YouTube's related-video link).
+- **Vertical safe area:** keep text between y 190 and ~1450 and away from the right ~140 px (YouTube's buttons).
+- **Check:** `node scripts/short-plan.mjs <id>` prints every shot's start frame, footage offset, voice lines and
+  sound effects (pick still frames from it). Stills: bundle once
+  (`npx remotion bundle --out-dir=<dir>`), then `npx remotion still <dir> Short-<Name> x.png --frame=N` per frame.
+  A `--scale=0.3 --muted` render (under 2 min for 40 s) shows the whole cut.
+
 ## Compositions to register (src/Root.tsx)
 
 ```tsx

@@ -146,6 +146,18 @@ Two or three tight loops. Loop 1 hooks in 3–5 s, and the first head fake lands
 question only in the final seconds, or loop back to the opening line. At this length a spoken question per
 loop is fine.
 
+**A Short that sells an episode** (EP05, `src/shorts/ep05-walls.ts`, 38 s) is cut from the episode itself and ends
+before its biggest reveal:
+- **0–2 s:** the first frame is already impossible and moving (Pip half through a brick wall, mint ripple), the first
+  words start by 0.1 s, and the title question sits on top. No logo, no build-up, no fade-in.
+- **2–6 s:** a quick gag that pays the hook off (the man with the newspaper).
+- **6–14 s:** the rule in one line over the clearest picture of it (the football: off, off, through), a stamped
+  number (1 IN 100) and one "this is real" tag.
+- **14–30 s:** the head fake: the funny rule turns dangerous, and the music cuts dead.
+- **30 s to end:** a cliffhanger picture (eyes opening in the tear) and an end card that asks the question the
+  episode answers ("WHAT CAME THROUGH?") and points at the related-video link. Never show the reveal itself (Flint,
+  the channel switch): that is what the click is for.
+
 ## Ripple Rules rules on top of the method
 
 - **Head fakes obey the rule and the science.**

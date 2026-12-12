@@ -90,3 +90,34 @@ what if, what if everything could pass through walls, walk through walls, pass t
   **Ripple & Rift** and paste the new channel description from `rift-realms/brand/ripple_and_rift_brand_kit.md` §4.
   The handle can stay `@RippleRules`. This is your call; the episode works either way, but the name in the video
   and on the channel should match.
+
+## Short: "Walls only mostly work" (`Short-EP05-Walls`, 38 s, 1080x1920)
+
+**Upload file:** `remotion/out/Short-EP05-Walls-final.mp4` (1080x1920, 42 MB; audio finished to -14.4 LUFS, peaks -1.5 dBFS).
+Built from the episode's own scenes and voice takes (`remotion/src/shorts/ep05-walls.ts`): Pip falls through a wall
+into a stranger's living room in the first second, then the newspaper gag, the rule (1 IN 100), the hand through the
+mug, the air cracking, "Wait. That wasn't supposed to happen.", and two eyes opening in the tear. End card: "WHAT CAME
+THROUGH?" with an arrow down to the related-video link. Flint and the channel reveal stay hidden for the episode.
+
+**Post it after the episode is live** (the related-video link needs the episode), the same day or the next.
+
+**Title** (pick one; Shorts titles are read in one glance):
+- A. He leaned on a wall and fell into a stranger's house
+- B. What if everything could pass through walls?
+- C. One time in a hundred, things pass through walls
+
+**Description:**
+
+```
+Today, walls only *mostly* work. One time in a hundred, anything that hits something hard goes straight through it.
+Then the air itself cracks.
+
+What came through? Watch the full episode (linked above the title).
+
+#shorts #whatif #animation #science #quantumphysics
+```
+
+**Settings:**
+- **Related video:** the full EP05 episode. This is the link the end card's arrow points at.
+- Audience: not made for kids. Category: Education (or Entertainment).
+- Pinned comment: "What do you think came through? The full episode answers it (link above the title)."
