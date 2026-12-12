@@ -85,6 +85,12 @@ Status:
     - New sfx `sfx/phone-ring.wav` (ffmpeg two-tone).
     - The Flint scenes (`flint_born`, `the_fight`, `swing73`, `the_choice`, `goodbye`) are the user's, made
       elsewhere and dropped into the clip slot. The painted `spec.rift` stage stays as their placeholder.
+    - **Retention pass (2026-12-12, lessons 140–142):**
+      - Music is now audible: `volume 0.38, duckDb -10`, about 14 dB under the voice.
+      - The HUD counts down the minutes to Theo's train.
+      - Punch-ins land on the stressed words; speed lines on the runs; a shake when the tear rips.
+      - The Ripple Report has two new beats: the protons fuse, and the wave splits.
+      - `retention.mjs` now sees 3D and Rift keys.
 
 ## Done
 - **EP03 Ripple Report, end card, teaser (2026-12-05).** `reportSleep` in `World.tsx`: a column beside the report

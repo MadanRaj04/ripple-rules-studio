@@ -55,7 +55,7 @@ and `node scripts/retention.mjs <episode>` resolves every anchor, so run it afte
 | `set` | `bedroom` `street` `sky` `rooftop` `void` |
 | `setProps` | static options (see sets below) |
 | `setKeys` | animated numeric set options: `[{ at: 0, altitude: 0 }, { at: "end", altitude: 1, ease: "in" }]` |
-| `hud` | `{ primary, tag?, tags?, secondary?, count? }`. `tags: [{at, tag}]` changes the time tag on a word (a clock passing nine). `secondary` may contain `{n}`; `count` animates it (`from/to`, or `keys: [{at, v, ease}]` for multi-stage) |
+| `hud` | `{ primary, tag?, tags?, secondary?, count? }`. `tags: [{at, tag}]` changes the time tag on a word (a clock passing nine). `secondary` may contain `{n}`; `count` animates it (`from/to`, or `keys: [{at, v, ease}]` for multi-stage). EP05 uses it for a deadline countdown ("{n} MIN LEFT", ticking down from the last scene's value: `hud(tag, left, prev)`), a visual open loop |
 | `lines` | narration, one sentence each |
 | `camera` | keys `{ at, x, y, zoom?, roll?, ease? }`; x/y = world point at frame centre |
 | `follow` | `[{ actor, at, until?, dx?, dy? }]` camera tracks an actor |
@@ -287,6 +287,10 @@ All existing EP01–EP03 fields remain valid. New episodes may opt into:
 - **Multi-Speaker Audio, `-14 dB` Ducking & Beat Foley:**
   - `SceneSpec.lines` accepts `(string | { text: string; speaker?: "narrator" | "pip" | "npc_a" | "npc_b" })[]`, routed via `VoiceConfig.speakers`. `scripts/voice.mjs` pre-sanitizes text (`scripts/tts-sanitize.mjs`) and post-checks WAV takes for clipping or abnormal silence.
   - `EpisodeSpec.strictDucking: true` (or `MusicSpec.duckDb: -14`, `SceneSpec.duckAmbience: true`) ducks both music and ambience beds by **-14 dB** whenever any dialogue clip is active.
+  - **Keep the music audible (lesson 140).** Under narration, aim for the music about 14 dB under the voice.
+    The cues are at -16 LUFS and the VO at about -18. EP05 uses `volume: 0.38, duckDb: -10` (about -33 LUFS
+    under speech, -23 in pauses). `volume: 0.28` with `duckDb: -14` (EP04) puts it about 21 dB under:
+    inaudible on a phone.
   - `SceneSpec.foley?: { at, kind: "whoosh" | "pop" | "knock" | "alarm" | "thud" | "reveal", volume? }[]` and optional `sfx?: FoleyKind | boolean` on overlays trigger beat-level foley.
 - **Diegetic UI & Safe Zones:**
   - `SceneSpec.stakesHud?: { mode: "hourTemp" | "survivalTimer" | "age" | "dayCount" | "letterTicker", label, value?, count?, secondaryLabel?, secondaryCount?, unit?, max?, letters?, corner?, tone? }`.

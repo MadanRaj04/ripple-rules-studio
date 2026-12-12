@@ -142,7 +142,7 @@ export const STAGE: Record<string, Stage> = {
             { at: "L4:pocket", pose: "think", yaw: -150, expr: "think" },
             { at: "L5:hand", pose: "reachForward", yaw: -170, expr: "think" },
             { at: "L6:zeroes", pose: "holdHead", expr: "shocked" },
-            { at: "L7:hundred", pose: "shock", expr: "shocked" },
+            { at: "L7:hundred-0.35", pose: "shock", expr: "shocked", blend: 0.3 },
             { at: "L8:hard", pose: "brace", yaw: -110, expr: "worried" },
             { at: "L8:through", pose: "think", expr: "worried" },
           ],

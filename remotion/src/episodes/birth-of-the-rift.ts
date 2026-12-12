@@ -28,7 +28,17 @@ const chapter = (id: string, n: number, title: string, sub: string): SceneSpec =
     { at: 0.35, src: "sfx/impact.wav", volume: 0.45 },
   ],
 });
-const hud = (tag: string) => ({ primary: "SATURDAY", tag, secondary: "THEO'S TRAIN · 10:00" });
+/** HUD: the clock, and the minutes left until Theo's 10:00 train. They tick down from the last scene's value
+ *  over the scene's first 1.5 s: the deadline stays in view the whole way (a visual open loop) */
+const hud = (tag: string, left?: number, prev?: number) =>
+  left === undefined
+    ? { primary: "SATURDAY", tag, secondary: "THEO'S TRAIN · 10:00" }
+    : {
+        primary: "SATURDAY",
+        tag,
+        secondary: "THEO'S TRAIN · 10:00 · {n} MIN LEFT",
+        count: { from: prev ?? left, to: left, at: 0.3, until: prev !== undefined && prev !== left ? 1.8 : 0.31, ease: "out" as const },
+      };
 const N = (text: string) => ({ speaker: "narrator" as const, text });
 const MUSIC = "episodes/birth-of-the-rift/music";
 const TAIL = "instrumental underscore for a narrated animated story, no vocals, leaves room for the voice";
@@ -54,9 +64,11 @@ export const birthOfTheRift: EpisodeSpec = {
   voiceVolume: 0.85,
   strictDucking: true,
   music: {
-    volume: 0.28,
+    // EP05 review: the music was ~21 dB under the voice (0.28 and a -14 dB duck) and nobody heard it. Now ~14 dB
+    // under the voice while anyone speaks (EP02 was 17), about 5 dB under it in pauses and wordless moments
+    volume: 0.38,
     duck: 0.2,
-    duckDb: -14,
+    duckDb: -10,
     beds: [
       { from: "cold_open", src: `${MUSIC}/cold_open.wav`, bpm: 104, prompt: `Saturday morning rush with something quietly wrong: quirky pizzicato, ticking clock, light kit, 104 BPM, playful but urgent, ${TAIL}` },
       { from: "rule", src: `${MUSIC}/rule.wav`, bpm: 96, prompt: `Curious science wonder: glassy mallets, soft synth arpeggios, warm bass, 96 BPM, bright and inquisitive, ${TAIL}` },
@@ -80,7 +92,7 @@ export const birthOfTheRift: EpisodeSpec = {
       id: "cold_open",
       ...STAGE.cold_open,
       set: "void",
-      hud: hud("08:00 AM"),
+      hud: hud("08:00 AM", 120),
       ripples: [{ at: "L3:through", x: 960, y: 560, scale: 0.6, flat: false }],
       hooks: [{ type: "punch", at: "L3:through", zoom: 1.08, dur: 0.6 }],
       sfx: [
@@ -100,7 +112,7 @@ export const birthOfTheRift: EpisodeSpec = {
       id: "keys",
       ...STAGE.keys,
       set: "void",
-      hud: hud("08:01 AM"),
+      hud: hud("08:01 AM", 119, 120),
       hooks: [
         { type: "shake", at: "L0:Once", dur: 0.2, amp: 5 },
         { type: "shake", at: "L0:Twice", dur: 0.2, amp: 6 },
@@ -186,8 +198,14 @@ export const birthOfTheRift: EpisodeSpec = {
     {
       id: "rule_explain",
       ...STAGE.rule_explain,
+      // retention beats (punch-ins on the stressed words, speed lines on runs)
+      hooks: [
+        { type: "punch", at: "L0:mostly", zoom: 1.1, dur: 0.9 },
+        { type: "punch", at: "L3:through", zoom: 1.08, dur: 1 },
+        { type: "punch", at: "L7:hundred", zoom: 1.1, dur: 1.2 },
+      ],
       set: "void",
-      hud: hud("08:02 AM"),
+      hud: hud("08:02 AM", 118, 119),
       overlays: [
         { type: "stamp", at: "L0:mostly", until: "L1-0.1", text: "MOSTLY", color: "mint", x: 1300, y: 380, rot: -6 },
         { type: "diagram", name: "waveSplit", at: "L2", until: "L8.end", beats: { hit: "L3:wall", through: "L3:through", name: "L4:tunnelling", atoms: "L6:atoms", hundred: "L7:hundred" } },
@@ -213,7 +231,7 @@ export const birthOfTheRift: EpisodeSpec = {
       id: "ear_floor",
       ...STAGE.ear_floor,
       set: "void",
-      hud: hud("08:05 AM"),
+      hud: hud("08:05 AM", 115, 118),
       sfx: [{ at: "L1:keys", src: "sfx/pop.wav", volume: 0.35 }],
       lines: [{ speaker: "npc_b", text: "Oh! Goodness me!" }, N("And somewhere below your floor, Mrs. Okafor has just found your keys.")],
     },
@@ -224,7 +242,7 @@ export const birthOfTheRift: EpisodeSpec = {
       id: "okafor_door",
       ...STAGE.okafor_door,
       set: "void",
-      hud: hud("08:10 AM"),
+      hud: hud("08:10 AM", 110, 115),
       ambience: "room",
       sfx: [{ at: "L1:keys", src: "sfx/reveal.wav", volume: 0.35 }],
       lines: [
@@ -236,8 +254,14 @@ export const birthOfTheRift: EpisodeSpec = {
     {
       id: "tiptoe_street",
       ...STAGE.tiptoe_street,
+      // retention beats (punch-ins on the stressed words, speed lines on runs)
+      hooks: [
+        { type: "punch", at: "L1:gone", zoom: 1.14, dur: 1 },
+        { type: "punch", at: "L2:lamppost", zoom: 1.1, dur: 1 },
+        { type: "punch", at: "L3:tiptoes", zoom: 1.08, dur: 1 },
+      ],
       set: "void",
-      hud: hud("08:40 AM"),
+      hud: hud("08:40 AM", 80, 110),
       ambience: "city",
       sfx: [
         { at: "L1:kicks", src: "sfx/thud.wav", volume: 0.35 },
@@ -257,8 +281,12 @@ export const birthOfTheRift: EpisodeSpec = {
     {
       id: "lean_wall",
       ...STAGE.lean_wall,
+      // retention beats (punch-ins on the stressed words, speed lines on runs)
+      hooks: [
+        { type: "punch", at: "L0:hard", zoom: 1.12, dur: 1 },
+      ],
       set: "void",
-      hud: hud("08:52 AM"),
+      hud: hud("08:52 AM", 68, 80),
       ambience: "city",
       sfx: [{ at: "L0:hard+0.1", src: "sfx/ripple.wav", volume: 0.6 }],
       lines: [N("You stop to catch your breath and lean on a wall. A little too *hard*.")],
@@ -267,7 +295,7 @@ export const birthOfTheRift: EpisodeSpec = {
       id: "stranger_room",
       ...STAGE.stranger_room,
       set: "void",
-      hud: hud("08:52 AM"),
+      hud: hud("08:52 AM", 68),
       ambience: "room",
       hooks: [{ type: "shake", at: 0.3, dur: 0.35, amp: 10 }],
       sfx: [
@@ -280,10 +308,12 @@ export const birthOfTheRift: EpisodeSpec = {
       id: "theo_call",
       ...STAGE.theo_call,
       set: "void",
-      hud: hud("09:15 AM"),
+      hud: hud("09:15 AM", 45, 68),
       ambience: "city",
       ambienceOut: "L3:cracking",
       hooks: [
+        { type: "punch", at: "L0:rings", zoom: 1.08, dur: 1 },
+        { type: "speedlines", at: "L2:runs", until: "L2.end" },
         // it rings until Pip answers, then the call runs while Theo talks
         { type: "insert", at: "L0:rings", until: "L1.end+0.1", shot: "phone", screen: "call", title: "THEO", answer: "L1-0.35", tone: "day" },
         { type: "punch", at: "L3:glass", zoom: 1.14, dur: 0.7 },
@@ -309,7 +339,7 @@ export const birthOfTheRift: EpisodeSpec = {
       ...STAGE.the_crack,
       set: "void",
       chapter: "The Crack",
-      hud: hud("09:20 AM"),
+      hud: hud("09:20 AM", 40, 45),
       ambience: "wind",
       ripples: [{ at: "L7:out", x: 700, y: 560, scale: 0.9, flat: false }],
       overlays: [{ type: "diagram", name: "falseVacuum", at: "L1", until: "L4.end+0.2", beats: { marble: "L2:marble", never: "L3:never", slip: "L4:trillion" } }],
@@ -346,6 +376,8 @@ export const birthOfTheRift: EpisodeSpec = {
       enter: "cut",
       ambience: "storm",
       hooks: [
+        { type: "shake", at: "L2:rips", dur: 0.9, amp: 12 },
+        { type: "punch", at: "L7:open", zoom: 1.15, dur: 1.3 },
         { type: "glitch", at: 0, dur: 0.35 },
         { type: "glitch", at: "L1:happen", dur: 0.3 },
         { type: "letterbox", at: "L7:open", until: "end" },
@@ -537,8 +569,12 @@ export const birthOfTheRift: EpisodeSpec = {
     {
       id: "platform",
       ...STAGE.platform,
+      // retention beats (punch-ins on the stressed words, speed lines on runs)
+      hooks: [
+        { type: "speedlines", at: 0.1, until: "L0:spare" },
+      ],
       set: "void",
-      hud: hud("09:59 AM"),
+      hud: hud("09:59 AM", 1, 40),
       ambience: "city",
       sfx: [
         { at: "L0:hand", src: "sfx/pop.wav", volume: 0.35 },
@@ -553,6 +589,10 @@ export const birthOfTheRift: EpisodeSpec = {
     {
       id: "alone",
       ...STAGE.alone,
+      // retention beats (punch-ins on the stressed words, speed lines on runs)
+      hooks: [
+        { type: "punch", at: "L2:somewhere", zoom: 1.12, dur: 1.4 },
+      ],
       set: "void",
       hud: hud("10:00 AM"),
       ambience: "city",
@@ -580,11 +620,13 @@ export const birthOfTheRift: EpisodeSpec = {
       set: "void",
       enter: "ripple",
       chapter: "Ripple Report",
-      overlays: [{ type: "diagram", name: "reportTunnel", at: 0.1, until: "end", beats: { sun: "L1:Sun", phone: "L4:phone's", waves: "L5:split", ours: "L6:ours" } }],
+      overlays: [{ type: "diagram", name: "reportTunnel", at: 0.1, until: "end", beats: { sun: "L1:Sun", fuse: "L3:tunnel", phone: "L4:phone's", waves: "L5:split", leak: "L5:leaks", ours: "L6:ours" } }],
       sfx: [
         { at: "L1:Sun", src: "sfx/pop.wav", volume: 0.35 },
         { at: "L4:phone's", src: "sfx/pop.wav", volume: 0.35 },
         { at: "L5:split", src: "sfx/pop.wav", volume: 0.35 },
+        { at: "L3:tunnel+1.3", src: "sfx/reveal.wav", volume: 0.3 },
+        { at: "L5:leaks+1.0", src: "sfx/ripple.wav", volume: 0.35 },
         { at: "L6:ours", src: "sfx/impact.wav", volume: 0.4 },
       ],
       lines: [

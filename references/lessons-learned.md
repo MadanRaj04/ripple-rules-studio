@@ -583,6 +583,28 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     over-the-shoulder shot. Rule: if a foreground head covers the subject the line names, the shot fails.
     The camera is now on Theo's front-right. Also: never put a camera behind the tear's plane
     (z > crackZ), or the tear sits between the lens and everyone in front of it.
+140. **Music nobody heard** (user: "add attractive music in the background"). EP05's 12 ACE-Step cues were
+    made and wired in, but the mix buried them: volume 0.28 (-11 dB) plus a strict -14 dB duck put the music
+    about 21 dB under the voice while anyone spoke. The narration barely stops, so on a phone the music was
+    simply gone. The new EP05 levels are `volume: 0.38, duckDb: -10`: about 14 dB under the voice while anyone
+    speaks (EP02, approved, was 17) and about 5 dB under it in pauses over 1 s and wordless moments. Measure it
+    (cue LUFS + 20·log10(volume) + duckDb against the VO's LUFS) rather than trusting the numbers.
+141. **Visual hooks that keep people watching** (user). They're built from what is already said, since the VO is
+    final:
+    - **The deadline on screen:** the HUD's second line counts down the minutes to Theo's train ("80 MIN
+      LEFT") and ticks down from the last scene's value at every time jump: `hud(tag, left, prev)` in
+      `birth-of-the-rift.ts`. It keeps the episode's open loop in view the whole way.
+    - **Punch-ins on the stressed words** (MOSTLY, HUNDRED, GONE, HARD, OPEN, SOMEWHERE…), each paired with
+      the sound effect already on that word.
+    - **Speed lines on runs and a shake when the tear rips.**
+    - **Finish a pose change before a punch-in lands.** Pip's arm crossed his face mid-blend on "HUNDRED", and
+      the zoom pushed his head out of frame.
+142. **The retention check was blind to 3D and Rift scenes.** It counted only 2D keys and reported 20 dead
+    stretches (292 s), nearly all false. `deadStretches(…, deep)` now also counts every keyed
+    `at`/`from`/`until` in `stage3d` and `rift` and a diagram's `beats`. Only the report uses it; the
+    render's auto push-in keeps the shallow list, so finished episodes don't change. The real gaps left were
+    in the Ripple Report. They now have their own animated beats: protons tunnel and fuse on "tunnel", and a
+    wave splits at a wall on "leaks".
 
 ## Voice, timing, mix
 

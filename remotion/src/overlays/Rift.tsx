@@ -188,6 +188,33 @@ export const ReportTunnelDiagram: React.FC<DiagProps> = ({ lt, life, t, beats })
     );
   };
   const oursP = out(k.p("ours", 0.35));
+  // retention beats inside the report (EP05): the protons tunnel and fuse under the Sun on "tunnel", and a wave
+  // splits at a wall on "leaks"; both step aside when the OURS stamp lands
+  const side = 1 - oursP;
+  const fz = lt - k.B("fuse");
+  const fuseO = clamp(fz / 0.3) * side;
+  const pA = out(clamp(fz / 0.7));
+  const jit = fz > 0.7 && fz < 1.05 ? Math.sin(fz * 90) * 4 : 0;
+  const thru = inOut(clamp((fz - 1.05) / 0.3));
+  const PX = 1560;
+  const PY = 425;
+  const pxL = fz < 1.05 ? mix(1380, PX - 46, pA) + jit : mix(PX - 46, PX, thru);
+  const pxR = fz < 1.05 ? mix(1740, PX + 46, pA) - jit : mix(PX + 46, PX, thru);
+  const fl = fz > 1.3 ? clamp(1 - (fz - 1.3) / 0.6) : 0;
+  const lz = lt - k.B("leak");
+  const leakO = clamp(lz / 0.3) * side;
+  const WX = 1560;
+  const WY = 790;
+  const packet = (xc: number, amp: number, lo: number, hi: number) => {
+    const pts: string[] = [];
+    for (let x = Math.max(lo, xc - 110); x <= Math.min(hi, xc + 110); x += 5) {
+      const e = Math.exp(-(((x - xc) / 48) ** 2));
+      pts.push(`${x},${(WY + amp * 42 * e * Math.sin((x - xc) / 11 - t * 9)).toFixed(1)}`);
+    }
+    return pts.length > 1 ? pts.join(" ") : "";
+  };
+  const inX = mix(1300, WX - 40, clamp(lz / 1.0));
+  const sp = out(clamp((lz - 1.0) / 1.3));
   return (
     <AbsoluteFill style={{ opacity: fade }}>
       <svg viewBox="0 0 1920 1080" width={1920} height={1080}>
@@ -206,6 +233,35 @@ export const ReportTunnelDiagram: React.FC<DiagProps> = ({ lt, life, t, beats })
           <circle cx={1560} cy={280} r={70} fill={rift.solarGold} opacity={0.35} />
           <circle cx={1560} cy={280} r={44} fill={rift.solarGoldLight} />
         </g>
+        {fuseO > 0 ? (
+          <g opacity={fuseO}>
+            <circle cx={PX} cy={PY} r={44} fill="none" stroke={c.mint} strokeWidth={4} strokeDasharray="9 8" opacity={1 - thru * 0.6} />
+            {fz < 1.35 ? (
+              <>
+                <circle cx={pxL} cy={PY} r={22} fill={c.cream} stroke={rift.solarGold} strokeWidth={3} />
+                <circle cx={pxR} cy={PY} r={22} fill={c.cream} stroke={rift.solarGold} strokeWidth={3} />
+              </>
+            ) : (
+              <circle cx={PX} cy={PY} r={30 + 3 * Math.sin(t * 6)} fill={rift.solarGoldLight} stroke={rift.solarGold} strokeWidth={3} />
+            )}
+            {fl > 0 ? <circle cx={PX} cy={PY} r={44 + (1 - fl) * 130} fill={rift.solarGoldLight} opacity={fl * 0.7} /> : null}
+            <text x={PX} y={PY + 86} textAnchor="middle" fill={c.cream} fontFamily={fonts.body} fontSize={26} fontWeight={700} letterSpacing={2}>
+              {fz < 1.05 ? "PROTONS PUSH…" : "…TUNNEL, AND FUSE"}
+            </text>
+          </g>
+        ) : null}
+        {leakO > 0 ? (
+          <g opacity={leakO}>
+            <rect x={WX - 4} y={WY - 62} width={8} height={124} rx={3} fill={c.cream} />
+            {lz < 1.0 ? <polyline points={packet(inX, 1, 1250, WX - 6)} fill="none" stroke={c.mint} strokeWidth={4} /> : null}
+            {lz >= 1.0 ? <polyline points={packet(mix(WX - 40, WX - 250, sp), 0.8, 1250, WX - 6)} fill="none" stroke={c.mint} strokeWidth={4} /> : null}
+            {lz >= 1.0 ? <polyline points={packet(mix(WX + 40, WX + 230, sp), 0.32, WX + 6, 1870)} fill="none" stroke={c.mint} strokeWidth={4} opacity={0.9} /> : null}
+            <g opacity={clamp((lz - 1.2) / 0.4)}>
+              <text x={WX - 240} y={WY - 74} textAnchor="middle" fill={c.mint} fontFamily={fonts.body} fontSize={24} fontWeight={700} letterSpacing={2}>BOUNCES BACK</text>
+              <text x={WX + 230} y={WY - 74} textAnchor="middle" fill={c.mint} fontFamily={fonts.body} fontSize={24} fontWeight={700} letterSpacing={2}>LEAKS THROUGH</text>
+            </g>
+          </g>
+        ) : null}
       </svg>
     </AbsoluteFill>
   );

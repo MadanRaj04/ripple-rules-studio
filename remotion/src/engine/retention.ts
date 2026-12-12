@@ -11,7 +11,7 @@ import type { SceneSpec, TimedScene } from "./types";
  * scene sets autoBeats: false, and scripts/retention.mjs reports them so you can add a real beat
  * (a meter, a burst, a punch, a cutaway) where it matters.
  */
-export const visualEvents = (spec: SceneSpec, timing: TimedScene): number[] => {
+export const visualEvents = (spec: SceneSpec, timing: TimedScene, deep = false): number[] => {
   const ts: number[] = [0, timing.seconds];
   const add = (at: unknown) => {
     if (at === undefined || at === null) return;
@@ -35,11 +35,30 @@ export const visualEvents = (spec: SceneSpec, timing: TimedScene): number[] => {
   });
   (spec.ripples ?? []).forEach((r) => add(r.at));
   (spec.setKeys ?? []).forEach((k) => add(k.at));
+  // deep (the retention REPORT only; the render's auto push-in keeps the shallow list so finished episodes don't
+  // change): every keyed `at` / `from` / `until` inside a 3D stage (cameras, actors, holds, phases) or a Rift stage
+  if (deep) {
+    const walk = (v: unknown, depth: number) => {
+      if (!v || typeof v !== "object" || depth > 6) return;
+      if (Array.isArray(v)) return v.forEach((x) => walk(x, depth + 1));
+      const o = v as Record<string, unknown>;
+      for (const k of ["at", "from", "until"]) if (k in o && (typeof o[k] === "number" || typeof o[k] === "string")) add(o[k]);
+      for (const x of Object.values(o)) walk(x, depth + 1);
+    };
+    const s = spec as unknown as { stage3d?: unknown; rift?: unknown };
+    walk(s.stage3d, 0);
+    walk(s.rift, 0);
+    // a diagram's own timed beats
+    (spec.overlays ?? []).forEach((o) => {
+      const b = (o as { beats?: Record<string, unknown> }).beats;
+      if (b) Object.values(b).forEach((v) => add(v));
+    });
+  }
   return [...new Set(ts.map((v) => Math.round(Math.max(0, Math.min(timing.seconds, v)) * 100) / 100))].sort((a, b) => a - b);
 };
 
-export const deadStretches = (spec: SceneSpec, timing: TimedScene, maxGap = 6): { from: number; to: number }[] => {
-  const ev = visualEvents(spec, timing);
+export const deadStretches = (spec: SceneSpec, timing: TimedScene, maxGap = 6, deep = false): { from: number; to: number }[] => {
+  const ev = visualEvents(spec, timing, deep);
   const out: { from: number; to: number }[] = [];
   for (let i = 1; i < ev.length; i++) if (ev[i] - ev[i - 1] > maxGap) out.push({ from: ev[i - 1], to: ev[i] });
   return out;

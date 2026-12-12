@@ -34,7 +34,7 @@ export const run = (id, manifest, max) => {
     const tt = timing.scenes[i];
     const start = clock;
     clock += tt.seconds;
-    return { id: s.id, start, seconds: tt.seconds, gaps: deadStretches(s, tt, max), lines: tt.lines };
+    return { id: s.id, start, seconds: tt.seconds, gaps: deadStretches(s, tt, max, true), lines: tt.lines };
   });
 };`;
 const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".ret-"));
