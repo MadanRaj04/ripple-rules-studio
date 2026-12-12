@@ -106,6 +106,14 @@ const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
 const norm = (a: V3): V3 => mul(a, 1 / (len(a) || 1));
 const lerp3 = (a: V3, b: V3, k: number): V3 => add(a, mul(sub(b, a), k));
 
+/** hands that can't reach the prop they hold (the hand stops short, in the air beside it). Filled while actors are
+ *  built; scripts/sort-debug.mjs --scan (preflight) reads and clears it (lesson 143) */
+export const REACH_MISSES: { id: string; kind: "hold" | "grip"; short: number }[] = [];
+const noteReach = (id: string, kind: "hold" | "grip", S: V3, T: V3, reach: number) => {
+  const d = len(sub(T, S)) - reach;
+  if (d > 6) REACH_MISSES.push({ id, kind, short: d });
+};
+
 /** two-bone IK: elbow and hand for a shoulder reaching for a target, the elbow bending toward `pole` */
 const ik2 = (S: V3, T: V3, a: number, b: number, pole: V3): { elbow: V3; hand: V3 } => {
   const to = sub(T, S);
@@ -259,6 +267,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
       const c: V3 = [x + f[0] * a.grip.f * s, g0 + a.grip.y * s, z + f[2] * a.grip.f * s];
       for (const side of [1, -1]) {
         const target = add(c, mul(r, (side * near * a.grip.w * s) / 2));
+        noteReach(a.id, "grip", side > 0 ? pts.shF : pts.shB, target, (L.upperArm + L.foreArm) * s);
         const q = ik2(side > 0 ? pts.shF : pts.shB, target, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
         if (side > 0) { pts.elF = q.elbow; pts.haF = q.hand; } else { pts.elB = q.elbow; pts.haB = q.hand; }
       }
@@ -267,6 +276,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     if (a.hold) {
       const T = a.hold.p;
       const side = dot(r, sub(T, [x, 0, z])) * near >= 0 ? 1 : -1;
+      if (a.hold.k > 0.6) noteReach(a.id, "hold", side > 0 ? pts.shF : pts.shB, T, (L.upperArm + L.foreArm) * s);
       const q = ik2(side > 0 ? pts.shF : pts.shB, T, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
       if (side > 0) { pts.elF = lerp3(pts.elF, q.elbow, a.hold.k); pts.haF = lerp3(pts.haF, q.hand, a.hold.k); }
       else { pts.elB = lerp3(pts.elB, q.elbow, a.hold.k); pts.haB = lerp3(pts.haB, q.hand, a.hold.k); }

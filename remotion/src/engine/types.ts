@@ -547,7 +547,16 @@ export type Actor3Spec = {
   /** one hand holds a point in the room (a pole, a rail, a door handle) by IK, between from and until */
   /** one hand on a world point; with `to` the point travels there between from and until (smoothstep, or at a
    *  steady speed with `linear`: use linear to stay on a prop keyed with ease "linear", e.g. a case being pulled) */
-  hold?: { at: [number, number, number]; from?: At; until?: At; to?: [number, number, number]; linear?: boolean };
+  hold?: {
+    at: [number, number, number];
+    from?: At;
+    until?: At;
+    to?: [number, number, number];
+    linear?: boolean;
+    /** waypoints: the hand rests, moves on a word, rests again (each move eases into its key; default smooth).
+     *  Overrides at/to while the hold is on. */
+    keys?: { at: At; p: [number, number, number]; ease?: Ease }[];
+  };
   /** passing through a surface between from and until: whatever is past the plane (point p, normal n toward the
    *  side he is on) is hidden, so he goes in head first, with a glowing seam at the cut */
   phase?: { p: [number, number, number]; n: [number, number, number]; from?: At; until?: At };

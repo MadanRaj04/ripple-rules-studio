@@ -50,6 +50,8 @@ const PIP = "pip";
 /* ================================================================== 3D: the kitchen (apartment, kitchen side) */
 // Pip at the worktop (x -760..-620, top 180), facing it; the mug at (-670, 180, 600), the keys at (-660, 180, 540)
 const PIP_K = { x: -530, z: 610, yaw: -120 };
+/** Pip stepped up to the worktop (within reach of the mug), from the cold open's grab through the keys scene */
+const PIP_K_AT = { x: -565, z: 606 };
 /** Theo's suitcase stands 85 in front of him (its telescopic handle, 0.6 out, toward him at 204 high), so his
  *  grip (both hands 63 ahead at 204) is ON the handle wherever he is: key the case with suitAt(his x, z, yaw) */
 const SUIT_F = 85;
@@ -60,6 +62,15 @@ const suitAt = (x: number, z: number, yaw: number) => ({
   suitTilt: 0,
 });
 const THEO_GRIP = { f: SUIT_F - 22, w: 40, y: 204 };
+/** dragged toward the tear, Theo leans back (tilt 12): the case rides 9 closer so his straight arms still reach */
+const SUIT_F_PULL = 76;
+const suitPull = (x: number, z: number, yaw: number) => ({
+  suitX: x + Math.sin((yaw * Math.PI) / 180) * SUIT_F_PULL,
+  suitZ: z + Math.cos((yaw * Math.PI) / 180) * SUIT_F_PULL,
+  suitYaw: yaw,
+  suitTilt: 0,
+});
+const THEO_GRIP_PULL = { f: SUIT_F_PULL - 22, w: 40, y: 204 };
 const PIP_K_HEAD: V = [-530, 305, 600];
 const MUG: V = [-670, 198, 600];
 const pipKitchen = (keys: Actor3Spec["keys"] = [], extra: Partial<Actor3Spec> = {}): Actor3Spec => ({ id: PIP, look: "pip", seed: 3, keys: [{ at: 0, ...PIP_K, pose: "stand", expr: "neutral", motion: "idle" }, ...keys], ...extra });
@@ -88,7 +99,37 @@ export const STAGE: Record<string, Stage> = {
         aim("L3", [-300, 340, 260], MUG, { fov: 26, cut: true }),
         aim("L4.end", [-310, 330, 280], MUG, { fov: 24 }),
       ],
-      actors: [pipKitchen([{ at: "L3:grab-0.2", expr: "neutral" }, { at: "L3:through", expr: "shocked" }, { at: "L4", expr: "shocked" }], { hold: { at: [MUG[0] + 26, MUG[1], MUG[2]], to: [MUG[0] - 26, MUG[1] - 4, MUG[2]], from: "L3:grab", until: "L4.end" } })],
+      // the hand closes on the mug on "grab", sweeps straight through it on "through" (the mug turns glassy and
+      // draws over the hand inside it), rests past it, and pulls back through on "Through solid ceramic"; Pip leans
+      // in to reach across the worktop
+      actors: [
+        pipKitchen(
+          [
+            // his arm reaches 110: from x -530 the mug (x -670) is out of reach, so he steps up to the worktop first
+            { at: "L2.end+0.1", x: PIP_K.x, z: PIP_K.z, motion: "walk", tilt: 0 },
+            { at: "L3:grab-0.1", x: PIP_K_AT.x, z: PIP_K_AT.z, yaw: PIP_K.yaw, motion: "idle", expr: "neutral", ease: "out" },
+            { at: "L3:through-0.1", tilt: 0 },
+            { at: "L3:through+0.3", expr: "shocked", tilt: -16 },
+            { at: "L4", expr: "shocked" },
+            { at: "L4:Through-0.1", tilt: -16 },
+            { at: "L4:Through+0.7", tilt: 0 },
+          ],
+          {
+            hold: {
+              at: [MUG[0] + 20, MUG[1], MUG[2]],
+              from: "L3:grab",
+              until: "L4.end",
+              keys: [
+                { at: "L3:grab", p: [MUG[0] + 22, MUG[1], MUG[2]] },
+                { at: "L3:through-0.1", p: [MUG[0] + 20, MUG[1], MUG[2]] },
+                { at: "L3:through+0.45", p: [MUG[0] - 24, MUG[1], MUG[2]] },
+                { at: "L4:Through-0.1", p: [MUG[0] - 25, MUG[1], MUG[2]] },
+                { at: "L4:Through+0.5", p: [MUG[0] + 22, MUG[1], MUG[2]] },
+              ],
+            },
+          },
+        ),
+      ],
     },
   },
   keys: {
@@ -110,7 +151,7 @@ export const STAGE: Record<string, Stage> = {
       room: "apartment",
       cam: [aim(0, [-300, 340, 260], MUG, { fov: 26 }), aim("L1:clips-0.1", [-420, 150, 300], [-585, 20, 545], { fov: 42, cut: true }), aim("L1.end", [-430, 140, 315], [-580, 10, 545], { fov: 40 })],
       actors: [
-        pipKitchen([{ at: 0, pose: "stand", expr: "determined" }, { at: "L0:in", expr: "shocked" }, { at: "L1:floor", pose: "shock", expr: "panicked" }], { hold: { at: [MUG[0], 214, MUG[2]], from: 0, until: "L0:in" } }),
+        pipKitchen([{ at: 0, ...PIP_K_AT, pose: "stand", expr: "determined" }, { at: "L0:in", expr: "shocked" }, { at: "L1:floor", pose: "shock", expr: "panicked" }], { hold: { at: [MUG[0], 214, MUG[2]], from: 0, until: "L0:in" } }),
       ],
     },
   },
@@ -254,7 +295,17 @@ export const STAGE: Record<string, Stage> = {
           look: "pip",
           seed: 3,
           until: "L0:hard+0.75",
-          hold: { at: [-1098, 300, 1500], to: [-1160, 296, 1500], from: "L0:lean-0.15", until: "L0:hard+0.1" },
+          // the palm on the wall at chest height (y 300 was out of reach: the hand hung in the air); on "hard" it sinks in
+          hold: {
+            at: [-1097, 250, 1500],
+            from: "L0:lean-0.15",
+            until: "L0:hard+0.1",
+            keys: [
+              { at: "L0:lean-0.15", p: [-1097, 250, 1500] },
+              { at: "L0:hard-0.1", p: [-1098, 250, 1500] },
+              { at: "L0:hard+0.1", p: [-1128, 246, 1500], ease: "in" },
+            ],
+          },
           // everything past the wall's face is hidden: head first, then shoulders, chest, legs (lesson 126)
           phase: { p: [-1100, 0, 0], n: [1, 0, 0], from: "L0:hard-0.2" },
           keys: [
@@ -379,7 +430,7 @@ export const STAGE: Record<string, Stage> = {
   tear: {
     setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600, crack: 1, reachX: -250 },
     setKeys: [
-      { at: 0, dusk: 0.5, crackOpen: 0.35, riftSurge: 0, riftCity: 0, riftCitadel: 0, riftEyes: 0, pull: 0, ...suitAt(-650, 1750, 30) },
+      { at: 0, dusk: 0.5, crackOpen: 0.35, riftSurge: 0, riftCity: 0, riftCitadel: 0, riftEyes: 0, pull: 0, ...suitPull(-650, 1750, 30) },
       { at: "L2:rips", crackOpen: 0.38, riftSurge: 0 },
       { at: "L2:house", crackOpen: 1, riftSurge: 0.8, ease: "out" },
       { at: "L3", riftSurge: 0 },
@@ -390,8 +441,8 @@ export const STAGE: Record<string, Stage> = {
       { at: "L5-0.2", riftCity: 1, riftCitadel: 1 },
       { at: "L5+0.3", riftCity: 0, riftCitadel: 0 },
       { at: "L5:turns", pull: 0 },
-      { at: "L5:sliding", pull: 0.8, ...suitAt(-650, 1750, 38) },
-      { at: "L6.end", ...suitAt(-250, 2250, 38), ease: "in" },
+      { at: "L5:sliding", pull: 0.8, ...suitPull(-650, 1750, 38) },
+      { at: "L6.end", ...suitPull(-250, 2250, 38), ease: "in" },
       { at: "L7:enormous-0.1", riftEyes: 0, riftSurge: 0 },
       { at: "L7:open", riftEyes: 1, riftSurge: 0.6 },
     ],
@@ -426,7 +477,7 @@ export const STAGE: Record<string, Stage> = {
           id: "npc_a",
           look: "theo",
           seed: 8,
-          grip: THEO_GRIP,
+          grip: THEO_GRIP_PULL,
           keys: [
             { at: 0, x: -650, z: 1750, yaw: 30, pose: "stand", expr: "shocked", motion: "idle", tilt: 0 },
             { at: "L5:turns", tilt: 0 },
@@ -442,14 +493,14 @@ export const STAGE: Record<string, Stage> = {
   the_split: {
     setProps: { ...AV_DAY, crackX: 0, crackY: 270, crackZ: 2600, crack: 1, crackOpen: 1, reachX: -250, ghostFrom: -0.7 },
     setKeys: [
-      { at: 0, dusk: 0.5, riftEyes: 1, riftSurge: 0, pull: 0.6, wardenIn: 0, wardenOut: 0, wardenReach: 0, wardenReel: 0, ghost: -1, ...suitAt(-250, 2250, 38) },
+      { at: 0, dusk: 0.5, riftEyes: 1, riftSurge: 0, pull: 0.6, wardenIn: 0, wardenOut: 0, wardenReach: 0, wardenReel: 0, ghost: -1, ...suitPull(-250, 2250, 38) },
       { at: "L0:drags-0.3", riftEyes: 1, wardenIn: 0, wardenOut: 0 },
       { at: "L0:halfway", riftEyes: 0, wardenIn: 1, ease: "out" },
       { at: "L0:halfway+0.5", wardenOut: 0.45, ease: "out" },
       { at: "L1:reaches-0.1", wardenReach: 0 },
       { at: "L1:Theo", wardenReach: 1, ease: "in" },
       { at: "L2", wardenReach: 0.55 },
-      { at: "L3:shove", wardenReach: 0.7, ...suitAt(-250, 2250, 38) },
+      { at: "L3:shove", wardenReach: 0.7, ...suitPull(-250, 2250, 38) },
       // he lets go: the suitcase rolls into the tear and is gone
       { at: "L3:shove+0.5", suitX: -80, suitZ: 2580, suitTilt: 50, ease: "in" },
       { at: "L3:shove+0.52", suitX: 99999 },
@@ -481,7 +532,7 @@ export const STAGE: Record<string, Stage> = {
           id: "npc_a",
           look: "theo",
           seed: 8,
-          grip: { ...THEO_GRIP, until: "L3:shove" },
+          grip: { ...THEO_GRIP_PULL, until: "L3:shove" },
           keys: [
             { at: 0, x: -250, z: 2250, yaw: 38, pose: "pull", expr: "panicked", tilt: 12, motion: "idle" },
             { at: "L1:Theo", pose: "shock", expr: "panicked" },

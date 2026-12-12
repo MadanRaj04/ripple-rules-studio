@@ -28,7 +28,7 @@ const out = path.join(tmp, "s.mjs");
 await build({
   stdin: {
     contents: `export { EPISODES } from "./src/episodes/index"; export { resolveTiming, resolveAt, sampleNumber } from "./src/engine/timing";
-export { ROOMS } from "./src/stage3d/rooms"; export { sampleCam3 } from "./src/stage3d/SceneStage"; export { actorItem } from "./src/stage3d/actor3d";
+export { ROOMS } from "./src/stage3d/rooms"; export { sampleCam3, holdAt, gripAt } from "./src/stage3d/SceneStage"; export { actorItem, REACH_MISSES } from "./src/stage3d/actor3d";
 export { basis, orderItems, sortInternals } from "./src/stage3d/stage";`,
     resolveDir: root,
     loader: "ts",
@@ -68,9 +68,9 @@ const analyse = (si, t) => {
   const items = [
     ...built.items,
     ...actors.map((a) => {
-      const h = a.hold;
-      const hold = h && t >= (h.from !== undefined ? E.resolveAt(h.from, sc) : -Infinity) && t < (h.until !== undefined ? E.resolveAt(h.until, sc) : Infinity) ? { p: h.at, k: 1 } : undefined;
-      const it = E.actorItem({ ...a, hold, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: E.resolveAt(at, sc) })) }, t);
+      const hold = a.hold ? E.holdAt(a.hold, sc, t) : undefined;
+      const grip = a.grip ? E.gripAt(a.grip, sc, t) : undefined;
+      const it = E.actorItem({ ...a, hold, grip, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: E.resolveAt(at, sc) })) }, t);
       it.name = a.id;
       return it;
     }),
@@ -104,7 +104,15 @@ if (scan) {
     const sc = timing.scenes[si];
     let hits = 0;
     for (let t = 0; t < sc.seconds; t += step) {
+      E.REACH_MISSES.length = 0;
       const { broken, sorted } = analyse(si, t);
+      // a hand that can't reach what it holds hangs in the air beside it (lesson 143)
+      const miss = new Map();
+      for (const m of E.REACH_MISSES) if (!miss.has(m.id + m.kind) || miss.get(m.id + m.kind).short < m.short) miss.set(m.id + m.kind, m);
+      for (const m of miss.values()) {
+        hits++;
+        console.log(`${s.id}@${t.toFixed(2)}  ${m.id}'s hand can't reach its ${m.kind}: short by ${m.short.toFixed(0)} (move the actor closer, lean him in, or move the prop)`);
+      }
       if (!broken.length) continue;
       hits++;
       const [i, j] = broken[0];
@@ -113,7 +121,7 @@ if (scan) {
     total += hits;
     if (!hits) console.log(`${s.id}: clean`);
   });
-  console.log(total ? `\n${total} moment(s) with broken pairs: inspect them with  node scripts/sort-debug.mjs ${epId} <scene>@<t>` : "\nNo sort cycles.");
+  console.log(total ? `\n${total} problem(s): broken pairs (inspect with  node scripts/sort-debug.mjs ${epId} <scene>@<t>) or hands out of reach` : "\nNo sort cycles, every hand reaches.");
   process.exit(total ? 1 : 0);
 }
 

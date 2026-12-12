@@ -140,6 +140,12 @@ it is how the real world portrays it, this is a must rule". For every object, bo
 21b2. **Hands stay on what they hold in EVERY frame.** Check a held prop (a handle, a pole, a wall) at the start,
     middle and end of the move, especially while the actor leans or is dragged. If the hands float off it, the
     shot fails.
+21b2a. **…and within reach.** Pip's and an adult's arm reaches 110 from the shoulder (55 cm). Holding something
+    farther away leaves the hand hanging short of it. Step the actor closer, lean them in, or move the prop.
+    The preflight 3D scan now fails on any `hold` or `grip` out of reach (lesson 144).
+21b2b. **The action happens on its word.** "Your hand goes straight THROUGH the mug": the hand crosses the mug
+    during "through", not over the next seven seconds. Key the move to the word with `hold.keys` waypoints
+    (rest, move, rest), and show a reverse pass if the next line repeats it (lesson 143).
 21b3. **The subject the line names must be the clearest thing in frame.** A foreground head or shoulder that
     covers it fails, whatever the shot is called.
 21c. **People never share a spot.** Two walkers on the same pavement need lanes about a metre apart

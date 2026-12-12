@@ -216,7 +216,7 @@ export const apartment: Room = (o, t, u) => {
             );
           } });
       }
-      items.push(item([mx, 190, mz], ring, { bounds: [[mx - R - 12, 179, mz - R], [mx + R + 12, top + 1, mz + R]] }));
+      items.push(item([mx, 190, mz], ring, { bounds: [[mx - R - 12, 179, mz - R], [mx + R + 12, top + 1, mz + R]], bias: ghost > 0 ? 400 : 0 }));
     }
     const ky = num(o, "keysY", 180);
     if (ky > -2) {

@@ -91,6 +91,8 @@ Status:
       - Punch-ins land on the stressed words; speed lines on the runs; a shake when the tear rips.
       - The Ripple Report has two new beats: the protons fuse, and the wave splits.
       - `retention.mjs` now sees 3D and Rift keys.
+      - `hold.keys` (hand waypoints) and a reach check: the preflight 3D scan fails if a `hold` or `grip` is
+        beyond the arm (lessons 143–144).
 
 ## Done
 - **EP03 Ripple Report, end card, teaser (2026-12-05).** `reportSleep` in `World.tsx`: a column beside the report

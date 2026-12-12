@@ -605,6 +605,22 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     render's auto push-in keeps the shallow list, so finished episodes don't change. The real gaps left were
     in the Ripple Report. They now have their own animated beats: protons tunnel and fuse on "tunnel", and a
     wave splits at a wall on "leaks".
+143. **The hand didn't go through the mug on "through"** (user). The moving hold eased from "grab" to the end of
+    the next line (7.5 s), so on the word the hand had only reached the mug's near side. On top of that, Pip's
+    arm (110 long) couldn't reach past the mug from x -530, so it stopped short whatever the target said. Now:
+    - `hold.keys` gives waypoints (rest, move on the word, rest).
+    - Pip steps up to the worktop before "grab" and leans in on "through".
+    - The hand sweeps through the glassy mug on the word. The mug draws over the hand inside it (a depth
+      `bias` while it's ghosted). On "Through solid ceramic" the hand pulls back through.
+    Rule: an action the narration names happens ON its word, and the body must be able to reach it.
+144. **A reach check for 3D hands.** `actor3d` records every `hold` / `grip` target beyond the arm
+    (`REACH_MISSES`). The preflight 3D scan (`sort-debug.mjs --scan`) reports and fails on them, using the
+    renderer's own `holdAt` / `gripAt` (moving and keyed holds, grip windows). On its first run it found:
+    - the mug hold, while Pip's lean eased off;
+    - Pip's palm on the wall at head height (y 300), 22–56 out of reach: the hand hung in the air;
+    - Theo leaning back against the drag, 6–7 short of the handle. The case now rides 9 closer
+      (`suitPull`, `THEO_GRIP_PULL`).
+    All are fixed. The 2D motion audit never covered 3D actors.
 
 ## Voice, timing, mix
 

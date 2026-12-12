@@ -1,5 +1,5 @@
 import React from "react";
-import { resolveAt } from "../engine/timing";
+import { easeFn, resolveAt } from "../engine/timing";
 import { speechEnergy } from "../character/motion";
 import type { Cam3Key, SceneSpec, TimedScene } from "../engine/types";
 import { useUid } from "../world/uid";
@@ -20,6 +20,59 @@ import { recallOver, ReplayFrame, RecallPopsLayer } from "./recall";
 type Props = { spec: SceneSpec; timing: TimedScene; t: number; opts: RoomOpts; zoom: number };
 
 const FIELDS = ["x", "y", "z", "yaw", "pitch", "fov", "roll"] as const;
+
+/** where a hold's hand is at time t (and how far it has reached, k 0..1), or undefined when it isn't holding:
+ *  a fixed point, a moving one (`to`), or keyed waypoints (`keys`) */
+/** a two-hand grip at time t (with its keyed height), or undefined outside its from..until window */
+export const gripAt = (grip: NonNullable<NonNullable<NonNullable<SceneSpec["stage3d"]>["actors"]>[number]["grip"]>, timing: TimedScene, t: number): { f: number; w: number; y: number } | undefined => {
+  const a = { grip };
+  const g0 = a.grip.from !== undefined ? resolveAt(a.grip.from, timing) : -Infinity;
+  const g1 = a.grip.until !== undefined ? resolveAt(a.grip.until, timing) : Infinity;
+  if (t < g0 || t >= g1) return undefined;
+  const yk = a.grip.y;
+  let y = typeof yk === "number" ? yk : yk[0]?.v ?? 200;
+  if (typeof yk !== "number") {
+    const ks = yk.map((q) => ({ s: resolveAt(q.at, timing), v: q.v })).sort((p, q) => p.s - q.s);
+    for (let i = 0; i < ks.length; i++) {
+      if (t >= ks[i].s) y = ks[i].v;
+      if (i + 1 < ks.length && t >= ks[i].s && t < ks[i + 1].s) {
+        const u = (t - ks[i].s) / Math.max(0.01, ks[i + 1].s - ks[i].s);
+        y = ks[i].v + (ks[i + 1].v - ks[i].v) * u * u * (3 - 2 * u);
+      }
+    }
+  }
+  return { f: a.grip.f, w: a.grip.w, y };
+};
+
+export const holdAt = (hold: NonNullable<NonNullable<SceneSpec["stage3d"]>["actors"]>[number]["hold"], timing: TimedScene, t: number): { p: [number, number, number]; k: number } | undefined => {
+  const a = { hold: hold! };
+  const h0 = a.hold.from !== undefined ? resolveAt(a.hold.from, timing) : -Infinity;
+  const h1 = a.hold.until !== undefined ? resolveAt(a.hold.until, timing) : Infinity;
+  const k = Math.max(0, Math.min(1, Math.min((t - h0) / 0.25, (h1 - t) / 0.25)));
+  if (k <= 0) return undefined;
+  // keyed waypoints: rest, move on a word, rest (the hand pushing through a mug and back)
+  if (a.hold.keys?.length) {
+    const ks = a.hold.keys.map((q) => ({ t: resolveAt(q.at, timing), p: q.p, ease: q.ease }));
+    let p = ks[0].p;
+    for (let i = 1; i < ks.length; i++) {
+      if (t <= ks[i - 1].t) break;
+      if (t >= ks[i].t) { p = ks[i].p; continue; }
+      const e = easeFn(ks[i].ease)((t - ks[i - 1].t) / Math.max(0.01, ks[i].t - ks[i - 1].t));
+      const A = ks[i - 1].p;
+      const Bp = ks[i].p;
+      p = [A[0] + (Bp[0] - A[0]) * e, A[1] + (Bp[1] - A[1]) * e, A[2] + (Bp[2] - A[2]) * e];
+      break;
+    }
+    return { p, k };
+  }
+  // a moving hold: the hand travels from `at` to `to` between from and until (a hand pushing through)
+  const to = a.hold.to;
+  if (!to || !isFinite(h0) || !isFinite(h1)) return { p: a.hold.at, k };
+  const u = Math.max(0, Math.min(1, (t - h0) / Math.max(0.01, h1 - h0)));
+  const e = a.hold.linear ? u : u * u * (3 - 2 * u);
+  const p: [number, number, number] = [a.hold.at[0] + (to[0] - a.hold.at[0]) * e, a.hold.at[1] + (to[1] - a.hold.at[1]) * e, a.hold.at[2] + (to[2] - a.hold.at[2]) * e];
+  return { p, k };
+};
 
 export const sampleCam3 = (keys: Cam3Key[], timing: TimedScene, t: number, opts: RoomOpts = {}): { cam: Cam3; dof?: { focus: number; blur: number } } => {
   // a riding key's z is relative to a moving set value, read now (so the camera travels with the vehicle)
@@ -90,21 +143,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
         bedY: a.bedY,
         ground: a.ground,
         headOnly: a.headOnly,
-        hold: a.hold
-          ? (() => {
-              const h0 = a.hold.from !== undefined ? resolveAt(a.hold.from, timing) : -Infinity;
-              const h1 = a.hold.until !== undefined ? resolveAt(a.hold.until, timing) : Infinity;
-              const k = Math.max(0, Math.min(1, Math.min((t - h0) / 0.25, (h1 - t) / 0.25)));
-              if (k <= 0) return undefined;
-              // a moving hold: the hand travels from `at` to `to` between from and until (a hand pushing through)
-              const to = a.hold.to;
-              if (!to || !isFinite(h0) || !isFinite(h1)) return { p: a.hold.at, k };
-              const u = Math.max(0, Math.min(1, (t - h0) / Math.max(0.01, h1 - h0)));
-              const e = a.hold.linear ? u : u * u * (3 - 2 * u);
-              const p: [number, number, number] = [a.hold.at[0] + (to[0] - a.hold.at[0]) * e, a.hold.at[1] + (to[1] - a.hold.at[1]) * e, a.hold.at[2] + (to[2] - a.hold.at[2]) * e];
-              return { p, k };
-            })()
-          : undefined,
+        hold: a.hold ? holdAt(a.hold, timing, t) : undefined,
         phase: a.phase
           ? (() => {
               const p0 = a.phase.from !== undefined ? resolveAt(a.phase.from, timing) : -Infinity;
@@ -112,26 +151,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
               return t >= p0 && t < p1 ? { p: a.phase.p, n: a.phase.n } : undefined;
             })()
           : undefined,
-        grip: a.grip
-          ? (() => {
-              const g0 = a.grip.from !== undefined ? resolveAt(a.grip.from, timing) : -Infinity;
-              const g1 = a.grip.until !== undefined ? resolveAt(a.grip.until, timing) : Infinity;
-              if (t < g0 || t >= g1) return undefined;
-              const yk = a.grip.y;
-              let y = typeof yk === "number" ? yk : yk[0]?.v ?? 200;
-              if (typeof yk !== "number") {
-                const ks = yk.map((q) => ({ s: resolveAt(q.at, timing), v: q.v })).sort((p, q) => p.s - q.s);
-                for (let i = 0; i < ks.length; i++) {
-                  if (t >= ks[i].s) y = ks[i].v;
-                  if (i + 1 < ks.length && t >= ks[i].s && t < ks[i + 1].s) {
-                    const u = (t - ks[i].s) / Math.max(0.01, ks[i + 1].s - ks[i].s);
-                    y = ks[i].v + (ks[i + 1].v - ks[i].v) * u * u * (3 - 2 * u);
-                  }
-                }
-              }
-              return { f: a.grip.f, w: a.grip.w, y };
-            })()
-          : undefined,
+        grip: a.grip ? gripAt(a.grip, timing, t) : undefined,
         speaking: sp.mouth,
         headNod: sp.headNod,
         keys: resolvedKeys,
