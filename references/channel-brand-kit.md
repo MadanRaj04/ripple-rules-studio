@@ -119,7 +119,8 @@ changed a rule, the change is marked **Now:** with a pointer to the doc that rep
 - **Big ripples:** society, sports, nature, the economy.
 - **Twist:** a human moment or consequence nobody expected.
 - **Ripple Report:** a real science fact plus a comment question.
-- **End card:** a teaser for the next rule.
+- **End card:** a teaser for the next rule. From EP05 the duo end card (`DuoEndDiagram`) has Pip and Flint either
+  side of the seam and a SUBSCRIBE pill in a mint-to-gold gradient with plain ink letters (no outline, lesson 150).
 
 Target length: 6–8 minutes, with chapters in the description.
 

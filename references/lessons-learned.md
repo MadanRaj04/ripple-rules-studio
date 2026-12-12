@@ -668,6 +668,12 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     NOTHING (its box has zero width), so the seam was invisible. Use `gradientUnits="userSpaceOnUse"`.
     Only this scene was re-rendered and spliced in (HANDOFF, "Fixing one scene after the final render").
     Rule: a title board has one axis, words get measured gaps, and the caption band stays empty.
+150. **"SUBSCRIBE is not clearly visible"** (user, EP05 end card). The button was dark ink letters on a cream pill,
+    drawn with `Txt`. `Txt` always outlines its text in INK at 0.2 × the font size, which is right for light text on
+    a dark scene. On dark letters, that outline filled in the gaps inside and between them until the word merged into
+    one dark blob. Fix: the button is a mint-to-gold pill (Ripple to Rift) with plain `<text>` in ink, no stroke,
+    plus a soft gloss and a gentle pulse. Contrast is about 10:1. Only the end card was re-rendered and spliced in.
+    Rule: never use `Txt` for dark text. Dark letters on a light or coloured surface use a plain `<text>`, no stroke.
 
 ## Voice, timing, mix
 

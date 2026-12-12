@@ -5,7 +5,8 @@ limited), `remotion/out/Thumb-PassThroughWalls.png` (thumbnail, Still `Thumb-Pas
 `ThumbThrough`). Runtime 7:46. Loudness -16.3 LUFS, true peak -1.5 dBFS after the limiter.
 After the first render, the channel reveal was redesigned (lesson 149), then Flint in the reveal and the end card was
 changed to the new modular rig in hero poses (user's change, `FLINT_REVEAL_POSE` / `FLINT_END_POSE` in
-`overlays/Rift.tsx`). Both scenes were re-rendered and spliced into the raw render. **Upload `EP05-BirthOfTheRift-4K-final.mp4`**
+`overlays/Rift.tsx`). Both scenes were re-rendered and spliced into the raw render. The SUBSCRIBE button was then recoloured so it reads
+(lesson 150), and the end card was spliced in again. **Upload `EP05-BirthOfTheRift-4K-final.mp4`**
 (`-fixed-final` is the 1080p). Superseded, can be deleted: `EP05-BirthOfTheRift-4K.mp4` (the reveal-only fix),
 `*-v1.mp4`, `*-v2.mp4`. The raw render `EP05-BirthOfTheRift.mp4` still has the old reveal and end card.
 Chapter times are from `node scripts/frames.mjs birth-of-the-rift cold_open@0 ch1@0 ch2@0 the_crack@0 the_split@0

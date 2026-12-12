@@ -580,9 +580,21 @@ export const DuoEndDiagram: React.FC<DiagProps> = ({ lt, life, t, beats }) => {
           windX={90}
           uid={`duo-end-flint-${u}`}
         />
-        <g transform="translate(960 520)">
-          <rect x={-200} y={-50} width={400} height={100} rx={50} fill={c.cream} stroke={INK} strokeWidth={6} />
-          <Txt x={0} y={16} text="SUBSCRIBE" size={44} color={INK} ls={4} />
+        {/* SUBSCRIBE: a mint-to-gold pill (Ripple to Rift) with plain dark letters. Not Txt: its ink outline (0.2 × size)
+            filled in dark letters until they merged (user, lesson 150). */}
+        <defs>
+          <linearGradient id={`sb${u}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={c.mint} />
+            <stop offset="100%" stopColor={rift.solarGold} />
+          </linearGradient>
+        </defs>
+        <g transform={`translate(960 520) scale(${1 + 0.025 * Math.sin(t * 4)})`}>
+          <rect x={-210} y={-44} width={420} height={104} rx={52} fill={INK} opacity={0.45} />
+          <rect x={-210} y={-52} width={420} height={104} rx={52} fill={`url(#sb${u})`} stroke={INK} strokeWidth={6} />
+          <rect x={-186} y={-42} width={372} height={30} rx={15} fill={rift.pureWhite} opacity={0.22} />
+          <text x={3} y={17} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={48} fill={INK} letterSpacing={6}>
+            SUBSCRIBE
+          </text>
         </g>
         <g opacity={tagP}>
           <text x={700} y={250} textAnchor="end" fontFamily={fonts.display} fontWeight={700} fontSize={54} fill={c.mint}>CHANGE THE RULES.</text>

@@ -166,6 +166,7 @@ it is how the real world portrays it, this is a must rule". For every object, bo
     (EP05's reveal: the seam, the logo's split and the "&" all on x 960). Words next to each other get measured
     gaps (anchor end/start either side of the joint), never overlapping anchors. Labels and names stay above the
     caption band (y 880 on 1080). An old title fades out before the new one fades in, in the same place (lesson 149).
+    Dark letters (a button, a light card) are a plain `<text>`, never `Txt`: its ink outline fills them in (lesson 150).
 22. **A prop's surface faces the right way.** A `plane`'s front is `u × v`. For a wall facing +x use
     u = [0, 0, 1], v = [0, -1, 0]. Check it from the camera side.
 
