@@ -268,79 +268,171 @@ export const ReportTunnelDiagram: React.FC<DiagProps> = ({ lt, life, t, beats })
 };
 
 /* ------------------------------------------------------------ 4. THE CHANNEL REVEAL (Ripple Rules → Ripple & Rift)
- * Beats: crack (the round logo cracks along the seam), welcome (re-forms as RIPPLE & RIFT), pip, flint
+ * Beats: crack (the round logo cracks down the middle and the frame splits), welcome (it re-forms as RIPPLE & RIFT),
+ * pip, flint.
+ * Everything hangs on ONE vertical axis, x 960: the background seam, the logo's split, the "&" of the wordmark.
+ * (v1 had the background seam on a diagonal and the logo split on another line, "RIPPLE&RIFT" overlapping, and the
+ * name labels sitting in the captions: user, "doesn't look properly aligned and good".) The two halves of the logo
+ * are the same rings: smooth mint circles (the ripples) on the left, faceted gold rings (the rift) on the right,
+ * each 12-gon has a vertex on the seam so its facets meet the circle of the same size exactly there.
+ * Nothing but the captions goes below y 880 (two-line captions start about 905).
  */
 const flintPose = (x: number, y: number, facing: 1 | -1) => ({ ...FLINT_POSES.shoulder, visible: true, x, y, facing, expr: "smug" as const, trailBoost: 0 });
 export const ChannelRevealDiagram: React.FC<DiagProps> = ({ lt, life, t, beats }) => {
   const k = ctx(lt, t, beats);
   const u = useUid();
   const fade = clamp(Math.min(lt / 0.35, (life - lt) / 0.35));
-  const crackP = clamp((lt - k.B("crack")) / 0.5);
+  const crackT = k.B("crack");
+  const crackP = clamp((lt - crackT) / 0.45);
+  const splitP = out(clamp((lt - crackT - 0.1) / 0.6)); // the right half of the frame turns to the Rift
   const welP = out(k.p("welcome", 0.6));
-  const apart = crackP * (1 - welP) * 70;
-  const pipP = out(k.p("pip", 0.45));
-  const flP = out(k.p("flint", 0.45));
-  const sh = shake(lt, k.B("crack"), 18, 0.5);
-  const CX = 960;
-  const CY = 400;
-  const R = 190;
+  const apart = out(crackP) * (1 - welP) * 46;
+  const pipP = out(k.p("pip", 0.5));
+  const flP = out(k.p("flint", 0.5));
+  const sh = shake(lt, crackT, 16, 0.5);
+  const AX = 960; // the axis
+  const CY = 350;
+  const R = 172;
+  const WY = 668; // wordmark baseline
+  const RINGS = [0.32, 0.58, 0.84];
+  const breathe = (f: number) => 1 + 0.035 * Math.sin(t * 2.6 + f * 7);
+  const gon = (r: number) =>
+    Array.from({ length: 12 }, (_, i) => {
+      const a = -Math.PI / 2 + (i / 12) * Math.PI * 2; // a vertex straight up and straight down: on the seam
+      return `${AX + Math.cos(a) * r},${CY + Math.sin(a) * r}`;
+    }).join(" ");
+  // embers drifting up on the Rift side, ripple rings spreading on the Ripple side
+  const embers = Array.from({ length: 22 }, (_, i) => {
+    const sp = 40 + ((i * 37) % 50);
+    const x = 1010 + ((i * 263) % 880);
+    const y = 1080 - (((t * sp + i * 97) % 1180) - 50);
+    return { x: x + Math.sin(t * 1.3 + i) * 10, y, r: 2 + (i % 3), o: 0.25 + (i % 4) * 0.12 };
+  });
   return (
     <AbsoluteFill style={{ opacity: fade }}>
       <svg viewBox="0 0 1920 1080" width={1920} height={1080}>
-        <SplitBg u={u} seam={welP} />
         <defs>
+          <linearGradient id={`rv${u}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={rift.riftVoid} />
+            <stop offset="100%" stopColor={rift.riftVoidDeep} />
+          </linearGradient>
+          {/* userSpaceOnUse: a gradient in bounding-box units on a perfectly vertical line (zero width) draws nothing */}
+          <linearGradient id={`rs${u}`} gradientUnits="userSpaceOnUse" x1={0} y1={1080} x2={0} y2={0}>
+            <stop offset="0%" stopColor={c.mint} stopOpacity={0.2} />
+            <stop offset="45%" stopColor={c.mint} />
+            <stop offset="100%" stopColor={rift.solarGold} />
+          </linearGradient>
+          <radialGradient id={`gm${u}`} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0%" stopColor={c.mint} stopOpacity={0.28} />
+            <stop offset="100%" stopColor={c.mint} stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={`gv${u}`} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0%" stopColor={rift.arcaneViolet} stopOpacity={0.42} />
+            <stop offset="100%" stopColor={rift.arcaneViolet} stopOpacity={0} />
+          </radialGradient>
           <clipPath id={`lh${u}`}>
-            <polygon points={`0,0 ${CX + 80},0 ${CX - 80},1080 0,1080`} />
+            <rect x={0} y={0} width={AX} height={1080} />
           </clipPath>
           <clipPath id={`rh${u}`}>
-            <polygon points={`${CX + 80},0 1920,0 1920,1080 ${CX - 80},1080`} />
+            <rect x={AX} y={0} width={1920 - AX} height={1080} />
           </clipPath>
         </defs>
+        {/* the world: all Ripple until the crack, then the right half floods with the Rift's void */}
+        <rect width={1920} height={1080} fill={c.midnight} />
+        <g opacity={0.5}>
+          {[0, 1, 2, 3].map((i) => {
+            const ph = (t * 0.22 + i / 4) % 1;
+            return <circle key={i} cx={AX} cy={CY} r={R * 1.25 + ph * 900} fill="none" stroke={c.mint} strokeWidth={3} opacity={(1 - ph) * 0.35} />;
+          })}
+        </g>
+        {/* the Rift's void spreads out from the crack to the right edge */}
+        <rect x={AX} y={0} width={(1920 - AX) * splitP} height={1080} fill={`url(#rv${u})`} />
+        <g opacity={splitP}>
+          {embers.map((e, i) => (
+            <circle key={i} cx={e.x} cy={e.y} r={e.r} fill={i % 3 ? rift.solarGoldLight : rift.arcaneVioletGlow} opacity={e.o} />
+          ))}
+        </g>
+        {/* the seam: one vertical line, broken where the logo and the "&" sit on it */}
+        <g opacity={splitP}>
+          {[
+            [0, CY - R - 34],
+            [CY + R + 34, WY - 92],
+            [WY + 34, 1080],
+          ].map(([a, b], i) => (
+            <line key={i} x1={AX} y1={a} x2={AX} y2={b} stroke={`url(#rs${u})`} strokeWidth={6} strokeLinecap="round" />
+          ))}
+        </g>
         <g transform={`translate(${sh} 0)`}>
-          {/* left half: the Ripple Rules mark (mint ripples) */}
-          <g clipPath={`url(#lh${u})`} transform={`translate(${-apart} ${apart * 0.3})`}>
-            <circle cx={CX} cy={CY} r={R} fill={c.indigo800} stroke={c.mint} strokeWidth={10} />
-            {[0.35, 0.6, 0.85].map((f) => (
-              <circle key={f} cx={CX} cy={CY} r={R * f * (1 + 0.04 * Math.sin(t * 3 + f * 6))} fill="none" stroke={c.mint} strokeWidth={6} opacity={0.7} />
+          <circle cx={AX - 40} cy={CY} r={R * 2.1} fill={`url(#gm${u})`} />
+          <circle cx={AX + 40} cy={CY} r={R * 2.1} fill={`url(#gv${u})`} opacity={welP} />
+          {/* left half: the Ripple mark, smooth mint ripples */}
+          <g clipPath={`url(#lh${u})`} transform={`translate(${-apart} 0)`}>
+            <circle cx={AX} cy={CY} r={R} fill={c.indigo800} stroke={c.mint} strokeWidth={11} />
+            {RINGS.map((f) => (
+              <circle key={f} cx={AX} cy={CY} r={R * f * breathe(f)} fill="none" stroke={c.mint} strokeWidth={6} opacity={0.75} />
             ))}
           </g>
-          {/* right half: the Rift (gold and violet facets) once it re-forms; until then the same mint */}
-          <g clipPath={`url(#rh${u})`} transform={`translate(${apart} ${-apart * 0.3})`}>
-            <circle cx={CX} cy={CY} r={R} fill={welP > 0 ? rift.riftVoid : c.indigo800} stroke={welP > 0 ? rift.solarGold : c.mint} strokeWidth={10} />
-            {welP > 0
-              ? [0.4, 0.7].map((f) => (
-                  <polygon
-                    key={f}
-                    points={Array.from({ length: 8 }, (_, i) => {
-                      const a = (i / 8) * Math.PI * 2 + t * 0.4 * (f > 0.5 ? 1 : -1);
-                      const rr = R * f * (i % 2 ? 0.86 : 1.06);
-                      return `${CX + Math.cos(a) * rr},${CY + Math.sin(a) * rr}`;
-                    }).join(" ")}
-                    fill="none"
-                    stroke={f > 0.5 ? rift.solarGoldLight : rift.arcaneVioletLight}
-                    strokeWidth={6}
-                    opacity={welP}
-                  />
-                ))
-              : [0.35, 0.6, 0.85].map((f) => <circle key={f} cx={CX} cy={CY} r={R * f} fill="none" stroke={c.mint} strokeWidth={6} opacity={0.7} />)}
+          {/* right half: mint like the left until it re-forms as the Rift mark, faceted gold and violet rings */}
+          <g clipPath={`url(#rh${u})`} transform={`translate(${apart} 0)`}>
+            <circle cx={AX} cy={CY} r={R} fill={c.indigo800} stroke={c.mint} strokeWidth={11} opacity={1 - welP} />
+            {RINGS.map((f) => (
+              <circle key={f} cx={AX} cy={CY} r={R * f * breathe(f)} fill="none" stroke={c.mint} strokeWidth={6} opacity={0.75 * (1 - welP)} />
+            ))}
+            <g opacity={welP}>
+              <circle cx={AX} cy={CY} r={R} fill={rift.riftVoidDeep} stroke={rift.solarGold} strokeWidth={11} />
+              {RINGS.map((f, i) => (
+                <polygon key={f} points={gon(R * f)} fill="none" stroke={i === 0 ? rift.arcaneVioletLight : i === 1 ? rift.solarGoldLight : rift.solarGold} strokeWidth={6} strokeLinejoin="round" opacity={0.9} />
+              ))}
+            </g>
           </g>
-          {crackP > 0 && welP < 1 ? <polyline points={`${CX + 40},${CY - R - 20} ${CX + 10},${CY - 60} ${CX + 30},${CY} ${CX - 5},${CY + 70} ${CX - 30},${CY + R + 20}`} fill="none" stroke={rift.pureWhite} strokeWidth={6} opacity={(1 - welP) * crackP} /> : null}
-          <g opacity={1 - welP}>
-            <Txt x={CX} y={CY + R + 90} text="RIPPLE RULES" size={64} color={c.cream} />
+          {/* the crack itself: a white zig-zag down the axis, gone once the halves re-form */}
+          {crackP > 0 && welP < 1 ? (
+            <polyline
+              points={`${AX + 14},${CY - R - 26} ${AX - 10},${CY - 70} ${AX + 12},${CY - 8} ${AX - 12},${CY + 66} ${AX + 6},${CY + R + 26}`}
+              fill="none"
+              stroke={rift.pureWhite}
+              strokeWidth={6}
+              strokeLinejoin="round"
+              opacity={(1 - welP) * crackP}
+            />
+          ) : null}
+          {/* the old name goes first, on the same line, then the new one comes in: never both at once */}
+          <g opacity={1 - clamp(welP / 0.3)}>
+            <text x={AX} y={WY} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={80} fill={c.cream} letterSpacing={6}>
+              RIPPLE RULES
+            </text>
           </g>
-          <g opacity={welP}>
-            <text x={CX - 20} y={CY + R + 100} textAnchor="end" fontFamily={fonts.display} fontWeight={700} fontSize={76} fill={c.mint} letterSpacing={6}>RIPPLE</text>
-            <text x={CX} y={CY + R + 100} textAnchor="middle" fontFamily={riftFonts.mythic} fontWeight={900} fontSize={70} fill={c.cream}>&amp;</text>
-            <text x={CX + 20} y={CY + R + 100} textAnchor="start" fontFamily={riftFonts.mythic} fontWeight={900} fontSize={76} fill={rift.solarGoldLight} letterSpacing={6}>RIFT</text>
+          {/* the wordmark, centred on its "&", which sits on the axis */}
+          <g opacity={clamp((welP - 0.42) / 0.58)} transform={`translate(0 ${(1 - welP) * 18})`}>
+            <text x={AX - 52} y={WY} textAnchor="end" fontFamily={fonts.display} fontWeight={700} fontSize={96} fill={c.mint} letterSpacing={8}>
+              RIPPLE
+            </text>
+            <text x={AX} y={WY - 4} textAnchor="middle" fontFamily={riftFonts.mythic} fontWeight={900} fontSize={78} fill={c.cream}>
+              &amp;
+            </text>
+            <text x={AX + 52} y={WY} textAnchor="start" fontFamily={riftFonts.mythic} fontWeight={900} fontSize={96} fill={rift.solarGoldLight} letterSpacing={8}>
+              RIFT
+            </text>
+            <text x={AX - 56} y={WY + 52} textAnchor="end" fontFamily={fonts.display} fontWeight={700} fontSize={26} fill={c.cream} opacity={0.75} letterSpacing={6}>
+              SCIENCE WHAT-IFS
+            </text>
+            <text x={AX + 56} y={WY + 52} textAnchor="start" fontFamily={riftFonts.mythic} fontWeight={700} fontSize={26} fill={c.cream} opacity={0.75} letterSpacing={6}>
+              FANTASY QUESTS
+            </text>
           </g>
         </g>
-        <g opacity={pipP}>
-          <Fig x={330} y={930} s={0.95} pose="wave" expr="happy" look="pip" t={t} />
-          <Txt x={330} y={1000} text="PIP BENDS THE RULES" size={30} color={c.mint} />
+        {/* the two of them, either side of the axis, well above the captions */}
+        <g opacity={pipP} transform={`translate(${(1 - pipP) * -50} 0)`}>
+          <Fig x={330} y={800} s={1.12} pose="wave" expr="happy" look="pip" t={t} />
+          <text x={330} y={862} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={40} fill={c.mint} letterSpacing={4}>
+            PIP
+          </text>
         </g>
-        <g opacity={flP}>
-          <FlintRig state={flintPose(1600, 930, -1)} scale={1.0} t={t} />
-          <text x={1600} y={1000} textAnchor="middle" fontFamily={riftFonts.mythic} fontWeight={900} fontSize={30} fill={rift.solarGoldLight} letterSpacing={3}>FLINT FIGHTS THE REALMS</text>
+        <g opacity={flP} transform={`translate(${(1 - flP) * 50} 0)`}>
+          <FlintRig state={flintPose(1590, 800, -1)} scale={1.0} t={t} />
+          <text x={1590} y={862} textAnchor="middle" fontFamily={riftFonts.mythic} fontWeight={900} fontSize={40} fill={rift.solarGoldLight} letterSpacing={4}>
+            FLINT
+          </text>
         </g>
       </svg>
     </AbsoluteFill>

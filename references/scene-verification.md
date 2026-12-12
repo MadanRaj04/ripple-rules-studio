@@ -162,6 +162,10 @@ it is how the real world portrays it, this is a must rule". For every object, bo
 21b. **Nothing in the lens's path.** Trees and lampposts on a pavement stand in front of the camera more
     often than not. Check the line from the lens to the action, and move the camera or the tree. Trunks are
     tapered cylinders (r 20 → 12), never 12px lines.
+21e. **A title board has one axis.** A logo, a split background and a wordmark that belong together share one line
+    (EP05's reveal: the seam, the logo's split and the "&" all on x 960). Words next to each other get measured
+    gaps (anchor end/start either side of the joint), never overlapping anchors. Labels and names stay above the
+    caption band (y 880 on 1080). An old title fades out before the new one fades in, in the same place (lesson 149).
 22. **A prop's surface faces the right way.** A `plane`'s front is `u × v`. For a wall facing +x use
     u = [0, 0, 1], v = [0, -1, 0]. Check it from the camera side.
 

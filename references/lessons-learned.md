@@ -648,6 +648,26 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     in the working tree for days; I kept it out of commits as a "user edit" but never asked about it. The owner
     had it removed. Rule: a `translate` style that Studio wrote into a scene wrapper is a stray nudge. Ask about
     it the first time you see it, and check `git diff remotion/src/engine` before every render.
+149. **The channel reveal "doesn't look properly aligned and good"** (user, after the EP05 render). The board
+    had three axes:
+    - the background seam on one diagonal (1160,0 → 760,1080);
+    - the logo split along another (±80 around x 960);
+    - the wordmark on x 960.
+    "RIPPLE" ended 20 px left of centre, "&" was centred, and "RIFT" started 20 px right of it, so the ~50 px
+    ampersand sat on top of both words. The Rift half was two irregular, rotating octagons, and the Pip and Flint
+    labels sat at y 1000, inside the captions.
+    The fix (`ChannelRevealDiagram`):
+    - ONE vertical axis carries the seam, the logo split and the "&". The wordmark is centred on its "&", with a
+      52 px gap to each word.
+    - The halves are the same rings: smooth mint circles and faceted gold 12-gons. Each 12-gon has a vertex on
+      the seam, so its facets meet the circle exactly there.
+    - The void spreads out from the crack.
+    - The old name fades out before the new one fades in, on the same line.
+    - Nothing but the captions goes below y 880.
+    Also: an SVG gradient in default (bounding-box) units on a perfectly vertical or horizontal line draws
+    NOTHING (its box has zero width), so the seam was invisible. Use `gradientUnits="userSpaceOnUse"`.
+    Only this scene was re-rendered and spliced in (HANDOFF, "Fixing one scene after the final render").
+    Rule: a title board has one axis, words get measured gaps, and the caption band stays empty.
 
 ## Voice, timing, mix
 

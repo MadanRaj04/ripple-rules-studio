@@ -398,6 +398,16 @@ Status:
    - **4K upload copy** (YouTube gives 4K uploads a better codec and bitrate, which also cleans up the 1080p
      stream): `ffmpeg -i out/X.mp4 -vf scale=3840:2160:flags=lanczos -c:v h264_nvenc -preset p7 -tune hq -rc vbr -cq 18 -b:v 0 -maxrate 80M -bufsize 160M -profile:v high -pix_fmt yuv420p -c:a copy -movflags +faststart out/X-4K.mp4`
      (~24 Mbps, 1.8 GB for 10 min). A native `--scale=2` render would be a little crisper but several times slower.
+   - **Fixing one scene after the final render** (EP05's channel reveal, 2026-12-12: 27 s instead of a 15 min
+     re-render). It works when the scene starts and ends on a cut (`enter: "cut"` on it and on the next scene) and the
+     fix is visual only (same lines, same sfx).
+     1. Find the frames: `node scripts/frames.mjs <ep> <scene>@0 <next>@0` gives A and B.
+     2. Render only those: `npx remotion render <Comp> out/X-scene.mp4 --frames=A-(B-1)`, then check that
+        `ffprobe -count_frames` says B-A.
+     3. Splice it into the master's video, keep the limited audio from `X-fixed.mp4`, and encode the 1080p and
+        the 4K in one pass:
+     `ffmpeg -i out/X.mp4 -i out/X-scene.mp4 -i out/X-fixed.mp4 -filter_complex "[0:v]split=2[m1][m2];[m1]trim=end_frame=A,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[m2]trim=start_frame=B,setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=1:a=0,format=yuv420p,split=2[v1][v2];[v2]scale=3840:2160:flags=lanczos[v4]" -map "[v1]" -map 2:a -c:v libx264 -preset slow -crf 16 -c:a copy -movflags +faststart out/X-v2-fixed.mp4 -map "[v4]" -map 2:a -c:v h264_nvenc -preset p7 -tune hq -rc vbr -cq 18 -b:v 0 -maxrate 80M -bufsize 160M -profile:v high -pix_fmt yuv420p -c:a copy -movflags +faststart out/X-v2-4K.mp4`
+     Check the frame count, and look at frames A-1, A, B-1 and B.
 4. Thumbnail: `npx remotion still Thumb-GravityOff24h out/Thumb-GravityOff24h.png`.
 5. Done: `voice.mjs` writes per-word timings into the manifest (`words`) via `scripts/align-words.py`,
    and both word anchors and the caption highlight use them. Needs VoiceStudio's venv python (or
