@@ -467,7 +467,9 @@ export const STAGE: Record<string, Stage> = {
       cam: [
         aim(0, [300, 380, 300], [0, 620, 2600], { fov: 52 }),
         aim("L0.end", [280, 380, 500], [0, 620, 2600], { fov: 50 }),
-        aim("L1-0.05", [550, 320, 1400], [-250, 330, 2350], { fov: 52, cut: true }),
+        // from Theo's front-right, in front of the tear: his face, the case, the claw. His plain right side is where Pip
+        // stands, and Pip's head filled the old shot
+        aim("L1-0.05", [520, 330, 1800], [-240, 330, 2280], { fov: 56, cut: true }),
         aim("L2-0.05", [380, 290, 2000], [300, 230, 1500], { fov: 40, cut: true }),
         aim("L3-0.05", [900, 390, 850], [-100, 280, 2200], { fov: 54, cut: true }),
         aim("L3:tear", [880, 380, 950], [-220, 170, 2250], { fov: 52 }),

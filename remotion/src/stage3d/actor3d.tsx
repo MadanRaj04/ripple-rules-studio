@@ -238,6 +238,22 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
       pts.elB = lerp3(pts.elB, rb.elbow, restK);
       pts.haB = lerp3(pts.haB, rb.hand, restK);
     }
+    // lying back: the whole skeleton turns about the hip on the body's left-right axis (up tips to -forward)
+    if (tilt) {
+      const th = (tilt * Math.PI) / 180;
+      const k: V3 = mul(r, -1);
+      const c = Math.cos(th);
+      const sn = Math.sin(th);
+      const piv = pts.hip;
+      for (const key of Object.keys(pts) as (keyof typeof pts)[]) {
+        const v = sub(pts[key], piv);
+        const kv = cross(k, v);
+        const kd = dot(k, v) * (1 - c);
+        pts[key] = add(piv, add(add(mul(v, c), mul(kv, sn)), mul(k, kd)));
+      }
+    }
+    // hands on props are solved AFTER the tilt, from the tilted shoulders to the WORLD point, so a leaning body keeps
+    // its grip (lesson 133: Theo leaning back against the pull had his hands rotated up off the suitcase handle)
     // holding a bar: each hand on it, elbows bent down and out
     if (a.grip) {
       const c: V3 = [x + f[0] * a.grip.f * s, g0 + a.grip.y * s, z + f[2] * a.grip.f * s];
@@ -254,20 +270,6 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
       const q = ik2(side > 0 ? pts.shF : pts.shB, T, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
       if (side > 0) { pts.elF = lerp3(pts.elF, q.elbow, a.hold.k); pts.haF = lerp3(pts.haF, q.hand, a.hold.k); }
       else { pts.elB = lerp3(pts.elB, q.elbow, a.hold.k); pts.haB = lerp3(pts.haB, q.hand, a.hold.k); }
-    }
-    // lying back: the whole skeleton turns about the hip on the body's left-right axis (up tips to -forward)
-    if (tilt) {
-      const th = (tilt * Math.PI) / 180;
-      const k: V3 = mul(r, -1);
-      const c = Math.cos(th);
-      const sn = Math.sin(th);
-      const piv = pts.hip;
-      for (const key of Object.keys(pts) as (keyof typeof pts)[]) {
-        const v = sub(pts[key], piv);
-        const kv = cross(k, v);
-        const kd = dot(k, v) * (1 - c);
-        pts[key] = add(piv, add(add(mul(v, c), mul(kv, sn)), mul(k, kd)));
-      }
     }
     return pts;
   };

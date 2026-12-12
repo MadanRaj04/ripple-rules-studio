@@ -137,6 +137,11 @@ it is how the real world portrays it, this is a must rule". For every object, bo
 21a. **Ground-level surfaces hide what's below them.** A platform deck or a kerb is an ITEM (it sorts), not
     `under`. As underlay it can't hide a train's underframe and wheels, so the train seems to stand on the
     platform.
+21b2. **Hands stay on what they hold in EVERY frame.** Check a held prop (a handle, a pole, a wall) at the start,
+    middle and end of the move, especially while the actor leans or is dragged. If the hands float off it, the
+    shot fails.
+21b3. **The subject the line names must be the clearest thing in frame.** A foreground head or shoulder that
+    covers it fails, whatever the shot is called.
 21c. **People never share a spot.** Two walkers on the same pavement need lanes about a metre apart
     (200 units = 1 m), or they walk through each other where their paths meet. Check where every pair is at the
     scene's END as well as at the start. A runner goes down a clear lane (between lampposts and trees, up the

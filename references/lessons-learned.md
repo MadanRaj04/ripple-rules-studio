@@ -574,6 +574,15 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     started beside a canopy column and right next to the lens. Pip landed half out of frame under the
     captions. Lesson: run the whole-episode sheet (`<scene>@0.2`, `@L<n>+0.9`, `@end-0.1`) after every
     round of fixes. It finds what one-scene checks miss.
+138. **A leaning body lost its grip** (user). Theo leans back while his suitcase drags him toward the tear, and
+    his hands floated above the handle. `actor3d` solved `grip` / `hold` first and THEN tilted the whole
+    skeleton about the hip, hands included. Hands on props are now solved after the tilt, from the tilted
+    shoulders to the world point, so any tilted actor keeps hold of a handle, a pole or a wall.
+139. **The final pass missed a head in the lens.** At "It reaches for … Theo." the camera sat right behind
+    Pip, and his head filled the frame. The whole-episode sheet showed it, but I read it as an
+    over-the-shoulder shot. Rule: if a foreground head covers the subject the line names, the shot fails.
+    The camera is now on Theo's front-right. Also: never put a camera behind the tear's plane
+    (z > crackZ), or the tear sits between the lens and everyone in front of it.
 
 ## Voice, timing, mix
 
