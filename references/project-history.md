@@ -186,6 +186,9 @@ not an episode.
   modular Flint on the reveal and end card, and a readable SUBSCRIBE button (lesson 150), each scene re-rendered alone
   and spliced in (`out/EP05-BirthOfTheRift-4K-final.mp4`). Then the first Short, `Short-EP05-Walls` (38 s, 1080x1920):
   a new `ShortCut` composition that re-frames the episode's scenes and reuses its voice takes (`src/shorts`).
+- **2026-12-15, EP06 script v1 (draft for approval):** "Your Age Runs Backwards", option C of EP05's vote. Every midnight you
+  lose a year; the years go to Theo; a real mouse experiment gives the way out. 137 lines, ~9:35 estimated. Story, ledger
+  and sources in `stories/ep06-age-in-reverse/`.
 
 ## 6. Next (agreed with the user)
 

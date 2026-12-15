@@ -69,9 +69,9 @@ Jumps in the clock are how the story moves forward. Second line = the stat that 
 ## Idea bank (from the starter kit)
 
 1. Gravity switched off for 24 hours ✅ (EP01 pilot)
-2. Nobody ever needed sleep
-3. You remembered everything perfectly
-4. Your age ran backwards
+2. Nobody ever needed sleep ✅ (EP03)
+3. You remembered everything perfectly ✅ (EP04)
+4. Your age ran backwards (EP06, script draft in `stories/ep06-age-in-reverse/`)
 5. The Moon disappeared tonight
 6. Everyone could hear your thoughts for one hour
 7. Money disappeared for a week

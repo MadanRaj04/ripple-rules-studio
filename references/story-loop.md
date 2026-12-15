@@ -77,7 +77,10 @@ review). For long form:
 5. **No deus ex machina.** The crisis resolves through the rule's own logic, planted earlier. No message from
    nowhere. EP03 v3: everyone's clock started at the same second (planted in the cold open), so every brain
    reaches its limit at the same second, and scientists who have been measuring it can say when.
-6. **Keep a continuity ledger.** Track the world's state day by day (power, phones, transport, who knows
+   A real experiment makes the best rule logic: EP06's way out (separate the two, and the one who aged recovers) is what
+   happened to the mice, planted earlier as a strange Sunday nobody explains.
+6. **Keep a continuity ledger.** If the rule has arithmetic, compute the ledger with a few lines of code from the rule
+   and check every number in the script against it (EP06: one day off would break the sum of sixty). Track the world's state day by day (power, phones, transport, who knows
    what) in the story README. Give every disruption a stated scope ("each district goes dark for one hour a
    night") so later scenes don't contradict it.
    - **Clock and geography check, inside scenes too.** Every travel time, schedule and deadline must add up
@@ -136,6 +139,7 @@ Do not end with a summary. Chain three moves:
    - **a cost paid:** you win, but you lose something planted earlier.
 
    Never reuse the previous episode's twist type back to back. Check the last episode's README before writing.
+   Used so far: EP03 mutual loyalty, EP04 ironic reversal, EP05 sacrifice and reframe, EP06 (draft) a cost paid.
 3. **A quiet payoff** that resolves Loop 0 and reframes the premise ("the superpower was *sleep*").
 
 Then go straight into the Ripple Report (a true fact and a 3-option vote) and the next-episode tease.
