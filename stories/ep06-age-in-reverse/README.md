@@ -134,7 +134,9 @@ Checked on 2026-12-15 unless marked.
   says "seem to", and the fact card says "in young mice".
 - **First patient, June 2026.** Life Biosciences dosed the first participant in its Phase 1 trial of ER-100 for optic nerve
   damage: [press release](https://www.biospace.com/press-releases/life-biosciences-announces-first-patient-dosed-in-phase-1-trial-of-er-100-for-optic-neuropathies).
-  It is a safety trial. Check for news again before the upload.
+  It is a safety trial. **First results (27 October 2026, checked 2026-12-17):** three glaucoma patients on the low dose, 56 days: no serious
+  side effects, and 2 of the 3 did better on a visual field test ([release](https://www.lifespan.io/news/life-biosciences-announces-first-in-human-phase-1-trial-data/)).
+  Open label, three people, so it shows nothing about whether it works. The script's "early safety test" still holds.
 - **Theo's ageing.** Average first grey hair is mid-thirties to mid-forties depending on ancestry
   ([review](https://pubmed.ncbi.nlm.nih.gov/33584967/)); near vision goes in the early to mid forties
   ([NEI](https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/presbyopia)).

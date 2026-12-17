@@ -197,7 +197,10 @@ not an episode.
   photos; phones, the receiver, pens and pencils are held properly (`stage3d/hold3d.tsx`), with the channel's round hands; Pip's laptop is the
   shared model with a real inbox. New: `asset-library.md`, checks run per scene, the scan sees exactly what is drawn. Lessons 166-176.
 - **2026-12-17, EP06 street closed (user note):** the sunny street ends in T-junctions with houses across them instead of open sky; two walkers
-  no longer spin round at a cut. Lessons 177-179. Still not rendered.
+  no longer spin round at a cut. Lessons 177-179.
+- **2026-12-17, EP06 rendered and finished on the user's word:** 9:42, HD and 4K. Four slips at cuts were found in the finished video and patched (nine
+  ranges, 85 s). New: `cut-sheet.mjs`, `finish.mjs`, three checks in `stage-audit`, the `band` layout for Shorts. The first EP06 Short is finished;
+  two more are drafts. Lessons 180-183.
 
 ## 6. Next (agreed with the user)
 

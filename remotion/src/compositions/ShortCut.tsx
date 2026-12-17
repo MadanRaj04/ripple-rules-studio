@@ -42,7 +42,7 @@ export const calculateShortMetadata: CalculateMetadataFunction<ShortProps> = asy
 };
 
 /* ------------------------------------------------------------------ the re-framed picture */
-const ShotView: React.FC<{ p: PShot; ep: EpisodeSpec; timing: EpisodeTiming; endCard?: ShortSpec["endCard"]; endStart?: number }> = ({ p, ep, timing, endCard, endStart }) => {
+const ShotView: React.FC<{ p: PShot; ep: EpisodeSpec; timing: EpisodeTiming; endCard?: ShortSpec["endCard"]; endStart?: number; band?: number }> = ({ p, ep, timing, endCard, endStart, band }) => {
   const frame = useCurrentFrame();
   const lt = frame / FPS;
   const keys = (p.s.frame ?? [{ t: 0, cx: 960 }])
@@ -74,17 +74,20 @@ const ShotView: React.FC<{ p: PShot; ep: EpisodeSpec; timing: EpisodeTiming; end
     const d = lt - localAt(g, p.vo, p.start);
     return d >= 0 && d < 0.22 ? acc + (random(`gj${p.s.id}${frame}`) - 0.5) * 40 : acc;
   }, 0);
+  const top = p.s.paneTop ?? band ?? 0;
   const H = 1080 / z;
-  const Wd = (H * 9) / 16;
+  const Wd = (H * 1080) / (1920 - top);
   cx = clamp(cx, Wd / 2, 1920 - Wd / 2);
   cy = clamp(cy, H / 2, 1080 - H / 2);
-  const S = 1920 / H;
+  const S = (1920 - top) / H;
   const tt = timing.scenes[p.sceneIdx];
   const off = Math.round(p.footage * FPS);
   const maxF = (tt.frames ?? Math.ceil(tt.seconds * FPS)) - 1;
-  const inner = <Scene spec={ep.scenes[p.sceneIdx]} timing={tt} captions={false} preview />;
+  const src = ep.scenes[p.sceneIdx];
+  const spec = useMemo(() => (p.s.board ? { ...src, overlays: [] } : src), [src, p.s.board]);
+  const inner = <Scene spec={spec} timing={tt} captions={false} preview />;
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: c.ink }}>
+    <AbsoluteFill style={{ overflow: "hidden", background: c.ink, ...(top ? { top, height: 1920 - top } : {}) }}>
       <div
         style={{
           position: "absolute",
@@ -105,6 +108,28 @@ const ShotView: React.FC<{ p: PShot; ep: EpisodeSpec; timing: EpisodeTiming; end
         )}
       </div>
     </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ an explanation board, full width */
+const BOARD_W = 960;
+const BoardCard: React.FC<{ p: PShot; ep: EpisodeSpec; timing: EpisodeTiming }> = ({ p, ep, timing }) => {
+  const frame = useCurrentFrame();
+  const src = ep.scenes[p.board!.sceneIdx];
+  const tt = timing.scenes[p.board!.sceneIdx];
+  // only the board: no stage, no people behind it
+  const spec = useMemo(() => ({ ...src, stage3d: undefined, hooks: [], overlays: (src.overlays ?? []).filter((o) => o.type === "diagram") }) as EpisodeSpec["scenes"][number], [src]);
+  const [x, y, w, h] = p.s.board!.rect;
+  const k = BOARD_W / w;
+  const off = Math.round(p.board!.footage * FPS);
+  const maxF = (tt.frames ?? Math.ceil(tt.seconds * FPS)) - 1;
+  const inner = <Scene spec={spec} timing={tt} captions={false} preview />;
+  return (
+    <div style={{ position: "absolute", left: (1080 - BOARD_W) / 2, top: p.s.board!.y ?? 200, width: BOARD_W, height: h * k, overflow: "hidden", borderRadius: 26 * k, boxShadow: "0 18px 40px rgba(8,6,20,0.55)" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transformOrigin: "0 0", transform: `scale(${k}) translate(${-x}px, ${-y}px)` }}>
+        {off + frame > maxF ? <Freeze frame={maxF}>{inner}</Freeze> : <Sequence from={-off} layout="absolute-fill">{inner}</Sequence>}
+      </div>
+    </div>
   );
 };
 
@@ -171,12 +196,12 @@ const Captions: React.FC<{ chunks: Chunk[]; t: number }> = ({ chunks, t }) => {
   );
 };
 
-const Title: React.FC<{ lines: [string, string]; o: number }> = ({ lines, o }) => (
+const Title: React.FC<{ lines: [string, string]; o: number; band?: boolean }> = ({ lines, o, band }) => (
   <AbsoluteFill style={{ opacity: o, pointerEvents: "none" }}>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 560, background: "linear-gradient(rgba(18,15,36,0.72), rgba(18,15,36,0))" }} />
+    {band ? null : <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 560, background: "linear-gradient(rgba(18,15,36,0.72), rgba(18,15,36,0))" }} />}
     <div style={{ position: "absolute", left: 60, right: 60, top: 196, textAlign: "center", fontFamily: fonts.display, fontWeight: 700, lineHeight: 1.08 }}>
-      <div style={{ ...STROKE, WebkitTextStroke: `12px ${c.ink}`, fontSize: 62, color: c.cream, letterSpacing: 1 }}>{lines[0]}</div>
-      <div style={{ ...STROKE, WebkitTextStroke: `12px ${c.ink}`, fontSize: 80, color: c.mint, letterSpacing: 1 }}>{lines[1]}</div>
+      <div style={{ ...STROKE, WebkitTextStroke: `12px ${c.ink}`, fontSize: band ? 70 : 62, color: c.cream, letterSpacing: 1 }}>{lines[0]}</div>
+      <div style={{ ...STROKE, WebkitTextStroke: `12px ${c.ink}`, fontSize: band ? 94 : 80, color: c.mint, letterSpacing: 1 }}>{lines[1]}</div>
     </div>
   </AbsoluteFill>
 );
@@ -213,6 +238,20 @@ const Tag: React.FC<{ text: string; lt: number }> = ({ text, lt }) => {
     <div style={{ position: "absolute", left: 0, right: 0, top: 418, display: "flex", justifyContent: "center", opacity: p, translate: `${(1 - p) * -60}px 0px` }}>
       <div style={{ background: "rgba(18,15,36,0.86)", borderLeft: `10px solid ${c.mint}`, borderRadius: 14, padding: "10px 26px", fontFamily: fonts.display, fontWeight: 700, fontSize: 36, letterSpacing: 3, color: c.cream }}>
         {text}
+      </div>
+    </div>
+  );
+};
+
+/** the running label: pops on every change */
+const Count: React.FC<{ keys: { t: number; text: string }[]; lt: number; top: number }> = ({ keys, lt, top }) => {
+  const k = keys.reduce<{ t: number; text: string } | null>((acc, q) => (lt >= q.t - 1e-3 ? q : acc), null);
+  if (!k) return null;
+  const pop = clamp((lt - k.t) / 0.2);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center" }}>
+      <div style={{ scale: String(1 + 0.22 * (1 - Easing.out(Easing.cubic)(pop))), background: "rgba(18,15,36,0.88)", border: `7px solid ${c.mint}`, borderRadius: 60, padding: "6px 46px 10px", fontFamily: fonts.display, fontWeight: 700, fontSize: 84, lineHeight: 1.15, letterSpacing: 3, color: c.cream }}>
+        {k.text}
       </div>
     </div>
   );
@@ -266,6 +305,30 @@ const EndCard: React.FC<{ lt: number; card: NonNullable<ShortSpec["endCard"]>; t
   );
 };
 
+/** the end card in Pip's world: cream and mint, the channel's own letters, no violet */
+const EndCardRipple: React.FC<{ lt: number; card: NonNullable<ShortSpec["endCard"]>; t: number }> = ({ lt, card, t }) => {
+  if (lt < 0) return null;
+  const dim = clamp(lt / 0.35);
+  const p1 = outBack(clamp((lt - 0.1) / 0.3));
+  const p2 = outBack(clamp((lt - 0.55) / 0.3));
+  const fit = (s: string, max: number) => Math.min(max, Math.floor(1500 / Math.max(1, s.length)));
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: `linear-gradient(rgba(18,15,36,${0.82 * dim}) 0%, rgba(18,15,36,${0.72 * dim}) 42%, rgba(18,15,36,${0.3 * dim}) 62%, rgba(18,15,36,${0.72 * dim}) 100%)` }} />
+      <div style={{ position: "absolute", left: 50, right: 50, top: 330, textAlign: "center", fontFamily: fonts.display, fontWeight: 700, lineHeight: 1.06, letterSpacing: 1, scale: String(0.6 + 0.4 * p1), opacity: clamp((lt - 0.1) / 0.15) }}>
+        <div style={{ ...STROKE, fontSize: fit(card.lines[0], 130), color: c.cream }}>{card.lines[0]}</div>
+        <div style={{ ...STROKE, fontSize: fit(card.lines[1], 150), color: c.mint }}>{card.lines[1]}</div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1230, display: "flex", flexDirection: "column", alignItems: "center", opacity: clamp((lt - 0.55) / 0.15), scale: String(0.7 + 0.3 * p2) }}>
+        <div style={{ background: c.mint, border: `6px solid ${c.ink}`, borderRadius: 60, padding: "20px 56px", boxShadow: "0 10px 0 rgba(18,15,36,0.6)" }}>
+          <span style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 64, color: c.ink, letterSpacing: 5 }}>{card.cta}</span>
+        </div>
+        <div style={{ marginTop: 26, translate: `0px ${Math.sin(t * 7) * 12}px`, fontFamily: fonts.display, fontWeight: 700, fontSize: 110, lineHeight: 1, color: c.cream, ...STROKE, WebkitTextStroke: `12px ${c.ink}` }}>↓</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 /* ------------------------------------------------------------------ the Short */
 export const ShortCut: React.FC<ShortProps> = ({ shortId, timing }) => {
   const frame = useCurrentFrame();
@@ -294,15 +357,19 @@ export const ShortCut: React.FC<ShortProps> = ({ shortId, timing }) => {
           const to = Math.round((p.start + p.dur) * FPS);
           return (
             <Sequence key={p.s.id} from={from} durationInFrames={Math.max(1, to - from)} name={`shot ${p.s.id}`}>
-              <ShotView p={p} ep={ep} timing={timing} endCard={p === plan.shots[plan.shots.length - 1] ? spec.endCard : undefined} endStart={plan.endStart} />
+              <ShotView p={p} ep={ep} timing={timing} endCard={p === plan.shots[plan.shots.length - 1] ? spec.endCard : undefined} endStart={plan.endStart} band={spec.band} />
+              {p.board ? <BoardCard p={p} ep={ep} timing={timing} /> : null}
             </Sequence>
           );
         })}
 
-        {spec.title && t < titleUntil ? <Title lines={spec.title.lines} o={clamp((titleUntil - t) / 0.25)} /> : null}
+        {spec.band ? <div style={{ position: "absolute", left: 0, right: 0, top: spec.band - 8, height: 8, background: c.mint, opacity: plan.endStart === undefined ? 1 : 1 - clamp((t - plan.endStart) / 0.2) }} /> : null}
+        {spec.title && t < titleUntil ? <Title lines={spec.title.lines} band={spec.band !== undefined} o={clamp((titleUntil - t) / (spec.band ? 0.08 : 0.25))} /> : null}
         {plan.shots.map((p) =>
-          t >= p.start && t < p.start + p.dur ? (
+          // on the same whole frame as the picture's cut (a start of 3.98 s is frame 119, at 3.967 s)
+          frame >= Math.round(p.start * FPS) && frame < Math.round((p.start + p.dur) * FPS) ? (
             <React.Fragment key={`ov${p.s.id}`}>
+              {p.s.count && t >= titleUntil && !(plan.endStart !== undefined && t >= plan.endStart) ? <Count top={spec.band ? 226 : 196} lt={Math.max(0, t - p.start)} keys={p.s.count.map((q) => ({ t: localAt(q.at, p.vo, p.start), text: q.text }))} /> : null}
               {p.s.tag ? <Tag text={p.s.tag.text} lt={t - p.start - localAt(p.s.tag.at, p.vo, p.start)} /> : null}
               {p.s.stamp ? <Stamp text={p.s.stamp.text} y={p.s.stamp.y ?? 700} lt={t - p.start - localAt(p.s.stamp.at, p.vo, p.start)} /> : null}
               {(p.s.glitch ?? []).map((g, i) => (
@@ -312,7 +379,7 @@ export const ShortCut: React.FC<ShortProps> = ({ shortId, timing }) => {
           ) : null,
         )}
         {plan.endStart === undefined || t < plan.endStart ? <Captions chunks={chunks} t={t} /> : null}
-        {spec.endCard && plan.endStart !== undefined ? <EndCard card={spec.endCard} lt={t - plan.endStart} t={t} /> : null}
+        {spec.endCard && plan.endStart !== undefined ? spec.endCard.tone === "ripple" ? <EndCardRipple card={spec.endCard} lt={t - plan.endStart} t={t} /> : <EndCard card={spec.endCard} lt={t - plan.endStart} t={t} /> : null}
 
         {/* voice */}
         {plan.vo.map((v, i) => (

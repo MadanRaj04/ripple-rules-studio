@@ -102,6 +102,36 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ shortId: "ep05-walls", timing: null }}
           calculateMetadata={calculateShortMetadata}
         />
+        <Composition
+          id="Short-EP06-ThirtyToEight"
+          component={ShortCut}
+          durationInFrames={300}
+          fps={30}
+          width={1080}
+          height={1920}
+          defaultProps={{ shortId: "ep06-thirty-to-eight", timing: null }}
+          calculateMetadata={calculateShortMetadata}
+        />
+        <Composition
+          id="Short-EP06-Fifteen"
+          component={ShortCut}
+          durationInFrames={300}
+          fps={30}
+          width={1080}
+          height={1920}
+          defaultProps={{ shortId: "ep06-fifteen", timing: null }}
+          calculateMetadata={calculateShortMetadata}
+        />
+        <Composition
+          id="Short-EP06-TwoMice"
+          component={ShortCut}
+          durationInFrames={300}
+          fps={30}
+          width={1080}
+          height={1920}
+          defaultProps={{ shortId: "ep06-two-mice", timing: null }}
+          calculateMetadata={calculateShortMetadata}
+        />
       </Folder>
       <Folder name="Thumbnails">
         <Still

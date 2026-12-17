@@ -67,6 +67,14 @@ export type ShortShot = {
   tag?: { at: ShortAt; text: string };
   /** RGB-split glitch bursts */
   glitch?: ShortAt[];
+  /** the picture starts this far down (px) and the top of the frame is brand ink, for a `board` above it */
+  paneTop?: number;
+  /** a scene's own explanation board, cut out along `rect` ([x, y, w, h] in the 1920x1080 source) and shown 960 px wide: a
+   *  9:16 window is narrower than any board. The shot's own picture is then drawn without its boards.
+   *  `scene` + `at`: take the board from another scene, starting at that moment (default: this shot's scene and footage) */
+  board?: { rect: [number, number, number, number]; y?: number; scene?: string; at?: At };
+  /** a running label at the top ("AGE 22"), changing on words; hidden while the hook title is up */
+  count?: { at: ShortAt; text: string }[];
 };
 
 export type ShortMusic = { src: string; from: ShortAt; until?: ShortAt; offset?: number; volume?: number; fadeIn?: number; fadeOut?: number };
@@ -77,11 +85,14 @@ export type ShortSpec = {
   source: string;
   /** hook title over the top of the frame from the first frame (two lines) */
   title?: { lines: [string, string]; until: ShortAt };
+  /** a strip of brand ink this tall (px) across the top for the title and the `count`, the picture below it: no words over
+   *  a face, and the window into the source is wider (400 px: 767 of the 1920 instead of 607). Use 400 */
+  band?: number;
   shots: ShortShot[];
   music?: ShortMusic[];
   /** music level under speech (default 0.5, i.e. -6 dB) */
   duck?: number;
   voiceVolume?: number;
   /** after the last line: hold, then the end card over the last shot's footage (frozen at the scene's end) */
-  endCard?: { hold: number; dur: number; lines: [string, string]; cta: string; zoomTo?: number };
+  endCard?: { hold: number; dur: number; lines: [string, string]; cta: string; zoomTo?: number; /** "ripple": Pip's colours (cream and mint), no violet. Default: the Rift's gold */ tone?: "ripple" | "rift" };
 };

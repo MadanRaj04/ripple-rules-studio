@@ -10,6 +10,11 @@
  *   crab        walking or running one way while the body faces another (more than 35 degrees off, for more than a frame):
  *               usually the next shot's yaw leaking back before the cut; put the yaw on the key that ends the walk
  *   cam-order   a camera key that comes before the one written above it (the lens then goes the wrong way)
+ *   late-prop   a set option jumps 0 to 0.12 s AFTER a cut: the new shot opens for a frame or two on the old set. Give the
+ *               jump the cut's own time ("L2-0.05", not "L2")
+ *   early-prop  the same jump, seen in the last frame of the OLD shot (it eases over its last 0.02 s): use "L2-0.04"
+ *   late-pose   the arms come DOWN (or go up) in the first frames after a cut, so a limb sweeps through the new shot: put the
+ *               pose on TWO keys just before the cut ("L1-0.06" and "L1-0.055"): the second one has nothing left to blend. Only listed when the lens is within 1.3 m of the body: from further off it is just somebody moving
  *   cam-whip    the camera turns faster than 70 degrees a second without a cut
  *
  *   node scripts/stage-audit.mjs age-in-reverse [--scene=id]
@@ -53,6 +58,36 @@ ep.scenes.forEach((spec, si) => {
       if (turn / (b - a) > 70) add("cam-whip", "camera", a, b, `${turn.toFixed(0)} degrees`);
     }
   });
+  const cuts = cam.filter((k) => k.cut).map((k) => ({ t: at(k.at), k }));
+  // only when a real frame falls in the gap (30 fps)
+  const frameIn = (a, b) => Math.ceil(a * 30 - 1e-6) / 30 < b - 1e-6;
+  const after = (t) => cuts.find((c) => t > c.t && t <= c.t + 0.12 && frameIn(c.t, t));
+  const props = {};
+  for (const k of spec.setKeys ?? []) {
+    const t = at(k.at);
+    for (const [key, v] of Object.entries(k)) {
+      if (typeof v !== "number") continue;
+      const p = props[key];
+      const c = p && Math.abs(v - p.v) > 1e-6 && t - p.t < 0.06 ? after(t) : null;
+      if (c) add("late-prop", key, c.t, t, `${p.v} -> ${v} comes ${((t - c.t) * 1000).toFixed(0)} ms after the cut`);
+      const e = p && Math.abs(v - p.v) > 1e-6 && t - p.t < 0.06 ? cuts.find((x) => Math.abs(x.t - t) < 0.05 && frameIn(p.t + 0.001, Math.min(t, x.t))) : null;
+      if (e) add("early-prop", key, p.t, e.t, `${p.v} -> ${v} already shows in the last frame before the cut`);
+      props[key] = { t, v };
+    }
+  }
+  for (const ac of spec.stage3d.actors ?? []) {
+    let pose;
+    for (const [i, k] of ac.keys.entries()) {
+      if (!k.pose) continue;
+      const twin = ac.keys.slice(i + 1).find((q) => q.pose);
+      if (twin?.pose === k.pose && at(twin.at) - at(k.at) < 0.03) { pose = k.pose; continue; }
+      const t = at(k.at), c = cuts.find((x) => t >= x.t - 0.03 && t <= x.t + 0.15 && t + Math.max(0.04, k.blend ?? 0.5) > x.t + 0.02);
+      const me = c && E.actorPlace({ keys: ac.keys.map((q) => ({ ...q, t: at(q.at) })) }, c.t + 0.02);
+      const near = me && Math.hypot((c.k.x ?? 0) - me.x, (c.k.z ?? 0) - me.z) < 260;
+      if (pose && k.pose !== pose && !k.jump && near) add("late-pose", ac.id, c.t, t + (k.blend ?? 0.5), `${pose} -> ${k.pose} blends across the cut`);
+      pose = k.pose;
+    }
+  }
   for (const ac of spec.stage3d.actors ?? []) {
     const from = ac.from !== undefined ? at(ac.from) : 0;
     const until = ac.until !== undefined ? at(ac.until) : scene.seconds;

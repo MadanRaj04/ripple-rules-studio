@@ -45,7 +45,8 @@ const aim = (at: Cam["at"], from0: V, to: V, rest0: Partial<Cam> & { cu?: boolea
 };
 
 /* ------------------------------------------------------------------ stepping a value on a word */
-const before = (at: At): At => (typeof at === "number" ? Math.max(0, at - 0.02) : (`${at}-0.02` as At));
+// (0.002 s, not 0.02: at 30 fps a longer ramp sometimes holds a whole frame, and the next shot's props flash up before the cut)
+const before = (at: At): At => (typeof at === "number" ? Math.max(0, at - 0.002) : (`${at}-0.002` as At));
 /** ages that jump from one to the next exactly on a cut */
 const ages = (...s: [At, number][]): { at: At; v: number }[] => s.flatMap(([at, v], i) => (i ? [{ at: before(at), v: s[i - 1][1] }, { at, v }] : [{ at, v }]));
 /** set options that jump (a prop appears, a line is drawn) */
@@ -155,7 +156,7 @@ const STAGED: Record<string, Stage> = {
   /* ------------------------------------------------------------ COLD OPEN: Monday, eight years old */
   cold_open: {
     setProps: { ...MORNING, mugP: 1, mugT: 1, letter: 1 },
-    setKeys: jump("relics", [0, 0], ["L2", 1], ["L3", 0]),
+    setKeys: jump("relics", [0, 0], ["L2-0.05", 1], ["L3-0.05", 0]), // on the cut itself, not on the word
     stage3d: {
       room: "apartment",
       cam: [
@@ -307,7 +308,7 @@ const STAGED: Record<string, Stage> = {
   /* ------------------------------------------------------------ Monday 27, Thursday 24 */
   clinic: {
     setProps: {},
-    setKeys: [...jump("tube", [0, 0], ["L1", 1], ["L2-0.05", 0]), ...jump("sheet", [0, 0], ["L2-0.05", 1])],
+    setKeys: [...jump("tube", [0, 0], ["L1-0.05", 1], ["L2-0.05", 0]), ...jump("sheet", [0, 0], ["L2-0.05", 1])],
     stage3d: {
       room: "clinic",
       cam: [
@@ -568,7 +569,7 @@ const STAGED: Record<string, Stage> = {
       ],
       actors: [
         { id: "keeper", look: "shopkeeper", seed: 14, keys: [{ at: 0, x: 40, z: 810, yaw: 180, pose: "stand", expr: "calm", motion: "idle" }, { at: "L0:can't", expr: "sideEye" }, { at: "L0:licence", expr: "think" }, { at: "L1:face", pose: "reachForward", expr: "deadpan" }] },
-        { id: PIP, look: "pip", seed: 3, age: 17, keys: [{ at: 0, x: 10, z: 560, yaw: 0, pose: "stand", expr: "smug", motion: "idle" }, { at: "L0:driving", pose: "reachForward" }, { at: "L1", pose: "stand", expr: "happy" }, { at: "L1:face", expr: "worried" }, { at: "L1:seventeen", expr: "cross" }] },
+        { id: PIP, look: "pip", seed: 3, age: 17, keys: [{ at: 0, x: 10, z: 560, yaw: 0, pose: "stand", expr: "smug", motion: "idle" }, { at: "L0:driving", pose: "reachForward" }, { at: "L1-0.06", pose: "stand", expr: "happy" }, { at: "L1-0.055", pose: "stand" }, { at: "L1:face", expr: "worried" }, { at: "L1:seventeen", expr: "cross" }] },
       ],
     },
   },
@@ -606,7 +607,7 @@ const STAGED: Record<string, Stage> = {
       ],
       actors: [
         // off his chair's back, his hands on the keys; on the close shot they are in his lap, so the email has the screen
-        pipSits(15, [{ at: 0, x: -134, expr: "smug" }, { at: "L0:Your-0.1", pose: "sit", blend: 0.04, expr: "shocked" }], { until: "L1-0.05", onTable: 150, grip: { f: 78, y: 163, w: 27, until: "L0:Your-0.1" }, typing: {} }),
+        pipSits(15, [{ at: 0, x: -134, expr: "smug" }, { at: "L0:Your-0.12", pose: "sit", expr: "shocked" }, { at: "L0:Your-0.11", pose: "sit" }], { until: "L1-0.05", onTable: 150, grip: { f: 78, y: 163, w: 27, until: "L0:Your-0.12" }, typing: {} }),
         {
           id: PIP, look: "pip", seed: 3, age: 15, from: "L1-0.05", carry: [{ kind: "phone" }],
           keys: [
@@ -684,7 +685,7 @@ const STAGED: Record<string, Stage> = {
   /* ------------------------------------------------------------ shorter: 13 to 9 */
   door_frame: {
     setProps: { ...MORNING, mugP: 1, mugT: 1 },
-    setKeys: jump("marks", [0, 0], ["L1:marks", 1], ["L1:Every", 2], ["L1:lower", 3]),
+    setKeys: jump("marks", [0, 0], ["L1:marks", 1], ["L1:Every-0.05", 2], ["L1:lower-0.05", 3]),
     stage3d: {
       room: "apartment",
       cam: [
@@ -1236,7 +1237,7 @@ const STAGED: Record<string, Stage> = {
   },
   climbing: {
     setProps: { tod: "day" },
-    setKeys: jump("marks", [0, 3], ["L0:year", 4], ["L0:night", 5], ["L0:the#1", 6], ["L1-0.05", 6], ["L1:You", 7], ["L1:get", 8], ["L1:puberty", 9]),
+    setKeys: jump("marks", [0, 3], ["L0:year", 4], ["L0:night", 5], ["L0:the#1", 6], ["L1-0.05", 6], ["L1:You-0.05", 7], ["L1:get", 8], ["L1:puberty", 9]),
     ambience: "ocean",
     stage3d: {
       room: "seahouse",
@@ -1249,7 +1250,7 @@ const STAGED: Record<string, Stage> = {
       ],
       actors: [
         {
-          id: PIP, look: "pip", seed: 3, age: ages([0, 8], ["L0:year", 9], ["L0:night", 10], ["L0:the", 11], ["L1-0.05", 12], ["L1:You", 13], ["L1:get", 14], ["L1:through", 15], ["L1:puberty", 16], ["L1:week", 18]),
+          id: PIP, look: "pip", seed: 3, age: ages([0, 8], ["L0:year", 9], ["L0:night", 10], ["L0:the", 11], ["L1-0.05", 12], ["L1:You-0.05", 13], ["L1:get", 14], ["L1:through", 15], ["L1:puberty", 16], ["L1:week", 18]),
           keys: [{ at: 0, x: 432, z: 428, yaw: -100, pose: "stand", expr: "happy", motion: "idle" }, { at: "L0:night", expr: "awe" }, { at: "L0:right", expr: "happy" }, { at: "L1", expr: "shocked" }, { at: "L1:You", expr: "cross" }, { at: "L1:through", expr: "sideEye" }, { at: "L1:puberty", expr: "hurt" }, { at: "L1:week", expr: "smug", pose: "relaxed" }],
         },
       ],

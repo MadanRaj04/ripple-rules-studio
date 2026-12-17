@@ -786,6 +786,26 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     (`shots.mjs --ends`), where a lamppost can also swing in beside the lens.
 179. **A bare line has no back.** The far side's door seams showed through the bonnet of a car close to the lens: the stage hides faces that look
     away, but a `line` has no outside. On a closed body, draw seams and handles as thin faces with a `normal` (`car({ tidy: true })`).
+180. **Look at the two frames on either side of every cut in the finished video.** EP06 passed every check and every still, and its render still had
+    four slips of one to seven frames: an empty table for one frame before the job badge, the knee support and the licence appeared on it; a lab
+    sheet flashing up in the blood tube's close-up one frame before the cut; hands jumping off the laptop; and Pip's arms sweeping across his
+    driving licence for a quarter of a second. Causes: a set option timed on the word (`"L2"`) when the cut is at `"L2-0.05"`; a jump that
+    eased over 0.02 s, long enough to hold a whole frame; a pose that started to blend at the cut. Rules: a prop that belongs to a shot changes at the
+    cut's own time, jumps ease over 0.002 s (`before()`), and a pose that must be finished at a close shot goes on TWO keys just before it
+    (`"L1-0.06"` and `"L1-0.055"`: the second has nothing left to blend). `stage-audit` lists `late-prop`, `early-prop` and `late-pose`, and
+    `node scripts/cut-sheet.mjs out/X.mp4` makes sheets of the last and first frame at every cut: look at all of them after every render.
+181. **Patch the frames, not the scene.** A slip of a few frames needs a patch of a few frames: render the range with two or more unchanged frames at each
+    end from one bundle (`--frames=a-b --muted`), check with ffmpeg's `psnr` that the first and last frames match the raw render (over 45 dB) and
+    only the bad ones differ, then `finish.mjs --patch=a-b:file`. Nine patches took 85 s instead of a 15 minute render. It only works when the
+    sound does not change.
+182. **Convert the colours with `zscale`, and measure them.** Remotion writes full-range BT.601, YouTube expects limited-range BT.709. ffmpeg's plain
+    `scale` made that conversion 4 to 5 levels too dark (a lossless still said 106, the file said 102); `zscale` is within 1. `scripts/finish.mjs`
+    does the limiter, the patches, the colours, the HD and the 4K file in one pass, and prints size, frames, loudness and peak. Never judge
+    colour from a JPEG contact sheet of a BT.709 file: the JPEG has no matrix tag and looks redder than the video.
+183. **In a Short the words get their own strip.** With the hook title and the age counter over a full-height crop, the title sat on Pip's eyes in the
+    first second and the counter on every face after it. `band: 400` gives the top of the frame to the title and the counter and starts the
+    picture under it. It also widens the window from 607 to 767 px, so a driving licence fits. Captions then sit at y 1460, or above the head when
+    the mouth is the joke. The counter has to change on the same whole frame as the picture: round the shot's start exactly as the cut does.
 
 ## Voice, timing, mix
 

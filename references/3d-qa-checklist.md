@@ -139,7 +139,8 @@ Render stills of every shot (`frames.mjs` → `stills.mjs`, scale 0.25–0.33, g
   ends in a real T-junction closed by solid houses on a cross street (lesson 177, `avenue` with `tee: 1`). Never open
   sky between the rows, never flat towers standing across the road.
 - **S1b Ends of shots:** look at the last frame of every moving shot too (`shots.mjs --ends`): nobody spins round before
-  the cut, no post swings in beside the lens (lesson 178).
+  the cut, no post swings in beside the lens (lesson 178). After the render, `cut-sheet.mjs`: the last and the first frame at every cut
+  (lesson 180).
 - **S2 Buildings:** backs, roofs, rooms behind windows wherever the camera swings.
 - **S3 People:** feet on floors, hips on seats, heads on collars, both arms visible, sleepers with bodies, grips
   on handles.

@@ -8,7 +8,7 @@ export const norm = (w: string) => w.replace(/[*.,!?;:"“”()]/g, "").toLowerC
 
 export type W = { w: string; t: number };
 export type PVo = { file: string; start: number; trim: number; dur: number; words: W[]; tone: "ripple" | "rift"; shot: number };
-export type PShot = { s: ShortShot; i: number; start: number; dur: number; footage: number; sceneIdx: number; vo: PVo[] };
+export type PShot = { s: ShortShot; i: number; start: number; dur: number; footage: number; sceneIdx: number; vo: PVo[]; board?: { sceneIdx: number; footage: number } };
 export type PSfx = { src: string; at: number; volume: number; dur?: number };
 export type ShortPlan = { shots: PShot[]; vo: PVo[]; sfx: PSfx[]; total: number; endStart?: number };
 
@@ -108,7 +108,9 @@ export const planShort = (spec: ShortSpec, ep: EpisodeSpec, timing: EpisodeTimin
       end = Math.max(end, at + v.dur);
     });
     const dur = s.dur ?? (vos.length ? end + (s.tail ?? 0.18) : 1);
-    shots.push({ s, i, start: cursor, dur, footage, sceneIdx: si, vo: vos });
+    const bi = s.board ? sceneIdx(s.board.scene ?? s.scene) : si;
+    const board = s.board ? { sceneIdx: bi, footage: s.board.at !== undefined ? resolveAt(s.board.at, timing.scenes[bi]) : footage } : undefined;
+    shots.push({ s, i, start: cursor, dur, footage, sceneIdx: si, vo: vos, ...(board ? { board } : {}) });
     cursor += dur;
   });
   let endStart: number | undefined;

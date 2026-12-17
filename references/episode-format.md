@@ -365,6 +365,12 @@ offsets, voice placement, sound effects).
 - **Text:** `title` (the first-frame hook, two lines, gone before it covers anyone), `stamp` (a slammed card, e.g.
   1 IN 100), `tag` (a small pill under the title), `glitch` bursts, and `endCard` (hold, then a dimmed push-in with
   two lines and a CTA pill with an arrow down to YouTube's related-video link).
+- **Strip on top:** `band: 400` on the spec gives the title and the `count` their own strip of brand ink, with the picture below it. Use it
+  for every new Short (lesson 183): no words on faces, and the window is 767 px wide instead of 607. Captions then go at `captionY: 1460`.
+- **Counter:** `count: [{ at, text }]` per shot is a label that changes on words ("AGE 22"). It is hidden while the title is up.
+- **Boards:** `board: { rect, scene?, at? }` with `paneTop` cuts an explanation board out of a scene and shows it 960 px wide above the picture.
+- **End card:** `tone: "ripple"` is cream and mint for Pip's Shorts; the default is the Rift's gold.
+- **Finish:** `node scripts/finish.mjs Short-<Name> --gain=<-14 minus measured>`, then `cut-sheet.mjs` on the result.
 - **Vertical safe area:** keep text between y 190 and ~1450 and away from the right ~140 px (YouTube's buttons).
 - **Check:** `node scripts/short-plan.mjs <id>` prints every shot's start frame, footage offset, voice lines and
   sound effects (pick still frames from it). Stills: bundle once
