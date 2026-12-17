@@ -30,6 +30,7 @@ fabric scarf with physics, back limbs in a darker cream for depth, procedural mo
 | `neighbor` | Mrs. Okafor | natural skin, hair bun |
 | `kid` | child | small (0.72), hair tuft |
 | `theoWork`, `theoWorkBare`, `theoGlasses` | Theo in his driver's uniform, without the cap, with reading glasses | EP06; age him with `age`, not with a new look |
+| `theoCapLow` | Theo in uniform, cap pulled right down, no hair below it | EP06, Day 15 until Pip lifts the cap: grey sideburns would give the twist away |
 | `theoBoy`, `paperBoy` | Theo at six (with `age: 6`), and the blank cut-out left when Pip forgets him | EP06 |
 | `doctor`, `shopkeeper` | one-scene parts | EP06 |
 

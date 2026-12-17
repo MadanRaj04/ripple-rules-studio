@@ -651,7 +651,7 @@ const STAGED: Record<string, Stage> = {
       ],
       actors: [
         {
-          id: THEO, look: "theoWork", seed: 5, age: 45, carry: [{ kind: "phone", from: "L1-0.05", until: "L2-0.05" }],
+          id: THEO, look: "theoCapLow", seed: 5, age: 45, carry: [{ kind: "phone", from: "L1-0.05", until: "L2-0.05" }],
           keys: [
             { at: 0, x: 20, z: 862, yaw: 180, pose: "stand", expr: "tired", motion: "idle" },
             { at: "L0:unpacks-0.2", pose: "workLow", expr: "calm" },
@@ -686,7 +686,7 @@ const STAGED: Record<string, Stage> = {
         { id: PIP, look: "pip", seed: 3, age: ages([0, 13], ["L1:Every-0.05", 12], ["L1:lower-0.05", 11]), until: "L2-0.05", keys: [{ at: 0, ...FRAME_AT, pose: "stand", expr: "smirk", motion: "idle" }, { at: "L0:Then", expr: "worried" }, { at: "L1", expr: "neutral" }, { at: "L1:Every", expr: "worried" }, { at: "L1:lower", expr: "scared" }] },
         // Theo beside him with the pencil: his head is out of frame whenever the lens is close
         {
-          id: THEO, look: "theoWork", seed: 5, age: 47, carry: [{ kind: "pencil", until: "L1-0.05" }, { kind: "pencil", hand: "B", from: "L1-0.05" }], until: "L2-0.05",
+          id: THEO, look: "theoCapLow", seed: 5, age: 47, carry: [{ kind: "pencil", until: "L1-0.05" }, { kind: "pencil", hand: "B", from: "L1-0.05" }], until: "L2-0.05",
           hold: { at: [-738, 300, 190], from: "L1:marks-0.4", until: "L2", keys: [{ at: "L1:marks", p: [-738, 298, 192] }, { at: "L1:Every", p: [-738, 284, 192] }, { at: "L1:lower", p: [-738, 273, 192] }] },
           keys: [{ at: 0, x: -592, z: 345, yaw: 196, pose: "stand", expr: "calm", motion: "idle" }, { at: "L1-0.05", x: -674, z: 108, yaw: 24 }],
         },
@@ -717,7 +717,7 @@ const STAGED: Record<string, Stage> = {
         aim("L0.end+0.6", [-340, 278, 120], [-560, 244, 470], { fov: 35 }),
       ],
       actors: [
-        { id: THEO, look: "theoWork", seed: 5, age: 50, keys: [{ at: 0, x: -560, z: 470, yaw: 222, pose: "achyBack", expr: "calm", motion: "idle" }, { at: "L0:He-0.1", pose: "achyBack", expr: "tired", yaw: 188 }, { at: "L0:cap", expr: "sideEye" }] },
+        { id: THEO, look: "theoCapLow", seed: 5, age: 50, keys: [{ at: 0, x: -560, z: 470, yaw: 222, pose: "achyBack", expr: "calm", motion: "idle" }, { at: "L0:He-0.1", pose: "achyBack", expr: "tired", yaw: 188 }, { at: "L0:cap", expr: "sideEye" }] },
         pipSits(10, [{ at: 0, expr: "sleep", motion: "swing" }, { at: "L0:still", expr: "happy" }]),
       ],
     },
@@ -742,7 +742,7 @@ const STAGED: Record<string, Stage> = {
         { id: MRS_O, look: "neighbor", seed: 9, seatY: 86, keys: [{ at: 0, x: 190, z: 570, yaw: -90, pose: "sitTable", expr: "calm", motion: "idle" }, { at: "L0:She", expr: "happy" }, { at: "L1", expr: "worried" }, { at: "L3", expr: "sideEye" }, { at: "L4", expr: "calm" }] },
         { id: PIP, look: "pip", seed: 3, age: 9, seatY: 86, keys: [{ at: 0, x: -170, z: 570, yaw: 90, pose: "sitTable", expr: "happy", motion: "swing" }, { at: "L2", expr: "happy" }, { at: "L2:thirty", expr: "smug" }, { at: "L3:dear", expr: "neutral" }, { at: "L4", expr: "sideEye" }, { at: "L4:confused", expr: "smirk" }] },
         {
-          id: THEO, look: "theoWork", seed: 5, age: 51, from: "L1-0.05", until: "L1:A",
+          id: THEO, look: "theoCapLow", seed: 5, age: 51, from: "L1-0.05", until: "L1:A",
           ground: [{ at: 0, v: 0 }, { at: "L1", v: -30 }, { at: "L1:A", v: -150 }],
           keys: [{ at: 0, x: -240, z: 1000, yaw: 0, pose: "relaxed", expr: "tired", motion: "walk" }, { at: "L1", x: -240, z: 1100, ease: "linear" }, { at: "L1:A", z: 1340, ease: "linear" }],
         },
@@ -793,7 +793,7 @@ const STAGED: Record<string, Stage> = {
           id: PIP, look: "pip", seed: 3, age: 8, ground: 150, from: "L4-0.05", hold: { at: [-344, 202, 598], from: -1 },
           keys: [{ at: 0, x: -346, z: 606, yaw: -90, pose: "sitKnees", expr: "shocked", motion: "idle" }, { at: "L4", expr: "scared" }],
         },
-        theoSits(52, "theoWork", [{ at: 0, pose: "sitSleep", expr: "sleep" }], { until: "L3:lift" }),
+        theoSits(52, "theoCapLow", [{ at: 0, pose: "sitSleep", expr: "sleep" }], { until: "L3:lift" }),
         theoSits(52, "theoWorkBare", [{ at: 0, pose: "sitSleep", expr: "sleep" }], { from: "L3:lift" }),
       ],
     },

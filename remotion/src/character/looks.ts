@@ -130,6 +130,9 @@ export const LOOKS = {
     outfit: THEO_UNIFORM,
   },
   theoWorkBare: { ...extraBase, hair: "short", hairColor: w.ink, outfit: THEO_UNIFORM },
+  /** the cap pulled right down, no hair below its edge: from Day 10 until Pip lifts it, or his grey sideburns give the
+   *  twist away (don't film him from behind in it) */
+  theoCapLow: { ...extraBase, accessory: "cap", accessoryColor: palette.mintDeep, hair: "none", hairColor: w.ink, outfit: THEO_UNIFORM },
   theoGlasses: {
     ...extraBase,
     accessory: "glasses",

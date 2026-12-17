@@ -711,7 +711,9 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     a cut, at the same time in both places. Flat things on a table (paper, a pad) belong to the table's own item;
     as separate items they can be drawn over the hand that writes on them.
 159. **Hide a twist's clue from every angle.** Theo's grey hair had to stay secret from Day 10 to the reveal, but a cap still
-    shows hair at the neck. Check the back and side views too, and who is on screen in the montages and chapter cards.
+    shows hair at the neck, and from the front at the temples: the hair shape reaches 10 units below the cap's edge, and five
+    shots gave the reveal away in slivers that a small contact sheet barely showed. Until the reveal use a look with no hair
+    under the cap (`theoCapLow`). Check front, side and back at full size, plus the montages and chapter cards.
 160. **A phone goes to the SIDE of the head.** Straight up from the shoulder it covers the mouth. `phoneEar` and `sitPhone`
     place the hand at the ear for any camera. Raised arms, holding the head and similar poses need a side angle (yaw about
     24 degrees off the lens), or the arms hide behind the big head.
