@@ -158,6 +158,7 @@ export const ageInReverse: EpisodeSpec = {
       ambience: "room",
       hud: hud(30, "FRIDAY"),
       hooks: [{ type: "punch", at: "L1:thirty", zoom: 1.08, dur: 0.9 }, { type: "punch", at: "L2:For", zoom: 1.07, dur: 0.8 }],
+      overlays: [{ type: "timeTag", at: 0.15, until: "L1-0.1", text: "The day it starts" }],
       sfx: [sfx("pop", "L1:small", 0.3)],
       lines: [
         N("Twenty-four days earlier, you turn thirty, and you're taking it badly."),
@@ -172,6 +173,10 @@ export const ageInReverse: EpisodeSpec = {
       set: "void",
       ambience: "park",
       enter: "ripple",
+      // a memory: an old photo, with the date on it and no HUD or progress bar (the episode's clock isn't running)
+      memory: true,
+      chrome: false,
+      overlays: [{ type: "timeTag", at: 0.1, until: "L0:This-0.15", text: "24 years ago" }],
       hooks: [{ type: "punch", at: "L0:head", zoom: 1.12, dur: 0.8 }],
       sfx: [sfx("thud", "L0:stuck", 0.35), sfx("pop", "L0:butter", 0.35)],
       lines: [
@@ -665,7 +670,8 @@ export const ageInReverse: EpisodeSpec = {
       set: "void",
       ambience: "wind",
       enter: "ripple",
-      hud: both(6, "WEDNESDAY"),
+      memory: true, // the same photo as `railings`, with one face gone
+      chrome: false,
       sfx: [sfx("reveal", "L1:Theo", 0.35)],
       lines: [
         N("Six is the age you were on the day you met him."),

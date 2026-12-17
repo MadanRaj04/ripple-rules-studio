@@ -163,9 +163,18 @@ slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.
 |---|---|
 | `age: 8` or `[{ at, v }]` | real height (CDC medians), a nearly grown head and thin limbs under twenty; greying and lines from the mid-thirties. One value per shot: cut to the next age, never grow on screen |
 | `ground: 80` or `[{ at, v, ease }]` | the height of the floor under the feet, keyed for stairs and stools |
-| `carry: [{ kind, hand?, from?, until? }]` | an object drawn in the hand: `phone` `receiver` `butter` `pencil` `pen` `cap`. `hand: "F"` (camera side, default) or `"B"`; name the same hand the `hold` uses (lesson 157) |
+| `carry: [{ kind, hand?, from?, until? }]` | an object drawn in the hand: `phone` `receiver` `butter` `pencil` `pen` `cap`. `hand: "F"` (the right hand for anyone who carries, default) or `"B"`; a `hold` uses the same hand. `tip: [x, y, z]` or keys: a pen's direction when it isn't writing on a table in front of the body (a wall, a door frame) |
+| `handed: 1 \| -1` | which side hand "F" is, so nothing changes hands when the camera crosses over (default 1 = right for anyone with `carry`; lesson 172) |
+| `hold: { pen: true, at, other }` | the pen's POINT is at `at` (key it along the writing); `other` is the hand that steadies the paper |
+| `onTable: 150` | sits with the hands on a table this high: they are drawn over its top, elbows out (lesson 174) |
+| `typing: { from?, until? }` | with a `grip` at the keys: the hands go up and down by turns |
+| `stuck: { p, n, from?, until? }` | the body on one side of the plane through `p` with normal `n` (a row of bars), the head on the other (the railings; pose `stuckBars`) |
 | `note: At` | a folded note pinned to the scarf from that time on |
 
+- Hands are round, always (lesson 169). Models for anything held or put on a table: `asset-library.md`.
+- Another time: the overlay `{ type: "timeTag", at, until?, text: "24 YEARS AGO" }` and the scene fields `memory: true` with `chrome: false`
+  (old-photo frame and colours, no HUD, no progress bar; lesson 167).
+- Poses added for these: `phoneRead` (reading a phone held at chest height), `stuckBars` (both hands on railings).
 - Speakers `pip_kid` and `theo_old` are Pip and Theo at another age. The actor with id `pip` or `theo` moves its mouth for them.
 - First poses and holds: key them at `-1`, or the scene opens with people sitting down (lesson 154).
 - `age` is a share of the adult's 356 units: at eight the shoulder is at y 153 and the arm is 78 long. Use a stool

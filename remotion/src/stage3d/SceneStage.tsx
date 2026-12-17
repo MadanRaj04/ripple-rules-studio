@@ -1,12 +1,12 @@
 import React from "react";
 import { easeFn, resolveAt } from "../engine/timing";
 import { speechEnergy } from "../character/motion";
-import type { Cam3Key, SceneSpec, TimedScene } from "../engine/types";
+import type { At, Cam3Key, SceneSpec, TimedScene } from "../engine/types";
 import { useUid } from "../world/uid";
 import { actorItem, type Actor3 } from "./actor3d";
 import { ROOMS } from "./rooms";
 import type { RoomBuild, RoomOpts } from "./rooms/kit";
-import { Stage, basis, project, track, type Cam3, type V3 } from "./stage";
+import { Stage, basis, project, track, type Cam3, type Ease, type V3 } from "./stage";
 import { recallOver, ReplayFrame, RecallPopsLayer } from "./recall";
 
 /**
@@ -108,6 +108,51 @@ export const sampleCam3 = (keys: Cam3Key[], timing: TimedScene, t: number, opts:
   return { cam, dof };
 };
 
+/** everyone on stage at time t, with their ages, holds and props resolved (a head stuck through bars is two items). The
+ *  picture and the layering check (scripts/sort-debug.mjs) both use this, so the check sees what is drawn */
+export const stageActors = (s3: NonNullable<SceneSpec["stage3d"]>, timing: TimedScene, t: number, opts: RoomOpts, anchors?: Anchors): Actor3[] => {
+  const when = (w: At | undefined, dflt: number) => (w !== undefined ? resolveAt(w, timing) : dflt);
+  const during = (w: { from?: At; until?: At }) => t >= when(w.from, -Infinity) && t < when(w.until, Infinity);
+  // from EP06 on hands are drawn at a person's real size (11.5 units to the edge of the palm); EP04 and EP05 are out already
+  const palm = (s3.actors ?? []).some((a) => a.age !== undefined || a.carry) ? 11.5 : undefined;
+  return (s3.actors ?? []).filter(during).flatMap((a, idx) => {
+    const keys = a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: resolveAt(at, timing) }));
+    let speakFlag = false;
+    for (const rk of keys) if (rk.speak !== undefined && rk.t <= t) speakFlag = rk.speak;
+    const activeLine =
+      timing.lines.find((l) => (speakFlag || (l.speaker !== undefined && (l.speaker === a.id || SPEAKS_AS[l.speaker] === a.id))) && t >= l.start && t <= l.start + l.dur) ?? null;
+    const sp = speechEnergy(t, activeLine, a.seed ?? idx + 1);
+    const keyed = (v: number | { at: At; v: number; ease?: Ease }[] | undefined) =>
+      typeof v === "object" ? track(t, v.map((k) => [resolveAt(k.at, timing), k.v, k.ease ?? "linear"])) : v;
+    const hold = a.hold ? holdAt(a.hold, timing, t, anchors) : undefined;
+    const actor: Actor3 = {
+      id: a.id,
+      look: a.look,
+      seed: a.seed,
+      scale: a.scale,
+      age: keyed(a.age),
+      seatY: a.seatY,
+      bedY: a.bedY,
+      ground: keyed(a.ground),
+      headOnly: a.headOnly,
+      carry: a.carry?.find(during),
+      palm,
+      elbowsOut: a.onTable !== undefined,
+      handed: a.handed ?? (a.carry ? 1 : undefined),
+      note: a.note !== undefined && t >= resolveAt(a.note, timing),
+      hold: hold ? { ...hold, pen: a.hold!.pen, other: a.hold!.other } : undefined,
+      typing: a.typing ? during(a.typing) : undefined,
+      phase: a.phase && during(a.phase) ? { p: a.phase.p, n: a.phase.n } : undefined,
+      grip: a.grip ? gripAt(a.grip, timing, t, anchors) : undefined,
+      speaking: sp.mouth,
+      headNod: sp.headNod,
+      keys,
+    };
+    const bars = a.stuck && during(a.stuck) ? a.stuck : null;
+    return bars ? (["body", "head"] as const).map((part) => ({ ...actor, split: { part, p: bars.p, n: bars.n } })) : a.onTable !== undefined ? [actor, { ...actor, armsOver: a.onTable }] : [actor];
+  });
+};
+
 export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => {
   const u = useUid();
   const s3 = spec.stage3d!;
@@ -130,52 +175,7 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
   const lampP = built.lamp ? project(B, built.lamp.at) : null;
   const light = built.lamp ? { x: lampP?.s[0] ?? (built.lamp.at[0] < cam.x ? -4000 : 6000), color: built.lamp.color, strength: built.lamp.strength } : undefined;
 
-  const actors = (s3.actors ?? []).filter((a) => {
-    const from = a.from !== undefined ? resolveAt(a.from, timing) : -Infinity;
-    const until = a.until !== undefined ? resolveAt(a.until, timing) : Infinity;
-    return t >= from && t < until;
-  });
-  const items = [
-    ...built.items,
-    ...actors.map((a, idx) => {
-      const resolvedKeys = a.keys.map(({ at, ride, ...k }) => ({
-        ...k,
-        z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z,
-        t: resolveAt(at, timing),
-      }));
-      let speakFlag = false;
-      for (const rk of resolvedKeys) if (rk.speak !== undefined && rk.t <= t) speakFlag = rk.speak;
-      const activeLine =
-        timing.lines.find((l) => (speakFlag || (l.speaker !== undefined && (l.speaker === a.id || SPEAKS_AS[l.speaker] === a.id))) && t >= l.start && t <= l.start + l.dur) ?? null;
-      const sp = speechEnergy(t, activeLine, a.seed ?? idx + 1);
-      const actor: Actor3 = {
-        id: a.id,
-        look: a.look,
-        seed: a.seed,
-        scale: a.scale,
-        age: typeof a.age === "object" ? track(t, a.age.map((k) => [resolveAt(k.at, timing), k.v, k.ease ?? "linear"])) : a.age,
-        seatY: a.seatY,
-        bedY: a.bedY,
-        ground: typeof a.ground === "object" ? track(t, a.ground.map((k) => [resolveAt(k.at, timing), k.v, k.ease ?? "linear"])) : a.ground,
-        headOnly: a.headOnly,
-        carry: a.carry?.find((c) => t >= (c.from !== undefined ? resolveAt(c.from, timing) : -Infinity) && t < (c.until !== undefined ? resolveAt(c.until, timing) : Infinity)),
-        note: a.note !== undefined && t >= resolveAt(a.note, timing),
-        hold: a.hold ? holdAt(a.hold, timing, t, built.anchors) : undefined,
-        phase: a.phase
-          ? (() => {
-              const p0 = a.phase.from !== undefined ? resolveAt(a.phase.from, timing) : -Infinity;
-              const p1 = a.phase.until !== undefined ? resolveAt(a.phase.until, timing) : Infinity;
-              return t >= p0 && t < p1 ? { p: a.phase.p, n: a.phase.n } : undefined;
-            })()
-          : undefined,
-        grip: a.grip ? gripAt(a.grip, timing, t, built.anchors) : undefined,
-        speaking: sp.mouth,
-        headNod: sp.headNod,
-        keys: resolvedKeys,
-      };
-      return actorItem(actor, t, light);
-    }),
-  ];
+  const items = [...built.items, ...stageActors(s3, timing, t, opts, built.anchors).map((a) => actorItem(a, t, light))];
 
   // the sky: a gradient pinned to the true horizon, so it moves with every tilt
   const horizon = 540 - B.f * Math.tan((cam.pitch * Math.PI) / 180);

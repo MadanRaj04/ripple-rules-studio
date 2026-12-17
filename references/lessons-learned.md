@@ -717,8 +717,8 @@ of field), fly-in zooms, and characters that live in the space. These were the r
 160. **A phone goes to the SIDE of the head.** Straight up from the shoulder it covers the mouth. `phoneEar` and `sitPhone`
     place the hand at the ear for any camera. Raised arms, holding the head and similar poses need a side angle (yaw about
     24 degrees off the lens), or the arms hide behind the big head.
-161. **Details that don't fit this cast's big heads:** a six-year-old's head is 104 units across, so real railing gaps can't
-    take it (one bar is missing); close writing on a plane needs `cell` (strips leave steps in the letters); glows behind
+161. **Details that don't fit this cast's big heads:** measure the head before you build round it (a six-year-old's is about 80
+    units across; the railings needed a gap of 61 for it to be stuck, lesson 166); close writing on a plane needs `cell` (strips leave steps in the letters); glows behind
     a face wash it out; stars go above the buildings; a landing needs no stair hole in its ceiling; two labels never share a
     height; the HUD owns the top left and captions own the bottom.
 162. **A title over pale walls needs `band: true`** (a soft dark band behind the words). Cream letters on a cream wall
@@ -734,6 +734,43 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     (4.5 minutes for a 10-minute episode), then `ffmpeg -i mix.wav -af ebur128=peak=true -f null -`. EP06 measured
     -16.5 LUFS with a -0.1 dBFS peak, so the finishing limiter needs about +0.5 dB of gain in front of it. A music
     cue fades inside its own last 4 to 10 seconds: check the last scene under each bed, and raise that bed or soften the dip there.
+166. **"His head is not stuck, the gap is huge"** (user, EP06 railings). I had widened the gap until the head fitted, which is the
+    opposite of stuck. Stuck means the gap is NARROWER than the head: bars every 70 units, a gap of 61, a head of 80. Body on one side
+    of the bars, face on the other (`stuck`, `Actor3.split`), hands on the bars (`stuckBars`), and the pull moves him a few centimetres
+    and no more. Rule: a word in the script that names a physical state (stuck, tight, heavy, full) gets measured, in units.
+167. **A jump in time says so on screen.** The user had to ask whether the railings were past or future. `timeTag` puts the time on the first
+    shot after every jump ("THE DAY IT STARTS", "24 YEARS AGO"), and a memory looks like one: `memory: true` (old-photo frame and colours)
+    with `chrome: false`, because today's age counter and progress bar don't belong in it.
+168. **Holding things** (user, EP06: "the hand is small and the phone holding is not correct, his hands showing through mobile, pen holding is
+    not correct"). Flat props were painted behind or over a small circle. Now `hold3d.tsx` gives each thing a real place and direction:
+    - the phone's screen faces the HOLDER's eyes, so a camera in front sees its back, with the hand over its lower half. The hand is never
+      drawn over a screen, and never seen through a phone;
+    - at the ear the screen is on the cheek and the hand outside it;
+    - a pen goes through the hand, and its POINT is on the paper, the wall or the door frame, following what is being written
+      (`hold: { pen: true }` sets the arm back by the pen's length). The other hand steadies the paper (`other`);
+    - hands have a real size (`palm` 11.5 units, a fist 11 cm across; EP04 and EP05 keep their 9).
+169. **Hands stay round. No fingers, no thumbs** (user: "keep the rounded hands itself, the fingers look scary, just adjust the holding
+    alone"). I had answered "the holding is wrong" by redesigning the hand. Change only what was named. A hold reads by size, angle, what is
+    drawn over what, and contact, without fingers.
+170. **Reuse the models we have** (user: "I thought I already created a model"). I drew a second, worse laptop inside a room file. Read
+    `references/asset-library.md` and grep before drawing anything; extend the shared model with an optional argument; add new models to that page.
+171. **Run every check while building the scene, not at the end** (user: "to finish the episode in one shot"). Per scene, before the next one:
+    anchors, stage audit, `sort-debug --scan --scene=<id>`, then one still per shot at FULL size, zoomed in on every hand, held thing and screen.
+    These faults were all visible in stills I had only looked at as small contact sheets.
+172. **Things change hands between cuts.** "Camera side" hand is another hand when the camera crosses over, so the phone jumped from left to
+    right in four scenes. Carriers are right-handed by default (`handed: 1`; Theo writes with his left, `hand: "B"`), and
+    `sort-debug --scan` now reports "X's phone changes hands".
+173. **The check must look at what is drawn.** The 3D scan built its own actors, without ages or holds, and passed scenes that were wrong. Picture
+    and scan now share `stageActors()`. When a check and a still disagree, suspect the check's input first.
+174. **Hands on a table, seen from across it.** A sitter beyond a table is painted before the table, so its top cut off his hands and the pen's point.
+    `onTable: <height>` draws the forearms and hands a second time above the top, and turns the elbows out instead of down through the wood. A laptop
+    that somebody types on is two items (`laptopItems`), so the hands go over the keys and behind the lid.
+175. **No stacked fills on a surface cut into cells.** A white page over a grey screen showed the cell edges as light hairlines. Let the model paint the
+    background (`screen`, `bar`) and put only the writing on the plane.
+176. **Look at what stands behind a head, and at what cuts an arm.** Mrs. Okafor's plant stood exactly behind Pip's head and made a strawberry of
+    him; and a seated arm reached past the mug, so the hand came out on the other side, cut off from its arm. No scan finds either. In each
+    still: does anything grow out of a head, and can the eye follow every hand back to its shoulder? Move the camera, or rest the hands on
+    the near side of the thing (`BY_MUG` in the EP06 stage file).
 
 ## Voice, timing, mix
 

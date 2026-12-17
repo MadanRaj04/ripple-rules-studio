@@ -70,6 +70,10 @@ Status:
   - Checked: preflight 5/5 with `--story`, stage audit 0, every shot seen in stills, sound-only mix -16.5 LUFS / -0.1 dBFS
     (so use `volume=0.5dB` before the limiter). **Next:** the user's go-ahead, then render, limiter, 4K; upload.md, chapters and
     three Shorts are still to write. Look for news on the ER-100 trial again before the upload.
+  - **User's first Studio review (2026-12-17), lessons 166-176:** `stage3d/hold3d.tsx` (phone, receiver, pen, pencil, butter, cap in a ROUND hand, no
+    fingers), `stageActors()` in `SceneStage.tsx` (one list of actors for the picture and the scan), actor fields `handed`, `stuck`, `onTable`,
+    `typing`, `hold.pen`/`other`, `carry.tip`, scene fields `timeTag`, `memory`. `laptop` takes a `page`; `laptopItems` for typing.
+    Hand radius is 11.5 in scenes with `age` or `carry`, 9 elsewhere, so EP04 and EP05 are unchanged. Models: `references/asset-library.md`.
 - Every correction is listed in `references/lessons-learned.md`.
 - **EP05 `birth-of-the-rift` staged (2026-12-12):** "What If Everything Could Pass Through Walls?", the channel's turn to
   Ripple & Rift. `src/episodes/birth-of-the-rift.ts` (story, audio) + `.stage.ts` (cameras, actors, Rift keys),

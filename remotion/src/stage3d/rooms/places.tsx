@@ -17,9 +17,10 @@ import { cylinder, plane } from "./props";
 /**
  * The pavement outside a primary school, the playground behind iron railings. The camera stands on the street (z < 0).
  * Options: wash 0..1 the colours thin out (a memory fading).
- * Marks: the railings run along z 0, bars every 62, top rail y 250. One bar is missing at x 31, which is how a head gets
- * in: the gap is -31..93, Pip's six-year-old head is about 104 across. Stuck: x 31, z 12, yaw 180 (the body in the yard, the
- * head in the line of the bars). The boy with the butter stands in the yard at x 186, z 70 (a gap), or at x 120, z 66.
+ * Marks: the railings run along z 0, bars every 70 (at x -35, 35, 105 ...), top rail y 250. A gap is 61 wide and a six-year-old's
+ * head 80 across, so it went through face first and can't come back: stand at x 0, z 30, yaw 180, pose "stuckBars", with
+ * `stuck: { p: [0, 0, 0], n: [0, 0, -1] }` (the face on the street side, the bars behind his ears, the body in the yard).
+ * The boy with the butter stands in the next gap, x 76, z 68.
  */
 export const school: Room = (o, t) => {
   const wash = Math.max(0, Math.min(1, num(o, "wash", 0)));
@@ -61,9 +62,8 @@ export const school: Room = (o, t) => {
   const items: Item[] = [];
   const iron = c("#24463E");
   const bars: Drawable[] = [];
-  for (let i = -16; i <= 16; i++) {
-    const x = i * 62 + 31;
-    if (i === 0) continue;
+  for (let i = -14; i <= 13; i++) {
+    const x = i * 70 + 35;
     bars.push(...cylinder([x, 12, 0], [x, 268, 0], 4.5, 4.5, iron, { n: 8, capA: null }), ...cylinder([x, 268, 0], [x, 290, 0], 7.5, 0.6, iron, { n: 8 }));
   }
   items.push(item([0, 140, 0], [...box([-980, 18, -5], [980, 30, 5], iron), ...bars, ...box([-980, 244, -5], [980, 256, 5], iron)], { bounds: [[-980, 0, -8], [980, 292, 8]] }));

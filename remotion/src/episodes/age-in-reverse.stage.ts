@@ -63,6 +63,8 @@ const NIGHT = { ep6: 1, tod: "night", lamp: 0.65, pend: 1 };
 const PIP_AT = { x: -122, z: 615, yaw: -90 };
 const THEO_AT = { x: -478, z: 615, yaw: 90 };
 /** Pip on his chair; `age` sets the height of everything */
+/** both hands on the table on Pip's own side of the red mug (flat6 `mugP`): reaching past it leaves the hands cut off from the arms */
+const BY_MUG = { at: [-168, 158, 588] as V, other: [-170, 158, 646] as V, from: -1 };
 const pipSits = (age: Actor3Spec["age"], keys: Keys = [], extra: Partial<Actor3Spec> = {}): Actor3Spec => ({
   id: PIP, look: "pip", seed: 3, age, seatY: 86, keys: [{ at: 0, ...PIP_AT, pose: "sitTable", expr: "neutral", motion: "idle" }, ...keys], ...extra,
 });
@@ -217,22 +219,27 @@ const STAGED: Record<string, Stage> = {
     stage3d: {
       room: "school",
       cam: [
-        aim(0, [420, 250, -900], [70, 190, 60], { fov: 50 }),
-        aim("L0:This-0.1", [360, 235, -760], [70, 185, 60], { fov: 48 }),
-        aim("L0:This", [-60, 200, -380], [31, 180, 6], { fov: 42, cut: true }),
-        aim("L0:head", [-50, 198, -350], [31, 182, 6], { fov: 38 }),
-        aim("L0:I-0.15", [-160, 210, -560], [112, 165, 60], { fov: 42, cut: true }),
-        aim("L0.end+0.6", [-130, 205, -530], [115, 168, 60], { fov: 40 }),
+        aim(0, [420, 250, -900], [50, 175, 60], { fov: 50 }),
+        aim("L0:This-0.1", [375, 235, -760], [50, 170, 60], { fov: 48 }),
+        aim("L0:This", [-110, 192, -360], [14, 142, 0], { fov: 42, cut: true }),
+        aim("L0:head", [-100, 188, -335], [14, 144, 0], { fov: 38 }),
+        aim("L0:I-0.15", [30, 196, -450], [42, 144, 20], { fov: 42, cut: true }),
+        aim("L0.end+0.6", [30, 192, -420], [42, 146, 20], { fov: 40 }),
       ],
       actors: [
-        { id: "small_pip", look: "pip", seed: 3, age: 6, keys: [{ at: 0, x: 31, z: 12, yaw: 180, pose: "reachForward", expr: "shocked", motion: "idle" }, { at: "L0:stuck", expr: "scared", motion: "tremble" }, { at: "L0:I", motion: "idle", expr: "worried" }, { at: "L0:butter", expr: "awe" }] },
+        { id: "small_pip", look: "pip", seed: 3, age: 6, stuck: { p: [0, 0, 0], n: [0, 0, -1] }, grip: { f: 22, y: 118, w: 68 }, keys: [{ at: 0, x: 0, z: 30, yaw: 180, pose: "stuckBars", expr: "shocked", motion: "idle" }, { at: "L0:stuck", expr: "scared", motion: "tremble" },
+          // two tugs: the head comes back as far as the bars and no further
+          { at: "L0:stuck+0.3", z: 38, ease: "in" }, { at: "L0:stuck+0.62", z: 30 }, { at: "L0:stuck+0.94", z: 39, ease: "in" }, { at: "L0:stuck+1.26", z: 30 },
+          { at: "L0:I", motion: "idle", expr: "worried" }, { at: "L0:butter", expr: "awe" }] },
         {
-          id: "small_theo", look: "theoBoy", seed: 8, age: 6, carry: [{ kind: "butter", from: "L0:I-0.2" }],
+          id: "small_theo", look: "theoBoy", seed: 8, age: 6, handed: -1, carry: [{ kind: "butter", from: "L0:I-0.2" }],
+          hold: { at: [64, 118, 22], from: "L0:butter-0.1" },
           keys: [
-            { at: 0, x: 380, z: 420, yaw: 215, pose: "stand", expr: "happy", motion: "idle" },
-            { at: "L0:This", expr: "shocked" },
-            { at: "L0:I-0.2", x: 470, z: 250, yaw: -120, pose: "reachForward", motion: "walk", expr: "determined" },
-            { at: "L0:butter", x: 176, z: 84, yaw: -140, motion: "idle", ease: "out" },
+            { at: 0, x: 215, z: 420, yaw: 215, pose: "stand", expr: "happy", motion: "idle" },
+            // (a step along on the cut, so no bar crosses his face in either shot)
+            { at: "L0:This", x: 270, z: 420, expr: "shocked" },
+            { at: "L0:I-0.2", x: 350, z: 195, yaw: -120, pose: "reachForward", motion: "walk", expr: "determined" },
+            { at: "L0:butter", x: 76, z: 68, yaw: -145, motion: "idle", ease: "out" },
             { at: "L0.end", expr: "happy" },
           ],
         },
@@ -286,7 +293,7 @@ const STAGED: Record<string, Stage> = {
           id: PIP, look: "pip", seed: 3, age: 30,
           carry: [{ kind: "phone", until: "L1" }],
           keys: [
-            { at: 0, x: -40, z: 1070, yaw: 205, pose: "phoneFar", expr: "shocked", motion: "idle" },
+            { at: 0, x: -40, z: 1070, yaw: 205, pose: "phoneRead", expr: "shocked", motion: "idle" },
             { at: "L1", pose: "think", expr: "think" },
             { at: "L1:memories", pose: "holdHead", expr: "worried", yaw: 188 },
             { at: "L2", pose: "stand", expr: "worried", yaw: 150 },
@@ -329,8 +336,8 @@ const STAGED: Record<string, Stage> = {
         aim("L0:twenty-four-0.2", [-130, 288, 680], [-510, 268, 985], { fov: 42 }),
         aim("L1-0.05", [-250, 285, 560], [-500, 285, 960], { fov: 42, cut: true }),
         aim("L1:She#3-0.15", [-110, 290, 900], [-500, 285, 960], { fov: 40, cut: true }),
-        aim("L2-0.05", [-380, 284, 1040], [-619, 270, 1080], { fov: 40, cut: true }),
-        aim("L2.end+0.5", [-430, 282, 1050], [-619, 271, 1080], { fov: 34 }),
+        aim("L2-0.05", [-345, 284, 1030], [-606, 268, 1035], { fov: 52, cut: true }),
+        aim("L2.end+0.5", [-375, 282, 1036], [-606, 269, 1040], { fov: 47 }),
       ],
       actors: [
         {
@@ -487,7 +494,7 @@ const STAGED: Record<string, Stage> = {
         aim("L1:and-0.15", [-260, 270, 140], [60, 205, 600], { fov: 50, cut: true }),
       ],
       actors: [
-        pipSits(23, [], { until: "L0:knee-0.3" }),
+        pipSits(23, [], { until: "L0:knee-0.3", hold: BY_MUG }),
         // on their feet from the cut (no seatY: a standing body is sorted in front of the chair behind it)
         {
           id: PIP, look: "pip", seed: 3, age: 23, from: "L0:knee-0.3", until: "L1-0.05",
@@ -566,15 +573,16 @@ const STAGED: Record<string, Stage> = {
     stage3d: {
       room: "apartment",
       cam: [
-        aim(0, [-450, 285, 290], [-150, 225, 615], { fov: 48 }),
-        aim("L0:At-0.1", [-430, 280, 320], [-150, 228, 615], { fov: 44 }),
+        // low enough for the hand and the dotted line to clear the captions
+        aim(0, [-450, 292, 300], [-158, 196, 612], { fov: 48 }),
+        aim("L0:At-0.1", [-432, 288, 326], [-158, 198, 612], { fov: 45 }),
         aim("L0:At", [-96, 330, 590], [-222, 150, 612], { fov: 42, cut: true }),
         aim("L0.end+0.6", [-108, 310, 594], [-212, 150, 612], { fov: 36 }),
         aim("L1-0.05", [-168, 330, 560], [-318, 150, 566], { fov: 36, cut: true }),
         aim("L1:All-0.15", [-430, 280, 320], PIP_HEAD, { fov: 40, cut: true }),
       ],
       actors: [
-        pipSits(17, [{ at: 0, expr: "neutral" }, { at: "L0:funny", expr: "worried" }], { until: "L0:At", carry: [{ kind: "pen" }], hold: { at: [-196, 186, 602], from: 0, until: "L0:At" } }),
+        pipSits(17, [{ at: 0, expr: "neutral" }, { at: "L0:funny", expr: "worried" }], { until: "L0:At", carry: [{ kind: "pen" }], hold: { pen: true, at: [-201, 152, 612], other: [-206, 157, 580], from: -1, until: "L0:At+0.3" }, onTable: 150 }),
         pipSits(17, [{ at: 0, expr: "think" }, { at: "L1:All", expr: "determined" }], { from: "L1-0.05" }),
       ],
     },
@@ -584,7 +592,7 @@ const STAGED: Record<string, Stage> = {
     stage3d: {
       room: "apartment",
       cam: [
-        aim(0, [-420, 285, 300], [-140, 225, 615], { fov: 46 }),
+        aim(0, [-425, 292, 300], [-150, 198, 612], { fov: 48 }),
         aim("L0:Your-0.1", [-96, 268, 500], [-266, 176, 612], { fov: 46, cut: true }),
         aim("L0.end+0.5", [-120, 256, 520], [-266, 176, 612], { fov: 40 }),
         aim("L1-0.05", [60, 285, 40], [40, 225, 560], { fov: 50, cut: true, sx: 470 }),
@@ -592,16 +600,18 @@ const STAGED: Record<string, Stage> = {
         aim("L2.end+0.5", [90, 276, 120], [40, 236, 560], { fov: 46, sx: 480 }),
       ],
       actors: [
-        pipSits(15, [{ at: 0, expr: "smug" }, { at: "L0:Your", expr: "shocked" }], { until: "L1-0.05" }),
+        // off his chair's back, his hands on the keys; on the close shot they are in his lap, so the email has the screen
+        pipSits(15, [{ at: 0, x: -134, expr: "smug" }, { at: "L0:Your-0.1", pose: "sit", blend: 0.04, expr: "shocked" }], { until: "L1-0.05", onTable: 150, grip: { f: 78, y: 163, w: 27, until: "L0:Your-0.1" }, typing: {} }),
         {
           id: PIP, look: "pip", seed: 3, age: 15, from: "L1-0.05", carry: [{ kind: "phone" }],
           keys: [
-            { at: 0, x: 60, z: 560, yaw: 200, pose: "phoneEar", expr: "cross", motion: "idle" },
+            { at: 0, x: -40, z: 560, yaw: 190, pose: "phoneEar", expr: "cross", motion: "idle" },
             { at: "L1:An", expr: "sideEye" },
-            { at: "L1:send", expr: "angry", motion: "walk" },
-            { at: "L1:six", x: -30, z: 560, yaw: 120 },
-            { at: "L1.end", x: 70, z: 570, yaw: 215, motion: "idle" },
-            { at: "L2:resign", pose: "shout", expr: "angry" },
+            { at: "L1:send", x: -40, z: 560, yaw: 190, expr: "angry", motion: "walk" },
+            { at: "L1:send+0.35", yaw: 110 },
+            { at: "L1:send+1.5", x: 70, z: 570, yaw: 110, motion: "idle" },
+            { at: "L1:send+1.9", yaw: 200 },
+            { at: "L2:resign", pose: "phoneRead", expr: "angry" },
             { at: "L2:biscuit", pose: "armsOut", expr: "cross" },
             { at: "L2:cracks", pose: "phoneEar", expr: "shocked" },
             { at: "L2:twice", expr: "scared" },
@@ -626,7 +636,7 @@ const STAGED: Record<string, Stage> = {
         {
           id: PIP, look: "pip", seed: 3, age: 15, carry: [{ kind: "phone", until: "L3" }],
           keys: [
-            { at: 0, x: 40, z: 560, yaw: 200, pose: "phoneFar", expr: "scared", motion: "idle" },
+            { at: 0, x: 40, z: 560, yaw: 200, pose: "phoneRead", expr: "scared", motion: "idle" },
             { at: "L1", expr: "shocked" },
             { at: "L2", pose: "relaxed", expr: "think", yaw: 215 },
             { at: "L3", pose: "holdHead", expr: "worried", yaw: 149 },
@@ -686,9 +696,18 @@ const STAGED: Record<string, Stage> = {
         { id: PIP, look: "pip", seed: 3, age: ages([0, 13], ["L1:Every-0.05", 12], ["L1:lower-0.05", 11]), until: "L2-0.05", keys: [{ at: 0, ...FRAME_AT, pose: "stand", expr: "smirk", motion: "idle" }, { at: "L0:Then", expr: "worried" }, { at: "L1", expr: "neutral" }, { at: "L1:Every", expr: "worried" }, { at: "L1:lower", expr: "scared" }] },
         // Theo beside him with the pencil: his head is out of frame whenever the lens is close
         {
-          id: THEO, look: "theoCapLow", seed: 5, age: 47, carry: [{ kind: "pencil", until: "L1-0.05" }, { kind: "pencil", hand: "B", from: "L1-0.05" }], until: "L2-0.05",
-          hold: { at: [-738, 300, 190], from: "L1:marks-0.4", until: "L2", keys: [{ at: "L1:marks", p: [-738, 298, 192] }, { at: "L1:Every", p: [-738, 284, 192] }, { at: "L1:lower", p: [-738, 273, 192] }] },
-          keys: [{ at: 0, x: -592, z: 345, yaw: 196, pose: "stand", expr: "calm", motion: "idle" }, { at: "L1-0.05", x: -674, z: 108, yaw: 24 }],
+          id: THEO, look: "theoCapLow", seed: 5, age: 47, carry: [{ kind: "pencil", hand: "B" }], until: "L1-0.05",
+          keys: [{ at: 0, x: -592, z: 345, yaw: 196, pose: "stand", expr: "calm", motion: "idle" }],
+        },
+        {
+          id: THEO, look: "theoCapLow", seed: 5, age: 47, from: "L1-0.05", until: "L2-0.05", carry: [{ kind: "pencil", hand: "B", tip: [-0.9, -0.36, 0.2] }],
+          // the pencil just over the top of Pip's head, its point on the frame: each line at the head's own height
+          hold: { pen: true, from: "L1-0.3", until: "L2", keys: [
+            { at: "L1:marks-0.1", p: [-751, 308.5, 190.6] }, { at: "L1:marks+0.4", p: [-751, 308.5, 198] },
+            { at: "L1:Every-0.06", p: [-751, 308.5, 198] }, { at: "L1:Every-0.05", p: [-751, 294.2, 192] }, { at: "L1:Every+0.35", p: [-751, 294.2, 198] },
+            { at: "L1:lower-0.06", p: [-751, 294.2, 198] }, { at: "L1:lower-0.05", p: [-751, 282.8, 192] }, { at: "L1:lower+0.35", p: [-751, 282.8, 198] },
+          ] },
+          keys: [{ at: 0, x: -676, z: 123, yaw: 24, pose: "stand", expr: "calm", motion: "idle" }],
         },
       ],
     },
@@ -839,9 +858,13 @@ const STAGED: Record<string, Stage> = {
       ],
       actors: [
         {
-          id: PIP, look: "pip", seed: 3, age: 8, ground: 80, carry: [{ kind: "pencil", hand: "B" }], until: "L2-0.05",
-          hold: { at: [-744, 252, 250], from: 0, until: "L2", keys: [{ at: 0, p: [-738, 236, 240] }, { at: "L0:Sixty", p: [-736, 236, 264] }, { at: "L1:nine", p: [-738, 247, 240] }, { at: "L1:Sixty", p: [-736, 247, 262] }] },
-          keys: [{ at: 0, x: -698, z: 210, yaw: -35, pose: "stand", expr: "think", motion: "idle" }, { at: "L0:Sixty", expr: "shocked" }, { at: "L1:Sixty", expr: "scared" }],
+          id: PIP, look: "pip", seed: 3, age: 8, ground: 80, carry: [{ kind: "pencil", tip: [-0.72, 0.62, -0.3] }], until: "L2-0.05",
+          // his hand just under the sum, the pencil's point on the figure being written
+          hold: { pen: true, from: -1, until: "L2", keys: [
+            { at: 0, p: [-750, 250, 237] }, { at: "L0:fifty-two-0.2", p: [-750, 250, 237] }, { at: "L0:fifty-two+0.3", p: [-750, 249, 258] }, { at: "L0:Sixty-0.1", p: [-750, 250, 267] }, { at: "L0:Sixty+0.3", p: [-750, 249, 288] },
+            { at: "L1:nine", p: [-750, 261, 237] }, { at: "L1:fifty-one-0.2", p: [-750, 261, 237] }, { at: "L1:fifty-one+0.3", p: [-750, 260, 258] }, { at: "L1:Sixty-0.1", p: [-750, 261, 267] }, { at: "L1:Sixty+0.3", p: [-750, 260, 288] },
+          ] },
+          keys: [{ at: 0, x: -698, z: 228, yaw: -50, pose: "stand", expr: "think", motion: "idle" }, { at: "L0:Sixty", expr: "shocked" }, { at: "L1:Sixty", expr: "scared" }],
         },
       ],
     },
@@ -997,11 +1020,16 @@ const STAGED: Record<string, Stage> = {
       actors: [
         pipSits(7, [
           { at: 0, expr: "sad", motion: "idle" }, { at: "L0:makes", expr: "happy" }, { at: "L0:you#2", expr: "sad" },
-          { at: "L1", expr: "determined" }, { at: "L1:pin", expr: "determined" },
+          { at: "L1-0.05", x: -138, expr: "determined" }, { at: "L1:pin", expr: "determined" },
         ], {
           until: "L1:pin-0.2",
-          carry: [{ kind: "pencil", from: "L1-0.05", until: "L1:pin-0.2" }],
-          hold: { at: [-202, 156, 590], from: "L1-0.05", until: "L1:pin-0.2", keys: [{ at: "L1", p: [-202, 156, 590] }, { at: "L1:write", p: [-200, 156, 598] }, { at: "L1:yourself", p: [-200, 156, 586] }, { at: "L1:note", p: [-199, 156, 596] }] },
+          carry: [{ kind: "pencil", from: "L1-0.35", until: "L1:pin-0.2" }],
+          // the point follows the writing, line by line, left to right for him
+          onTable: 150,
+          hold: { pen: true, other: [-192, 157, 588], from: "L1-0.35", until: "L1:pin+0.2", keys: [
+            { at: "L1-0.05", p: [-216, 151, 598] }, { at: "L1:write", p: [-216, 151, 599] }, { at: "L1:write+0.3", p: [-216, 151, 626] },
+            { at: "L1:write+0.36", p: [-207, 151, 599] }, { at: "L1:write+0.66", p: [-207, 151, 626] }, { at: "L1:write+0.72", p: [-198, 151, 599] }, { at: "L1:pin-0.2", p: [-198, 151, 626] },
+          ] },
         }),
         theoSits(53, "theoWorkBare", [{ at: 0, expr: "calm" }], { until: "L0:You#3-0.15" }),
         { id: THEO, look: "theoWork", seed: 5, age: 53, from: "L0:You#3-0.15", until: "L0:work", keys: [{ at: 0, x: 640, z: 300, yaw: 70, pose: "relaxed", expr: "tired", motion: "walk" }, { at: "L0:You#3-0.15", x: 640, z: 300 }, { at: "L0:work", x: 930, z: 262, yaw: 90, ease: "linear" }] },
@@ -1027,8 +1055,9 @@ const STAGED: Record<string, Stage> = {
         aim(0, [110, 250, 250], [-320, 190, 600], { fov: 48 }),
         aim("L0-0.05", [-390, 235, 320], [-270, 190, 610], { fov: 40, cut: true }),
         aim("L0.end", [-385, 232, 340], [-270, 190, 610], { fov: 37 }),
-        aim("L1-0.45", [-190, 250, 330], [-440, 285, 600], { fov: 42, cut: true }),
-        aim("L1.end+0.5", [-200, 248, 345], [-440, 285, 600], { fov: 39 }),
+        // from the door's side, so the plant at the end of the landing stands between them and not on Pip's head
+        aim("L1-0.45", [-295, 250, 315], [-372, 280, 600], { fov: 50, cut: true }),
+        aim("L1.end+0.5", [-300, 248, 325], [-372, 280, 600], { fov: 47 }),
       ],
       actors: [
         { id: PIP, look: "pip", seed: 3, age: 7, note: 0, keys: [{ at: 0, x: -270, z: 610, yaw: -90, pose: "knock", expr: "worried", motion: "idle" }, { at: 0.5, pose: "stand" }, { at: "L0", expr: "determined", yaw: -105 }] },
@@ -1098,18 +1127,18 @@ const STAGED: Record<string, Stage> = {
     },
   },
   blank_boy: {
-    setProps: { wash: 1 },
+    setProps: { wash: 0.3 },
     stage3d: {
       room: "school",
       cam: [
-        aim(0, [-160, 210, -560], [112, 165, 60], { fov: 42 }),
-        aim("L0.end", [-130, 205, -530], [115, 168, 60], { fov: 40 }),
-        aim("L1-0.05", [-31, 205, -250], [160, 180, 84], { fov: 42, cut: true }),
-        aim("L1.end+0.5", [0, 202, -200], [166, 184, 84], { fov: 38 }),
+        aim(0, [30, 196, -450], [42, 144, 20], { fov: 42 }),
+        aim("L0.end", [30, 192, -420], [42, 146, 20], { fov: 40 }),
+        aim("L1-0.05", [62, 192, -250], [76, 176, 68], { fov: 42, cut: true }),
+        aim("L1.end+0.5", [64, 190, -200], [76, 178, 68], { fov: 38 }),
       ],
       actors: [
-        { id: "small_pip", look: "pip", seed: 3, age: 6, until: "L1-0.05", keys: [{ at: 0, x: 31, z: 12, yaw: 180, pose: "reachForward", expr: "worried", motion: "idle" }] },
-        { id: "blank", look: "paperBoy", seed: 8, age: 6, carry: [{ kind: "butter" }], keys: [{ at: 0, x: 176, z: 84, yaw: -140, pose: "reachForward", expr: "neutral", motion: "none" }] },
+        { id: "small_pip", look: "pip", seed: 3, age: 6, until: "L1-0.05", keys: [{ at: 0, x: 0, z: 30, yaw: 180, pose: "stuckBars", expr: "worried", motion: "idle" }], stuck: { p: [0, 0, 0], n: [0, 0, -1] }, grip: { f: 22, y: 118, w: 68 } },
+        { id: "blank", look: "paperBoy", seed: 8, age: 6, handed: -1, carry: [{ kind: "butter" }], hold: { at: [64, 118, 22], from: -1 }, keys: [{ at: 0, x: 76, z: 68, yaw: -145, pose: "reachForward", expr: "neutral", motion: "none" }] },
       ],
     },
   },
@@ -1139,11 +1168,13 @@ const STAGED: Record<string, Stage> = {
       cam: [
         aim(0, [180, 275, -100], [462, 250, 195], { fov: 40 }),
         aim("L0:rings+0.4", [190, 272, -90], [462, 250, 195], { fov: 38 }),
-        aim("L0:It's-0.15", [20, 285, -20], [365, 232, 270], { fov: 50, cut: true }),
+        aim("L0:It's-0.15", [20, 285, -20], [365, 225, 270], { fov: 50, cut: true }),
         aim("L0.end+0.4", [40, 280, 0], [365, 230, 270], { fov: 48 }),
       ],
       actors: [
-        { id: MRS_O, look: "neighbor", seed: 9, carry: [{ kind: "receiver", from: "L0:rings+0.5" }], keys: [{ at: 0, x: 400, z: 300, yaw: 140, pose: "stand", expr: "neutral", motion: "walk" }, { at: "L0:rings+0.4", x: 408, z: 238, yaw: 130, motion: "idle", ease: "out" }, { at: "L0:It's-0.15", x: 420, z: 250, yaw: -60, pose: "reachForward", expr: "calm" }] },
+        { id: MRS_O, look: "neighbor", seed: 9, carry: [{ kind: "receiver", from: "L0:rings+0.5" }], keys: [{ at: 0, x: 400, z: 300, yaw: 140, pose: "stand", expr: "neutral", motion: "walk" }, { at: "L0:rings+0.4", x: 408, z: 238, yaw: 130, motion: "idle", ease: "out" }, { at: "L0:It's-0.15", x: 420, z: 262, yaw: -74, pose: "sad", expr: "calm" }],
+          // she bends to him with the handset, at the height of his own hands
+          hold: { at: [350, 194, 272], from: "L0:It's-0.4", until: "end" } },
         { id: PIP, look: "pip", seed: 3, age: 6, note: 0, from: "L0:It's-0.15", keys: [{ at: 0, x: 310, z: 300, yaw: 110, pose: "stand", expr: "worried", motion: "idle" }, { at: "L0:don't", expr: "think" }] },
       ],
     },
@@ -1191,8 +1222,8 @@ const STAGED: Record<string, Stage> = {
       actors: [
         { id: PIP, look: "pip", seed: 3, age: 7, keys: [{ at: 0, ...SEA_FRAME, pose: "stand", expr: "worried", motion: "idle" }, { at: "L1-0.05", x: 395, z: 420, yaw: 150, expr: "awe" }, { at: "L2-0.05", x: 395, z: 420, yaw: 215, expr: "think" }, { at: "L2:didn't", expr: "happy" }] },
         {
-          id: MRS_O, look: "neighbor", seed: 9, carry: [{ kind: "pencil", until: "L0:and" }, { kind: "pencil", hand: "B", from: "L0:and" }], until: "L1-0.05",
-          hold: { at: [462, 242, 380], from: "L0:and-0.2", until: "L1" },
+          id: MRS_O, look: "neighbor", seed: 9, carry: [{ kind: "pencil", tip: [0.8, -0.62, -0.2] }], until: "L1-0.05",
+          hold: { pen: true, from: "L0:and-0.3", until: "L1", keys: [{ at: "L0:draws", p: [470.6, 239, 379.6] }, { at: "L0.end", p: [470.6, 239, 372] }] },
           keys: [{ at: 0, x: 398, z: 456, yaw: 146, pose: "stand", expr: "calm", motion: "idle" }],
         },
       ],
@@ -1332,7 +1363,7 @@ const STAGED: Record<string, Stage> = {
         aim("L1.end+0.6", [180, 282, 110], [60, 240, 520], { fov: 44 }),
       ],
       actors: [
-        pipSits(30, [{ at: 0, expr: "calm" }], { until: "L0:knee-0.2" }),
+        pipSits(30, [{ at: 0, expr: "calm" }], { until: "L0:knee-0.2", hold: BY_MUG }),
         // on their feet from the cut (no seatY: a standing body is sorted in front of the chair behind it)
         {
           id: PIP, look: "pip", seed: 3, age: 30, from: "L0:knee-0.2",
@@ -1395,8 +1426,8 @@ const STAGED: Record<string, Stage> = {
       actors: [
         { id: PIP, look: "pip", seed: 3, age: 30, from: "L1-0.05", until: "L1:spent-0.15", keys: [{ at: 0, ...FRAME_AT, pose: "stand", expr: "calm", motion: "idle" }] },
         { id: PIP, look: "pip", seed: 3, age: 30, from: "L1:And-0.1", keys: [{ at: 0, ...FRAME_AT, yaw: 60, pose: "stand", expr: "happy", motion: "idle" }] },
-        { id: THEO, look: "theoBare", seed: 5, age: 30, from: "L1-0.05", until: "L1:spent-0.15", carry: [{ kind: "pencil" }], keys: [{ at: 0, x: -600, z: 350, yaw: 230, pose: "stand", expr: "happy", motion: "idle" }] },
-        { id: THEO, look: "theoBare", seed: 5, age: 30, from: "L1:And-0.1", carry: [{ kind: "pencil" }], keys: [{ at: 0, x: -600, z: 350, yaw: 200, pose: "stand", expr: "smirk", motion: "idle" }, { at: "L1:next", expr: "happy" }] },
+        { id: THEO, look: "theoBare", seed: 5, age: 30, from: "L1-0.05", until: "L1:spent-0.15", carry: [{ kind: "pencil", hand: "B" }], keys: [{ at: 0, x: -600, z: 350, yaw: 230, pose: "stand", expr: "happy", motion: "idle" }] },
+        { id: THEO, look: "theoBare", seed: 5, age: 30, from: "L1:And-0.1", carry: [{ kind: "pencil", hand: "B" }], keys: [{ at: 0, x: -600, z: 350, yaw: 200, pose: "stand", expr: "smirk", motion: "idle" }, { at: "L1:next", expr: "happy" }] },
       ],
     },
   },

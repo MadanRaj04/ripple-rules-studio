@@ -183,12 +183,16 @@ export const POSES = {
   sitPhone: P({ lean: 4, head: 6, sF: 62, eF: 112, sB: 28, eB: 60, hB: 88, kB: -92, hF: 84, kF: -86, hc: 0 }),
   /** standing, phone to the ear */
   phoneEar: P({ lean: 2, head: 6, sF: 62, eF: 112, sB: 6, eB: 10, hc: 0 }),
-  /** standing, phone held out at arm's length to read it */
+  /** standing, reading a phone: the hand at chest height, about 35 cm ahead, the head bent to it */
+  phoneRead: P({ lean: 3, head: 12, sF: 26, eF: 98, sB: 8, eB: 14, hc: 0 }),
+  /** standing, phone held out at arm's length to read it (eyes that need glasses) */
   phoneFar: P({ lean: -5, head: 6, sF: 80, eF: 4, sB: 20, eB: 40 }),
   /** one hand on the small of the back, the other busy in front (an older back, making breakfast) */
   achyBack: P({ lean: 12, head: 8, sF: 52, eF: 36, sB: -34, eB: 62 }),
   /** grabbing the front knee: bent forward, both hands down on it */
   kneeGrab: P({ lean: 38, head: -12, sF: 16, eF: 12, sB: 26, eB: 6, hF: 68, kF: -86, hB: -2, kB: -8, hc: 0 }),
+  /** bent forward with the head through a fence, feet braced behind (hold the bars with `grip`, see `stuck`) */
+  stuckBars: P({ lean: 36, head: 26, sF: 40, eF: 40, sB: 34, eB: 44, hF: 16, kF: -22, hB: -14, kB: -8, hc: 0 }),
   /** a one-legged squat with a phone at the ear, the other leg held straight out (showing off a knee) */
   pistol: P({ lean: 22, head: -8, sF: 66, eF: 112, sB: 74, eB: 6, hF: 84, kF: -6, hB: 92, kB: -118, hc: 0 }),
   /** seated and asleep: chin on the chest, hands in the lap */

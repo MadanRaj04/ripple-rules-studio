@@ -49,6 +49,9 @@ import {
   StatMeter,
   Teaser,
   TitleCard,
+  TimeTag,
+  OldPhoto,
+  MEMORY_FILTER,
 } from "../overlays/Overlays";
 
 const DEFAULT_LIFE: Record<OverlaySpec["type"], number> = {
@@ -65,6 +68,7 @@ const DEFAULT_LIFE: Record<OverlaySpec["type"], number> = {
   chapter: 3.2,
   teaser: 2.6,
   stamp: 2,
+  timeTag: 3,
   compare: 5,
   countdown: 4,
   callout: 3,
@@ -346,7 +350,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
         ) : spec.stage3d ? (
           <>
             {/* a true 3D scene: room, keyed camera, 3D-rigged actors (src/stage3d) */}
-            <AbsoluteFill style={{ transform: `translate(${shakeX}px, ${shakeY}px)` }}>
+            <AbsoluteFill style={{ transform: `translate(${shakeX}px, ${shakeY}px)`, ...(spec.memory ? { filter: MEMORY_FILTER } : {}) }}>
               <SceneStage spec={spec} timing={timing} t={t} opts={setValues} zoom={cam.zoom} />
             </AbsoluteFill>
             <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
@@ -419,6 +423,7 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
           </>
         ) : null}
 
+        {spec.memory ? <OldPhoto /> : null}
         {/* screen-space overlays */}
         {spec.hud && !preview ? (
           <Hud
@@ -723,6 +728,8 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
       return <ChapterCard lt={lt} life={life} number={o.number} title={o.title} sub={o.sub} />;
     case "teaser":
       return <Teaser lt={lt} life={life} text={o.text} sub={o.sub} />;
+    case "timeTag":
+      return <TimeTag lt={lt} life={life} text={o.text} inset={spec.memory ? 36 : 0} />;
     case "stamp":
       return <Stamp lt={lt} life={life} text={o.text} x={o.x} y={o.y} rot={o.rot} color={o.color} />;
     case "compare":

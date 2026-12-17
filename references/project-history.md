@@ -193,6 +193,9 @@ not an episode.
   script on 2026-12-16. 137 lines in six voices (two designed for it: Pip as a child, Theo in his fifties), 13 cues, ten 3D
   sets (seven new, plus the flat dressed for two people), nine boards, and a real age rig (`age`, CDC heights). One wording changed: "*small*" for "*shorter*" at thirteen.
   Preflight 5/5. Not rendered: waiting for the user. Lessons 152-165.
+- **2026-12-17, EP06 first Studio review by the user:** the head is really stuck in the railings; jumps in time are labelled and memories look like old
+  photos; phones, the receiver, pens and pencils are held properly (`stage3d/hold3d.tsx`), with the channel's round hands; Pip's laptop is the
+  shared model with a real inbox. New: `asset-library.md`, checks run per scene, the scan sees exactly what is drawn. Lessons 166-176.
 
 ## 6. Next (agreed with the user)
 

@@ -28,7 +28,7 @@ const out = path.join(tmp, "s.mjs");
 await build({
   stdin: {
     contents: `export { EPISODES } from "./src/episodes/index"; export { resolveTiming, resolveAt, sampleNumber } from "./src/engine/timing";
-export { ROOMS } from "./src/stage3d/rooms"; export { sampleCam3, holdAt, gripAt } from "./src/stage3d/SceneStage"; export { actorItem, REACH_MISSES } from "./src/stage3d/actor3d";
+export { ROOMS } from "./src/stage3d/rooms"; export { sampleCam3, stageActors } from "./src/stage3d/SceneStage"; export { actorItem, actorPlace, nearSide, REACH_MISSES } from "./src/stage3d/actor3d";
 export { basis, orderItems, sortInternals } from "./src/stage3d/stage";`,
     resolveDir: root,
     loader: "ts",
@@ -64,17 +64,13 @@ const analyse = (si, t) => {
   const built = E.ROOMS[s3.room](opts, t, "d");
   const { cam } = E.sampleCam3(s3.cam, sc, t, opts);
   const B = E.basis(cam);
-  const actors = (s3.actors ?? []).filter((a) => t >= (a.from !== undefined ? E.resolveAt(a.from, sc) : -Infinity) && t < (a.until !== undefined ? E.resolveAt(a.until, sc) : Infinity));
-  const items = [
-    ...built.items,
-    ...actors.map((a) => {
-      const hold = a.hold ? E.holdAt(a.hold, sc, t, built.anchors) : undefined;
-      const grip = a.grip ? E.gripAt(a.grip, sc, t, built.anchors) : undefined;
-      const it = E.actorItem({ ...a, hold, grip, keys: a.keys.map(({ at, ride, ...k }) => ({ ...k, z: k.z !== undefined && ride ? k.z + Number(opts[ride] ?? 0) : k.z, t: E.resolveAt(at, sc) })) }, t);
-      it.name = a.id;
-      return it;
-    }),
-  ];
+  const actors = E.stageActors(s3, sc, t, opts, built.anchors);
+  const items = [...built.items, ...actors.map((a) => Object.assign(E.actorItem(a, t), { name: a.split ? `${a.id} (${a.split.part})` : a.armsOver !== undefined ? `${a.id} (hands)` : a.id }))];
+  // which of the body's hands has the phone or the pen
+  const hands = actors.filter((a) => a.carry).map((a) => {
+    const p = E.actorPlace(a, t);
+    return { id: a.id, kind: a.carry.kind, hand: E.nearSide(p.x, p.z, p.yaw, cam, a.handed) * (a.carry.hand === "B" ? -1 : 1) };
+  });
   const sorted = E.orderItems(B, items);
   const c = [cam.x, cam.y, cam.z];
   const n = sorted.length;
@@ -92,7 +88,7 @@ const analyse = (si, t) => {
         broken.push([i, j]);
       } else if (f < 0) before[i].push(j);
     }
-  return { cam, sorted, before, broken };
+  return { cam, sorted, before, broken, hands };
 };
 
 const at3 = (p) => `[${p.map((v) => Math.round(v)).join(", ")}]`;
@@ -104,9 +100,18 @@ if (scan) {
     if (!s.stage3d || (only && s.id !== only)) return;
     const sc = timing.scenes[si];
     let hits = 0;
+    const had = new Map();
     for (let t = 0; t < sc.seconds; t += step) {
       E.REACH_MISSES.length = 0;
-      const { broken, sorted } = analyse(si, t);
+      const { broken, sorted, hands } = analyse(si, t);
+      for (const h of hands) {
+        const was = had.get(h.id + h.kind);
+        if (was !== undefined && was !== h.hand) {
+          hits++;
+          console.log(`${s.id}@${t.toFixed(2)}  ${h.id}'s ${h.kind} changes hands (${h.hand > 0 ? "left to right" : "right to left"}): keep the camera on the same side of the body, set \`handed\`, or the carry's \`hand\``);
+        }
+        had.set(h.id + h.kind, h.hand);
+      }
       // a hand that can't reach what it holds hangs in the air beside it (lesson 143)
       const miss = new Map();
       for (const m of E.REACH_MISSES) if (!miss.has(m.id + m.kind) || miss.get(m.id + m.kind).short < m.short) miss.set(m.id + m.kind, m);

@@ -55,6 +55,48 @@ export const Hud: React.FC<{ primary: string; tag?: string; secondary?: string; 
   );
 };
 
+/* ------------------------------------------------------ TIME TAG + OLD PHOTO */
+
+/** "24 YEARS AGO": one line at the top, on a soft dark patch so it reads over any picture (clear of the HUD's corner and, on
+ *  an old photo, inside its border: `inset`) */
+export const TimeTag: React.FC<OverlayTime & { text: string; inset?: number }> = ({ lt, life, text, inset = 0 }) => {
+  const o = fadeIO(lt, life, 0.3);
+  const p = out(clamp(lt / 0.5));
+  return (
+    <div style={{ position: "absolute", inset: 0, opacity: o }}>
+      <div style={{ position: "absolute", left: 360, right: 360, top: inset, height: 300, background: "radial-gradient(ellipse 50% 100% at 50% 0%, rgba(16,20,44,0.82) 0%, rgba(16,20,44,0.62) 50%, rgba(16,20,44,0) 100%)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 78, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+        <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 88, lineHeight: 1, letterSpacing: 6 + (1 - p) * 14, color: c.cream, textShadow: shadow, whiteSpace: "nowrap" }}>{text.toUpperCase()}</div>
+        <div style={{ width: 200 * p, height: 8, borderRadius: 4, background: c.mint }} />
+      </div>
+    </div>
+  );
+};
+
+/** the filter a remembered scene's picture goes through (the print's border is `OldPhoto`) */
+export const MEMORY_FILTER = "sepia(0.26) saturate(0.95) contrast(0.92) brightness(1.02)";
+/** an old photo print: a cream border with rounded inner corners, light faded into the corners, a crease and a few specks */
+export const OldPhoto: React.FC = () => {
+  const uid = useUid();
+  return (
+  <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+    <defs>
+      <radialGradient id={`op${uid}`} cx="50%" cy="48%" r="72%">
+        <stop offset="55%" stopColor="#F6E3BC" stopOpacity={0} />
+        <stop offset="100%" stopColor="#F6E3BC" stopOpacity={0.5} />
+      </radialGradient>
+    </defs>
+    <rect width={1920} height={1080} fill={`url(#op${uid})`} />
+    <path d="M 1920 250 L 1700 120 L 1560 0" fill="none" stroke="#FFF6E0" strokeOpacity={0.5} strokeWidth={3} />
+    {[[240, 300, 3], [420, 820, 2.4], [980, 190, 2.6], [1330, 700, 3.2], [1640, 420, 2.4], [1500, 930, 2.8], [150, 640, 2.4]].map(([x, y, r], i) => (
+      <circle key={i} cx={x} cy={y} r={r} fill="#FFF8E8" opacity={0.55} />
+    ))}
+    <path fillRule="evenodd" d="M 0 0 H 1920 V 1080 H 0 Z M 64 36 Q 36 36 36 64 V 1016 Q 36 1044 64 1044 H 1856 Q 1884 1044 1884 1016 V 64 Q 1884 36 1856 36 Z" fill="#F3EAD6" />
+    <rect x={36} y={36} width={1848} height={1008} rx={28} fill="none" stroke="#6B5636" strokeOpacity={0.35} strokeWidth={3} />
+  </svg>
+  );
+};
+
 /* --------------------------------------------------------- TITLE CARD */
 
 export const TitleCard: React.FC<OverlayTime & { kicker: string; line: string; highlight?: string; band?: boolean }> = ({ lt, life, kicker, line, highlight, band }) => {

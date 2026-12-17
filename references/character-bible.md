@@ -56,6 +56,9 @@ and (EP03) `lookUp` (chin up at the sky), `watch` (checking a wristwatch), `shou
 seated set `sitDrive` (hands on a wheel), `sitWatch`, `sitPoint`, `sitSleep` (chin on the chest). On the 3D stage
 every `sit*` pose takes the seat's hip height and the seated legs; only `sit` and `sitSleep` rest the hands on the knees.
 
+**Hands are plain round circles, on everybody, always. No fingers, no thumbs** (the user: "the fingers look scary", lesson 169). From EP06 a
+hand is 11.5 units in radius (a child's is smaller). Pip is right-handed; Theo writes with his left.
+
 For holding objects or people, see "Holding things (grips)" in `episode-format.md`.
 
 Angles are in degrees: 0 = limb down, +90 = forward, 180 = up; negative = backward.

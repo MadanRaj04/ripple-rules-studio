@@ -4,7 +4,7 @@ import { palette } from "../../brand/tokens";
 import { figureHeight, statureAt } from "../../character/rig";
 import type { Basis, Drawable, Item, V3 } from "../stage";
 import { box, project, quad } from "../stage";
-import { chair, glowAt, mug, pendant, table } from "./furniture";
+import { chair, glowAt, laptopItems, mug, pendant, table } from "./furniture";
 import { item, num, type RoomOpts } from "./kit";
 import { cylinder, holdall, keysSvg, plane } from "./props";
 
@@ -210,12 +210,12 @@ export const flat6 = (o: RoomOpts, t: number, u: string, dk: (c: string) => stri
     )),
   ], [[-260, top, 584], [-204, top + 7, 640]]);
   // part of the table itself: a sheet sorted on its own can come out over the hand that writes on it
-  if (on("pad")) tb.draw.push(lay("pd", -226, 612, 44, 58, (
+  if (on("pad")) tb.draw.push(lay("pd", -204, 612, 34, 42, (
     <g>
-      <rect width={44} height={58} fill={dk("#FFFBEF")} />
-      {[14, 24, 34, 44].map((y) => <line key={y} x1={4} x2={40} y1={y} y2={y} stroke="#B9CBD6" strokeWidth={0.7} />)}
+      <rect width={34} height={42} fill={dk("#FFFBEF")} />
+      {[11, 20, 29, 38].map((y) => <line key={y} x1={3} x2={31} y1={y} y2={y} stroke="#B9CBD6" strokeWidth={0.6} />)}
       {/* the writing isn't shown: wobbly strokes, then the pencil */}
-      {Array.from({ length: Math.round(num(o, "pad", 0) * 9) }, (_, i) => <path key={i} d={`M ${5 + (i % 3) * 12} ${13 + Math.floor(i / 3) * 10} q 2.4 -8 4.4 0 t 4.6 -1`} fill="none" stroke={PENCIL} strokeWidth={1.2} strokeLinecap="round" />)}
+      {Array.from({ length: Math.round(num(o, "pad", 0) * 9) }, (_, i) => <path key={i} d={`M ${4 + (i % 3) * 9} ${10 + Math.floor(i / 3) * 9} q 2 -6 3.6 0 t 3.8 -1`} fill="none" stroke={PENCIL} strokeWidth={1} strokeLinecap="round" />)}
     </g>
   )));
   if (on("number")) onTable([-368, top + 1, 600], [lay("nb", -372, 600, 60, 30, (
@@ -244,23 +244,20 @@ export const flat6 = (o: RoomOpts, t: number, u: string, dk: (c: string) => stri
     }
   }
   if (on("laptop")) {
-    // the laptop open toward Pip: an inbox with one two-word email
-    const x = -236;
-    onTable([x, top + 20, 612], [
-      ...box([x - 22, top, 580], [x + 22, top + 2.6, 644], dk("#AEB4BC"), { top: dk("#CDD2D8") }),
-      quad([x - 22, top + 2.6, 580], [x - 22, top + 2.6, 644], [x - 32, top + 46, 644], [x - 32, top + 46, 580], dk("#15171B")),
-      plane(`em${u}`, [x - 31, top + 44.4, 582.5], [0, 0, 1], [0.21, -0.978, 0], 59, 41, (
-        <g>
-          <rect width={59} height={41} fill="#F6F8FA" />
-          <rect width={59} height={6} fill="#3B5875" />
-          <text x={3} y={4.6} fontSize={3.8} fontFamily={fonts.display} fontWeight={700} fill="#F6F8FA">INBOX</text>
-          <text x={4} y={13.5} fontSize={5.2} fontFamily={fonts.display} fontWeight={700} fill={INKC}>VANCE</text>
-          <text x={4} y={25} fontSize={8.4} fontFamily={fonts.display} fontWeight={700} fill={INKC}>Quick chat?</text>
-          <rect x={4} y={31} width={17} height={6} rx={3} fill={palette.mintDeep} />
-          <text x={12.5} y={35.4} fontSize={3.8} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fill="#FFFFFF">REPLY</text>
-        </g>
-      ), { n: [0.978, 0.21, 0], cell: 10 }),
-    ], [[x - 33, top, 579], [x + 22, top + 47, 645]]);
+    // the shared laptop (furniture.tsx), open toward Pip: an inbox with one two-word email
+    items.push(...laptopItems(-234, top, 612, "+x", false, "#F6F8FA", { id: `em${u}`, bar: { h: 11, fill: "#3B5875" }, node: (
+      <g fontFamily={fonts.display} fontWeight={700}>
+        <text x={5} y={8} fontSize={7} fill="#F6F8FA">INBOX</text>
+        {[95, 101, 107].map((x) => <circle key={x} cx={x} cy={5.5} r={1.5} fill="#9DB4C9" />)}
+        <circle cx={12} cy={22} r={6.5} fill="#C9803B" />
+        <text x={12} y={25.2} fontSize={9} textAnchor="middle" fill="#FFFFFF">V</text>
+        <text x={22} y={21.5} fontSize={7.6} fill={INKC}>VANCE</text>
+        <text x={22} y={27.6} fontSize={4.6} fill="#7A828A">to you · Mon 09:02</text>
+        <text x={5} y={47} fontSize={16.5} fill={INKC}>Quick chat?</text>
+        <rect x={5} y={54} width={30} height={10.5} rx={5.2} fill={palette.mintDeep} />
+        <text x={20} y={61.6} fontSize={6.6} textAnchor="middle" fill="#FFFFFF">REPLY</text>
+      </g>
+    ) }));
   }
   if (on("cake")) {
     const cx = -300;

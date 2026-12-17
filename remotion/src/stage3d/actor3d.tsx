@@ -7,6 +7,7 @@ import { LOOKS, Look, LookName } from "../character/looks";
 import { blinkAmount, breathing, saccade } from "../character/motion";
 import type { HandProp } from "../engine/types";
 import { Basis, Ease, Item, V3, floorEllipse, project, track } from "./stage";
+import { Held3, RoundHand, penGrip } from "./hold3d";
 import { PhasePlane, PhaseSeam, phaseClip, phaseId, phaseSide } from "./phase";
 
 /**
@@ -63,15 +64,30 @@ export type Actor3 = {
   ground?: number;
   /** draw only the head (the body is under a duvet) */
   headOnly?: boolean;
-  /** an object held in one hand, drawn in the hand */
-  carry?: { kind: HandProp; hand?: "F" | "B" };
+  /** the head is through a row of bars (plane point p, normal n toward the head): staged as two items, the head on
+   *  one side and the body on the other, so the bars are drawn between them (SceneStage makes both) */
+  split?: { part: "head" | "body"; p: V3; n: V3 };
+  /** forearms and hands on a table top at this height: an extra item with only them, drawn over the table and what lies
+   *  on it (a person sitting beyond a table is drawn under it as a whole, hands and all). SceneStage adds it */
+  armsOver?: number;
+  /** hands on a table: the elbows go out to the sides, above its top, instead of hanging down through it */
+  elbowsOut?: boolean;
+  /** an object held in one hand (hold3d.tsx) */
+  carry?: { kind: HandProp; hand?: "F" | "B"; tip?: V3 };
+  /** the palm's radius in units (default 9, the small round hands of EP04 and EP05; 11.5 from EP06 on) */
+  palm?: number;
   /** a note pinned to the scarf, on the chest */
   note?: boolean;
   /** both hands hold a bar in front of the body (a mower's or a pram's handle): `f` ahead of the hip, `y` above
    *  the ground, hands `w` apart. The arms reach for it by IK, whatever the pose or the walk swing. */
   grip?: { f: number; y: number; w: number; c?: V3; r?: V3 };
   /** one hand on a world point (a pole, a rail), blended in by k */
-  hold?: { p: V3; k: number };
+  hold?: { p: V3; k: number; /** p is where the pen in this hand writes: the tip goes there */ pen?: boolean; /** the other hand lies here (it keeps the paper still) */ other?: V3 };
+  /** both hands on a keyboard, going up and down by turns */
+  typing?: boolean;
+  /** the hand that keeps the phone or the pen whichever side the lens is on: 1 = right, -1 = left. Used while the camera
+   *  sees the body's front or back; in profile the arm near the lens has it (SceneStage sets 1 for anyone who carries) */
+  handed?: 1 | -1;
   /** passing through a surface: whatever is past this plane is hidden (head first into a wall), with a seam */
   phase?: PhasePlane;
 };
@@ -119,50 +135,6 @@ const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
 const norm = (a: V3): V3 => mul(a, 1 / (len(a) || 1));
 const lerp3 = (a: V3, b: V3, k: number): V3 => add(a, mul(sub(b, a), k));
 
-/** a small object drawn in a hand at (x, y): `ang` is the forearm's direction on screen, `head` where the head is (a phone
- *  at the ear leans along the cheek) */
-const HeldProp: React.FC<{ kind: HandProp; x: number; y: number; k: number; ang: number; head: { x: number; y: number } }> = ({ kind, x, y, k, ang, head }) => {
-  const near = Math.hypot(head.x - x, head.y - y) < 92 * k;
-  const deg = (ang * 180) / Math.PI;
-  const toward = head.x >= x ? 1 : -1;
-  if (kind === "phone")
-    return (
-      <g transform={`translate(${f1(x)} ${f1(y)}) rotate(${near ? toward * 14 : toward * -10}) scale(${k.toFixed(4)})`}>
-        <rect x={-9} y={near ? -27 : -31} width={18} height={40} rx={4} fill="#1B1D24" stroke="#4A4F5A" strokeWidth={1.4} />
-        {near ? null : <rect x={-6.5} y={-28} width={13} height={33} rx={2} fill="#BFE6EE" />}
-      </g>
-    );
-  if (kind === "receiver")
-    return (
-      <g transform={`translate(${f1(x)} ${f1(y)}) rotate(${toward * 12}) scale(${k.toFixed(4)})`}>
-        <path d="M 0 30 q -34 26 -16 60 t 6 70" fill="none" stroke="#24504D" strokeWidth={3} />
-        <rect x={-6} y={-32} width={12} height={62} rx={6} fill="#24504D" />
-        <rect x={toward > 0 ? -4 : -12} y={-38} width={16} height={17} rx={6} fill="#24504D" /><rect x={toward > 0 ? -4 : -12} y={18} width={16} height={17} rx={6} fill="#24504D" />
-      </g>
-    );
-  if (kind === "butter")
-    return (
-      <g transform={`translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(4)})`}>
-        <rect x={-22} y={-25} width={44} height={17} rx={3} fill="#F6D56B" stroke="#C99A2E" strokeWidth={1.6} />
-        <path d="M -33 -9 H 33 L 27 2 H -27 Z" fill="#F4F1E8" stroke="#A9A292" strokeWidth={1.8} strokeLinejoin="round" />
-        <path d="M -29 -3 H 29" stroke="#5E8FB0" strokeWidth={2} />
-      </g>
-    );
-  if (kind === "cap")
-    return (
-      <g transform={`translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(4)})`}>
-        <path d="M -36 4 A 36 33 0 0 1 36 4 Z" fill="#17B890" /><path d="M -36 4 A 36 33 0 0 1 -6 -28.6 Q -22 -16 -23 4 Z" fill="#000" opacity={0.12} />
-        <rect x={toward > 0 ? -8 : -60} y={-2} width={68} height={10} rx={5} fill="#12805F" />
-      </g>
-    );
-  return (
-    <g transform={`translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)}) scale(${k.toFixed(4)})`}>
-      <rect x={-14} y={-2.6} width={34} height={5.2} rx={2} fill={kind === "pen" ? "#243B5E" : "#E9B23A"} />
-      <path d="M 20 -2.6 L 28 0 L 20 2.6 Z" fill={kind === "pen" ? "#B9C0C6" : "#3A3A40"} />
-    </g>
-  );
-};
-
 /** hands that can't reach the prop they hold (the hand stops short, in the air beside it). Filled while actors are
  *  built; scripts/sort-debug.mjs --scan (preflight) reads and clears it (lesson 143) */
 export const REACH_MISSES: { id: string; kind: "hold" | "grip"; short: number; S: V3; T: V3 }[] = [];
@@ -192,7 +164,17 @@ const poly = (pts: { x: number; y: number }[]) => pts.map((c, j) => `${j ? "L" :
 /** the head is drawn this much lower than the rig's head joint, so it sits on the collar instead of floating */
 const HEAD_DROP = 8;
 
-export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
+/** where the body faces, and which of its sides (1 right, -1 left) the rig's front limbs are on for this camera */
+export const nearSide = (x: number, z: number, yaw: number, cam: { x: number; z: number }, handed?: 1 | -1): 1 | -1 => {
+  const ry = (yaw * Math.PI) / 180;
+  const side = Math.cos(ry) * (cam.x - x) - Math.sin(ry) * (cam.z - z);
+  const d = Math.hypot(cam.x - x, cam.z - z) || 1;
+  if (handed && Math.abs(side / d) < 0.88) return handed;
+  return side >= 0 ? 1 : -1;
+};
+
+/** the body's place and heading at time t */
+export const actorPlace = (a: Pick<Actor3, "keys">, t: number): { x: number; z: number; yaw: number } => {
   const x = num(a.keys, "x", t, 0);
   const z = num(a.keys, "z", t, 0);
   // walking or running, the body faces where it is going: keyed yaw is only a guide (a yaw lerping from a start
@@ -211,6 +193,11 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     const d = ((heading - yawKey + 540) % 360) - 180;
     return yawKey + d * kk;
   })();
+  return { x, z, yaw };
+};
+
+export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
+  const { x, z, yaw } = actorPlace(a, t);
   const seed = a.seed ?? 1;
   const look = LOOKS[a.look] as Look;
   const aged = a.age !== undefined ? ageBuild(a.age) : undefined;
@@ -271,7 +258,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const r: V3 = [Math.cos(ry), 0, -Math.sin(ry)]; // the body's right
 
   /** the skeleton in the world; `near` puts the rig's front limbs on the camera's side of the body */
-  const build = (near: number) => {
+  const build = (near: number, profile = 0) => {
     const W = (q: { x: number; y: number }, lat: number): V3 => [
       x + (f[0] * q.x + r[0] * lat * near) * s,
       hipY - q.y * s,
@@ -329,7 +316,8 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     }
     // a phone at the ear is held at the SIDE of the head (straight up from the shoulder it would cover the mouth)
     if (earK > 0) {
-      const ear = add(add(pts.headC, mul(r, near * L.headR * 1.02 * s)), add(mul(f, -14 * s), [0, -12 * s, 0]));
+      const off = a.palm ? (a.palm + 1) * lw * s : 0;
+      const ear = add(add(pts.headC, mul(r, near * (L.headR * 1.02 * s + off))), add(mul(f, (a.palm ? 2 - 34 * profile : -14) * s), [0, -(a.palm ? 18 : 12) * s, 0]));
       const q = ik2(pts.shF, ear, L.upperArm * s, L.foreArm * s, add(add(mul(r, near), mul(f, 0.5)), [0, -1.2, 0]));
       pts.elF = lerp3(pts.elF, q.elbow, earK);
       pts.haF = lerp3(pts.haF, q.hand, earK);
@@ -342,6 +330,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
         if (side > 0) { pts.elF = lerp3(pts.elF, q.elbow, kneeK); pts.haF = lerp3(pts.haF, q.hand, kneeK); }
         else { pts.elB = lerp3(pts.elB, q.elbow, kneeK); pts.haB = lerp3(pts.haB, q.hand, kneeK); }
       }
+    const pole = (sd: number): V3 => (a.elbowsOut ? add(mul(r, sd * near), add(mul(f, -0.35), [0, -0.3, 0])) : add(mul(r, sd * near), [0, -1, 0]));
     // hands on props are solved AFTER the tilt, from the tilted shoulders to the WORLD point, so a leaning body keeps
     // its grip (lesson 133: Theo leaning back against the pull had his hands rotated up off the suitcase handle)
     // holding a bar: each hand on it, elbows bent down and out
@@ -352,16 +341,27 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
       for (const side of [1, -1]) {
         const target = add(c, mul(bar, (side * near * a.grip.w * s) / 2));
         noteReach(a.id, "grip", side > 0 ? pts.shF : pts.shB, target, (L.upperArm + L.foreArm) * s);
-        const q = ik2(side > 0 ? pts.shF : pts.shB, target, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
+        const q = ik2(side > 0 ? pts.shF : pts.shB, target, L.upperArm * s, L.foreArm * s, pole(side));
         if (side > 0) { pts.elF = q.elbow; pts.haF = q.hand; } else { pts.elB = q.elbow; pts.haB = q.hand; }
       }
     }
+    if (a.typing && a.grip) {
+      pts.haF = add(pts.haF, [0, Math.max(0, Math.sin(t * 17)) * 2.4 * s, 0]);
+      pts.haB = add(pts.haB, [0, Math.max(0, Math.sin(t * 17 + 2.6)) * 2.4 * s, 0]);
+    }
     // one hand holding a point in the room: the hand on that side reaches it
     if (a.hold) {
-      const T = a.hold.p;
-      const side = dot(r, sub(T, [x, 0, z])) * near >= 0 ? 1 : -1;
+      const pen = a.hold.pen && a.carry && (a.carry.kind === "pen" || a.carry.kind === "pencil");
+      const side = a.carry ? (a.carry.hand === "B" ? -1 : 1) : dot(r, sub(a.hold.p, [x, 0, z])) * near >= 0 ? 1 : -1;
+      const T = pen ? sub(a.hold.p, mul(penGrip(f, mul(r, side * near), lw, a.carry!.tip).tip, s)) : a.hold.p;
       if (a.hold.k > 0.6) noteReach(a.id, "hold", side > 0 ? pts.shF : pts.shB, T, (L.upperArm + L.foreArm) * s);
-      const q = ik2(side > 0 ? pts.shF : pts.shB, T, L.upperArm * s, L.foreArm * s, add(mul(r, side * near), [0, -1, 0]));
+      if (a.hold.other) {
+        noteReach(a.id, "hold", side > 0 ? pts.shB : pts.shF, a.hold.other, (L.upperArm + L.foreArm) * s);
+        const q2 = ik2(side > 0 ? pts.shB : pts.shF, a.hold.other, L.upperArm * s, L.foreArm * s, pole(-side));
+        if (side > 0) { pts.elB = lerp3(pts.elB, q2.elbow, a.hold.k); pts.haB = lerp3(pts.haB, q2.hand, a.hold.k); }
+        else { pts.elF = lerp3(pts.elF, q2.elbow, a.hold.k); pts.haF = lerp3(pts.haF, q2.hand, a.hold.k); }
+      }
+      const q = ik2(side > 0 ? pts.shF : pts.shB, T, L.upperArm * s, L.foreArm * s, pole(side));
       if (side > 0) { pts.elF = lerp3(pts.elF, q.elbow, a.hold.k); pts.haF = lerp3(pts.haF, q.hand, a.hold.k); }
       else { pts.elB = lerp3(pts.elB, q.elbow, a.hold.k); pts.haB = lerp3(pts.haB, q.hand, a.hold.k); }
     }
@@ -374,6 +374,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
   const lo: V3 = [Infinity, g0, Infinity];
   const hi: V3 = [-Infinity, -Infinity, -Infinity];
   for (const [key, q] of Object.entries(bp)) {
+    if (a.split && (key === "headC") !== (a.split.part === "head")) continue;
     const m = key === "headC" ? L.headR * s : 14 * s;
     const mz = key === "headC" ? 18 * s : 14 * s;
     lo[0] = Math.min(lo[0], q[0] - m);
@@ -381,6 +382,24 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     hi[0] = Math.max(hi[0], q[0] + m);
     hi[1] = Math.max(hi[1], q[1] + (key === "headC" ? L.headR * s : 10));
     hi[2] = Math.max(hi[2], q[2] + mz);
+  }
+  // head through the bars: each half stays on its own side of them
+  if (a.split) {
+    const { p: q, n, part } = a.split;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(n[i]) < 0.99) continue;
+      if (n[i] > 0 === (part === "head")) { lo[i] = Math.max(lo[i], q[i] + 0.5); hi[i] = Math.max(hi[i], lo[i] + 1); }
+      else { hi[i] = Math.min(hi[i], q[i] - 0.5); lo[i] = Math.min(lo[i], hi[i] - 1); }
+    }
+  }
+  if (a.armsOver !== undefined) {
+    const arms = [bp.haF, bp.haB, bp.elF, bp.elB].filter((q) => q[1] > a.armsOver!);
+    for (let i = 0; i < 3; i++) {
+      lo[i] = Math.min(...arms.map((q) => q[i] - 12), Infinity);
+      hi[i] = Math.max(...arms.map((q) => q[i] + 12), -Infinity);
+    }
+    if (!arms.length) { lo.splice(0, 3, x, a.armsOver + 2, z); hi.splice(0, 3, x + 1, a.armsOver + 3, z + 1); }
+    lo[1] = a.armsOver + 2;
   }
   // passing through a wall: only the part on this side is drawn, so only that part counts for the depth sort
   // (the whole body's box straddled the wall and the wall was painted over him)
@@ -404,13 +423,19 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
     bias: 40,
     bounds: [lo, hi],
     draw: [
-      floorEllipse(x + f[0] * 34 * sitK, z + f[2] * 34 * sitK, 50 * s * girth, 32 * s * girth, "#1A1410", 0.3 * (1 - lieK), g0 + 0.5),
+      floorEllipse(x + f[0] * 34 * sitK, z + f[2] * 34 * sitK, 50 * s * girth, 32 * s * girth, "#1A1410", a.split?.part === "head" || a.armsOver !== undefined ? 0 : 0.3 * (1 - lieK), g0 + 0.5),
       {
         kind: "custom",
         render: (B: Basis) => {
           const camP: V3 = [B.cam.x, B.cam.y, B.cam.z];
-          const near = dot(r, sub(camP, [x, 0, z])) >= 0 ? 1 : -1;
-          const pts = build(near);
+          const near = nearSide(x, z, yaw, B.cam, a.handed);
+          // seen from the side the face is turned ahead, so the ear (and a phone on it) is at the back half of the head
+          const prof = Math.abs(Math.sin(ry - Math.atan2(x - B.cam.x, z - B.cam.z)));
+          const pts = build(near, prof * prof);
+          // only what is above the table top: a forearm comes over its edge from there
+          if (a.armsOver !== undefined)
+            for (const [el, ha] of [["elF", "haF"], ["elB", "haB"]] as const)
+              if (pts[el][1] < a.armsOver + 4 && pts[ha][1] > a.armsOver + 4) pts[el] = lerp3(pts[el], pts[ha], (a.armsOver + 4 - pts[el][1]) / (pts[ha][1] - pts[el][1]));
           const pr = (q: V3): S2 | null => {
             const c = project(B, q);
             return c ? { x: c.s[0], y: c.s[1], z: c.z } : null;
@@ -464,8 +489,8 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             <g>
               {layers.map(([q, c, w], i) => (
                 <g key={i}>
-                  <path d={poly(q)} stroke={shade(c, 0.28)} strokeWidth={(w + 3) * kk} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                  <path d={poly(q)} stroke={c} strokeWidth={w * kk} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  <path d={poly(q)} stroke={shade(c, 0.28)} strokeWidth={(w + 3) * kk} strokeLinecap={a.armsOver !== undefined ? "butt" : "round"} strokeLinejoin="round" fill="none" />
+                  <path d={poly(q)} stroke={c} strokeWidth={w * kk} strokeLinecap={a.armsOver !== undefined ? "butt" : "round"} strokeLinejoin="round" fill="none" />
                 </g>
               ))}
               {extra}
@@ -486,15 +511,17 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
                 : part === "fore"
                   ? [[chain, skin, L.limbWidth]]
                   : [[chain, skin, L.limbWidth], [[S[sh], S[el]], top, 19 * lw]];
-            const held = a.carry && (a.carry.hand ?? "F") === side && part !== "upper" ? <HeldProp kind={a.carry.kind} x={S[ha].x} y={S[ha].y} k={kk} ang={Math.atan2(S[ha].y - S[el].y, S[ha].x - S[el].x)} head={S.headC} /> : null;
-            const hand = part === "upper" ? null : (
-              <>
-                {held}
-                <circle cx={S[ha].x} cy={S[ha].y} r={9 * lw * kk} fill={skin} stroke={shade(skin, 0.28)} strokeWidth={1.5 * kk} />
-              </>
+            const held = a.carry && (a.carry.hand ?? "F") === side && part !== "upper";
+            const palm = a.palm ?? 9;
+            const round = <RoundHand x={S[ha].x} y={S[ha].y} r={palm * lw * kk} k={kk} skin={skin} />;
+            const hand = part === "upper" ? null : held ? (
+              <Held3 kind={a.carry!.kind} ha={pts[ha]} el={pts[el]} head={pts.headC} headR={L.headR * s} f={f} r={r} side={(side === "F" ? near : -near) as 1 | -1} ear={side === "F" ? earK : 0} tip={a.carry!.tip} cam={camP} pr={pr} k={kk} hs={lw} hand={round} palm={palm} />
+            ) : (
+              round
             );
             return limb(layers, hand);
           };
+          if (a.armsOver !== undefined) return <g>{pts.haB[1] > a.armsOver ? arm("B", "fore") : null}{pts.haF[1] > a.armsOver ? arm("F", "fore") : null}</g>;
           /* legs: trousers over skin; the shoe points the way the foot points */
           const leg = (side: "F" | "B") => {
             const [hp2, kn, ft] = side === "F" ? (["hipF", "kneeF", "footF"] as const) : (["hipB", "kneeB", "footB"] as const);
@@ -644,7 +671,8 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
             <g transform={`translate(${f1(S.hip.x)} ${f1(S.hip.y)}) scale(${(kk * facing).toFixed(4)} ${kk.toFixed(4)})`}>
               <StickFigure
                 part="head"
-                pose={p}
+                // (bent forward through the bars and seen from the front, the lean is toward the lens, not a roll)
+                pose={a.split ? { ...p, head: p.head - (p.lean + p.head) * turn * 0.88 } : p}
                 expression={expr}
                 look={a.look}
                 t={t}
@@ -664,7 +692,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
 
           /* the layer order (see the note at the top) */
           let order: React.ReactNode[];
-          if (a.headOnly) {
+          if (a.headOnly || a.split?.part === "head") {
             order = [head];
           } else if (front && seated) {
             const splitFar = sideways > 0.55; // turned well away: the far shoulder is behind the body
@@ -685,6 +713,7 @@ export const actorItem = (a: Actor3, t: number, light?: Light3): Item => {
           } else {
             order = [arm("B"), leg("B"), leg("F"), scarfTail, torso, hood, scarfBand, head, arm("F")];
           }
+          if (a.split?.part === "body") order = order.filter((n) => n !== head);
           const figure = (
             <g>
               {order.map((n, i) => (

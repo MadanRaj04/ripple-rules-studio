@@ -46,6 +46,8 @@ ripple-rules-studio/
 1. `references/lessons-learned.md`: every correction the user has made. Never repeat one.
    `references/3d-qa-checklist.md`: every 3D stage fault found so far, its rule and its guard. Read it before building
    or changing any 3D room, prop, vehicle or shot.
+   **Open both again while you build, not only at the start: before each scene, look up the lessons that touch it.**
+   `references/asset-library.md`: the models, rooms and props we already have. Look there before drawing anything; reuse or extend.
    `references/scene-verification.md`: the checklist every scene, actor and prop is verified against with stills
    (story sense, facing, tilt, holds, occlusion, prop quality, text fit, portals, sound). Use it on every scene.
 2. `references/channel-brand-kit.md`: the channel's founding kit (identity, Pip, thumbnails, titles, upload).
@@ -82,6 +84,9 @@ Work inside `remotion/`. Do the steps in order; each one has a check.
 5a. **Listen back:** `scripts/listen.py <id>` (with VoiceStudio's Python) transcribes every take without seeing the script and lists the lines it hears differently. List the heteronyms (tear, wind, close, lead, live, read, bow, minute, wound) and listen to those lines yourself: Whisper can't judge them (lesson 163).
 5b. **Runtime:** `node scripts/runtime.mjs <id>` prints each scene's start and the total, exactly as rendered. `node scripts/words.mjs <id> [scene]` prints every spoken word's time for anchoring.
 6. **Storyboard check:** `node scripts/storyboard.mjs <CompositionId>` → `out/storyboard/<comp>/sheet.jpg`. Look at it. Check that Pip is on screen and readable in every shot, that overlays don't collide with each other or with captions (bottom 200 px), that nothing important falls off-frame during camera moves, and that each scene shows what its narration says. For a single scene, add `--scene=<sceneId> --per=8 --scale=0.6`. To check motion (a grab, a landing, a pose change), use `node scripts/filmstrip.mjs <CompositionId> --scene=<id> --at=L1 --n=12` instead of rendering video. Fix and repeat.
+6.0. **Scene by scene, while building (lesson 171):** finish each scene before starting the next: `check-anchors`, `stage-audit`, `sort-debug --scan --scene=<id>`, then
+   one still per shot at full size, zoomed in on hands, held things and screens. Is it physically possible, and is it how the real world looks?
+   Fix it there. The whole-episode checks below then find nothing new, and the episode is done in one pass.
 6.1. **Shot list in pictures (3D episodes):** `node scripts/shots.mjs <CompositionId> [--scenes=a,b] [--ends]` → `out/shots/<comp>/sheet-<n>.jpg`, one labelled still per camera shot. Look at every one: people inside furniture, hidden props and a twist given away early are found only here (lessons 153, 156, 159). A 60-shot batch takes about 10 minutes.
 6.2. **Stage audit (3D episodes):** `node scripts/stage-audit.mjs <id>` must report 0: slow turns, slides without walking, too-fast people, camera keys out of order, whip pans (lesson 155).
 6a. **Motion audit:** `node scripts/motion-audit.mjs <id> [--scene=<id>] [--grips]` steps every actor at 30 fps and reports teleports, jerks, spins, arm snaps, elbow flips, out-of-reach grips, sitting/walking in mid-air and hands hidden by the head. Every finished scene must pass, apart from deliberate findings that are documented. Then check stills of every changed beat: `node scripts/stills.mjs <CompositionId> <outDir> <frame...> [--scale=0.5]`, tiled with ffmpeg `xstack`. Go through the Staging checklist in `references/style-guide.md` scene by scene.

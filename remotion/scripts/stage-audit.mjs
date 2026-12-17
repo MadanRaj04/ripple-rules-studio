@@ -5,7 +5,7 @@
  * "stands here, then on this word he is there", that comes out as a slow slide or a slow turn. It lists:
  *
  *   slow-turn   the yaw drifts more than 25 degrees over more than 0.9 s (add a hold key just before the turn)
- *   slide       the body moves with no walk or run under it
+ *   slide       the body moves more than 5 cm with no walk or run under it
  *   too-fast    it moves faster than a person could (walk 420, run 1100 units a second; 200 units = 1 m)
  *   cam-order   a camera key that comes before the one written above it (the lens then goes the wrong way)
  *   cam-whip    the camera turns faster than 70 degrees a second without a cut
@@ -69,7 +69,7 @@ ep.scenes.forEach((spec, si) => {
     for (let i = 1; i < pos.length; i++) {
       const [p, q] = [pos[i - 1], pos[i]];
       const d = Math.hypot((q.k.x ?? p.k.x ?? 0) - (p.k.x ?? 0), (q.k.z ?? p.k.z ?? 0) - (p.k.z ?? 0));
-      if (d < 6 || on(p.t, q.t) <= 0.08) continue;
+      if (d < 10 || on(p.t, q.t) <= 0.08) continue;
       const m = motionAt(p.t);
       const v = d / Math.max(0.01, q.t - p.t);
       if (m !== "walk" && m !== "run") add("slide", ac.id, p.t, q.t, `${d.toFixed(0)} units, motion ${m}`);

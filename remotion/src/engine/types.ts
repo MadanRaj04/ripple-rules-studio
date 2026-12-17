@@ -291,6 +291,8 @@ export type OverlaySpec = (
   | { type: "chapter"; at: At; until?: At; number: number; title: string; sub?: string }
   /** retention teaser: "BUT THAT'S NOT THE WORST PART" */
   | { type: "teaser"; at: At; until?: At; text: string; sub?: string }
+  /** when this is: "24 YEARS AGO", over the top of the picture. Use it on every jump in time */
+  | { type: "timeTag"; at: At; until?: At; text: string }
   /** rubber stamp slammed on screen */
   | { type: "stamp"; at: At; until?: At; text: string; x?: number; y?: number; rot?: number; color?: "mint" | "cream" | "alert" }
   /** side-by-side comparison panel */
@@ -417,6 +419,9 @@ export type SceneSpec = {
   hooks?: HookSpec[];
   /** marks the first scene of a chapter (drives the progress bar) */
   chapter?: string;
+  /** a remembered scene: the picture is an old photo print (faded, warm, a cream border). Give it `chrome: false` and no
+   *  `hud`, because the episode's clock isn't running in it. 3D scenes only */
+  memory?: boolean;
   /** hide the progress bar + HUD chrome (stings, end card) */
   chrome?: boolean;
   /** cold-open teaser: plays short muted slices of other scenes */
@@ -563,7 +568,9 @@ export type Actor3Spec = {
   /** draw only the head (in bed, under the covers) */
   headOnly?: boolean;
   /** a small object in one hand ("F" = the hand on the camera's side, the one that holds a phone in phoneEar) */
-  carry?: { kind: HandProp; hand?: "F" | "B"; from?: At; until?: At }[];
+  carry?: { kind: HandProp; hand?: "F" | "B"; from?: At; until?: At; /** a pen's direction from the hand to its tip (default: down onto a table in front of the body) */ tip?: [number, number, number] }[];
+  /** the hand that carries: 1 = right (the default for anyone who carries something), -1 = left */
+  handed?: 1 | -1;
   /** a folded note pinned to the scarf, from this time on (EP06) */
   note?: At;
   /** only on stage between these times */
@@ -579,6 +586,10 @@ export type Actor3Spec = {
     anchor?: string;
     from?: At;
     until?: At;
+    /** the points are where the PEN in the carrying hand writes: its tip goes there, the hand behind it (carry `tip`) */
+    pen?: boolean;
+    /** the other hand lies flat here meanwhile (it keeps the paper still) */
+    other?: [number, number, number];
     to?: [number, number, number];
     linear?: boolean;
     /** waypoints: the hand rests, moves on a word, rests again (each move eases into its key; default smooth).
@@ -588,6 +599,13 @@ export type Actor3Spec = {
   /** passing through a surface between from and until: whatever is past the plane (point p, normal n toward the
    *  side he is on) is hidden, so he goes in head first, with a glowing seam at the cut */
   phase?: { p: [number, number, number]; n: [number, number, number]; from?: At; until?: At };
+  /** his head is stuck between two bars (EP06's railings): the bars' plane (point p, normal n toward the side the head is
+   *  on) runs between his head and his body, so they are drawn on either side of it */
+  stuck?: { p: [number, number, number]; n: [number, number, number]; from?: At; until?: At };
+  /** sits at a table whose top is this high, with the hands on it: they are drawn over it, also from the far side */
+  onTable?: number;
+  /** both hands on a keyboard (give the place with `grip`), going up and down by turns */
+  typing?: { from?: At; until?: At };
   /** both hands hold a bar or an object in front of the body (a newspaper, a pram): `f` ahead of the hip, hands `w`
    *  apart, at height `y` (a number, or keys on spoken words so the hands lower with what they hold) */
   grip?: {

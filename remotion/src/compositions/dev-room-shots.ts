@@ -19,8 +19,8 @@ export const ROOM_SHOTS: RoomShot[] = [
   // 11 the coast road
   { room: "coast", opts: { carZ: 900 }, from: [260, 420, -500], to: [-260, 120, 2400], fov: 56 },
   // 12-13 school
-  { room: "school", opts: {}, from: [160, 200, -620], to: [40, 190, 40], fov: 48, actors: [{ look: "pip", age: 6, x: 31, z: 12, yaw: 180, pose: "stand", expr: "shock" }, { look: "theoBoy", age: 6, x: 186, z: 70, yaw: 200, pose: "stand" }] },
-  { room: "school", opts: { wash: 1 }, from: [-100, 180, -520], to: [60, 190, 40], fov: 48, actors: [{ look: "pip", age: 6, x: 31, z: 12, yaw: 180, pose: "stand" }, { look: "paperBoy", age: 6, x: 186, z: 70, yaw: 200, pose: "stand" }] },
+  { room: "school", opts: {}, from: [160, 200, -620], to: [40, 190, 40], fov: 48, actors: [{ look: "pip", age: 6, x: 31, z: 60, yaw: 180, pose: "stand", expr: "shock" }, { look: "theoBoy", age: 6, x: 186, z: 70, yaw: 200, pose: "stand" }] },
+  { room: "school", opts: { wash: 1 }, from: [-100, 180, -520], to: [60, 190, 40], fov: 48, actors: [{ look: "pip", age: 6, x: 31, z: 60, yaw: 180, pose: "stand" }, { look: "paperBoy", age: 6, x: 186, z: 70, yaw: 200, pose: "stand" }] },
   // 14-15 clinic
   { room: "clinic", opts: { tube: 1 }, from: [-260, 290, 60], to: [60, 190, 680], fov: 54, actors: [{ look: "doctor", x: 80, z: 826, yaw: 180, pose: "sitTable", seatY: 86 }, { look: "pip", age: 27, x: 90, z: 520, yaw: 0, pose: "sitTable", seatY: 86 }] },
   { room: "clinic", opts: { tube: 1, sheet: 1 }, from: [30, 300, 470], to: [40, 160, 690], fov: 50 },

@@ -1,6 +1,7 @@
 import { mix } from "../../brand/color";
 import type { Basis, Drawable, Item, V3 } from "../stage";
 import { box, drawOne, lit, project, quad } from "../stage";
+import { plane } from "./props";
 import { item, rnd } from "./kit";
 
 /**
@@ -48,9 +49,23 @@ export const table = (x0: number, x1: number, z0: number, z1: number, top: numbe
  * A laptop on a surface at height y, its screen facing `faces` (toward the person using it). `off` blacks the
  * screen. A 60 x 42 aluminium body (about 30 x 21 cm) with a keyboard well and key grid, a trackpad and a hinge;
  * the lid leans back 15 degrees: black bezel, the screen (a slide: title bar and a bar chart), and on the back a
- * lighter logo disc.
+ * lighter logo disc. `page` puts your own picture on the screen instead of the slide: SVG drawn 111 wide and 69 high
+ * (half a centimetre to a unit), upright for the person it faces. Paint
+ * no background in it (a screen cut into cells shows hairlines where two fills lie on top of each other): `screen` is the
+ * background, `bar` a coloured strip across the top, `h` units deep.
  */
-export const laptop = (cx: number, y: number, cz: number, faces: Dir, off: boolean, screen = "#A9D2E6"): Item => {
+export const laptop = (cx: number, y: number, cz: number, faces: Dir, off: boolean, screen?: string, page?: { id: string; node: React.ReactNode; bar?: { h: number; fill: string } }): Item => {
+  const { base, lid } = laptopParts(cx, y, cz, faces, off, screen, page);
+  return item([cx, y + 18, cz], [...base, ...lid], { bounds: [[cx - 40, y, cz - 40], [cx + 40, y + 46, cz + 40]] });
+};
+
+/** the same laptop as two items, base and lid, so hands on its keys are over the one and behind the other */
+export const laptopItems = (cx: number, y: number, cz: number, faces: Dir, off: boolean, screen?: string, page?: Parameters<typeof laptopParts>[6]): Item[] => {
+  const { base, lid, box: b } = laptopParts(cx, y, cz, faces, off, screen, page);
+  return [item([cx, y + 2, cz], base, { bounds: b.base }), item([cx, y + 24, cz], lid, { bounds: b.lid })];
+};
+
+const laptopParts = (cx: number, y: number, cz: number, faces: Dir, off: boolean, screen = "#A9D2E6", page?: { id: string; node: React.ReactNode; bar?: { h: number; fill: string } }) => {
   const d = DV[faces];
   const sd: V3 = [d[2], 0, -d[0]]; // along the hinge
   const HW = 30; // half width
@@ -76,6 +91,7 @@ export const laptop = (cx: number, y: number, cz: number, faces: Dir, off: boole
   for (let r = 1; r < 5; r++) draw.push({ kind: "line", a: Q(-26, -HD + 3 + r * 3.6, T + 0.1), b: Q(26, -HD + 3 + r * 3.6, T + 0.1), stroke: "#4A4F57", width: 0.6 });
   for (let k = 1; k < 13; k++) draw.push({ kind: "line", a: Q(-26 + k * 4, -HD + 3, T + 0.1), b: Q(-26 + k * 4, 1, T + 0.1), stroke: "#4A4F57", width: 0.6 });
   draw.push({ kind: "line", a: Q(-9, 4, T + 0.1), b: Q(9, 4, T + 0.1), stroke: "#9AA0A8", width: 0.6 });
+  const base = draw.splice(0);
   // the lid: hinged at the back edge, leaning back
   const lean = (15 * Math.PI) / 180;
   const LH = 40;
@@ -99,7 +115,13 @@ export const laptop = (cx: number, y: number, cz: number, faces: Dir, off: boole
   // the front: bezel, screen, the slide on it
   draw.push(lq(-HW, HW, 0, LH, 0.4, "#15171B", n));
   draw.push(lq(-HW + 2.2, HW - 2.2, 3.2, LH - 2.2, 0.6, off ? "#0B0D14" : screen, n));
-  if (!off) {
+  if (!off && page) {
+    const w = 2 * (HW - 2.2);
+    const vs = LH - 2.2 - 3.2;
+    const down: V3 = [(L(0, 0)[0] - L(0, 1)[0]), (L(0, 0)[1] - L(0, 1)[1]), (L(0, 0)[2] - L(0, 1)[2])];
+    if (page.bar) draw.push(lq(-HW + 2.2, HW - 2.2, LH - 2.2 - page.bar.h / 2, LH - 2.2, 0.7, page.bar.fill, n));
+    draw.push(plane(page.id, L(HW - 2.2, LH - 2.2, 0.75), [-sd[0], 0, -sd[2]], down, w, vs, <g transform="scale(0.5)">{page.node}</g>, { n, cell: 9 }));
+  } else if (!off) {
     draw.push(lq(-HW + 4.5, HW - 4.5, LH - 8, LH - 5, 0.75, "#3B5875", n));
     [[-18, 0.35], [-8, 0.5], [2, 0.42], [12, 0.75]].forEach(([u, k], i) =>
       draw.push(lq(u, u + 7, 7, 7 + k * 22, 0.75, i === 3 ? "#3DDBB0" : "#5D7FA0", n)),
@@ -107,7 +129,8 @@ export const laptop = (cx: number, y: number, cz: number, faces: Dir, off: boole
   }
   // the hinge
   draw.push({ kind: "line", a: L(-HW + 4, 0.6, -0.6), b: L(HW - 4, 0.6, -0.6), stroke: "#3A3E45", width: 2.2 });
-  return item([cx, y + 18, cz], draw, { bounds: [[cx - 40, y, cz - 40], [cx + 40, y + 46, cz + 40]] });
+  const boxOf = (ps: V3[]): [V3, V3] => [[0, 1, 2].map((i) => Math.min(...ps.map((p) => p[i]))) as V3, [0, 1, 2].map((i) => Math.max(...ps.map((p) => p[i]))) as V3];
+  return { base, lid: draw, box: { base: boxOf([c0, c1]), lid: boxOf([L(-HW, 0, -1.6), L(HW, LH, 0.75), L(-HW, LH, -1.6), L(HW, 0, 0.75)]) } };
 };
 
 /** a mug at (x, y top of surface, z); `note` sticks a yellow sticky note on the side facing `noteFaces` */

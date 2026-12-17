@@ -122,6 +122,9 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
   backs, roofs and rooms behind their windows. **Far buildings are built like near ones** (solid blocks lining
   streets, facing the street they stand on), haze with distance and go under the fog; never a band of flat
   cards facing the camera.
+- **Reuse models:** look in `asset-library.md` first; extend a shared model with an optional argument, never draw a second one.
+- **Held things:** a phone's screen faces its holder, a pen's point is on the paper, hands are round, nothing changes hands on a cut
+  (lessons 168, 169, 172). Hands on a table: `onTable`.
 - **People:** crowds in file lines; sleepers show a body; anyone holding something grips it; real furniture heights.
 - **Keys** are written in time order per value (preflight enforces it).
 
@@ -137,6 +140,8 @@ Render stills of every shot (`frames.mjs` → `stills.mjs`, scale 0.25–0.33, g
 - **S2 Buildings:** backs, roofs, rooms behind windows wherever the camera swings.
 - **S3 People:** feet on floors, hips on seats, heads on collars, both arms visible, sleepers with bodies, grips
   on handles.
+- **S3b Hands, at full size and zoomed in:** every phone, pen, handset, keyboard and cup: which hand, which way the screen faces, what is drawn over what,
+  and does the point touch the paper. A contact sheet hides all of this.
 - **S4 Crowds:** step through a moving crowd shot every 4–6 frames: nobody passes through anybody.
 - **S5 Sitting:** every sitter on, not behind, their seat; legs not through tables.
 - **S6 Props:** nothing floating, flickering or poking through; text on faces; real parts at real scale.
