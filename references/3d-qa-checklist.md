@@ -135,8 +135,11 @@ Totals: a scan of EP03 found ~47,000 broken pairs over 450 sampled moments befor
 Render stills of every shot (`frames.mjs` → `stills.mjs`, scale 0.25–0.33, grids of 12) and look for:
 
 - **S1 Edges of the world:** no void, no hard edge to the road, ground or skyline in any wide, high or low shot;
-  fog not a wall of colour. Down a street, the building rows run on and fade into the fog; nothing stands
-  across the road at the end.
+  fog not a wall of colour. Down a street, the building rows run on and fade into the fog, or the road
+  ends in a real T-junction closed by solid houses on a cross street (lesson 177, `avenue` with `tee: 1`). Never open
+  sky between the rows, never flat towers standing across the road.
+- **S1b Ends of shots:** look at the last frame of every moving shot too (`shots.mjs --ends`): nobody spins round before
+  the cut, no post swings in beside the lens (lesson 178).
 - **S2 Buildings:** backs, roofs, rooms behind windows wherever the camera swings.
 - **S3 People:** feet on floors, hips on seats, heads on collars, both arms visible, sleepers with bodies, grips
   on handles.

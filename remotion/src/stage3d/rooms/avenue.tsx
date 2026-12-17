@@ -41,6 +41,14 @@ import { PhaseRipple, phaseClip, phaseId } from "../phase";
  *   bikeZ     the cyclist's z riding toward the camera along x 650 (through the lamppost at z 1600); bikeRing
  *             0..1 a ripple on the post
  *
+ *   tee       1: the street ends at both ends in a T-junction (EP06): the road turns sharply left and right along a cross
+ *             street, rounded kerbs, a give-way line, a two-way chevron board, and a row of houses with taller ones
+ *             behind it faces you across the junction. The last houses of the street end at z -3600 and z 8600; the
+ *             cross streets' roads are z -5300..-4100 and z 9100..10300, the facing house fronts z -5800 and z 10800.
+ *             Use it whenever a shot looks down the street: without it (EP05) the road runs on into the open sky.
+ *   crossX    the x of a car driving along the cross street at the low-z end (default 99999: none);  crossX2 the
+ *             same at the high-z end;  crossDir 1 | -1 the way it drives (default 1 = toward +x)
+ *
  * Marks: the gable wall (plain brick, no windows: lean on it) on the left side, x -1100, z 900..2100: stand at
  * x -1000, facing it is yaw -90. Shops on the right: CORNER SHOP z -400..600, FLORIST z 600..1500, BAKERY
  * z 2700..3600. Pavements x ±700..±1080 (people walk at x ±850..±1000). The bus stop at x 760, z 4200.
@@ -99,83 +107,196 @@ const row = (s: -1 | 1): Bld[] => {
 const LEFT = row(-1);
 const RIGHT = row(1);
 
+/* ---- the T-junctions at the two ends of the street (option `tee`), e = -1 the low-z end, 1 the high-z end */
+const PAVE = 500;
+const CURVE = 500; // the kerb's radius at the corner: 2.5 m
+const teeZ = (e: -1 | 1) => {
+  const corner = e < 0 ? -3600 : 8600;
+  return { corner, near: corner + e * PAVE, far: corner + e * (PAVE + 2 * KERB), front: corner + e * (2 * PAVE + 2 * KERB) };
+};
+/** a row cut off at the two corners (a sliver of a house joins its neighbour) */
+const cutRow = (list: Bld[]): Bld[] => {
+  const [a, b] = [teeZ(-1).corner, teeZ(1).corner];
+  return list.filter((h) => h.z1 > a + 450 && h.z0 < b - 450).map((h) => ({ ...h, z0: h.z0 < a + 450 ? a : h.z0, z1: h.z1 > b - 450 ? b : h.z1 }));
+};
+/** the houses facing down the street from the far side of the cross street; z0, z1 run along x here */
+const endRow = (e: -1 | 1): Bld[] => {
+  const out: Bld[] = [
+    { z0: -640, z1: 660, h: 1480, col: RENDER[e < 0 ? 0 : 1], render: true, shop: e < 0 ? "POST OFFICE" : "LIBRARY", awning: e < 0 ? "#B4453A" : "#3F5E7A" },
+  ];
+  for (const s of [-1, 1])
+    for (let a = s < 0 ? -640 : 660, i = 0; Math.abs(a) < 7000; i++) {
+      const w = 900 + rnd(i + s * 3 + e * 17, 6) * 400;
+      const r = i % 3 === 2;
+      out.push({ z0: s < 0 ? a - w : a, z1: s < 0 ? a : a + w, h: 1360 + rnd(i + s * 5 + e * 19, 7) * 260, col: r ? RENDER[(i + 1) % 3] : BRICK[(i * 2 + (s > 0 ? 0 : 3)) % BRICK.length], render: r });
+      a += s * w;
+    }
+  return out;
+};
+const END = { [-1]: endRow(-1), [1]: endRow(1) } as Record<-1 | 1, Bld[]>;
+
+/** where a house stands: `at(a, y, out)` = a along the street, y up, `out` from its front toward the road; `asc`: a grows to the
+ *  right for somebody looking at the front */
+type Front = { at: (a: number, y: number, out: number) => V3; n: V3; asc: boolean; key: string };
+
+const house = (b: Bld, bi: number, F: Front, sh: (c: string) => string, u: string): Item => {
+  const n = F.n;
+  const at = (a: number, y: number): V3 => F.at(a, y, 2);
+  const bx = (a0: number, y0: number, o0: number, a1: number, y1: number, o1: number, col: string) => {
+    const [p, q] = [F.at(a0, y0, o0), F.at(a1, y1, o1)];
+    return box([Math.min(p[0], q[0]), y0, Math.min(p[2], q[2])], [Math.max(p[0], q[0]), y1, Math.max(p[2], q[2])], col);
+  };
+  const rect = (a0: number, a1: number, y0: number, y1: number, out: number, col: string, extra: { opacity?: number } = {}) =>
+    quad(F.at(a0, y0, out), F.at(a1, y0, out), F.at(a1, y1, out), F.at(a0, y1, out), col, { normal: n, ...extra });
+  const far = b.z0 > 9000 || b.z1 < -3000;
+  const mid = (b.z0 + b.z1) / 2;
+  const draw: Drawable[] = [...bx(b.z0, 0, 0, b.z1, b.h, -1200, sh(b.col))];
+  // roofline: a parapet and chimneys
+  draw.push(...bx(b.z0, b.h, 0, b.z1, b.h + 40, -40, sh(mix(b.col, "#2B2B2B", 0.3))));
+  draw.push(...bx(mid - 60, b.h, -260, mid + 60, b.h + 220, -340, sh(mix(b.col, "#000000", 0.15))));
+  // brick courses (near buildings only)
+  if (!b.render && !far) for (let y = 36; y < b.h; y += 36) draw.push({ kind: "line", a: at(b.z0, y), b: at(b.z1, y), stroke: sh(mix(b.col, "#2B1A14", 0.35)), width: 1.2, opacity: 0.45 });
+  // upper floors: sash windows, white frames, sky in the glass
+  const w = b.z1 - b.z0;
+  const cols = Math.max(2, Math.round(w / 420));
+  const pitch = w / cols;
+  for (let r = 0; 620 + r * 560 + 320 < b.h - 60; r++) {
+    if (b.gable) break;
+    for (let c = 0; c < cols; c++) {
+      const z0 = b.z0 + c * pitch + pitch * 0.28;
+      const z1 = b.z0 + c * pitch + pitch * 0.72;
+      const y0 = 640 + r * 560;
+      draw.push(rect(z0 - 12, z1 + 12, y0 - 14, y0 + 334, 2, sh("#F2EEE6")));
+      draw.push(rect(z0, z1, y0, y0 + 320, 3, sh(mix("#7E9CB8", "#C9DCEA", rnd(bi * 7 + r * 3 + c, 4) * 0.6))));
+      draw.push({ kind: "line", a: F.at(z0, y0 + 160, 4), b: F.at(z1, y0 + 160, 4), stroke: sh("#F2EEE6"), width: 4 });
+    }
+  }
+  // ground floor: a shopfront (window, fascia, awning) or a front door and a bay window
+  if (b.shop) {
+    const z0 = b.z0 + 60;
+    const z1 = b.z1 - 60;
+    draw.push(rect(z0, z1, 40, 400, 2, sh("#2B2B2B")));
+    draw.push(rect(z0 + 10, z1 - 10, 50, 390, 3, sh("#C8D6DE")));
+    draw.push(rect(z0 + 20, z1 - 20, 60, 170, 3.5, sh("#E6C78C"), { opacity: 0.6 }));
+    draw.push(rect(z0, z1, 420, 520, 2, sh(b.awning ?? "#2E7D6B")));
+    const [p, q] = [F.at(F.asc ? z0 : z1, 420, 3), F.at(F.asc ? z1 : z0, 420, 3)];
+    const dw = z1 - z0;
+    draw.push(decal(`${u}sh${F.key}${bi}`, p, [(q[0] - p[0]) / dw, 0, (q[2] - p[2]) / dw], dw, 100, n,
+      <text x={dw / 2} y={72} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={58} fill="#FFF6DE" letterSpacing={6}>{b.shop}</text>,
+    ));
+  } else if (!b.gable) {
+    const dz = b.z0 + w * 0.22;
+    draw.push(rect(dz - 90, dz + 90, 0, 420, 2, sh("#F2EEE6")));
+    draw.push(rect(dz - 74, dz + 74, 10, 400, 3, sh(["#2F5D50", "#1E3A5F", "#7E2F2A", "#2B2B2B"][bi % 4])));
+    draw.push(...bx(dz - 110, 0, 2, dz + 110, 22, 62, sh("#B8B2A6")));
+    const wz0 = b.z0 + w * 0.45;
+    const wz1 = b.z1 - w * 0.12;
+    draw.push(rect(wz0 - 14, wz1 + 14, 110, 430, 2, sh("#F2EEE6")));
+    draw.push(rect(wz0, wz1, 124, 416, 3, sh("#8FA8BE")));
+  }
+  const [p, q] = [F.at(b.z0, 0, 0), F.at(b.z1, 0, -1200)];
+  return item(F.at(mid, b.h / 2, -600), draw, { bounds: [[Math.min(p[0], q[0]), 0, Math.min(p[2], q[2])], [Math.max(p[0], q[0]), b.h + 220, Math.max(p[2], q[2])]] });
+};
+
+/** the ground of one T-junction: the cross street, the rounded kerbs, the yellow and white lines */
+const teeGround = (e: -1 | 1, sh: (c: string) => string): Drawable[] => {
+  const { near, far, front } = teeZ(e);
+  const X = 14000;
+  const up: V3 = [0, 1, 0];
+  const out: Drawable[] = [];
+  const strip = (x0: number, x1: number, z0: number, z1: number, y: number, col: string) => out.push(quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], col, { normal: up }));
+  const ROAD = sh("#55585E");
+  strip(-X, X, near, far, 0.5, ROAD);
+  const arc = (s: number, r: number) => Array.from({ length: 13 }, (_, i): [number, number] => {
+    const th = (i / 12) * (Math.PI / 2);
+    return [s * (KERB + CURVE) - s * r * Math.cos(th), near - e * CURVE + e * r * Math.sin(th)];
+  });
+  const ribbon = (s: number, r0: number, r1: number, y: number, col: string) => {
+    const [a, b] = [arc(s, r0), arc(s, r1)];
+    for (let i = 0; i < 12; i++) out.push(quad([a[i][0], y, a[i][1]], [a[i + 1][0], y, a[i + 1][1]], [b[i + 1][0], y, b[i + 1][1]], [b[i][0], y, b[i][1]], col, { normal: up }));
+  };
+  for (const s of [-1, 1]) {
+    // the road widens round the corner; the kerb and its yellow line follow
+    out.push({ kind: "poly", pts: [[s * (KERB - 4), 0.5, near + e * 4], ...arc(s, CURVE).map(([x, z]): V3 => [x, 0.5, z])], fill: ROAD, normal: up });
+    ribbon(s, CURVE, CURVE - 26, 0.8, sh("#C9C6BC"));
+    ribbon(s, CURVE + 30, CURVE + 40, 0.9, sh("#E2B23A"));
+    strip(s * (KERB + CURVE), s * X, near, near - e * 26, 0.8, sh("#C9C6BC"));
+    strip(s * (KERB + CURVE), s * X, near + e * 30, near + e * 40, 0.9, sh("#E2B23A"));
+  }
+  strip(-X, X, far, far + e * 26, 0.8, sh("#C9C6BC"));
+  strip(-X, X, far - e * 40, far - e * 30, 0.9, sh("#E2B23A"));
+  for (let x = -6000; x < 6000; x += 240) out.push({ kind: "line", a: [x, 0.9, far + e * 26], b: [x, 0.9, front], stroke: sh("#8C8A82"), width: 2, opacity: 0.5 });
+  for (let x = -X; x < X; x += 500) strip(x, x + 260, (near + far) / 2 - 8, (near + far) / 2 + 8, 0.9, sh("#F2EEE6"));
+  // give way: two broken lines across the lane that leaves the street (they drive on the right)
+  for (const k of [0, 1]) for (let x = 20; x < KERB - 60; x += 90) strip(e * x, e * (x + 60), near - e * (20 + k * 50), near - e * (45 + k * 50), 0.9, sh("#F2EEE6"));
+  return out;
+};
+
 export const avenue: Room = (o, t, u) => {
   const dusk = Math.max(0, Math.min(1, num(o, "dusk", 0)));
   const DUSK: [string, string, string] = ["#151A22", "#3A3B3E", "#8A6A48"];
   const sky = NATURAL_SKY.day.map((c, i) => mix(c, DUSK[i], dusk)) as [string, string, string];
   const sh = (c: string) => mix(c, "#1A1C22", dusk * 0.45);
   const under: Drawable[] = [];
+  const tee = num(o, "tee", 0) > 0;
+  const [g0, g1] = tee ? [teeZ(-1).near, teeZ(1).near] : [Z0 - 40000, Z1 + 40000];
   // ground, road, kerbs, pavements, the centre line
   under.push(quad([-90000, 0, -90000], [90000, 0, -90000], [90000, 0, 90000], [-90000, 0, 90000], sh("#9A9890"), { normal: [0, 1, 0] }));
-  under.push(quad([-KERB, 0.5, Z0 - 40000], [KERB, 0.5, Z0 - 40000], [KERB, 0.5, Z1 + 40000], [-KERB, 0.5, Z1 + 40000], sh("#55585E"), { normal: [0, 1, 0] }));
+  under.push(quad([-KERB, 0.5, g0 - (tee ? 200 : 0)], [KERB, 0.5, g0 - (tee ? 200 : 0)], [KERB, 0.5, g1 + (tee ? 200 : 0)], [-KERB, 0.5, g1 + (tee ? 200 : 0)], sh("#55585E"), { normal: [0, 1, 0] }));
+  if (tee) under.push(...teeGround(-1, sh), ...teeGround(1, sh));
+  const [k0, k1] = tee ? [g0 + CURVE, g1 - CURVE] : [g0, g1];
+  const [l0, l1] = tee ? [k0, k1] : [Z0, Z1];
   for (const s of [-1, 1]) {
-    under.push(quad([s * KERB, 0.8, Z0 - 40000], [s * (KERB + 26), 0.8, Z0 - 40000], [s * (KERB + 26), 0.8, Z1 + 40000], [s * KERB, 0.8, Z1 + 40000], sh("#C9C6BC"), { normal: [0, 1, 0] }));
-    for (let z = Z0; z < Z1; z += 240) under.push({ kind: "line", a: [s * (KERB + 26), 0.9, z], b: [s * FRONT, 0.9, z], stroke: sh("#8C8A82"), width: 2, opacity: 0.5 });
+    under.push(quad([s * KERB, 0.8, k0], [s * (KERB + 26), 0.8, k0], [s * (KERB + 26), 0.8, k1], [s * KERB, 0.8, k1], sh("#C9C6BC"), { normal: [0, 1, 0] }));
+    for (let z = l0; z < l1; z += 240) under.push({ kind: "line", a: [s * (KERB + 26), 0.9, z], b: [s * FRONT, 0.9, z], stroke: sh("#8C8A82"), width: 2, opacity: 0.5 });
     // the yellow lines along the kerb
-    under.push(quad([s * (KERB - 40), 0.9, Z0], [s * (KERB - 30), 0.9, Z0], [s * (KERB - 30), 0.9, Z1], [s * (KERB - 40), 0.9, Z1], sh("#E2B23A"), { normal: [0, 1, 0] }));
+    under.push(quad([s * (KERB - 40), 0.9, l0], [s * (KERB - 30), 0.9, l0], [s * (KERB - 30), 0.9, l1], [s * (KERB - 40), 0.9, l1], sh("#E2B23A"), { normal: [0, 1, 0] }));
   }
-  for (let z = Z0; z < Z1; z += 500) under.push(quad([-8, 0.9, z], [8, 0.9, z], [8, 0.9, z + 260], [-8, 0.9, z + 260], sh("#F2EEE6"), { normal: [0, 1, 0] }));
+  for (let z = l0; z < l1; z += 500) under.push(quad([-8, 0.9, z], [8, 0.9, z], [8, 0.9, z + 260], [-8, 0.9, z + 260], sh("#F2EEE6"), { normal: [0, 1, 0] }));
 
   const items: Item[] = [];
   /* ---------------- the terraces */
-  for (const [s, list] of [[-1, LEFT], [1, RIGHT]] as [-1 | 1, Bld[]][]) {
-    list.forEach((b, bi) => {
-      const xf = s * FRONT;
-      const xb = s * (FRONT + 1200);
-      const n: V3 = [-s, 0, 0];
-      const xw = xf - s * 2;
-      const at = (z: number, y: number): V3 => [xw, y, z];
-      const far = b.z0 > 9000 || b.z1 < -3000;
-      const draw: Drawable[] = [...box([Math.min(xf, xb), 0, b.z0], [Math.max(xf, xb), b.h, b.z1], sh(b.col))];
-      // roofline: a parapet and chimneys
-      draw.push(...box([Math.min(xf, xf + s * 40) - 0, b.h, b.z0], [Math.max(xf, xf + s * 40), b.h + 40, b.z1], sh(mix(b.col, "#2B2B2B", 0.3))));
-      draw.push(...box([s * (FRONT + 300) - 40, b.h, (b.z0 + b.z1) / 2 - 60], [s * (FRONT + 300) + 40, b.h + 220, (b.z0 + b.z1) / 2 + 60], sh(mix(b.col, "#000000", 0.15))));
-      // brick courses (near buildings only)
-      if (!b.render && !far) for (let y = 36; y < b.h; y += 36) draw.push({ kind: "line", a: at(b.z0, y), b: at(b.z1, y), stroke: sh(mix(b.col, "#2B1A14", 0.35)), width: 1.2, opacity: 0.45 });
-      // upper floors: sash windows, white frames, sky in the glass
-      const w = b.z1 - b.z0;
-      const cols = Math.max(2, Math.round(w / 420));
-      const pitch = w / cols;
-      for (let r = 0; 620 + r * 560 + 320 < b.h - 60; r++) {
-        if (b.gable) break;
-        for (let c = 0; c < cols; c++) {
-          const z0 = b.z0 + c * pitch + pitch * 0.28;
-          const z1 = b.z0 + c * pitch + pitch * 0.72;
-          const y0 = 640 + r * 560;
-          draw.push(quad(at(z0 - 12, y0 - 14), at(z1 + 12, y0 - 14), at(z1 + 12, y0 + 334), at(z0 - 12, y0 + 334), sh("#F2EEE6"), { normal: n }));
-          draw.push(quad([xw - s, y0, z0], [xw - s, y0, z1], [xw - s, y0 + 320, z1], [xw - s, y0 + 320, z0], sh(mix("#7E9CB8", "#C9DCEA", rnd(bi * 7 + r * 3 + c, 4) * 0.6)), { normal: n }));
-          draw.push({ kind: "line", a: [xw - s * 2, y0 + 160, z0], b: [xw - s * 2, y0 + 160, z1], stroke: sh("#F2EEE6"), width: 4 });
-        }
+  for (const [s, list] of [[-1, LEFT], [1, RIGHT]] as [-1 | 1, Bld[]][])
+    (tee ? cutRow(list) : list).forEach((b, bi) => items.push(house(b, bi, { at: (a, y, out) => [s * (FRONT - out), y, a], n: [-s, 0, 0], asc: s < 0, key: `${s}` }, sh, u)));
+  if (tee)
+    for (const e of [-1, 1] as const) {
+      const zf = teeZ(e).front;
+      END[e].forEach((b, bi) => items.push(house(b, bi + 3, { at: (a, y, out) => [a, y, zf - e * out], n: [0, 0, -e], asc: e > 0, key: `e${e}` }, sh, u)));
+      // a taller street behind, its upper floors over the roofs
+      for (let a = -7000, k = 0; a < 7000; k++) {
+        const w = 900 + rnd(k + e * 3, 11) * 700;
+        const h = 1950 + rnd(k + e * 5, 12) * 420;
+        const col = sh(mix(k % 3 ? BRICK[(k + 2) % BRICK.length] : RENDER[k % RENDER.length], sky[2], 0.42));
+        const z0 = zf + e * 3000;
+        const draw: Drawable[] = box([a, 0, Math.min(z0, z0 + e * 1200)], [a + w - 40, h, Math.max(z0, z0 + e * 1200)], col);
+        for (let c = 0; c < 3; c++) for (const y of [h - 820, h - 380]) draw.push(quad([a + w * (0.16 + c * 0.27), y, z0 - e * 2], [a + w * (0.28 + c * 0.27), y, z0 - e * 2], [a + w * (0.28 + c * 0.27), y + 230, z0 - e * 2], [a + w * (0.16 + c * 0.27), y + 230, z0 - e * 2], sh(mix("#9DB4C6", sky[2], 0.35)), { normal: [0, 0, -e] }));
+        items.push(item([a + w / 2, h / 2, z0 + e * 600], draw, { bounds: [[a, 0, Math.min(z0, z0 + e * 1200)], [a + w - 40, h, Math.max(z0, z0 + e * 1200)]] }));
+        a += w;
       }
-      // ground floor: a shopfront (window, fascia, awning) or a front door and a bay window
-      if (b.shop) {
-        const z0 = b.z0 + 60;
-        const z1 = b.z1 - 60;
-        draw.push(quad(at(z0, 40), at(z1, 40), at(z1, 400), at(z0, 400), sh("#2B2B2B"), { normal: n }));
-        draw.push(quad([xw - s, 50, z0 + 10], [xw - s, 50, z1 - 10], [xw - s, 390, z1 - 10], [xw - s, 390, z0 + 10], sh("#C8D6DE"), { normal: n }));
-        draw.push(quad([xw - s * 1.5, 60, z0 + 20], [xw - s * 1.5, 60, z1 - 20], [xw - s * 1.5, 170, z1 - 20], [xw - s * 1.5, 170, z0 + 20], sh("#E6C78C"), { normal: n, opacity: 0.6 }));
-        draw.push(quad(at(z0, 420), at(z1, 420), at(z1, 520), at(z0, 520), sh(b.awning ?? "#2E7D6B"), { normal: n }));
-        const d = { o: s < 0 ? at(z0, 420) : at(z1, 420), u: [0, 0, s < 0 ? 1 : -1] as V3, w: z1 - z0 };
-        draw.push(decal(`${u}sh${s}${bi}`, [d.o[0] - s, d.o[1], d.o[2]], d.u, d.w, 100, n,
-          <text x={d.w / 2} y={72} textAnchor="middle" fontFamily={fonts.display} fontWeight={700} fontSize={58} fill="#FFF6DE" letterSpacing={6}>{b.shop}</text>,
-        ));
-      } else if (!b.gable) {
-        const dz = b.z0 + w * 0.22;
-        draw.push(quad(at(dz - 90, 0), at(dz + 90, 0), at(dz + 90, 420), at(dz - 90, 420), sh("#F2EEE6"), { normal: n }));
-        draw.push(quad([xw - s, 10, dz - 74], [xw - s, 10, dz + 74], [xw - s, 400, dz + 74], [xw - s, 400, dz - 74], sh(["#2F5D50", "#1E3A5F", "#7E2F2A", "#2B2B2B"][bi % 4]), { normal: n }));
-        draw.push(...box([xf - s * 2 - (s > 0 ? 60 : 0), 0, dz - 110], [xf - s * 2 + (s < 0 ? 60 : 0), 22, dz + 110], sh("#B8B2A6")));
-        const wz0 = b.z0 + w * 0.45;
-        const wz1 = b.z1 - w * 0.12;
-        draw.push(quad(at(wz0 - 14, 110), at(wz1 + 14, 110), at(wz1 + 14, 430), at(wz0 - 14, 430), sh("#F2EEE6"), { normal: n }));
-        draw.push(quad([xw - s, 124, wz0], [xw - s, 124, wz1], [xw - s, 416, wz1], [xw - s, 416, wz0], sh("#8FA8BE"), { normal: n }));
-      }
-      items.push(item([s * (FRONT + 600), b.h / 2, (b.z0 + b.z1) / 2], draw, { bounds: [[Math.min(xf, xb), 0, b.z0], [Math.max(xf, xb), b.h + 220, b.z1]] }));
-    });
-  }
+      // the board across the junction: the road goes left or right
+      const zs = teeZ(e).far + e * 130;
+      const [bw, bh, by] = [760, 170, 150];
+      items.push(item([0, 200, zs], [
+        ...[-1, 1].flatMap((q) => box([q * 270 - 9, 0, zs - 8], [q * 270 + 9, by + bh, zs + 8], sh("#8A8F96"))),
+        ...box([-bw / 2 - 8, by - 8, zs - 14], [bw / 2 + 8, by + bh + 8, zs - 9 + 8], sh("#E9EEF2")),
+        plane(`${u}chev${e}`, [-e * (bw / 2), by + bh, zs - e * 15], [e, 0, 0], [0, -1, 0], bw, bh, (
+          <g>
+            <rect width={bw} height={bh} fill={sh("#1E2126")} />
+            {[0, 1, 2].flatMap((k) => [1, -1].map((q) => (
+              <path key={`${k}${q}`} d={`M ${bw / 2 - q * (70 + k * 105)} 18 l ${-q * 62} ${bh / 2 - 18} l ${q * 62} ${bh / 2 - 18} h ${-q * 44} l ${-q * 62} ${-(bh / 2 - 18)} l ${q * 62} ${-(bh / 2 - 18)} Z`} fill={sh("#F6F4EC")} />
+            )))}
+          </g>
+        )),
+      ], { bounds: [[-bw / 2 - 8, 0, zs - 16], [bw / 2 + 8, by + bh + 8, zs + 16]] }));
+      const cx0 = num(o, e < 0 ? "crossX" : "crossX2", 99999);
+      const cd = num(o, "crossDir", 1) < 0 ? -1 : 1;
+      // it keeps to the right-hand side of the cross street, like the number 14
+      if (Math.abs(cx0) < 12000) items.push(...car(cx0, (teeZ(e).near + teeZ(e).far) / 2 + (cd > 0 ? -300 : 300), { color: sh("#3C7FA6"), dir: cd, kind: "saloon", axis: "x", tidy: true }));
+    }
 
   /* ---------------- lampposts, trees, parked cars */
   for (const s of [-1, 1])
-    for (let z = -3200; z < 14000; z += 1600) {
+    for (let z = -3200; z < (tee ? teeZ(1).corner : 14000); z += 1600) {
       const x = s * LAMP_X;
       items.push(lamppost(x, z, s as 1 | -1));
       // a plane tree between each pair of lamps
@@ -197,8 +318,11 @@ export const avenue: Room = (o, t, u) => {
   if (num(o, "cars", 1) > 0) {
     // parked in the lane by the kerb (centre ±430: clear of the lampposts at ±650 and of the pavement), nose the
     // way that lane drives. None on the left between z 0 and 3000: the kid's wall and the crack must read clear.
-    const spots: [number, number, string, "hatch" | "saloon"][] = [[-1, -1800, "#C0392B", "hatch"], [-1, 11500, "#2F6E8C", "saloon"], [-1, 6200, "#E9E4DA", "hatch"], [1, -2600, "#3F6B5C", "saloon"], [1, -1000, "#D9B26A", "hatch"], [1, 8000, "#4E6E8E", "hatch"], [-1, 9800, "#7E2F2A", "saloon"]];
-    for (const [side, z, col, kind] of spots) items.push(...car(side * 430, z, { color: sh(col), dir: side > 0 ? -1 : 1, kind }));
+    const spots: [number, number, string, "hatch" | "saloon"][] = tee
+      ? // nobody parks by a junction or in the bus lane, and the road to the corner stays open to the eye
+        [[-1, -1300, "#C0392B", "hatch"], [-1, 4700, "#E9E4DA", "hatch"], [-1, 6100, "#7E2F2A", "saloon"]]
+      : [[-1, -1800, "#C0392B", "hatch"], [-1, 11500, "#2F6E8C", "saloon"], [-1, 6200, "#E9E4DA", "hatch"], [1, -2600, "#3F6B5C", "saloon"], [1, -1000, "#D9B26A", "hatch"], [1, 8000, "#4E6E8E", "hatch"], [-1, 9800, "#7E2F2A", "saloon"]];
+    for (const [side, z, col, kind] of spots) items.push(...car(side * 430, z, { color: sh(col), dir: side > 0 ? -1 : 1, kind, ...(tee ? { tidy: true } : {}) }));
   }
   // the bus stop and the number 14
   items.push(item([780, 250, 4200], [

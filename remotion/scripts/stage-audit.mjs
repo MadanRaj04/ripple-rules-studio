@@ -7,6 +7,8 @@
  *   slow-turn   the yaw drifts more than 25 degrees over more than 0.9 s (add a hold key just before the turn)
  *   slide       the body moves more than 5 cm with no walk or run under it
  *   too-fast    it moves faster than a person could (walk 420, run 1100 units a second; 200 units = 1 m)
+ *   crab        walking or running one way while the body faces another (more than 35 degrees off, for more than a frame):
+ *               usually the next shot's yaw leaking back before the cut; put the yaw on the key that ends the walk
  *   cam-order   a camera key that comes before the one written above it (the lens then goes the wrong way)
  *   cam-whip    the camera turns faster than 70 degrees a second without a cut
  *
@@ -25,7 +27,7 @@ const only = process.argv.find((a) => a.startsWith("--scene="))?.split("=")[1];
 const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".sta-"));
 const out = path.join(tmp, "a.mjs");
 await build({
-  stdin: { contents: `import { EPISODES } from "./src/episodes/index"; import { resolveTiming, resolveAt } from "./src/engine/timing"; export { EPISODES, resolveTiming, resolveAt };`, resolveDir: root, loader: "ts" },
+  stdin: { contents: `import { EPISODES } from "./src/episodes/index"; import { resolveTiming, resolveAt } from "./src/engine/timing"; import { actorPlace } from "./src/stage3d/actor3d"; export { EPISODES, resolveTiming, resolveAt, actorPlace };`, resolveDir: root, loader: "ts" },
   bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error", jsx: "automatic",
   external: ["remotion", "@remotion/*", "react", "react-dom", "react/jsx-runtime"],
 });
@@ -75,6 +77,19 @@ ep.scenes.forEach((spec, si) => {
       if (m !== "walk" && m !== "run") add("slide", ac.id, p.t, q.t, `${d.toFixed(0)} units, motion ${m}`);
       else if (v > (m === "run" ? 1100 : 420)) add("too-fast", ac.id, p.t, q.t, `${v.toFixed(0)} units/s, ${m}`);
     }
+    // where the body really faces against where it goes, sampled (a jump between two shots is not a walk)
+    const num = { keys: keys.map((k) => ({ ...k, t: at(k.at) })) };
+    const STEP = 0.02;
+    let run0 = null, worst = 0;
+    const flush = (t) => { if (run0 !== null && t - run0 >= 0.04 - 1e-6) add("crab", ac.id, run0, t, `up to ${worst.toFixed(0)} degrees off its own path`); run0 = null; worst = 0; };
+    for (let t = Math.max(0, from); t <= Math.min(scene.seconds, until) - STEP; t += STEP) {
+      const m = motionAt(t);
+      const [p, q] = [E.actorPlace(num, t), E.actorPlace(num, t + STEP)];
+      const v = Math.hypot(q.x - p.x, q.z - p.z) / STEP;
+      const off = Math.abs((((Math.atan2(q.x - p.x, q.z - p.z) * 180) / Math.PI - p.yaw + 900) % 360) - 180);
+      if ((m === "walk" || m === "run") && v > 60 && v < 1500 && off > 35) { run0 ??= t; worst = Math.max(worst, off); } else flush(t);
+    }
+    flush(Math.min(scene.seconds, until));
   }
 });
 console.log(found.length ? found.join("\n") : "clean");

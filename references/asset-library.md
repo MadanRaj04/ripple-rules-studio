@@ -26,7 +26,7 @@ All 3D pieces: 200 units = 1 m. An adult is 356 units tall.
 
 | Model | What it is |
 |---|---|
-| `car` | a hatchback or saloon with glass, arches, round wheels, lights and plates |
+| `car` | a hatchback or saloon with glass, arches, round wheels, lights and plates; `axis: "x"` turns it to cross the view, `tidy: true` in new work (clean seams) |
 | `bus` | a 12 m city bus with a lit route display |
 | `lamppost` | a 5 m street lamp, off or on |
 | `suitcase` + `suitcaseHandle` | a wheeled case whose telescopic handle a hand can hold (`anchor: "suitHandle"`) |
@@ -51,7 +51,7 @@ All 3D pieces: 200 units = 1 m. An adult is 356 units tall.
 
 `apartment` (the flat; `ep6: 1` = Pip and Theo's home with the kitchen table, options in `flat6.tsx`), `bedroom`, `landing`, `office`,
 `boardroom`, `lobby`, `diner`, `train`, `street` (night high street, tram, bus), `terrace` (brick houses), `avenue` (daytime terraces and
-shops), `station`, `school` (railings), `clinic`, `shop`, `okafor` (Mrs. Okafor's kitchen), `seahouse`, `seastep`, `coast`.
+shops; `tee: 1` ends it in T-junctions with houses across, `crossX` sends a car along the cross street: use it whenever a shot looks down the street), `station`, `school` (railings), `clinic`, `shop`, `okafor` (Mrs. Okafor's kitchen), `seahouse`, `seastep`, `coast`.
 Sky: `starDome` (`sky.tsx`). See them all in Studio: `Dev-Rooms`.
 
 ## People

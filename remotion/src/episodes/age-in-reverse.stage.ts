@@ -90,7 +90,7 @@ const SEA_BED = { x: -290, z: 640, yaw: 180, tilt: 74 };
 const SEA_FRAME = { x: 432, z: 360, yaw: -90 };
 const SEA_PHONE = { x: 385, z: 235, yaw: -120 };
 
-const AVENUE = { day: 1, cars: 1, bus: 1 };
+const AVENUE = { day: 1, cars: 1, bus: 1, tee: 1 };
 
 /* ------------------------------------------------------------------ standing still between two places
  * x, z and yaw ease over the WHOLE gap between two keys, so "stands here; on this word he is there" came out as a
@@ -128,7 +128,7 @@ const poised = (st: Stage): Stage => {
         const cut = cutAt(k.at);
         if (!walking && cut !== undefined) {
           const { x, z, yaw, ...rest } = k;
-          keys.push({ at: back(cut, 0.02), ...held }, { ...rest, at: cut, ...(x !== undefined ? { x } : {}), ...(z !== undefined ? { z } : {}), ...(yaw !== undefined ? { yaw } : {}) });
+          keys.push({ at: back(cut, 0.02), ...held }, { ...rest, at: cut, jump: true, ...(x !== undefined ? { x } : {}), ...(z !== undefined ? { z } : {}), ...(yaw !== undefined ? { yaw } : {}) });
         } else if (!walking) keys.push({ at: back(k.at, TURN), ...held }, k);
         else {
           if (walkFrom !== null) keys.splice(keys.findIndex((q) => q.at === walkFrom) + 1, 0, { at: walkFrom, ...held });
@@ -513,14 +513,19 @@ const STAGED: Record<string, Stage> = {
     },
   },
   twenty_two: {
-    setProps: { ...AVENUE, busZ: 9000 },
+    setProps: { ...AVENUE, busZ: 7300 },
+    // a car goes by along the cross street while the wide shot looks that way
+    setKeys: [{ at: 0, crossX: 2500, crossDir: -1 }, { at: "L0:eight", crossX: -1700, ease: "linear" }],
     stage3d: {
       room: "avenue",
       cam: [
-        aim(0, [880, 250, 1660], [802, 212, 900], { fov: 46 }),
-        aim("L0:eight-0.2", [880, 250, 1945], [802, 212, 1190], { fov: 46, ease: "linear" }),
-        aim("L0:eight-0.15", [716, 262, 1780], [802, 236, 1230], { fov: 44, cut: true }),
-        aim("L1-0.06", [716, 262, 1950], [802, 236, 1400], { fov: 44, ease: "linear" }),
+        // wide, from the road: Pip strolls on the left, and the street runs up to the houses where it turns left and right
+        // (tilted so the far roofs and a strip of sky show, and the shop sign sits below the AGE label, not behind it)
+        aim(0, [250, 300, 1060], [430, 300, 130], { fov: 64 }),
+        aim("L0:eight-0.2", [250, 300, 1540], [430, 300, 610], { fov: 62, ease: "linear" }),
+        // close, Pip left of the middle, so the end of the street stays in the picture
+        aim("L0:eight-0.15", [802, 255, 1365], [722, 232, 635], { fov: 46, cut: true }),
+        aim("L1-0.06", [802, 255, 1835], [722, 232, 1105], { fov: 45, ease: "linear" }),
         aim("L1-0.05", [520, 190, 220], [830, 205, 820], { fov: 46, cut: true }),
         aim("L1:here", [600, 215, 330], [830, 235, 820], { fov: 42 }),
       ],
@@ -528,10 +533,10 @@ const STAGED: Record<string, Stage> = {
         {
           id: PIP, look: "pip", seed: 3, age: 22,
           keys: [
-            { at: 0, x: 802, z: 900, yaw: 0, pose: "relaxed", expr: "happy", motion: "walk" },
-            { at: "L0.end", x: 802, z: 1400, ease: "linear", expr: "smug" },
-            { at: "L1-0.07", x: 802, z: 1400 },
-            { at: "L1-0.05", x: 830, z: 820, yaw: 205, motion: "idle", pose: "relaxed", expr: "calm" },
+            { at: 0, x: 802, z: 150, yaw: 0, pose: "relaxed", expr: "happy", motion: "walk" },
+            { at: "L0:eight", expr: "smug" },
+            { at: "L1-0.051", x: 802, z: 1110, yaw: 0, ease: "linear" },
+            { at: "L1-0.05", jump: true, x: 830, z: 820, yaw: 205, motion: "idle", pose: "relaxed", expr: "calm" },
             { at: "L1:stop#2", pose: "armsOut", expr: "happy" },
           ],
         },

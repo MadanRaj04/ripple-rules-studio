@@ -165,6 +165,7 @@ slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.
 | `ground: 80` or `[{ at, v, ease }]` | the height of the floor under the feet, keyed for stairs and stools |
 | `carry: [{ kind, hand?, from?, until? }]` | an object drawn in the hand: `phone` `receiver` `butter` `pencil` `pen` `cap`. `hand: "F"` (the right hand for anyone who carries, default) or `"B"`; a `hold` uses the same hand. `tip: [x, y, z]` or keys: a pen's direction when it isn't writing on a table in front of the body (a wall, a door frame) |
 | `handed: 1 \| -1` | which side hand "F" is, so nothing changes hands when the camera crosses over (default 1 = right for anyone with `carry`; lesson 172) |
+| `jump: true` (on a key) | a new place on a camera cut: a walker's direction is not read across it, so nobody spins round before the cut (lesson 178) |
 | `hold: { pen: true, at, other }` | the pen's POINT is at `at` (key it along the writing); `other` is the hand that steadies the paper |
 | `onTable: 150` | sits with the hands on a table this high: they are drawn over its top, elbows out (lesson 174) |
 | `typing: { from?, until? }` | with a `grip` at the keys: the hands go up and down by turns |

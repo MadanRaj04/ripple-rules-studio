@@ -534,6 +534,8 @@ export type Actor3SpecKey = {
   x?: number;
   z?: number;
   yaw?: number;
+  /** a new place on a camera cut: a walker's direction is not read across the jump (stage-audit's `crab`) */
+  jump?: boolean;
   /** lean back from upright, degrees (90 = lying on the back) */
   tilt?: number;
   pose?: PoseName;

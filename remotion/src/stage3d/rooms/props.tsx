@@ -180,10 +180,12 @@ const prism = (origin: V3, along: V3, across: V3, profile: [number, number][], h
 };
 
 /* ======================================================================== CAR */
-export type CarOpts = { color: string; dir?: 1 | -1; kind?: "hatch" | "saloon"; seed?: number; lights?: boolean };
+export type CarOpts = { color: string; dir?: 1 | -1; kind?: "hatch" | "saloon"; seed?: number; lights?: boolean; axis?: "z" | "x"; tidy?: boolean };
 /**
- * A small family car parked along z (a 4.1 m hatchback or a 4.5 m saloon), front toward +z (dir 1) or -z. Real
- * size: 1.75 m wide, 1.5 m tall, wheels 0.64 m across on a 2.6 m wheelbase, tucked under arches. Ground at y 0.
+ * A small family car along z (a 4.1 m hatchback or a 4.5 m saloon), front toward +z (dir 1) or -z; `axis: "x"` turns it to
+ * run along x (front toward +x or -x). Real
+ * size (use `tidy: true` in new work: the far side's door seams no longer show through):
+ * 1.75 m wide, 1.5 m tall, wheels 0.64 m across on a 2.6 m wheelbase, tucked under arches. Ground at y 0.
  */
 export const car = (x: number, z: number, o: CarOpts): Item[] => {
   const d = o.dir ?? 1;
@@ -208,6 +210,14 @@ export const car = (x: number, z: number, o: CarOpts): Item[] => {
   const ch = half - 26;
   const GL = "#3E5466";
   parts.push(...prism(org, along, across, cabin, ch, col, col, (i) => (i === 0 ? null : i === 2 ? col : GL)));
+  // a door seam or handle: a thin strip on the body side that is hidden when that side looks away (`tidy`); as bare
+  // lines, which have no outside, the far side's seams showed through the bonnet of a car close to the lens
+  const seam = (a: V3, b: V3, stroke: string, w: number, n: V3) => {
+    if (!o.tidy) return void parts.push({ kind: "line", a, b, stroke, width: w });
+    const h = w * 0.6;
+    const pts: V3[] = Math.abs(a[1] - b[1]) > 1 ? [[a[0], a[1], a[2] - h], [b[0], b[1], b[2] - h], [b[0], b[1], b[2] + h], [a[0], a[1], a[2] + h]] : [[a[0], a[1] - h, a[2]], [b[0], b[1] - h, b[2]], [b[0], b[1] + h, b[2]], [a[0], a[1] + h, a[2]]];
+    parts.push({ kind: "poly", pts, fill: stroke, normal: n, lift: 2 } as P3);
+  };
   // side windows on both sides: front door glass and rear glass split by the B-pillar, inset from the frame
   for (const sgn of [1, -1]) {
     const W = (s: number, y: number): V3 => [x + across[0] * (ch + 0.8) * sgn, y, z + along[2] * s];
@@ -217,11 +227,11 @@ export const car = (x: number, z: number, o: CarOpts): Item[] => {
     parts.push(face([W(bp - 14, 176), W(cs + 26, 176), W(cs + 26, 200), W(cs + 122, 288), W(bp - 14, 288)], GL, n));
     // door seams, handles, sill shadow
     const S = (s: number, y: number): V3 => [x + across[0] * (half + 0.8) * sgn, y, z + along[2] * s];
-    parts.push({ kind: "line", a: S(hl - 270, 48), b: S(hl - 270, 166), stroke: shade(col, 0.45), width: 1.6 });
-    parts.push({ kind: "line", a: S(bp, 44), b: S(bp, 168), stroke: shade(col, 0.45), width: 1.6 });
-    parts.push({ kind: "line", a: S(bp - 300, 50), b: S(bp - 300, 166), stroke: shade(col, 0.45), width: 1.6 });
-    parts.push({ kind: "line", a: S(bp + 40, 142), b: S(bp + 72, 142), stroke: shade(col, 0.55), width: 3 });
-    parts.push({ kind: "line", a: S(bp - 260, 142), b: S(bp - 228, 142), stroke: shade(col, 0.55), width: 3 });
+    seam(S(hl - 270, 48), S(hl - 270, 166), shade(col, 0.45), 1.6, n);
+    seam(S(bp, 44), S(bp, 168), shade(col, 0.45), 1.6, n);
+    seam(S(bp - 300, 50), S(bp - 300, 166), shade(col, 0.45), 1.6, n);
+    seam(S(bp + 40, 142), S(bp + 72, 142), shade(col, 0.55), 3, n);
+    seam(S(bp - 260, 142), S(bp - 228, 142), shade(col, 0.55), 3, n);
     // wing mirror
     const mz = hl - 300;
     parts.push(...cylinder([x + across[0] * (half - 4) * sgn, 178, z + along[2] * mz], [x + across[0] * (half + 26) * sgn, 184, z + along[2] * mz], 9, 12, col, { n: 8 }));
@@ -268,6 +278,18 @@ export const car = (x: number, z: number, o: CarOpts): Item[] => {
   // bumpers: a darker band across each end
   parts.push({ ...face([E(endF + d * 0.4, -172, 36), E(endF + d * 0.4, 172, 36), E(endF + d * 0.4, 172, 58), E(endF + d * 0.4, -172, 58)], "#2A2C31", nF), lift: 2 } as P3);
   parts.push({ ...face([E(endR - d * 0.4, -172, 40), E(endR - d * 0.4, 172, 40), E(endR - d * 0.4, 172, 64), E(endR - d * 0.4, -172, 64)], "#2A2C31", nR), lift: 2 } as P3);
+  if (o.axis === "x") {
+    // the same car turned a quarter: +z becomes +x (a car crossing the end of the street)
+    const T = (p: V3): V3 => [x + (p[2] - z), p[1], z - (p[0] - x)];
+    const turned = parts.map((p) => {
+      const q = p as P3 & { a?: V3; b?: V3; pts?: V3[]; normal?: V3 };
+      return { ...q, ...(q.pts ? { pts: q.pts.map(T) } : {}), ...(q.a ? { a: T(q.a) } : {}), ...(q.b ? { b: T(q.b) } : {}), ...(q.normal ? { normal: [q.normal[2], q.normal[1], -q.normal[0]] as V3 } : {}) } as Drawable;
+    });
+    return [
+      item([x, 0.5, z], [{ kind: "poly", pts: [[x - hl - 10, 0.6, z - half - 20], [x + hl + 10, 0.6, z - half - 20], [x + hl + 10, 0.6, z + half + 20], [x - hl - 10, 0.6, z + half + 20]], fill: "#000000", opacity: 0.22 }], { bounds: [[x - hl - 10, 0, z - half - 20], [x + hl + 10, 1, z + half + 20]] }),
+      item([x, 150, z], [solid(turned)], { bounds: [[x - hl - 2, 0, z - half - 30], [x + hl + 2, 300, z + half + 30]] }),
+    ];
+  }
   const items: Item[] = [
     // a soft contact shadow under it
     item([x, 0.5, z], [{ kind: "poly", pts: [[x - half - 20, 0.6, z - hl - 10], [x + half + 20, 0.6, z - hl - 10], [x + half + 20, 0.6, z + hl + 10], [x - half - 20, 0.6, z + hl + 10]], fill: "#000000", opacity: 0.22 }], { bounds: [[x - half - 20, 0, z - hl - 10], [x + half + 20, 1, z + hl + 10]] }),

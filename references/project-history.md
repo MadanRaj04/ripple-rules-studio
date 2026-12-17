@@ -196,6 +196,8 @@ not an episode.
 - **2026-12-17, EP06 first Studio review by the user:** the head is really stuck in the railings; jumps in time are labelled and memories look like old
   photos; phones, the receiver, pens and pencils are held properly (`stage3d/hold3d.tsx`), with the channel's round hands; Pip's laptop is the
   shared model with a real inbox. New: `asset-library.md`, checks run per scene, the scan sees exactly what is drawn. Lessons 166-176.
+- **2026-12-17, EP06 street closed (user note):** the sunny street ends in T-junctions with houses across them instead of open sky; two walkers
+  no longer spin round at a cut. Lessons 177-179. Still not rendered.
 
 ## 6. Next (agreed with the user)
 

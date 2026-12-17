@@ -30,6 +30,9 @@ export type Actor3Key = {
   z?: number;
   /** direction the body faces, degrees: 0 = away from the default camera (+z), 180 = toward it, 90 = +x */
   yaw?: number;
+  /** the body is simply here from this key on (a camera cut): a walker's direction is not read across the jump. Without
+   *  it the engine looks 0.08 s ahead, sees the next shot's place and spins a walker round for the last frames */
+  jump?: boolean;
   /** lean back from upright about the hip, degrees: 90 = lying flat on the back (in a bed) */
   tilt?: number;
   pose?: PoseName;
@@ -184,9 +187,16 @@ export const actorPlace = (a: Pick<Actor3, "keys">, t: number): { x: number; z: 
   const yaw = (() => {
     if (travelMotion !== "walk" && travelMotion !== "run") return yawKey;
     const dt = 0.08;
-    const dx = num(a.keys, "x", t + dt, 0) - num(a.keys, "x", t - dt, 0);
-    const dz = num(a.keys, "z", t + dt, 0) - num(a.keys, "z", t - dt, 0);
-    const speed = Math.hypot(dx, dz) / (2 * dt);
+    let [t0, t1] = [t - dt, t + dt];
+    a.keys.forEach((q, i) => {
+      if (!q.jump) return;
+      if (t >= q.t) t0 = Math.max(t0, q.t);
+      else t1 = Math.min(t1, Math.max(t, a.keys[i - 1]?.t ?? t));
+    });
+    if (t1 - t0 < 1e-3) return yawKey;
+    const dx = num(a.keys, "x", t1, 0) - num(a.keys, "x", t0, 0);
+    const dz = num(a.keys, "z", t1, 0) - num(a.keys, "z", t0, 0);
+    const speed = Math.hypot(dx, dz) / (t1 - t0);
     if (speed < 25) return yawKey;
     const heading = (Math.atan2(dx, dz) * 180) / Math.PI;
     const kk = Math.min(1, (speed - 25) / 50);

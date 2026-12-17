@@ -73,6 +73,8 @@ Status:
   - **User's first Studio review (2026-12-17), lessons 166-176:** `stage3d/hold3d.tsx` (phone, receiver, pen, pencil, butter, cap in a ROUND hand, no
     fingers), `stageActors()` in `SceneStage.tsx` (one list of actors for the picture and the scan), actor fields `handed`, `stuck`, `onTable`,
     `typing`, `hold.pen`/`other`, `carry.tip`, scene fields `timeTag`, `memory`. `laptop` takes a `page`; `laptopItems` for typing.
+  - **Second review note (2026-12-17), lessons 177-179:** the street of `beat_bus` and `twenty_two` ends in T-junctions closed by houses
+    (`avenue` with `tee: 1`, off by default so EP05 is unchanged); `twenty_two` opens on a wide; `jump` on actor keys; `stage-audit` finds `crab`.
     Hand radius is 11.5 in scenes with `age` or `carry`, 9 elsewhere, so EP04 and EP05 are unchanged. Models: `references/asset-library.md`.
 - Every correction is listed in `references/lessons-learned.md`.
 - **EP05 `birth-of-the-rift` staged (2026-12-12):** "What If Everything Could Pass Through Walls?", the channel's turn to

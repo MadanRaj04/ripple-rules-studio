@@ -771,6 +771,21 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     him; and a seated arm reached past the mug, so the hand came out on the other side, cut off from its arm. No scan finds either. In each
     still: does anything grow out of a head, and can the eye follow every hand back to its shoulder? Move the camera, or rest the hands on
     the near side of the thing (`BY_MUG` in the EP06 stage file).
+177. **A street you can see to the end needs an end.** EP06's sunny street ran on into a bare horizon (the user: "city looks empty at the end. So
+    instead add buildings in front and create a sharp left right turn"). `avenue` has `tee: 1` now: both ends are T-junctions, the road turns
+    sharply left and right, with rounded kerbs, a give-way line, a chevron board, and a row of real houses facing you with taller ones behind.
+    Two honest ends exist: a junction or bend closed by solid houses of the same kit on a real cross street (S1), or rows that fade into fog.
+    Open sky between the two rows is neither, and flat towers standing across the road are what EP03 was told off for. Then **frame so it shows**:
+    in the old close shot Pip and a parked car hid the far end. The scene opens wide from the road now, with nothing parked near the junction,
+    and a car crosses at the end so the turn reads. Wide shots also tilt up enough to show the far roofs and a strip of sky, and keep a shop sign
+    out from behind the AGE label.
+178. **A walker can spin round in the last frames before a cut, and one still per cut never shows it.** Two causes: the next shot's `yaw` leaks back
+    when the key that ends the walk has none, and the engine reads a walker's direction 0.08 s ahead, so it sees the jump to the next place
+    as walking backward. End a walk with `x`, `z` AND `yaw` 0.001 s before the new place, and put `jump: true` on the new place (EP06's
+    `poised()` adds it on every cut for people who stand). `stage-audit` lists it as `crab`. Look at the END of every moving shot too
+    (`shots.mjs --ends`), where a lamppost can also swing in beside the lens.
+179. **A bare line has no back.** The far side's door seams showed through the bonnet of a car close to the lens: the stage hides faces that look
+    away, but a `line` has no outside. On a closed body, draw seams and handles as thin faces with a `normal` (`car({ tidy: true })`).
 
 ## Voice, timing, mix
 
