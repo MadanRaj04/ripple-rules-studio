@@ -48,6 +48,9 @@ export const visualEvents = (spec: SceneSpec, timing: TimedScene, deep = false):
     const s = spec as unknown as { stage3d?: unknown; rift?: unknown };
     walk(s.stage3d, 0);
     walk(s.rift, 0);
+    // a montage: every piece is a cut
+    let cut = 0;
+    for (const m of (spec as unknown as { montage?: { seconds: number }[] }).montage ?? []) add((cut += m.seconds));
     // a diagram's own timed beats
     (spec.overlays ?? []).forEach((o) => {
       const b = (o as { beats?: Record<string, unknown> }).beats;

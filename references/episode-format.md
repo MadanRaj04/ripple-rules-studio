@@ -47,6 +47,11 @@ estimated from character counts plus pauses after punctuation. A misspelt word t
 and `node scripts/retention.mjs <episode>` resolves every anchor, so run it after editing.
 `node scripts/words.mjs <episode> <scene>` prints the time of every word.
 
+## HUD that changes inside a scene
+
+`hud` also takes `primaries: [{ at, text }]` and `secondaries: [{ at, text }]`: the main figure and the second line are replaced on
+a word, with a short mint pulse. EP06 counts ages with them (`YOU 11` / `THEO 49`, always sixty together).
+
 ## SceneSpec
 
 | Field | Notes |
@@ -152,7 +157,25 @@ slower for bigger moves. Never key a 90° rotation or a 300 px move in under ~0.
 - A desk or table top that a seated person's knees go under: give its item (top and legs together)
   `table: true`. Parts that hold up a seat (a chair stem, bench legs) go in the seat's own item.
 
+### Ages, carried things and notes on the 3D stage (EP06)
+
+| `actor3d` field | What it does |
+|---|---|
+| `age: 8` or `[{ at, v }]` | real height (CDC medians), a nearly grown head and thin limbs under twenty; greying and lines from the mid-thirties. One value per shot: cut to the next age, never grow on screen |
+| `ground: 80` or `[{ at, v, ease }]` | the height of the floor under the feet, keyed for stairs and stools |
+| `carry: [{ kind, hand?, from?, until? }]` | an object drawn in the hand: `phone` `receiver` `butter` `pencil` `pen` `cap`. `hand: "F"` (camera side, default) or `"B"`; name the same hand the `hold` uses (lesson 157) |
+| `note: At` | a folded note pinned to the scarf from that time on |
+
+- Speakers `pip_kid` and `theo_old` are Pip and Theo at another age. The actor with id `pip` or `theo` moves its mouth for them.
+- First poses and holds: key them at `-1`, or the scene opens with people sitting down (lesson 154).
+- `age` is a share of the adult's 356 units: at eight the shoulder is at y 153 and the arm is 78 long. Use a stool
+  (`apartment` with `ep6: 1, stool: 1`, stand at x -700, z 218, `ground: 80`) for anything above his head.
+
 ### Action poses
+
+EP06 added `sitTable` (forearms on a table edge), `sitPhone`, `phoneEar`, `phoneFar` (arm's length), `achyBack`, `kneeGrab` and `pistol`
+(a one-legged squat on the phone), and the motion `swing` (legs swinging from a seat that's too high).
+
 
 `floorSit` (on the floor, legs out — not on an invisible chair), `sitKnees` (knees up, arms around them),
 `landCrouch` (impact), `pull` (hauling someone in), `glide` (arms ahead, pushed off), `workHigh`
@@ -173,7 +196,7 @@ Actor key `turn` (0 … 1) turns the body toward the camera: 0 = profile (defaul
 
 | type | fields | default life |
 |---|---|---|
-| `title` | `kicker`, `line`, `highlight` (word shown in mint) | 4 s |
+| `title` | `kicker`, `line`, `highlight` (word shown in mint), `band: true` (a soft dark band behind the words, for pale pictures) | 4 s |
 | `nameTag` | `actor`, `name`, `role?`, `dx?`, `dy?` (follows the actor) | 3 s |
 | `meter` | `actor`, `label`, `from?`, `to`, `tone?` (`alert` `joy` `calm` `cool`), `unit?` (default `%`), `dx?`, `dy?`: a feeling/stat bar riding above a character ("PANIC 87%"). Don't stack it on a `nameTag` or `compare` that says the same thing | 3.2 s |
 | `stat` | `label`, `from`, `to`, `unit?`, `verdict?`, `sub?`, `max?` | 4.5 s |
@@ -183,7 +206,8 @@ Actor key `turn` (0 … 1) turns the body toward the camera: 0 = profile (defaul
 | `diagram` | `name: "sleepBrain"`, `"adenosine"` (`src/overlays/Science.tsx`), `"daySix"`, `"trySleep"`, `"newsDam"`, `"drop"`, `"dilemma"`, `"dream"`, `"reportSleep"` (`src/overlays/World.tsx`); `beats: { name: At }` (every step keyed to a word; each component lists the beat names it reads). Works over a `stage3d` scene too (`trySleep` is a thought bubble over the bedroom) | to scene end |
 | `report` | `fact`, `source?`, `question`, `options[3]` | to scene end |
 | `endCard` | `nextRule` | to scene end |
-| `logoSting` | — (2.4 s) | 2.4 s |
+| `logoSting` | `duo: true` for Ripple & Rift (every episode since EP05); without it, the old Ripple Rules mark | 2.4 s |
+| `diagram` (EP06) | `voiceNote` `teenBrain` `mice` `amnesia` `scarfNote` `missedCalls` `reportAge` `ageVote` `ageEnd` (`src/overlays/Age.tsx`); check them all in `Dev-Boards` | to scene end |
 | `chapter` | `number`, `title`, `sub?` (full-screen card; mark the scene with `chapter`) | 3.2 s |
 | `teaser` | `text`, `sub?` ("BUT THAT'S NOT THE WORST PART") | 2.6 s |
 | `stamp` | `text`, `x?`, `y?`, `rot?`, `color?`: `mint`/`cream`/`alert` | 2 s |

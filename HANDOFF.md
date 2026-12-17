@@ -56,6 +56,20 @@ Status:
   unchanged (brand, Flint rigs, Rift Blade, combat choreography, FX, 2.5D realm sets, scenes); `RiftRoot.tsx` mounts its
   compositions under the "Rift" folder in Studio; its backgrounds are in `public/realms/`. Its fonts still load from Google
   Fonts at render time (Cinzel is not bundled yet). Next: EP05 "Birth of the Rift" (`stories/ep05-birth-of-the-rift/`).
+- **EP06 `age-in-reverse` voiced, staged and scored (2026-12-17), not rendered:** "What If Your Age Ran Backwards?",
+  composition `EP06-AgeInReverse`, 137 lines, runtime 9:42 (lint counts 9.76 min with overlaps). Story, ledger and sources:
+  `stories/ep06-age-in-reverse/`.
+  - `src/episodes/age-in-reverse.ts` (story, HUD, sound) + `.stage.ts` (cameras, actors, set keys; `poised()` sets every
+    first pose and hold before frame 1). Ages are data: `age` on each actor, and both ages always add up to sixty.
+  - Rooms: `apartment` with `ep6: 1` (dressing in `rooms/flat6.tsx`), `rooms/places.tsx` (`school`, `clinic`, `shop`, `okafor`),
+    `rooms/seaside.tsx` (`seahouse`, `seastep`, `coast`), `landing` with `bag`. Boards and the Ripple & Rift sting:
+    `src/overlays/Age.tsx`. QA views: `Dev-Rooms`, `Dev-Boards`, `Dev-AgeSheet`, `Dev-AgeSheet-Seated`.
+  - New voices `voices/pip-kid` and `voices/theo-old` (speakers `pip_kid`, `theo_old`), 13 ACE-Step cues.
+  - New tools: `scripts/shots.mjs` (one labelled still per camera shot), `scripts/stage-audit.mjs` (3D keys and cameras),
+    `scripts/listen.py` (Whisper on every take). Lessons 152-165.
+  - Checked: preflight 5/5 with `--story`, stage audit 0, every shot seen in stills, sound-only mix -16.5 LUFS / -0.1 dBFS
+    (so use `volume=0.5dB` before the limiter). **Next:** the user's go-ahead, then render, limiter, 4K; upload.md, chapters and
+    three Shorts are still to write. Look for news on the ER-100 trial again before the upload.
 - Every correction is listed in `references/lessons-learned.md`.
 - **EP05 `birth-of-the-rift` staged (2026-12-12):** "What If Everything Could Pass Through Walls?", the channel's turn to
   Ripple & Rift. `src/episodes/birth-of-the-rift.ts` (story, audio) + `.stage.ts` (cameras, actors, Rift keys),

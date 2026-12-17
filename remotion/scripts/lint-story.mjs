@@ -93,7 +93,7 @@ export const lintEpisode = (ep, timing, { strict = false } = {}) => {
   for (const sc of ep.scenes) {
     // the outro boards drawn as diagrams (EP05: the Rift report, channel reveal, realm vote, end card) count as the
     // end report/end card, not as a lecture
-    const OUTRO = ["reportTunnel", "channelReveal", "realmVote", "duoEnd"];
+    const OUTRO = ["reportTunnel", "channelReveal", "realmVote", "duoEnd", "reportAge", "ageVote", "ageEnd"];
     const isEndReport = (sc.overlays ?? []).some((o) => o.type === "report" || o.type === "endCard" || (o.type === "diagram" && OUTRO.includes(o.name)));
     if (isEndReport) continue;
     const hasScience = (sc.overlays ?? []).some((o) => o.type === "diagram" || o.type === "factCard");

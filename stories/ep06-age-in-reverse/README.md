@@ -1,7 +1,7 @@
 # EP06 "Your Age Runs Backwards" (Pip episode)
 
-**Status (2026-12-15):** script v1, DRAFT, awaiting the user's approval. Nothing is voiced or staged yet. It is option C
-of EP05's closing vote ("Pip stays here and finds out what happens if your age runs backwards").
+**Status (2026-12-17):** script v1 approved by the user (2026-12-16); voiced, staged, scored and checked in stills. Runtime 9:42,
+preflight 5/5. Not rendered yet: that needs the user's go-ahead. It is option C of EP05's closing vote ("Pip stays here and finds out what happens if your age runs backwards").
 
 - **Script:** `script.md` (tagged; `[V]` lines are for staging).
 - **Length:** 137 lines, ~1,500 spoken words, about 9:35 at EP05's real pace (2.6 words per second of runtime).
@@ -138,7 +138,10 @@ Checked on 2026-12-15 unless marked.
 - **Theo's ageing.** Average first grey hair is mid-thirties to mid-forties depending on ancestry
   ([review](https://pubmed.ncbi.nlm.nih.gov/33584967/)); near vision goes in the early to mid forties
   ([NEI](https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/presbyopia)).
-- **Not looked up yet:** height by age. Take Pip's heights from the CDC stature table before building the rig.
+- **Height by age.** Median stature, boys: 115.7 cm at six, 122.0 at seven, 128.1 at eight, 143.7 at eleven, 156.4 at thirteen, 170.1 at
+  fifteen, 176.8 at twenty ([CDC](https://www.cdc.gov/growthcharts/data/zscore/statage.csv)). Height already drops a little
+  from sixteen, so the line "at thirteen, you start getting *shorter*" was changed to "*small*". "Some nights, you lose the
+  width of a hand" is the 7 to 8 cm a year between fourteen and twelve.
 - **Ours:** the rule, the countdown, the sum of sixty, and the exchange between two friends.
 
 ## Two alternative openings
@@ -158,7 +161,7 @@ Checked on 2026-12-15 unless marked.
   curiosity gap, but it hints at the twist, so test it against A.
 - **Shorts:** the voice note (premise and gag), the line that's higher (drama), the joined mice (science).
 
-## What staging will need (nothing built yet)
+## What staging needed (all built, 2026-12-17; see HANDOFF.md)
 
 - **Pip by age:** one `age` value that drives height and head-to-body ratio. The `kid` look already has `size` and
   `build: "kid"`, so it's a blend from that. The scarf stays adult size.

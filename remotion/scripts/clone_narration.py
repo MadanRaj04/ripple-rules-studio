@@ -175,7 +175,7 @@ async def run(args):
     async def say(text, seed):
         # ~6.25 tokens per second of audio and ~15 characters per second of speech: 2 tokens per
         # character is ~2.5x the expected length, enough for slow takes, short enough to stop runaways
-        limit = args.max_len - 100 if args.design else min(args.max_len // 2, max(64, len(text) * 2))
+        limit = args.max_len - 240 if args.design else min(args.max_len // 2, max(64, len(text) * 2))
         async with sem:
             parts = []
             async for chunk in server.generate(

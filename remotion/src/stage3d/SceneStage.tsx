@@ -19,6 +19,9 @@ import { recallOver, ReplayFrame, RecallPopsLayer } from "./recall";
  */
 type Props = { spec: SceneSpec; timing: TimedScene; t: number; opts: RoomOpts; zoom: number };
 
+/** speakers that are another age of the same person (EP06): their lines move that actor's mouth too */
+const SPEAKS_AS: Record<string, string> = { pip_kid: "pip", theo_old: "npc_a" };
+
 const FIELDS = ["x", "y", "z", "yaw", "pitch", "fov", "roll"] as const;
 
 type Anchors = NonNullable<RoomBuild["anchors"]>;
@@ -143,17 +146,20 @@ export const SceneStage: React.FC<Props> = ({ spec, timing, t, opts, zoom }) => 
       let speakFlag = false;
       for (const rk of resolvedKeys) if (rk.speak !== undefined && rk.t <= t) speakFlag = rk.speak;
       const activeLine =
-        timing.lines.find((l) => (speakFlag || (l.speaker !== undefined && l.speaker === a.id)) && t >= l.start && t <= l.start + l.dur) ?? null;
+        timing.lines.find((l) => (speakFlag || (l.speaker !== undefined && (l.speaker === a.id || SPEAKS_AS[l.speaker] === a.id))) && t >= l.start && t <= l.start + l.dur) ?? null;
       const sp = speechEnergy(t, activeLine, a.seed ?? idx + 1);
       const actor: Actor3 = {
         id: a.id,
         look: a.look,
         seed: a.seed,
         scale: a.scale,
+        age: typeof a.age === "object" ? track(t, a.age.map((k) => [resolveAt(k.at, timing), k.v, k.ease ?? "linear"])) : a.age,
         seatY: a.seatY,
         bedY: a.bedY,
-        ground: a.ground,
+        ground: typeof a.ground === "object" ? track(t, a.ground.map((k) => [resolveAt(k.at, timing), k.v, k.ease ?? "linear"])) : a.ground,
         headOnly: a.headOnly,
+        carry: a.carry?.find((c) => t >= (c.from !== undefined ? resolveAt(c.from, timing) : -Infinity) && t < (c.until !== undefined ? resolveAt(c.until, timing) : Infinity)),
+        note: a.note !== undefined && t >= resolveAt(a.note, timing),
         hold: a.hold ? holdAt(a.hold, timing, t, built.anchors) : undefined,
         phase: a.phase
           ? (() => {

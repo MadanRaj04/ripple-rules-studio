@@ -60,6 +60,8 @@ export type StickFigureProps = {
   joints?: Joints;
   /** draw only the head (face, hair, cap): the 3D stage draws the body itself (stage3d/actor3d) */
   part?: "all" | "head";
+  /** head size against the adult head (a child's, stage3d `age`): scales the head about its own centre */
+  headScale?: number;
   /** 0 = the face is toward the camera … 1 = the camera sees the back of the head (the face fades out) */
   away?: number;
   /** draw the back arm and leg in the same colour as the front ones. The darker back limbs give depth side-on;
@@ -146,6 +148,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
   handPose,
   speaking = 0,
   visualState,
+  headScale = 1,
   life,
   turn = 0,
   joints,
@@ -539,7 +542,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   /* ------------------------------------------------------------ hair + accessories (head space) */
   const R = L.headR;
-  const hc = ageLevel > 0.05 ? mix(look.hairColor, "#D6DEE8", Math.min(0.88, ageLevel * 0.9)) : look.hairColor;
+  const hc = ageLevel > 0.05 ? mix(look.hairColor, "#DDDAD3", Math.min(0.88, ageLevel * 0.9)) : look.hairColor;
   // Hair is drawn for the view: side-on (turn 0) the hair sits on the back of the head; turned to the camera
   // (turn 1) it frames the face symmetrically; seen from behind (away 1) it covers the whole back of the head.
   // (Side-on shapes alone made a turned or retreating head read as one flap of hair stuck to a bald head.)
@@ -689,7 +692,7 @@ export const StickFigure: React.FC<StickFigureProps> = ({
 
   const faceOp = Math.max(0, Math.min(1, (0.62 - (away ?? 0)) / 0.24));
   const head = (
-      <g transform={`translate(${f2(headC.x)} ${f2(headC.y)}) rotate(${f2(headAngle)}) scale(${f2(1 + (life?.pop ?? 0) * 0.07)} ${f2(1 + (life?.pop ?? 0) * 0.04)})`}>
+      <g transform={`translate(${f2(headC.x)} ${f2(headC.y)}) rotate(${f2(headAngle)}) scale(${f2((1 + (life?.pop ?? 0) * 0.07) * headScale)} ${f2((1 + (life?.pop ?? 0) * 0.04) * headScale)})`}>
         <defs>
           <radialGradient id={gid} cx="36%" cy="30%" r="78%">
             <stop offset="0%" stopColor={look.headLight} />

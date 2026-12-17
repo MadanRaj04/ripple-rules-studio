@@ -29,6 +29,9 @@ fabric scarf with physics, back limbs in a darker cream for depth, procedural mo
 | `pipCap`, `theoBare` | EP03's last night | Pip wearing Theo's driver cap; Theo without it |
 | `neighbor` | Mrs. Okafor | natural skin, hair bun |
 | `kid` | child | small (0.72), hair tuft |
+| `theoWork`, `theoWorkBare`, `theoGlasses` | Theo in his driver's uniform, without the cap, with reading glasses | EP06; age him with `age`, not with a new look |
+| `theoBoy`, `paperBoy` | Theo at six (with `age: 6`), and the blank cut-out left when Pip forgets him | EP06 |
+| `doctor`, `shopkeeper` | one-scene parts | EP06 |
 
 Hair reads from every angle: front (symmetric dome + fringe), three-quarter, profile, and behind (skull cap +
 back panel). Check `Dev-HairViews` after any change to `StickFigure` hair.
@@ -57,9 +60,23 @@ For holding objects or people, see "Holding things (grips)" in `episode-format.m
 Angles are in degrees: 0 = limb down, +90 = forward, 180 = up; negative = backward.
 Arms raised straight up hide behind the big head, so raised poses spread arms forward/back (±100–150°).
 
+### Pip and Theo at other ages (EP06)
+
+`age` on a 3D actor changes the body, so the look stays the same person. Check `Dev-AgeSheet` and `Dev-AgeSheet-Seated` after any change.
+
+| Age | Height (share of adult) | Notes |
+|---|---|---|
+| 6 / 7 / 8 | 0.65 / 0.69 / 0.73 | head nine tenths of an adult's, the adult scarf reaches almost to the floor |
+| 11 / 13 / 15 | 0.81 / 0.89 / 0.96 | height starts to drop here, so a change is visible from thirteen down |
+| 17 and up | about 1 | no visible difference from thirty |
+| 34 to 52 | 1 | hair greys and lines appear step by step; all grey at fifty-two |
+
+Source: CDC stature-for-age medians (boys), https://www.cdc.gov/growthcharts/data/zscore/statage.csv. Voices: `voices/pip-kid`
+(eight and seven), `voices/theo-old` (fifties). Mrs. Okafor is `warm-elder`. Vance is never "he".
+
 ## Motion cycles (`motionLayer`)
 
-`none idle walk run float flail swim wave tremble` — layered on top of the current pose.
+`none idle walk run float flail swim wave tremble swing` — layered on top of the current pose.
 Defaults: grounded actors `idle`, floating actors `float`.
 
 ## Expressions (`EXPRESSIONS`)

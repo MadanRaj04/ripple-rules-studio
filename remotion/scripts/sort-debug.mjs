@@ -95,6 +95,7 @@ const analyse = (si, t) => {
   return { cam, sorted, before, broken };
 };
 
+const at3 = (p) => `[${p.map((v) => Math.round(v)).join(", ")}]`;
 if (scan) {
   const step = Number(opt("step") || 0.5);
   const only = opt("scene");
@@ -111,7 +112,7 @@ if (scan) {
       for (const m of E.REACH_MISSES) if (!miss.has(m.id + m.kind) || miss.get(m.id + m.kind).short < m.short) miss.set(m.id + m.kind, m);
       for (const m of miss.values()) {
         hits++;
-        console.log(`${s.id}@${t.toFixed(2)}  ${m.id}'s hand can't reach its ${m.kind}: short by ${m.short.toFixed(0)} (move the actor closer, lean him in, or move the prop)`);
+        console.log(`${s.id}@${t.toFixed(2)}  ${m.id}'s hand can't reach its ${m.kind}: short by ${m.short.toFixed(0)} (move the actor closer, lean him in, or move the prop); shoulder ${at3(m.S)}, arm ${(Math.hypot(m.T[0] - m.S[0], m.T[1] - m.S[1], m.T[2] - m.S[2]) - m.short).toFixed(0)}, reaching for ${at3(m.T)}`);
       }
       if (!broken.length) continue;
       hits++;

@@ -1,0 +1,10 @@
+{
+  "name": "pip-kid",
+  "description": "A seven year old child, small bright high voice, curious and a little shy, British accent, speaking clearly at a gentle pace",
+  "seed": 29,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 15.4,
+  "pitch_hz": 304,
+  "picked_as": "1 of 3 seeds (5: 378 Hz, 17: 312 Hz, 29: 304 Hz); 29 has the steadiest pitch (255-340 Hz) and a clean transcript",
+  "note": "EP06: Pip at eight and seven"
+}

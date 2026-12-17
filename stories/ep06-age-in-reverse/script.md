@@ -1,4 +1,4 @@
-# EP06 "Your Age Runs Backwards" (tagged script, v1, DRAFT 2026-12-15)
+# EP06 "Your Age Runs Backwards" (tagged script, v1, approved by the user 2026-12-16)
 
 **The rule:** every midnight, your body goes back one whole year. Thirty years old, thirty nights to zero.
 **The twist:** the years aren't destroyed. They go into Theo, who is looking after you.
@@ -93,7 +93,7 @@ He holds his phone at arm's length to find the landlord's number. His deposit be
 ## Chapter 5: Shorter (Loop 5)
 
 [V] HUD: `AGE 13`. Kitchen door frame: a pencil line, a date. Next morning a lower one. And a lower one. Match-cut on Pip's head dropping under each line.
-[RE-HOOK] You promise him it'll get easier. Then, at thirteen, you start getting *shorter*.
+[RE-HOOK] You promise him it'll get easier. Then, at thirteen, you start getting *small*.
 Theo marks your height on the kitchen door frame. Every morning, the line is lower.
 Some nights, you lose the width of a hand.
 [V] HUD `AGE 11`. Pip presses a tooth with his tongue; it wobbles.

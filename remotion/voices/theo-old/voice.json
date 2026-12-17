@@ -1,0 +1,10 @@
+{
+  "name": "theo-old",
+  "description": "A warm British man in his late fifties, wry and tired, slightly gravelly soft-spoken voice, speaking at a relaxed, unhurried pace with natural pauses between sentences",
+  "seed": 21,
+  "engine": "VoxCPM2 voice design",
+  "sample_seconds": 14.9,
+  "pitch_hz": 108,
+  "picked_as": "1 of 3 seeds (7: 114 Hz, 21: 108 Hz, 41: 124 Hz); 21 is the lowest and roughest, and sits just under young Theo (british-alt, 120 Hz)",
+  "note": "EP06: Theo in his fifties"
+}

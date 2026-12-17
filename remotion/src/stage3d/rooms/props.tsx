@@ -1,5 +1,5 @@
 import React from "react";
-import { shade, tint } from "../../brand/color";
+import { mix, shade, tint } from "../../brand/color";
 import type { Basis, Drawable, Item, Poly, V3 } from "../stage";
 import { drawOne, lit, project } from "../stage";
 import { item } from "./kit";
@@ -67,8 +67,9 @@ export const solid = (parts: Drawable[]): Drawable => ({
 /** a flat drawing on ANY plane (a key lying on a worktop, a ticket on a fridge door): `o` the top-left corner,
  *  `u` the unit direction of the drawing's x (width w), `v` the unit direction of its y (down, height h). The
  *  SVG children use 0..w across and 0..h down. Seen from behind (against `n` = u × v… pass `twoSided` for paper)
- *  it is hidden. Cut into strips like `decal` so a steep view doesn't drift. */
-export const plane = (id: string, o: V3, u: V3, v: V3, w: number, h: number, children: React.ReactNode, opts: { twoSided?: boolean; n?: V3 } = {}): Drawable => ({
+ *  it is hidden. Cut into strips like `decal` so a steep view doesn't drift; `cell` cuts it both ways into cells of that
+ *  size instead (use it for anything with writing that is seen close: plain strips leave steps in the lettering). */
+export const plane = (id: string, o: V3, u: V3, v: V3, w: number, h: number, children: React.ReactNode, opts: { twoSided?: boolean; n?: V3; cell?: number } = {}): Drawable => ({
   kind: "custom",
   render: (B: Basis) => {
     // the drawing's front: u × v (x across, y down: a wall facing +x reads with u = +z, v = -y)
@@ -77,6 +78,30 @@ export const plane = (id: string, o: V3, u: V3, v: V3, w: number, h: number, chi
     const view = sub(c, [B.cam.x, B.cam.y, B.cam.z]);
     if (!opts.twoSided && n[0] * view[0] + n[1] * view[1] + n[2] * view[2] >= 0) return null;
     const P = (x: number, y: number) => project(B, [o[0] + u[0] * x + v[0] * y, o[1] + u[1] * x + v[1] * y, o[2] + u[2] * x + v[2] * y]);
+    if (opts.cell) {
+      const nx = Math.max(1, Math.ceil(w / opts.cell));
+      const ny = Math.max(1, Math.ceil(h / opts.cell));
+      const cells: React.ReactNode[] = [];
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        const [x0, x1, y0, y1] = [(w / nx) * i, (w / nx) * (i + 1), (h / ny) * j, (h / ny) * (j + 1)];
+        const [p, q, r, s] = [P(x0, y0), P(x1, y0), P(x0, y1), P(x1, y1)];
+        if (!p || !q || !r || !s) continue;
+        // the best straight fit to the cell's four corners
+        const a = (q.s[0] - p.s[0] + s.s[0] - r.s[0]) / 2 / (x1 - x0);
+        const b = (q.s[1] - p.s[1] + s.s[1] - r.s[1]) / 2 / (x1 - x0);
+        const c2 = (r.s[0] - p.s[0] + s.s[0] - q.s[0]) / 2 / (y1 - y0);
+        const d = (r.s[1] - p.s[1] + s.s[1] - q.s[1]) / 2 / (y1 - y0);
+        const mx = (p.s[0] + q.s[0] + r.s[0] + s.s[0]) / 4 - (a * (x0 + x1)) / 2 - (c2 * (y0 + y1)) / 2;
+        const my = (p.s[1] + q.s[1] + r.s[1] + s.s[1]) / 4 - (b * (x0 + x1)) / 2 - (d * (y0 + y1)) / 2;
+        cells.push(
+          <g key={`${i}_${j}`} transform={`matrix(${a} ${b} ${c2} ${d} ${mx} ${my})`}>
+            <clipPath id={`${id}_${i}_${j}`}><rect x={x0 - 0.5} y={y0 - 0.5} width={x1 - x0 + 1} height={y1 - y0 + 1} /></clipPath>
+            <g clipPath={`url(#${id}_${i}_${j})`}>{children}</g>
+          </g>,
+        );
+      }
+      return <g>{cells}</g>;
+    }
     const strips = Math.max(1, Math.min(24, Math.ceil(w / 30)));
     const out: React.ReactNode[] = [];
     for (let i = 0; i < strips; i++) {
@@ -419,6 +444,16 @@ export const capProp = (p: V3, yaw: number, spin: number, color: string): Drawab
   parts.push(face([Q(-16, 14, 0.5), Q(16, 14, 0.5), Q(18, 40, -2), Q(-18, 40, -2)], shade(color, 0.15), upv));
   return solid(parts);
 };
+
+/* ======================================================================== HOLDALL */
+/** a big soft bag lying along x on the floor at x, z (70 cm long, 40 cm thick), its strap standing up at y 102 */
+export const holdall = (x: number, z: number, dk: (c: string) => string = (c) => c, color = "#B4553F"): Item =>
+  item([x, 44, z], [
+    ...cylinder([x - 66, 40, z], [x + 68, 40, z], 39, 39, dk(color), { n: 16, capA: dk(mix(color, "#000000", 0.2)), capB: dk(mix(color, "#000000", 0.2)) }),
+    { kind: "line", a: [x - 32, 76, z - 10], b: [x - 14, 102, z], stroke: dk("#F1E4C6"), width: 5 },
+    { kind: "line", a: [x - 14, 102, z], b: [x + 16, 102, z], stroke: dk("#F1E4C6"), width: 5 },
+    { kind: "line", a: [x + 16, 102, z], b: [x + 34, 76, z - 10], stroke: dk("#F1E4C6"), width: 5 },
+  ], { bounds: [[x - 68, 0, z - 40], [x + 70, 104, z + 40]] });
 
 /* ======================================================================== BUS */
 /** a 12 m single-deck city bus (2.5 m wide, 3.1 m tall) on the road between x0 and x0 + 2·half, its front at zf

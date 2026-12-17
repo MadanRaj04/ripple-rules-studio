@@ -4,13 +4,15 @@ import type { Drawable, Item } from "../stage";
 import { box, quad } from "../stage";
 import { glowAt, plant } from "./furniture";
 import { item, num, type Room } from "./kit";
+import { holdall } from "./props";
 
 /**
  * LANDING (EP05): the stairwell landing one floor below your flat, at Mrs. Okafor's door. A warm, worn
  * building: patterned runner, skirting boards, a radiator, wall lamps; the stairs climb along the right wall to
  * your floor; her door (3B) in the left wall opens onto her lit hallway (a coat rack, a runner, a cooking glow).
  *
- * Options: door 0..1 her door open (default 1);  bowl 1 the soup bowl in her hand (keys glinting at the bottom).
+ * Options: door 0..1 her door open (default 1);  bowl 1 the soup bowl in her hand (keys glinting at the bottom);
+ *   bag 1 a big bag on the floor at bagX, bagZ (EP06; default -240, 520).
  *
  * Marks (200 = 1 m): landing x -500..500, z 0..1400, ceiling 480. Her door: left wall x -500, z 500..700 (she
  * stands in it at x -440, z 600, yaw 90; the bowl in her hand at [-370, 205, 610]). The stairs: x 220..500,
@@ -101,6 +103,7 @@ export const landing: Room = (o, t, u) => {
     items.push(item([-W + 8, 330, z], [...box([-W, 312, z - 18], [-W + 16, 348, z + 18], "#FFE3A8", { top: "#E9C98E" })]));
   }
   items.push(...plant(-W + 60, 1000, "#B4553F", 200, "#4F8F52"));
+  if (num(o, "bag", 0) > 0) items.push(holdall(num(o, "bagX", -240), num(o, "bagZ", 520)));
   // the soup bowl in her hand: carrots on top, the keys glinting at the bottom
   if (num(o, "bowl", 1) > 0) {
     const [bx, by, bz] = BOWL;

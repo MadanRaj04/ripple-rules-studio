@@ -686,6 +686,52 @@ of field), fly-in zooms, and characters that live in the space. These were the r
     - a scene cut inside a shot needs its own snap key (find it with ffmpeg's `scene` filter on the master).
     Rule: after re-framing, check one still per caption chunk for faces and bodies under the text, not just one
     still per shot.
+152. **EP06 ages are data, not looks.** Every actor carries `age` (fixed, or one value per shot). Under twenty it builds
+    the real body: CDC median height for the age, a head that is nearly grown on a small body, thin limbs, and the adult
+    scarf hanging almost to the floor. From the mid-thirties it greys the hair and adds lines. People never grow on
+    screen: cut to the next age. The height table also corrected the script: boys lose height from about sixteen, so
+    "at thirteen you start getting *shorter*" was wrong and became "*small*" (a size anybody would notice).
+153. **A small body changes the whole set.** An eight-year-old's shoulder is at y 153 with a 78-unit arm, so he can't
+    write above his own head, can't reach a cap across a table and can't be seen over a table top. Give him what a real
+    child would use: a step stool (`stool 1`), climbing onto the table, hopping off the chair. The note "on his scarf" was
+    behind the table edge in every seated angle, so he now pins it standing.
+154. **Every scene's first pose blends in from "stand".** The engine eases poses over 0.5 s, the first one too, so each
+    seated scene opened with people sitting down and hands arriving late. In a stage file, give every actor a key at
+    `at: -1` with the first pose, and start a hold that should already be there at `from: -1` (`poised()` in
+    `age-in-reverse.stage.ts` does both). EP04 and EP05 were finished without it; don't change the engine under them.
+155. **x, z and yaw ease over the WHOLE gap between two keys.** "Stands here at 0, is there on this word" comes out as a
+    slow slide or a slow turn. Add a hold key just before the move. `node scripts/stage-audit.mjs <ep>` lists slow
+    turns, slides, people faster than people, camera keys out of order and whip pans. It must report 0.
+156. **No check sees a person standing inside furniture.** Theo stood in the kitchen counter for a whole scene and the
+    sort scan, reach check and motion audit all passed. Compare every standing position with the room's marks (the comment at
+    the top of each room file), and look at one still per shot (`node scripts/shots.mjs <Comp>`).
+157. **The hold picks the hand.** `hold` uses the hand on the target's side of the body, so a carried pencil must name the
+    same hand (`carry: [{ kind: "pencil", hand: "B" }]`) or one hand writes while the other holds the pencil.
+158. **One object, one place.** The note was pinned to the scarf while the same sheet still lay on the table. Move an object on
+    a cut, at the same time in both places. Flat things on a table (paper, a pad) belong to the table's own item;
+    as separate items they can be drawn over the hand that writes on them.
+159. **Hide a twist's clue from every angle.** Theo's grey hair had to stay secret from Day 10 to the reveal, but a cap still
+    shows hair at the neck. Check the back and side views too, and who is on screen in the montages and chapter cards.
+160. **A phone goes to the SIDE of the head.** Straight up from the shoulder it covers the mouth. `phoneEar` and `sitPhone`
+    place the hand at the ear for any camera. Raised arms, holding the head and similar poses need a side angle (yaw about
+    24 degrees off the lens), or the arms hide behind the big head.
+161. **Details that don't fit this cast's big heads:** a six-year-old's head is 104 units across, so real railing gaps can't
+    take it (one bar is missing); close writing on a plane needs `cell` (strips leave steps in the letters); glows behind
+    a face wash it out; stars go above the buildings; a landing needs no stair hole in its ceiling; two labels never share a
+    height; the HUD owns the top left and captions own the bottom.
+162. **A title over pale walls needs `band: true`** (a soft dark band behind the words). Cream letters on a cream wall
+    vanished on one slice of the title montage while the others were fine: check every slice. Keep titles off the eyes.
+163. **Voices: three things that looked like bad takes.** A voice-design prompt needs token headroom (`max_len - 240`) or it
+    fails on long descriptions. Whisper needs silence round a take, or it loses the first word. Our aligner's low score on a
+    short line is usually one swallowed letter. `scripts/listen.py` re-transcribes every take without seeing the script. It
+    can't judge a heteronym: first list which lines contain one (EP06 has none except "used to"), then listen to those.
+164. **Local music generation needs 13+ GB of free commit memory** and 4.3 GB of GPU memory. With Blender or another model open it
+    dies with "The paging file is too small" (os error 1455). Wait for the memory or ask; never close somebody else's
+    program. Score only after the scene order is final: beds are cut to their scenes.
+165. **Measure the mix before the render, from sound only:** `npx remotion render <Comp> out/check/mix.wav --codec=wav`
+    (4.5 minutes for a 10-minute episode), then `ffmpeg -i mix.wav -af ebur128=peak=true -f null -`. EP06 measured
+    -16.5 LUFS with a -0.1 dBFS peak, so the finishing limiter needs about +0.5 dB of gain in front of it. A music
+    cue fades inside its own last 4 to 10 seconds: check the last scene under each bed, and raise that bed or soften the dip there.
 
 ## Voice, timing, mix
 

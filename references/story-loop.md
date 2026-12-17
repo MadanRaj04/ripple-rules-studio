@@ -139,7 +139,7 @@ Do not end with a summary. Chain three moves:
    - **a cost paid:** you win, but you lose something planted earlier.
 
    Never reuse the previous episode's twist type back to back. Check the last episode's README before writing.
-   Used so far: EP03 mutual loyalty, EP04 ironic reversal, EP05 sacrifice and reframe, EP06 (draft) a cost paid.
+   Used so far: EP03 mutual loyalty, EP04 ironic reversal, EP05 sacrifice and reframe, EP06 a cost paid.
 3. **A quiet payoff** that resolves Loop 0 and reframes the premise ("the superpower was *sleep*").
 
 Then go straight into the Ripple Report (a true fact and a 3-option vote) and the next-episode tease.

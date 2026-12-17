@@ -1,6 +1,9 @@
 import React from "react";
 import { Composition, Folder, Still } from "remotion";
 import { CastSheet, CharacterSheet } from "./compositions/CharacterSheet";
+import { AgeSheet } from "./compositions/AgeSheet";
+import { DevBoards } from "./compositions/DevBoards";
+import { DevRooms } from "./compositions/DevRooms";
 import { HairViews } from "./compositions/HairViews";
 import { Banner, IntroSting, LogoStill, Thumbnail } from "./compositions/BrandStills";
 import { ThumbPhone } from "./compositions/ThumbPhone";
@@ -76,6 +79,16 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ episodeId: "birth-of-the-rift", captions: true, timing: null }}
           calculateMetadata={calculateEpisodeMetadata}
         />
+        <Composition
+          id="EP06-AgeInReverse"
+          component={Episode}
+          durationInFrames={300}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={{ episodeId: "age-in-reverse", captions: true, timing: null }}
+          calculateMetadata={calculateEpisodeMetadata}
+        />
       </Folder>
       <Folder name="Shorts">
         {/* vertical Shorts cut from an episode (src/shorts): its scenes re-framed, its own voice takes */}
@@ -143,6 +156,11 @@ export const RemotionRoot: React.FC = () => {
       <Folder name="Dev">
         <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
         <Composition id="CastSheet" component={CastSheet} durationInFrames={150} fps={30} width={1920} height={1080} />
+        {/* EP06: the 3D actors by age (height and proportions under twenty, greying from the mid-thirties) */}
+        <Composition id="Dev-Boards" component={DevBoards} width={1920} height={1080} fps={30} durationInFrames={20} />
+        <Composition id="Dev-Rooms" component={DevRooms} width={1920} height={1080} fps={30} durationInFrames={60} />
+        <Still id="Dev-AgeSheet" component={AgeSheet} width={1920} height={1080} />
+        <Still id="Dev-AgeSheet-Seated" component={AgeSheet} width={1920} height={1080} defaultProps={{ pose: "sitTable" as const }} />
         <Still id="Dev-HairViews" component={HairViews} width={1920} height={1080} />
         <Composition id="Pilot25D" component={Pilot25D} durationInFrames={PILOT_SECONDS * 30} fps={30} width={1920} height={1080} />
         <Composition id="Dev-P1-Cinematography" component={DevCinematography} durationInFrames={450} fps={30} width={1920} height={1080} />

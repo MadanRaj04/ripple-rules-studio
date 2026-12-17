@@ -189,6 +189,10 @@ not an episode.
 - **2026-12-15, EP06 script v1 (draft for approval):** "Your Age Runs Backwards", option C of EP05's vote. Every midnight you
   lose a year; the years go to Theo; a real mouse experiment gives the way out. 137 lines, ~9:35 estimated. Story, ledger
   and sources in `stories/ep06-age-in-reverse/`.
+- **2026-12-17, EP06 voiced, staged and scored:** "What If Your Age Ran Backwards?" (`EP06-AgeInReverse`, 9:42). The user approved the
+  script on 2026-12-16. 137 lines in six voices (two designed for it: Pip as a child, Theo in his fifties), 13 cues, ten 3D
+  sets (seven new, plus the flat dressed for two people), nine boards, and a real age rig (`age`, CDC heights). One wording changed: "*small*" for "*shorter*" at thirteen.
+  Preflight 5/5. Not rendered: waiting for the user. Lessons 152-165.
 
 ## 6. Next (agreed with the user)
 

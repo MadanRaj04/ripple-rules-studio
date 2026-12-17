@@ -15,6 +15,8 @@ const SPEAKER_COLORS: Record<SpeakerId, string> = {
   flint: "#8B7CF6",
   npc_a: "#7DB6FF",
   npc_b: "#F4C96B",
+  pip_kid: "#FF8A7E",
+  theo_old: "#9FB4C0",
 };
 
 const SCENE: SceneSpec = {

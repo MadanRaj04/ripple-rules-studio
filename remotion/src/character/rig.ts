@@ -42,6 +42,54 @@ export const figureHeight = (build: Build = "adult") => {
   return L.thigh + L.shin + L.torso + L.neck + L.headR * 2;
 };
 
+/**
+ * Standing height by age as a share of the adult's: the median of the CDC stature-for-age table (2000, boys: 115.7 cm
+ * at six, 122.0 at seven, 128.1 at eight ... 176.8 at twenty). Height hardly changes above sixteen, and drops by up to
+ * 8 cm a year between fifteen and eleven.
+ */
+const STATURE: [number, number][] = [[6, 0.654], [7, 0.69], [8, 0.725], [9, 0.756], [10, 0.785], [11, 0.813], [12, 0.845], [13, 0.885], [14, 0.928], [15, 0.962], [16, 0.982], [17, 0.992], [18, 0.996], [20, 1]];
+export const statureAt = (age: number) => {
+  if (age <= STATURE[0][0]) return STATURE[0][1];
+  for (let i = 1; i < STATURE.length; i++) {
+    const [a1, h1] = STATURE[i];
+    const [a0, h0] = STATURE[i - 1];
+    if (age <= a1) return h0 + ((h1 - h0) * (age - a0)) / (a1 - a0);
+  }
+  return 1;
+};
+/**
+ * The body at an age: real height, a head that is nearly grown while the body isn't (a six-year-old's head is about
+ * nine tenths of an adult's), shorter legs for the height, thinner limbs. `girth` narrows shoulders and hips of
+ * dressed figures. Twenty and over is exactly the adult build.
+ */
+export const ageBuild = (age: number): Proportions & { girth: number } => {
+  const A = BUILDS.adult;
+  const h = statureAt(age);
+  if (h >= 1) return { ...A, girth: 1 };
+  const k = (h - STATURE[0][1]) / (1 - STATURE[0][1]);
+  const headR = A.headR * (0.87 + 0.13 * k);
+  const body = figureHeight("adult") * h - 2 * headR;
+  const full = A.thigh + A.shin + A.torso + A.neck;
+  const legs = body * (0.505 + ((A.thigh + A.shin) / full - 0.505) * k);
+  const neck = body * (A.neck / full);
+  const torso = body - legs - neck;
+  const tr = torso / A.torso;
+  const w = 0.82 + 0.18 * k;
+  return {
+    thigh: legs * (A.thigh / (A.thigh + A.shin)),
+    shin: legs * (A.shin / (A.thigh + A.shin)),
+    torso,
+    neck,
+    headR,
+    upperArm: A.upperArm * tr * (1.04 - 0.04 * k),
+    foreArm: A.foreArm * tr * (1.04 - 0.04 * k),
+    shoulderDrop: A.shoulderDrop * tr,
+    limbWidth: A.limbWidth * w,
+    torsoWidth: A.torsoWidth * w,
+    girth: 0.72 + 0.28 * k,
+  };
+};
+
 const P = (p: Partial<Pose>): Pose => ({
   lean: 0,
   head: 0,
@@ -129,6 +177,20 @@ export const POSES = {
   sitWatch: P({ lean: 12, head: 36, sF: 10, eF: 70, sB: 34, eB: 70, hB: 88, kB: -92, hF: 84, kF: -86 }),
   /** seated, pointing ahead */
   sitPoint: P({ lean: 2, head: -4, sF: 92, eF: 0, sB: 14, eB: 24, hB: 88, kB: -92, hF: 84, kF: -86 }),
+  /** seated at a table, forearms up on its edge (eating, writing, watching someone) */
+  sitTable: P({ lean: 10, head: 2, sF: 34, eF: 62, sB: 28, eB: 66, hB: 88, kB: -92, hF: 84, kF: -86 }),
+  /** seated, phone held to the ear */
+  sitPhone: P({ lean: 4, head: 6, sF: 62, eF: 112, sB: 28, eB: 60, hB: 88, kB: -92, hF: 84, kF: -86, hc: 0 }),
+  /** standing, phone to the ear */
+  phoneEar: P({ lean: 2, head: 6, sF: 62, eF: 112, sB: 6, eB: 10, hc: 0 }),
+  /** standing, phone held out at arm's length to read it */
+  phoneFar: P({ lean: -5, head: 6, sF: 80, eF: 4, sB: 20, eB: 40 }),
+  /** one hand on the small of the back, the other busy in front (an older back, making breakfast) */
+  achyBack: P({ lean: 12, head: 8, sF: 52, eF: 36, sB: -34, eB: 62 }),
+  /** grabbing the front knee: bent forward, both hands down on it */
+  kneeGrab: P({ lean: 38, head: -12, sF: 16, eF: 12, sB: 26, eB: 6, hF: 68, kF: -86, hB: -2, kB: -8, hc: 0 }),
+  /** a one-legged squat with a phone at the ear, the other leg held straight out (showing off a knee) */
+  pistol: P({ lean: 22, head: -8, sF: 66, eF: 112, sB: 74, eB: 6, hF: 84, kF: -6, hB: 92, kB: -118, hc: 0 }),
   /** seated and asleep: chin on the chest, hands in the lap */
   sitSleep: P({ lean: 16, head: 36, sF: 8, eF: 24, sB: 8, eB: 24, hB: 88, kB: -92, hF: 84, kF: -86 }),
 } satisfies Record<string, Pose>;
@@ -154,7 +216,7 @@ export const addPose = (a: Pose, d: Partial<Pose>): Pose => {
 };
 
 /** Procedural motion cycles layered on top of a pose. */
-export type Motion = "none" | "idle" | "walk" | "run" | "float" | "flail" | "wave" | "swim" | "tremble";
+export type Motion = "none" | "idle" | "walk" | "run" | "float" | "flail" | "wave" | "swim" | "tremble" | "swing";
 
 /** Returns a pose delta + body offset for a motion at time t (seconds). */
 export const motionLayer = (
@@ -242,6 +304,12 @@ export const motionLayer = (
     case "wave": {
       const a = Math.sin(ph / 0.5);
       return { d: { eF: a * 28, sF: a * 6 }, bob: 0, spin: 0 };
+    }
+    case "swing": {
+      // sitting on something too high: the shins swing from the knee, one after the other
+      const a = Math.sin(ph / 1.15 + s);
+      const b = Math.sin(ph / 3.2 + s);
+      return { d: { kF: a * 17 + 4, kB: -a * 17 + 4, lean: b * 1.2, head: b * 1.5 }, bob: 0, spin: 0 };
     }
     case "tremble": {
       const a = Math.sin(ph / 0.09 + s);

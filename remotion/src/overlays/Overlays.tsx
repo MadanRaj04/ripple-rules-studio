@@ -25,13 +25,14 @@ export type OverlayTime = { lt: number; life: number };
 
 export const fmt = (n: number, decimals = 0) => n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
-export const Hud: React.FC<{ primary: string; tag?: string; secondary?: string; value?: number; decimals?: number; t: number }> = ({
+export const Hud: React.FC<{ primary: string; tag?: string; secondary?: string; value?: number; decimals?: number; t: number; /** 1 just after the figure changed, falling to 0: a mint pulse */ flash?: number }> = ({
   primary,
   tag,
   secondary,
   value,
   decimals = 0,
   t,
+  flash = 0,
 }) => {
   const p = out(clamp(t / 0.45));
   const sec = secondary && value !== undefined ? secondary.replace("{n}", fmt(value, decimals)) : secondary;
@@ -42,7 +43,7 @@ export const Hud: React.FC<{ primary: string; tag?: string; secondary?: string; 
           <circle cx={13} cy={13} r={11} fill="none" stroke={c.mint} strokeWidth={2.5} opacity={0.55} />
           <circle cx={13} cy={13} r={5.5} fill={c.mint} />
         </svg>
-        <span style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 38, color: c.cream, letterSpacing: 1 }}>{primary}</span>
+        <span style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 38, color: flash > 0.25 ? c.mint : c.cream, letterSpacing: 1, ...(flash > 0 ? { display: "inline-block", transformOrigin: "0 60%", scale: String(1 + flash * 0.22) } : {}) }}>{primary}</span>
         {tag ? (
           <span style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 24, color: c.cream, opacity: 0.85, letterSpacing: 1.5 }}>· {tag}</span>
         ) : null}
@@ -56,11 +57,12 @@ export const Hud: React.FC<{ primary: string; tag?: string; secondary?: string; 
 
 /* --------------------------------------------------------- TITLE CARD */
 
-export const TitleCard: React.FC<OverlayTime & { kicker: string; line: string; highlight?: string }> = ({ lt, life, kicker, line, highlight }) => {
+export const TitleCard: React.FC<OverlayTime & { kicker: string; line: string; highlight?: string; band?: boolean }> = ({ lt, life, kicker, line, highlight, band }) => {
   const o = fadeIO(lt, life, 0.4);
   const words = line.split(" ");
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", paddingBottom: 170, opacity: o }}>
+      {band ? <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 620, background: "linear-gradient(to top, rgba(16,20,44,0.78) 0%, rgba(16,20,44,0.62) 45%, rgba(16,20,44,0) 100%)" }} /> : null}
       {/* ripple burst behind the title */}
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
         {[0, 1, 2].map((i) => {

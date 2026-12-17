@@ -15,6 +15,8 @@ export type Outfit = {
   /** trim: zipper, tie, belt, stripe, lapels */
   accent?: string;
   longSleeves?: boolean;
+  /** a work uniform (3D actors): shirt collar, tie and name badge drawn on the chest */
+  uniform?: { shirt: string; tie: string; badge: string };
 };
 
 export type Look = {
@@ -59,6 +61,8 @@ const extraBase = {
   blush: false,
   size: 1,
 };
+
+const THEO_UNIFORM: Outfit = { top: "sweater", topColor: w.navy, bottom: "pants", bottomColor: w.graphite, shoes: w.ink, accent: w.bone, longSleeves: true, uniform: { shirt: "#F1EDE3", tie: palette.mintDeep, badge: "#E9D9A8" } };
 
 /**
  * Character looks. Pip is the ONLY coral character and the only one without clothes —
@@ -115,6 +119,61 @@ export const LOOKS = {
     hair: "short",
     hairColor: w.ink,
     outfit: { top: "hoodie", topColor: w.slate, bottom: "pants", bottomColor: w.denim, shoes: w.bone, accent: w.bone, longSleeves: true },
+  },
+  /** EP06: Theo in his driver's uniform, with the cap, bare-headed, and (in his fifties) with reading glasses */
+  theoWork: {
+    ...extraBase,
+    accessory: "cap",
+    accessoryColor: palette.mintDeep,
+    hair: "short",
+    hairColor: w.ink,
+    outfit: THEO_UNIFORM,
+  },
+  theoWorkBare: { ...extraBase, hair: "short", hairColor: w.ink, outfit: THEO_UNIFORM },
+  theoGlasses: {
+    ...extraBase,
+    accessory: "glasses",
+    accessoryColor: palette.midnight,
+    hair: "short",
+    hairColor: w.ink,
+    outfit: { top: "hoodie", topColor: w.slate, bottom: "pants", bottomColor: w.denim, shoes: w.bone, accent: w.bone, longSleeves: true },
+  },
+  /** EP06: Theo at six on the first day of school (stage him with `age: 6`), and the blank paper cut-out left where
+   *  he stood once Pip has forgotten him */
+  theoBoy: {
+    ...extraBase,
+    accessory: "cap",
+    accessoryColor: palette.mintDeep,
+    hair: "short",
+    hairColor: w.ink,
+    outfit: { top: "sweater", topColor: w.navy, bottom: "shorts", bottomColor: w.graphite, shoes: w.ink, accent: w.bone, longSleeves: true },
+  },
+  paperBoy: {
+    ...extraBase,
+    head: "#F4EFE2",
+    headShade: "#E6DFCE",
+    headLight: "#FBF8F0",
+    limb: "#F4EFE2",
+    limbBack: "#E6DFCE",
+    face: "#F4EFE2",
+    accessory: "cap",
+    accessoryColor: "#EEE8D8",
+    outfit: { top: "sweater", topColor: "#F4EFE2", bottom: "shorts", bottomColor: "#EAE3D2", shoes: "#EAE3D2", accent: "#F4EFE2", longSleeves: true },
+  },
+  /** EP06: the doctor who takes the blood */
+  doctor: {
+    ...extraBase,
+    ...SKIN.tan,
+    hair: "bob",
+    hairColor: w.ink,
+    outfit: { top: "labcoat", topColor: w.bone, bottom: "pants", bottomColor: w.teal, shoes: w.ink, accent: w.teal, longSleeves: true },
+  },
+  shopkeeper: {
+    ...extraBase,
+    ...SKIN.brown,
+    hair: "curly",
+    hairColor: w.graphite,
+    outfit: { top: "vest", topColor: w.mustard, bottom: "pants", bottomColor: w.denim, shoes: w.ink, accent: w.bone, longSleeves: true },
   },
   neighbor: {
     ...extraBase,

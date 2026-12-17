@@ -226,14 +226,19 @@ export type HudSpec = {
   tag?: string;
   /** the tag changes on a word (a clock passing nine): each key replaces it from its time on */
   tags?: { at: At; tag: string }[];
+  /** the main figure changes on a word (EP06: AGE 22 becomes AGE 23): each key replaces it from its time on, with a
+   *  short mint pulse so the change is seen */
+  primaries?: { at: At; text: string }[];
   /** second line, may contain {n} which is replaced by an animated counter */
   secondary?: string;
+  /** the second line changes on a word, like `primaries` */
+  secondaries?: { at: At; text: string }[];
   /** animated {n}: either from/to over at..until, or explicit keys for multi-stage counts */
   count?: { from: number; to: number; at?: At; until?: At; decimals?: number; ease?: Ease; keys?: { at: At; v: number; ease?: Ease }[] };
 };
 
 export type OverlaySpec = (
-  | { type: "title"; at: At; until?: At; kicker: string; line: string; highlight?: string }
+  | { type: "title"; at: At; until?: At; kicker: string; line: string; highlight?: string; /** a soft dark band behind the words, for pale pictures */ band?: boolean }
   | { type: "nameTag"; at: At; until?: At; actor: string; name: string; role?: string; dx?: number; dy?: number }
   /** feeling/stat bar riding above a character: "PANIC 87%". tone: alert | joy | calm | cool */
   | { type: "meter"; at: At; until?: At; actor: string; label: string; from?: number; to: number; tone?: "alert" | "joy" | "calm" | "cool"; unit?: string; dx?: number; dy?: number }
@@ -266,12 +271,22 @@ export type OverlaySpec = (
         | "reportTunnel"
         | "channelReveal"
         | "realmVote"
-        | "duoEnd";
+        | "duoEnd"
+        | "voiceNote"
+        | "teenBrain"
+        | "mice"
+        | "amnesia"
+        | "scarfNote"
+        | "missedCalls"
+        | "reportAge"
+        | "ageVote"
+        | "ageEnd";
       beats: Record<string, At>;
     }
   | { type: "report"; at: At; until?: At; fact: string; source?: string; question: string; options: string[] }
   | { type: "endCard"; at: At; until?: At; nextRule: string }
-  | { type: "logoSting"; at: At }
+  /** `duo`: the channel since EP05, Ripple & Rift (half ripples, half rift); without it, the old Ripple Rules mark */
+  | { type: "logoSting"; at: At; duo?: boolean }
   /** chapter card: big number + title, full-screen wipe */
   | { type: "chapter"; at: At; until?: At; number: number; title: string; sub?: string }
   /** retention teaser: "BUT THAT'S NOT THE WORST PART" */
@@ -352,7 +367,8 @@ export type WeatherSpec = {
 };
 
 /** flint: the Rift Realms hero (Ripple & Rift crossover episodes, EP05 on) */
-export type SpeakerId = "narrator" | "pip" | "flint" | "npc_a" | "npc_b";
+/** pip_kid / theo_old: the same two people at another age (EP06): an actor whose id is "pip" speaks pip_kid's lines too */
+export type SpeakerId = "narrator" | "pip" | "flint" | "npc_a" | "npc_b" | "pip_kid" | "theo_old";
 export type DialogueLine = { text: string; speaker?: SpeakerId };
 export type DialogueEntry = string | DialogueLine;
 
@@ -528,19 +544,28 @@ export type Actor3SpecKey = {
   /** explicit speaking toggle for 3D dialogue-synced mouth/head-nod micro-life */
   speak?: boolean;
 };
+/** things a hand can hold on the 3D stage, drawn in the hand itself (see actor3d) */
+export type HandProp = "phone" | "receiver" | "butter" | "pencil" | "pen" | "cap";
 export type Actor3Spec = {
   id: string;
   look: LookName;
   keys: Actor3SpecKey[];
   seed?: number;
   scale?: number;
+  /** age in years, fixed or keyed (stage3d/actor3d `age`): real height and proportions under twenty, greying from the
+   *  mid-thirties. One value per shot: people don't grow on screen, cut to the next age */
+  age?: number | { at: At; v: number; ease?: "linear" | "inOut" | "in" | "out" }[];
   seatY?: number;
   /** hip height when lying (tilt 90), e.g. a mattress */
   bedY?: number;
-  /** floor height under the actor (a lawn below a window) */
-  ground?: number;
+  /** floor height under the actor (a lawn below a window), fixed or keyed (EP06: coming down a flight of stairs) */
+  ground?: number | { at: At; v: number; ease?: "linear" | "inOut" | "in" | "out" }[];
   /** draw only the head (in bed, under the covers) */
   headOnly?: boolean;
+  /** a small object in one hand ("F" = the hand on the camera's side, the one that holds a phone in phoneEar) */
+  carry?: { kind: HandProp; hand?: "F" | "B"; from?: At; until?: At }[];
+  /** a folded note pinned to the scarf, from this time on (EP06) */
+  note?: At;
   /** only on stage between these times */
   from?: At;
   until?: At;
@@ -628,7 +653,7 @@ export type VoiceConfig = {
   url?: string;
   /** SAPI: -10..10. ElevenLabs: ignored */
   rate?: number;
-  /** per-speaker TTS profile overrides (narrator, pip, flint, npc_a, npc_b) */
+  /** per-speaker TTS profile overrides (narrator, pip, flint, npc_a, npc_b, pip_kid, theo_old) */
   speakers?: Partial<Record<SpeakerId, Partial<Omit<VoiceConfig, "speakers">>>>;
 };
 

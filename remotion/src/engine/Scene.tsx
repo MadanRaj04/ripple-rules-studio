@@ -23,6 +23,7 @@ import type { ActorSpec, HookSpec, OverlaySpec, PropSpec, SceneSpec, TimedScene 
 import { SleepBrainDiagram, AdenosineDiagram } from "../overlays/Science";
 import { DaySixDiagram, DilemmaDiagram, DreamDiagram, DropDiagram, NewsDamDiagram, ReportSleepDiagram, TrySleepDiagram } from "../overlays/World";
 import { ChannelRevealDiagram, DuoEndDiagram, FalseVacuumDiagram, RealmVoteDiagram, ReportTunnelDiagram, WaveSplitDiagram } from "../overlays/Rift";
+import { AgeEndDiagram, AgeVoteDiagram, DuoSting, AmnesiaDiagram, MiceDiagram, MissedCallsDiagram, ReportAgeDiagram, ScarfNoteDiagram, TeenBrainDiagram, VoiceNoteDiagram } from "../overlays/Age";
 import { FanEffectDiagram, MemoryDilemmaDiagram, MemoryFilterDiagram, RawReplayDiagram, ReportMemoryDiagram } from "../overlays/Memory";
 import { DocumentOverlay, FactCard, SpeechBubble, StakesTracker } from "../overlays/DiegeticUI";
 import type { ScreenRect } from "./safeZone";
@@ -422,9 +423,13 @@ export const Scene: React.FC<Props> = ({ spec, timing, captions, preview = false
         {spec.hud && !preview ? (
           <Hud
             t={tReal}
-            primary={spec.hud.primary}
+            primary={(spec.hud.primaries ?? []).reduce((v, k) => (resolveAt(k.at, timing) <= t ? k.text : v), spec.hud.primary)}
+            flash={(spec.hud.primaries ?? []).reduce((v, k) => {
+              const d = t - resolveAt(k.at, timing);
+              return d >= 0 && d < 0.7 ? 1 - d / 0.7 : v;
+            }, 0)}
             tag={(spec.hud.tags ?? []).reduce((v, k) => (resolveAt(k.at, timing) <= t ? k.tag : v), spec.hud.tag)}
-            secondary={spec.hud.secondary}
+            secondary={(spec.hud.secondaries ?? []).reduce((v: string | undefined, k) => (resolveAt(k.at, timing) <= t ? k.text : v), spec.hud.secondary)}
             decimals={spec.hud.count?.decimals}
             value={
               spec.hud.count
@@ -646,7 +651,7 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
   const life = b - a;
   switch (o.type) {
     case "title":
-      return <TitleCard lt={lt} life={life} kicker={o.kicker} line={o.line} highlight={o.highlight} />;
+      return <TitleCard lt={lt} life={life} kicker={o.kicker} line={o.line} highlight={o.highlight} band={o.band} />;
     case "nameTag": {
       const actor = actors.find((x) => x.id === o.actor);
       if (!actor) return null;
@@ -696,6 +701,15 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
         channelReveal: ChannelRevealDiagram,
         realmVote: RealmVoteDiagram,
         duoEnd: DuoEndDiagram,
+        voiceNote: VoiceNoteDiagram,
+        teenBrain: TeenBrainDiagram,
+        mice: MiceDiagram,
+        amnesia: AmnesiaDiagram,
+        missedCalls: MissedCallsDiagram,
+        reportAge: ReportAgeDiagram,
+        ageVote: AgeVoteDiagram,
+        ageEnd: AgeEndDiagram,
+        scarfNote: ScarfNoteDiagram,
       }[o.name];
       return <D lt={lt} life={life} t={t} beats={beats} />;
     }
@@ -704,7 +718,7 @@ const OverlayItem: React.FC<{ o: OverlaySpec; t: number; timing: TimedScene; cam
     case "endCard":
       return <EndCard lt={lt} life={life} nextRule={o.nextRule} />;
     case "logoSting":
-      return <LogoSting lt={lt} />;
+      return o.duo ? <DuoSting lt={lt} /> : <LogoSting lt={lt} />;
     case "chapter":
       return <ChapterCard lt={lt} life={life} number={o.number} title={o.title} sub={o.sub} />;
     case "teaser":

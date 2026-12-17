@@ -3,6 +3,7 @@ import type { Drawable, Item } from "../stage";
 import { box, quad } from "../stage";
 import { glowAt, plant, rainOnGlass, table } from "./furniture";
 import { fonts } from "../../brand/fonts";
+import { flat6, flat6Recess } from "./flat6";
 import { cityBand, item, num, rnd, str, type Room } from "./kit";
 import { keysSvg, plane } from "./props";
 import { PhaseRipple } from "../phase";
@@ -11,6 +12,8 @@ import { PhaseRipple } from "../phase";
  * APARTMENT (EP04): your one-room flat on the 7th floor. A big window in the back wall (the city), the sofa in
  * front of it facing the room, the coffee table with the binder, the galley kitchen along the left wall (the
  * radio), a floor lamp, the front door in the right wall. The flashback dresses it for moving day (boxes).
+ *
+ * EP06 adds a kitchen table, the pencilled door frame and Theo's corner with `ep6` 1: see flat6.tsx for its marks.
  *
  * Options: tod "night" (default) | "morning" | "rainyday" (the flashback: grey daylight);  curtain 0..1 open
  *   (default 1);  lamp 0..1 the floor lamp;  rain 0..1 on the glass;  binder 0..1 (open, pages spread);
@@ -34,7 +37,7 @@ export const apartment: Room = (o, t, u) => {
   const curtain = Math.max(0, Math.min(1, num(o, "curtain", 1)));
   const sky: [string, string, string] = night ? ["#050A1A", "#0E1A36", "#1F2E52"] : flash ? ["#6A7480", "#8E98A2", "#B4BCC2"] : ["#5B8ED6", "#F2C49A", "#FFE2B4"];
   // the room's darkness: at night the lamp lifts it
-  const dark = night ? 0.62 - lamp * 0.32 : flash ? 0.12 : 0;
+  const dark = night ? 0.62 - lamp * 0.32 - (num(o, "ep6", 0) ? 0.12 * num(o, "pend", 0) : 0) : flash ? 0.12 : 0;
   const dk = (c: string) => mix(c, "#0C1222", dark);
   // EP05: `stranger` 1 dresses the same plan as a stranger's flat (other colours, his things)
   const S = num(o, "stranger", 0) > 0.5;
@@ -54,8 +57,17 @@ export const apartment: Room = (o, t, u) => {
   for (let x = -W + 90; x < W; x += 90) under.push({ kind: "line", a: [x, 0.4, 0], b: [x, 0.4, D], stroke: dk("#7E5E40"), width: 1.6, opacity: 0.7 });
   under.push(quad([-W, H, 0], [W, H, 0], [W, H, D], [-W, H, D], dk("#EDE6D6"), { normal: [0, -1, 0] }));
   under.push({ kind: "poly", pts: [[-W, 0, D], [W, 0, D], [W, H, D], [-W, H, D]], holes: [[[WX0, WY0, D], [WX1, WY0, D], [WX1, WY1, D], [WX0, WY1, D]]], fill: sc("#D8CBB2", "#C9D3B8"), normal: [0, 0, -1] });
-  under.push(quad([-W, 0, 0], [-W, 0, D], [-W, H, D], [-W, H, 0], sc("#E2D7BF", "#B9C9AE"), { normal: [1, 0, 0] }));
-  under.push(quad([W, 0, 0], [W, 0, D], [W, H, D], [W, H, 0], sc("#CBD5C8", "#D9C0A8"), { normal: [-1, 0, 0] }));
+  const E6 = num(o, "ep6", 0) > 0;
+  const f6 = E6 ? flat6(o, t, u, dk, { W, D, night }) : null;
+  if (E6) {
+    // the side walls have their doorways cut out: the bedroom passage on the left, the landing on the right
+    under.push(...flat6Recess(dk, W));
+    under.push({ kind: "poly", pts: [[-W, 0, 0], [-W, 0, D], [-W, H, D], [-W, H, 0]], holes: [[[-W, 0, 40], [-W, 0, 190], [-W, 420, 190], [-W, 420, 40]]], fill: sc("#E2D7BF", "#B9C9AE"), normal: [1, 0, 0] });
+    under.push({ kind: "poly", pts: [[W, 0, 0], [W, 0, D], [W, H, D], [W, H, 0]], holes: [[[W, 0, 160], [W, 0, 360], [W, 440, 360], [W, 440, 160]]], fill: sc("#CBD5C8", "#D9C0A8"), normal: [-1, 0, 0] });
+  } else {
+    under.push(quad([-W, 0, 0], [-W, 0, D], [-W, H, D], [-W, H, 0], sc("#E2D7BF", "#B9C9AE"), { normal: [1, 0, 0] }));
+    under.push(quad([W, 0, 0], [W, 0, D], [W, H, D], [W, H, 0], sc("#CBD5C8", "#D9C0A8"), { normal: [-1, 0, 0] }));
+  }
   // the fourth wall (only seen looking back at it from inside: culled from outside, like a film set)
   under.push(quad([-W, 0, 0], [W, 0, 0], [W, H, 0], [-W, H, 0], dk("#D8CBB2"), { normal: [0, 0, 1] }));
   under.push(quad([-200, 200, 1], [120, 200, 1], [120, 400, 1], [-200, 400, 1], dk("#3F6B5C"), { normal: [0, 0, 1] }));
@@ -70,7 +82,7 @@ export const apartment: Room = (o, t, u) => {
   under.push(quad([60, 0.8, 560], [580, 0.8, 560], [580, 0.8, 850], [60, 0.8, 850], sc("#3F6B5C", "#8E3B2E"), { normal: [0, 1, 0] }));
   under.push(quad([90, 1, 590], [550, 1, 590], [550, 1, 820], [90, 1, 820], sc("#4E7E6C", "#B5583F"), { normal: [0, 1, 0] }));
   // upper kitchen cabinets and a framed photo (you and Theo) on the right wall
-  under.push(...box([-W, 300, 250], [-W + 70, 470, 1000], dk("#F2EEE6")));
+  under.push(...box([-W, 300, E6 ? 400 : 250], [-W + 70, 470, 1000], dk("#F2EEE6")));
   under.push(quad([W - 2, 260, 560], [W - 2, 260, 760], [W - 2, 400, 760], [W - 2, 400, 560], dk("#2B2B2B"), { normal: [-1, 0, 0] }));
   under.push(quad([W - 3, 270, 570], [W - 3, 270, 750], [W - 3, 390, 750], [W - 3, 390, 570], dk("#E9C9A0"), { normal: [-1, 0, 0] }));
   under.push(quad([W - 4, 290, 610], [W - 4, 290, 650], [W - 4, 350, 650], [W - 4, 350, 610], dk("#FF5A4E"), { normal: [-1, 0, 0] }));
@@ -78,13 +90,17 @@ export const apartment: Room = (o, t, u) => {
   // the front door in the right wall
   {
     const a = (Math.max(0, Math.min(1, num(o, "door", 0))) * 80 * Math.PI) / 180;
-    under.push(quad([W - 1, 0, 160], [W - 1, 0, 360], [W - 1, 440, 360], [W - 1, 440, 160], dk("#1E2024"), { normal: [-1, 0, 0] }));
+    if (!E6) under.push(quad([W - 1, 0, 160], [W - 1, 0, 360], [W - 1, 440, 360], [W - 1, 440, 160], dk("#1E2024"), { normal: [-1, 0, 0] }));
     const p = (s: number, y: number): [number, number, number] => [W - 2 - Math.sin(a) * s, y, 160 + Math.cos(a) * s];
     under.push({ kind: "poly", pts: [p(0, 0), p(200, 0), p(200, 440), p(0, 440)], fill: dk("#6B4A33") });
     under.push({ kind: "line", a: p(180, 210), b: p(180, 230), stroke: "#C9B26B", width: 5 });
   }
 
   const items: Item[] = [];
+  if (f6) {
+    under.push(...f6.under);
+    items.push(...f6.items);
+  }
   // curtains: two panels drawn across the window from each side (open = gathered at the sides)
   {
     const half = (WX1 - WX0) / 2;
@@ -158,7 +174,7 @@ export const apartment: Room = (o, t, u) => {
       },
     }], { bounds: [[-W, 455, 105], [-W + 6, 525, 175]] }));
   }
-  if (!(num(o, "kitchen", 0) > 0)) items.push(...plant(-520, D - 90, dk("#B4553F"), 240, dk("#4F8F52")));
+  if (!(num(o, "kitchen", 0) > 0) && !E6) items.push(...plant(-520, D - 90, dk("#B4553F"), 240, dk("#4F8F52")));
   // EP05 kitchen dressing (`kitchen` 1): Theo's train ticket on the fridge, the mug, Theo's keys.
   //   mugSink 0..1 the mug sinks into the worktop;  keysY the keys' height (180 on the worktop; below -2 they are
   //   gone through the floor), keysX their x (they slide off the worktop's edge at x -620 toward the room)
@@ -278,8 +294,9 @@ export const apartment: Room = (o, t, u) => {
     lamp: night ? { at: [640, 380, 1080], color: "#FFD9A0", strength: 0.4 + lamp * 0.6 } : { at: [0, 600, D + 1400], color: tod === "morning" ? "#FFE2B0" : "#DDE6EE", strength: 0.7 },
     glow: (B) => (
       <>
-        {lamp > 0.05 ? glowAt(B, [640, 370, 1080], 520, "#FFD9A0", 0.5 * lamp, `al${u}`) : null}
+        {lamp > 0.05 ? glowAt(B, [640, 370, 1080], num(o, "ep6", 0) ? 210 : 520, "#FFD9A0", (num(o, "ep6", 0) ? 0.34 : 0.5) * lamp, `al${u}`) : null}
         {num(o, "radio", 0) > 0 || flash ? glowAt(B, [-646, 210, 810], 120, "#FFD58A", 0.5, `ar${u}`) : null}
+        {f6?.glow(B)}
       </>
     ),
   };
