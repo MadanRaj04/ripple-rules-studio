@@ -153,7 +153,7 @@ Checked on 2026-12-15 unless marked.
 2. **The licence:** "It's your own driving licence, your own photo, and nobody in the shop believes you." Funnier, but the
    impossible thing arrives later than five seconds.
 
-## Packaging (first ideas; the hard rules give the final title and thumbnail pairing to Antigravity)
+## Packaging (first ideas; the final title and thumbnail are Claude Code's job since 2026-12-23)
 
 - **Title A (recommended):** "What If You Got Younger Every Night? (30 Nights Left)" (53 characters)
 - **Title B:** "You Get One Year Younger Every Night. 30 Nights Left." (53)

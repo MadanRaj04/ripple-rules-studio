@@ -3,7 +3,7 @@
 Files: `remotion/out/EP06-AgeInReverse-4K.mp4` (upload this), `remotion/out/EP06-AgeInReverse-final.mp4` (the same in 1080p). Runtime 9:42.
 Measured: 17458 frames, -16.1 LUFS, true peak -1.5 dBFS, limited-range BT.709.
 Chapter times are from `node scripts/frames.mjs age-in-reverse <scene>@0` (30 fps). Sources are in `README.md`.
-ER-100 news was checked on 2026-12-17 (first results of 27 October 2026 are in the description; the script's line still holds). Thumbnails and the final title pairing: Antigravity.
+ER-100 news was checked on 2026-12-17 (first results of 27 October 2026 are in the description; the script's line still holds). Thumbnails: not made yet (Claude Code's job since 2026-12-23); settle the final title together with them.
 
 ## Title (draft; 55 characters or fewer)
 

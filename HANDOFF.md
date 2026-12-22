@@ -71,7 +71,8 @@ Status:
     (so `--gain=0.5`).
   - **Rendered (14 min) and finished:** upload `out/EP06-AgeInReverse-4K.mp4`; 1080p is `-final.mp4`. 17458 frames, -16.1 LUFS, -1.5 dBFS, BT.709. Nine
     short patches fix slips at cuts (lessons 180-182). Posting text and chapters: `stories/ep06-age-in-reverse/upload.md`. ER-100 news
-    checked 2026-12-17, the script still holds. Thumbnail: Antigravity.
+    checked 2026-12-17, the script still holds. Thumbnail: not made yet, now
+    Claude Code's job (owner's decision, 2026-12-23).
   - **Shorts:** `Short-EP06-ThirtyToEight` is finished (`out/Short-EP06-ThirtyToEight-final.mp4`, 32 s). `Short-EP06-Fifteen` and
     `Short-EP06-TwoMice` are written as drafts only: no stills checked, not rendered, and not on the `band` layout yet (lesson 183).
   - **User's first Studio review (2026-12-17), lessons 166-176:** `stage3d/hold3d.tsx` (phone, receiver, pen, pencil, butter, cap in a ROUND hand, no
